@@ -115,6 +115,14 @@ if not lib then
     -- NS.RunSkinVerb prints the library-absent line.
     H.SkinVerb             = function() return nil, "absent" end
     H.SkinNotice = function() return nil, "unavailable" end
+    -- The icon chooser row (LibKa0s v1.123.0, OptionsIconChooser minor 1, attached by Options 39).
+    -- No page renders on this path, so the row draws nothing and answers nil, the shared lease is
+    -- absent, and nothing is ever stood down.
+    H.IconChooser            = function() return nil end
+    H.IconChooserLease       = function() return nil end
+    H.IconChooserStandDown   = function() end
+    H.IconChooserStandUp     = function() end
+    H.IconChooserIsStoodDown = function() return false end
     H.CreateOptionsPanel   = function() sayAtLoad() end
     H.OpenOptionsPanel     = function() sayOnConfig() end
     return
