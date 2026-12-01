@@ -412,6 +412,24 @@ test("popup: the info glyph's tooltip lists the tokens, {group1} to {group8} onl
     assertEqual(NS.db.profile.callouts[cid].channel, "party", "hovering writes nothing")
 end)
 
+-- RV124A-QC (Tooltip minor 2's HideFor): the glyph's leave, and the box's release, hide only the
+-- tooltip the glyph still owns.
+test("popup: leaving the info glyph leaves alone a tooltip another frame has taken since", function()
+    local NS, m, P, Pop = open()
+    local gid, cid = withKick(NS)
+    P.during(function() Pop.Open(gid, cid) end)
+    hoverGlyph(m, Pop.tokenGlyph)
+    local other = m.CreateFrame("Frame", nil, m.UIParent)
+    m.GameTooltip:SetOwner(other, "ANCHOR_NONE")
+    m.GameTooltip:Show()
+    Pop.tokenGlyph:__fire("OnLeave")
+    -- red under: hideTooltip's unconditional GameTooltip:Hide()
+    assertTrue(m.GameTooltip:IsShown(), "another frame's tooltip stays up")
+    hoverGlyph(m, Pop.tokenGlyph)
+    Pop.tokenGlyph:__fire("OnLeave")
+    assertFalse(m.GameTooltip:IsShown(), "its own is hidden")
+end)
+
 test("popup: the preview is headed What it sends, a gap above Save then Cancel", function()
     local NS, _, P, Pop = open()
     local gid, cid = withKick(NS)

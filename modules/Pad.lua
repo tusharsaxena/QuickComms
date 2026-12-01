@@ -167,8 +167,8 @@ local function newTitleHit(inst)
         local g = self.qcGroupId and NS.Library.Group(self.qcGroupId)
         R.ShowLines(self, g and g.name or "", { L["Right-click to edit this group."] })
     end)
-    hit:SetScript("OnLeave", function()
-        GameTooltip:Hide()
+    hit:SetScript("OnLeave", function(self)
+        NS.Tip.HideFor(self)
         Pad.SetHover(inst.id, false)
     end)
     hit:SetScript("OnMouseWheel", function(_, delta) Pad.Wheel(inst.id, delta) end)
@@ -333,7 +333,7 @@ local function build(id)
         Pad.ShowWhy(id, header)
     end)
     header:SetScript("OnLeave", function()
-        GameTooltip:Hide()
+        NS.Tip.HideFor(header)
         Pad.SetHover(id, false)
     end)
     -- The header row's marks, collapse · lock · settings · close (AF-HDR-QC; standalone-windows, *Which
@@ -614,11 +614,7 @@ function Pad.Wheel(id, delta)
     local inst, pad = pads[id], profilePad(id)
     if not (inst and inst.plan and pad and pad.groupsAs == "tabs") then return false end
     if inCombat() then
-        NS.Tip.Own(GameTooltip, inst.header)
-        local tr, tg, tb = NS.SkinColor("gtip.title")
-        GameTooltip:SetText(L["Tabs switch after combat."], tr, tg, tb)
-        GameTooltip:Show()
-        NS.Tip.Attached(GameTooltip, inst.header)   -- the header row is chrome: above it
+        NS.Tip.ShowLines(inst.header, L["Tabs switch after combat."], nil, "chrome")   -- the header row is chrome: above it
         return false
     end
     local tabs = session("padTab")

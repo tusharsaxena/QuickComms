@@ -436,3 +436,260 @@ test("tooltips: [migration 21] the runner moves a stored schemaVersion 20 profil
     NS.addon:RunMigrations()
     assertEqual(l.tooltipSide, "left", "the stamp holds a later pick")
 end)
+
+-- ── what each tooltip draws (RV124A-QC, characterization) ───────────────────────────────────
+-- Pinned before the seam moved onto the library's ShowLines and PlaceOr (LibKa0s v1.123.0, Tooltip
+-- minor 2): the title in gtip.title, every body line in gtip.value and wrapped, the Preview as
+-- window's typed command in TYPED (sem.unknown) and not wrapped.
+
+--- Every line GameTooltip is drawn with while `fn` runs: { text, r, g, b, wrap } (SetText's wrap is its
+--- sixth argument; `title` marks the SetText line).
+local function drawn(m, fn)
+    local tip, lines = m.GameTooltip, {}
+    local setText, addLine = tip.SetText, tip.AddLine
+    tip.SetText = function(t, text, r, g, b, a, wrap)
+        lines = { { text, r, g, b, wrap, title = true } }
+        return setText(t, text, r, g, b, a, wrap)
+    end
+    tip.AddLine = function(t, text, r, g, b, wrap)
+        lines[#lines + 1] = { text, r, g, b, wrap }
+        return addLine(t, text, r, g, b, wrap)
+    end
+    local ok, err = pcall(fn)
+    tip.SetText, tip.AddLine = setText, addLine
+    if not ok then error(err, 0) end
+    return lines
+end
+
+local function inToken(NS, line, token, what)
+    local r, g, b = NS.SkinColor(token)
+    assertTrue(line ~= nil, what .. ": drawn")
+    assertEqual(line[2], r, what .. ": red of " .. token)
+    assertEqual(line[3], g, what .. ": green of " .. token)
+    assertEqual(line[4], b, what .. ": blue of " .. token)
+end
+
+-- The title first, in gtip.title; every other line in gtip.value, wrapped.
+local function titled(NS, lines, title, what)
+    assertTrue(lines[1] and lines[1].title, what .. ": a title line")
+    assertEqual(lines[1][1], title, what .. ": the title")
+    inToken(NS, lines[1], "gtip.title", what .. " title")
+    for i = 2, #lines do
+        inToken(NS, lines[i], "gtip.value", what .. " line " .. i)
+        assertTrue(lines[i][5] == true, what .. " line " .. i .. " wraps")
+    end
+end
+
+test("tooltips: [lines] a pad button's, a section title's, the header's Why and the wheel's refusal", function()
+    local NS, m = live()
+    assertTrue(NS.Pad.Apply("p1", planFor(NS)))
+    local btn = NS.Pad.ButtonsFor("p1", T.seeded(NS, "bi.mplus.pull"))[1]
+    local want = NS.PadRender.TooltipLines(btn.qcSlot)
+    local lines = drawn(m, function() btn:__fire("OnEnter") end)
+    titled(NS, lines, want[1], "button")
+    assertEqual(lines[1][1], "Pulling")
+    assertEqual(#lines, #want, "every TooltipLines line")
+    NS, m = live(AB)
+    NS.db.profile.pads.p1.groupsAs = "tabs"
+    assertTrue(NS.Pad.Apply("p1", planFor(NS)))
+    local inst = NS.Pad.Instance("p1")
+    local hit = inst.titleHits.active[1]
+    local g = NS.Library.Group(hit.qcGroupId)
+    lines = drawn(m, function() hit:__fire("OnEnter") end)
+    titled(NS, lines, g.name, "section title")
+    assertEqual(lines[2][1], "Right-click to edit this group.")
+    lines = drawn(m, function() inst.header:__fire("OnEnter") end)
+    titled(NS, lines, "Why is this showing?", "the header's Why")
+    assertTrue(#lines >= 2, "the reasons")
+    combat(m)
+    lines = drawn(m, function() NS.Pad.Wheel("p1", -1) end)
+    titled(NS, lines, "Tabs switch after combat.", "the wheel's refusal")
+    assertEqual(#lines, 1, "a title alone")
+end)
+
+test("tooltips: [lines] a dial page arrow's and the dial hub's", function()
+    local NS, m = live()
+    assertTrue(NS.Dial.Apply(1, "d2", D.planOf(NS, { n = 8, slices = 4 })))
+    local h = NS.Dial.Instance("d2").header
+    local arrow = NS.Dial.Instance("d2").rings.active[2].qcNext
+    arrow.qcLive = true
+    local lines = drawn(m, function() arrow:__fire("OnEnter") end)
+    titled(NS, lines, "Next page", "the arrow")
+    assertEqual(lines[2][1], "The Left and Right arrow keys and the mouse wheel turn pages too.")
+    lines = drawn(m, function() NS.Dial.ShowWhy("d2", h) end)
+    titled(NS, lines, "Why is this showing?", "the hub")
+end)
+
+test("tooltips: [lines] the Preview as window's: a title, its body, then the typed command unwrapped", function()
+    local NS, m = live({ inGroup = false })
+    assertTrue(NS.Preview.SetPreviewAs("arena"))
+    local f = NS.PreviewWindow.__frame()
+    local lines = drawn(m, function() f.dropdown:__fire("OnEnter") end)
+    assertEqual(#lines, 3)
+    assertEqual(lines[1][1], "Preview as")
+    inToken(NS, lines[1], "gtip.title", "title")
+    assertEqual(lines[2][1], "Switch the situation the pads and dials preview.")
+    inToken(NS, lines[2], "gtip.value", "body")
+    assertTrue(lines[2][5] == true, "the body wraps")
+    assertEqual(lines[3][1], NS.SLASH .. " preview <name>")
+    inToken(NS, lines[3], "sem.unknown", "the typed command")
+    assertTrue(not lines[3][5], "the typed command does not wrap")
+end)
+
+-- ── leaving hides the tooltip (RV124A-QC) ───────────────────────────────────────────────────
+
+-- Every element whose leave hides the game tooltip: { name, build(NS, m) -> enter(), leave(), owner,
+-- the situation it is built in (nil: MPLUS) }.
+local LEAVES = {
+    { "pad button", function(NS)
+        assertTrue(NS.Pad.Apply("p1", planFor(NS)))
+        local btn = NS.Pad.ButtonsFor("p1", T.seeded(NS, "bi.mplus.pull"))[1]
+        return function() btn:__fire("OnEnter") end, function() btn:__fire("OnLeave") end, btn
+    end },
+    { "pad header", function(NS)
+        assertTrue(NS.Pad.Apply("p1", planFor(NS)))
+        local header = NS.Pad.Instance("p1").header
+        return function() header:__fire("OnEnter") end, function() header:__fire("OnLeave") end, header
+    end },
+    { "section title", function(NS)
+        assertTrue(NS.Pad.Apply("p1", planFor(NS)))
+        local hit = NS.Pad.Instance("p1").titleHits.active[1]
+        return function() hit:__fire("OnEnter") end, function() hit:__fire("OnLeave") end, hit
+    end, AB },
+    { "dial page arrow", function(NS)
+        assertTrue(NS.Dial.Apply(1, "d2", D.planOf(NS, { n = 8, slices = 4 })))
+        local arrow = NS.Dial.Instance("d2").rings.active[2].qcNext
+        arrow.qcLive = true
+        return function() arrow:__fire("OnEnter") end, function() arrow:__fire("OnLeave") end, arrow
+    end },
+    { "dial wedge", function(NS)
+        assertTrue(NS.Dial.Apply(1, "d2", D.planOf(NS)))
+        local w = NS.Dial.RingWedges("d2", 2)[1]
+        return function() NS.DialRender.EnterWedge(w) end, function() NS.DialRender.LeaveWedge(w) end, w
+    end },
+    { "dial hub", function(NS)
+        assertTrue(NS.Dial.Apply(1, "d2", D.planOf(NS)))
+        local h = NS.Dial.Instance("d2").header
+        return function() NS.DialRender.HoverHub(h, true) end, function() NS.DialRender.HoverHub(h, false) end, h
+    end },
+    { "Preview as dropdown", function(NS)
+        assertTrue(NS.Preview.SetPreviewAs("arena"))
+        local dd = NS.PreviewWindow.__frame().dropdown
+        return function() dd:__fire("OnEnter") end, function() dd:__fire("OnLeave") end, dd
+    end, { inGroup = false } },
+    { "End preview", function(NS)
+        assertTrue(NS.Preview.SetPreviewAs("arena"))
+        local b = NS.PreviewWindow.__frame().endButton
+        return function() b:__fire("OnEnter") end, function() b:__fire("OnLeave") end, b
+    end, { inGroup = false } },
+}
+
+test("tooltips: [leave] leaving each element hides the tooltip it owns", function()
+    for _, row in ipairs(LEAVES) do
+        local NS, m = live(row[3])
+        local enter, leave, owner = row[2](NS, m)
+        enter()
+        assertTrue(m.GameTooltip.__owner == owner and m.GameTooltip:IsShown(), row[1] .. ": shown, owned")
+        leave()
+        assertFalse(m.GameTooltip:IsShown(), row[1] .. ": hidden on leave")
+    end
+end)
+
+-- ── the library's wrappers (RV124A-QC: Tooltip minor 2's PlaceOr, ShowLines and HideFor) ────
+
+-- Every call the addon makes to the library's `name`, its arguments in order.
+local function spyOn(m, name)
+    local Tip = m.LibStub("LibKa0s-Tooltip-1.0")
+    local calls, real = {}, Tip[name]
+    Tip[name] = function(...)
+        calls[#calls + 1] = { ... }
+        return real(...)
+    end
+    return calls
+end
+
+test("tooltips: [placeor] the seam's two placers are the library's one PlaceOr chain", function()
+    local NS, m = live()
+    local el = m.CreateFrame("Frame", nil, m.UIParent)
+    local group, opts = { main = el }, { prefer = "left" }
+    local calls = spyOn(m, "PlaceOr")
+    local tip = m.GameTooltip
+    NS.Tip.Own(tip, el)
+    tip:Show()
+    -- red under: Tip.Beside's own PlaceBeside-then-Attached chain
+    assertEqual(NS.Tip.Beside(tip, el, group, opts), "attached")
+    local c = calls[1]
+    assertTrue(c and c[1] == tip and c[2] == el and c[3] == nil and c[4] == group and c[5] == opts, "a body element")
+    assertEqual(NS.Tip.Attached(tip, el, opts), "attached")
+    c = calls[2]
+    assertTrue(c and c[2] == el and c[3] == "chrome" and c[4] == nil and c[5] == opts, "a chrome element")
+    assertEqual(tip.__ka0sTip.kind, "PlaceOr", "Replace re-runs the whole chain")
+end)
+
+test("tooltips: [showlines] every titled tooltip is the library's ShowLines in the owner's skin", function()
+    local NS, m = live()
+    assertTrue(NS.Pad.Apply("p1", planFor(NS)))
+    local calls = spyOn(m, "ShowLines")
+    local inst = NS.Pad.Instance("p1")
+    local btn = NS.Pad.ButtonsFor("p1", T.seeded(NS, "bi.mplus.pull"))[1]
+    local lines = drawn(m, function() btn:__fire("OnEnter") end)
+    -- red under: R.ShowTooltip's own Own / SetText / AddLine / Show / Beside
+    local c = calls[1]
+    assertTrue(c and c[1] == btn, "the button")
+    assertEqual(c[2], "Pulling", "the title")
+    assertNil(c[4], "a body element")
+    assertEqual(c[5].skin, "QuickComms", "the owner's skin colors it")
+    assertTrue(c[5].group == inst.tipGroup, "beside the whole pad")
+    for i, line in ipairs(c[3]) do
+        assertEqual(line.token, "gtip.value", "line " .. i .. " in gtip.value, never gtip.body")
+    end
+    assertTrue(lines[1][5] == true, "the title wraps (the library's SetText)")
+    inst.header:__fire("OnEnter")
+    assertEqual(calls[2][4], "chrome", "the header's Why is chrome")
+end)
+
+test("tooltips: [showlines] the dial's span and side, and the Preview as window's typed line", function()
+    local NS, m = live()
+    assertTrue(NS.Dial.Apply(1, "d2", D.planOf(NS, { n = 8, slices = 4 })))
+    local h = NS.Dial.Instance("d2").header
+    local calls = spyOn(m, "ShowLines")
+    NS.Dial.ShowWhy("d2", h)
+    local c = calls[1]
+    assertTrue(c and c[1] == h and c[5].group == h.qcTipSpan, "beside the drawn dial")
+    assertEqual(c[5].place.prefer, h.qcTipPrefer)
+    NS, m = live({ inGroup = false })
+    assertTrue(NS.Preview.SetPreviewAs("arena"))
+    calls = spyOn(m, "ShowLines")
+    local f = NS.PreviewWindow.__frame()
+    f.dropdown:__fire("OnEnter")
+    c = calls[1]
+    assertTrue(c and c[1] == f.dropdown and c[5].group == f, "beside the window")
+    assertEqual(c[3][2].token, "sem.unknown", "the typed command in TYPED")
+    assertFalse(c[3][2].wrap, "and unwrapped")
+end)
+
+test("tooltips: [showlines] with LibKa0s absent the seam still draws the title and the lines, attached above", function()
+    local NS, m = T.newAddon({ skip = T.loadAddon.libFiles })
+    local el = m.CreateFrame("Frame", nil, m.UIParent)
+    -- red under: a seam that calls the library's ShowLines without checking it is there
+    assertEqual(NS.Tip.ShowLines(el, "Title", { "Body", { "typed", token = "sem.unknown", wrap = false } }), "attached")
+    local tip = m.GameTooltip
+    assertTrue(tip.__owner == el and tip.__anchor == "ANCHOR_NONE" and tip:IsShown())
+    assertEqual(tip.__lines[1][1] .. "|" .. tip.__lines[2][1] .. "|" .. tip.__lines[3][1], "Title|Body|typed")
+    assertTrue(NS.Tip.HideFor(el), "its owner hides it")
+    assertFalse(tip:IsShown())
+end)
+
+test("tooltips: [leave] leaving an element leaves alone a tooltip another frame has taken since", function()
+    for _, row in ipairs(LEAVES) do
+        local NS, m = live(row[3])
+        local enter, leave = row[2](NS, m)
+        enter()
+        local other = m.CreateFrame("Frame", nil, m.UIParent)
+        m.GameTooltip:SetOwner(other, "ANCHOR_NONE")
+        m.GameTooltip:Show()
+        leave()
+        -- red under: an unconditional GameTooltip:Hide() on leave
+        assertTrue(m.GameTooltip:IsShown(), row[1] .. ": another frame's tooltip stays up")
+    end
+end)

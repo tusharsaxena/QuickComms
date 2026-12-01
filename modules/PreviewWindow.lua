@@ -82,32 +82,18 @@ local function layout(f)
     f.dropdown:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -(top + GAP))
 end
 
--- One tooltip line in a color token: the components read apart, so the wrap flag stays the fifth
--- argument whatever the token answers.
-local function tipLine(text, token, wrap)
-    local r, g, b = NS.SkinColor(token)
-    GameTooltip:AddLine(text, r, g, b, wrap)
-end
-
 local function endPreview()
     if locked() then return end
     NS.Preview.EndPreview()
 end
 
--- Where a tooltip opens (AD-92-QC, standalone-windows *Tooltip placement*): a title mark is CHROME,
--- attached above it; the dropdown and End preview are the window's content (BODY), beside the window,
--- its top level with the control.
-local function placeTip(owner, chrome)
-    if chrome then NS.Tip.Attached(GameTooltip, owner) else NS.Tip.Beside(GameTooltip, owner, frame) end
-end
-
--- The locked window's tooltip, on every control: why it is off and where it is driven from.
+-- The locked window's tooltip, on every control: why it is off and where it is driven from. Where a
+-- tooltip opens (AD-92-QC, standalone-windows *Tooltip placement*): a title mark is CHROME, attached
+-- above it; the dropdown and End preview are the window's content (BODY), beside the window, its top
+-- level with the control.
 local function lockedTip(owner, chrome)
-    NS.Tip.Own(GameTooltip, owner)
-    GameTooltip:SetText(L["Preview as"], NS.SkinColor("gtip.title"))
-    tipLine(L["This window is disabled while you edit a group with Preview while editing on: it follows that group. Pick another group on the Groups page to see a preview of it, or untick Preview while editing to end the preview."], "gtip.value", true)
-    GameTooltip:Show()
-    placeTip(owner, chrome)
+    NS.Tip.ShowLines(owner, L["Preview as"], { L["This window is disabled while you edit a group with Preview while editing on: it follows that group. Pick another group on the Groups page to see a preview of it, or untick Preview while editing to end the preview."] },
+        chrome and "chrome" or nil, not chrome and frame or nil)
 end
 
 -- The stored point, or the default one (`TOP, UIParent, TOP, 0, -140`) when the profile has none.
@@ -129,18 +115,14 @@ local function remember(self)
     NS.db.profile.previewWindow = { point = point, relPoint = relPoint or point, x = x or 0, y = y or 0 }
 end
 
--- A body control's tooltip: a title, the body, then the typed command; beside the window.
+-- A body control's tooltip: a title, the body, then the typed command (TYPED, unwrapped); beside the window.
 local function tip(owner, title, body, typed)
-    NS.Tip.Own(GameTooltip, owner)
-    GameTooltip:SetText(title, NS.SkinColor("gtip.title"))
-    tipLine(body, "gtip.value", true)
-    tipLine(typed, TYPED)
-    GameTooltip:Show()
-    placeTip(owner)
+    NS.Tip.ShowLines(owner, title, { body, { typed, token = TYPED, wrap = false } }, nil, frame)
 end
 
-local function hideTip()
-    GameTooltip:Hide()
+-- A control's leave: its own tooltip hidden, never one another frame has taken since.
+local function hideTip(owner)
+    NS.Tip.HideFor(owner)
 end
 
 -- The owner's push button (owner U-28, 2026-11-20): S.Button paints the body, the edge and the
@@ -159,8 +141,8 @@ local function makeButton(parent, label, onClick)
         if locked() then return lockedTip(self) end
         tip(self, label, L["End the preview: the pads and dials go back to live."], NS.SLASH .. " preview off")
     end)
-    b:SetScript("OnLeave", function()
-        hideTip()
+    b:SetScript("OnLeave", function(self)
+        hideTip(self)
     end)
     NS.Skin.Button(b)
     return b

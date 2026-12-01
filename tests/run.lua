@@ -20,12 +20,6 @@ local loadAddon = dofile("tests/loader.lua")(root, mock)
 -- THE THREE FACTORIES. Each returns (NS, env, mock) -- env and mock are the same table -- and each
 -- takes the same `opts` table (tests/loader.lua: skip, mock, and the mock fields). Fresh per call.
 
--- The mock of the newest instance, behind one table handed to Kit.expose as `mock`: the kit's
--- Kit.keybindThroughTab reads the harness's mock for LibStub (kit revision 42), and every case here
--- builds a fresh one, so the view forwards to whichever instance the case made last.
-local currentMock
-local mockView = setmetatable({}, { __index = function(_, k) return currentMock and currentMock[k] end })
-
 -- THE DEFAULT SKIN EVERY CASE BOOTS ON. Since LibKa0s v1.94.0 (Skin minor 18) the default skin is the
 -- client's: WoW Forever under the kit's forever profile, Ka0s Default under retail (core/SkinSetup.lua's
 -- NS.DEFAULT_SKIN). Most suites pin Ka0s Default's pixels, so the factories choose Ka0s Default by name
@@ -56,7 +50,6 @@ local function newAddon(opts)
     -- battleground). A case that pins the client's own (WoW Forever's lists, hidden kinds and seeds)
     -- passes `opts.clientData = true` (tests/test_client_data.lua).
     if not (opts and opts.clientData) and NS.GameIds and NS.GameIds.UseClient then NS.GameIds.UseClient("retail") end
-    currentMock = m
     return NS, env, m
 end
 
@@ -142,7 +135,6 @@ _G.QUICKCOMMS_TEST = Kit.expose{
     loadAddon   = loadAddon,
     root        = root,
     LibStub     = surfaceMock.LibStub,
-    mock        = mockView,
     KIT_VERSION = Kit.VERSION,
     -- The kit's secret-value simulator (tests/_kit/secrets.lua), which Kit.expose leaves out.
     secret      = Kit.secret,

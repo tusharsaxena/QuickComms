@@ -313,6 +313,24 @@ test("icon browser: Escape over the popup closes the browser only; the popup's E
     assertTrue(listed(m.UISpecialFrames, "QuickCommsCalloutPopup"), "the popup's Escape is back")
 end)
 
+-- RV124A-QC (IconBrowser minor 3): the build-once seam is the library's IB.Lease, the one lease the
+-- icon chooser rows share (B.Lease); nothing is built until the first ask.
+test("icon browser: the one browser is the library's lease, built on the first ask", function()
+    local NS, m, _, B = boot()
+    local IB = m.LibStub("LibKa0s-IconBrowser-1.0")
+    -- red under: B.Browser's own lazy IB:New (no lease)
+    assertTrue(type(B.Lease) == "function", "the adapter hands out its lease")
+    local lease = B.Lease()
+    assertTrue(lease ~= nil and getmetatable(lease) == getmetatable(IB.Lease({ owner = "probe" })), "an IB.Lease")
+    assertTrue(B.Lease() == lease, "one lease for the session")
+    assertFalse(lease:Built(), "nothing built before the first ask")
+    local b = B.Browser()
+    assertTrue(b ~= nil and lease:Browser() == b, "the lease's browser")
+    assertTrue(lease:Built())
+    assertEqual(lease.spec.owner, "QuickComms")
+    assertTrue(NS.addon.Settings.Helpers ~= nil and b.helpers == NS.addon.Settings.Helpers, "the Options instance")
+end)
+
 test("icon browser: the popup closing, the settings window hiding, a profile change and a deletion close it", function()
     local NS, m, P, B = boot()
     local Pop = NS.addon.Settings.CalloutPopup

@@ -668,6 +668,8 @@ local function build()
         t.__owner, t.__anchor, t.__lines = owner, anchor, {}
         return t
     end
+    -- The frame SetOwner named, as the client's GetOwner answers (the library's HideFor reads it).
+    function tip.GetOwner(t) return t.__owner end
     function tip.ClearLines(t) t.__lines = {} return t end
     -- Its anchors, recorded as a region's are, so a tooltip placed by hand (the dial's, outside the
     -- dial) can be asserted on.

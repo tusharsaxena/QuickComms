@@ -81,7 +81,8 @@ end)
 test("keybinds: a key bound through the tab is WoW's binding, saved to the set in force, and the key toggles the pads", function()
     local NS, m, _, rows = openTab()
     m.bindingSet = 2   -- Character Specific Keybindings ticked
-    local line = T.keybindThroughTab(rows[1], 1, "P")
+    -- the case's own mock, handed in (kit revision 68): the harness keeps no newest-instance view
+    local line = T.keybindThroughTab(rows[1], 1, "P", nil, m)
     assertEqual(m.GetBindingKey(TOGGLE), "P")
     assertEqual(m.bindingSaves[#m.bindingSaves], 2, "saved to the character's set, the one in force")
     assertTrue(line ~= nil and line ~= "", "the outcome line says what happened")

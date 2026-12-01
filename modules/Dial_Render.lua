@@ -180,7 +180,7 @@ function R.HoverHub(header, on)
     if on then
         if header.qcHubEnter then header.qcHubEnter(header) end
     else
-        GameTooltip:Hide()
+        NS.Tip.HideFor(header)   -- the hub's tooltip is owned by its header (Dial.ShowWhy)
     end
 end
 
@@ -414,17 +414,12 @@ end
 
 --- A dial tooltip for `owner` (a wedge, an arrow or the hub: body elements), beside the drawn dial R.PlaceTips
 --- keeps on its header, top level with `owner`; beside the owner's own display when there is none yet.
-function R.ShowTip(owner, title, lines)
+--- `lines` from index `from` (default 1) under `title` (NS.Tip.ShowLines).
+function R.ShowTip(owner, title, lines, from)
     local header = owner.qcHeader
     local span = header and header.qcTipSpan
-    if not span then return NS.PadRender.ShowLines(owner, title, lines) end
-    NS.Tip.Own(GameTooltip, owner)
-    local ch = NS.PadRender.Chrome()
-    local tip, top = ch.tip, ch.tipTitle
-    GameTooltip:SetText(title, top[1], top[2], top[3])
-    for _, line in ipairs(lines or {}) do GameTooltip:AddLine(line, tip[1], tip[2], tip[3], true) end
-    GameTooltip:Show()
-    NS.Tip.Beside(GameTooltip, owner, span, { prefer = header.qcTipPrefer })
+    if not span then return NS.Tip.ShowLines(owner, title, lines, nil, owner.qcTipGroup, nil, from) end
+    return NS.Tip.ShowLines(owner, title, lines, nil, span, { prefer = header.qcTipPrefer }, from)
 end
 
 --- The hub's labels: the lockdown chip, the stale hint, and TEST MODE or PREVIEW.
@@ -467,7 +462,7 @@ function R.DressArrow(btn, side)
     end)
     btn:HookScript("OnLeave", function(self)
         R.PaintArrow(self, self.qcLive, self.qcLook)
-        GameTooltip:Hide()
+        NS.Tip.HideFor(self)
     end)
     return btn
 end
@@ -519,9 +514,7 @@ function R.ShowTooltip(btn)
     local item = btn.qcItem
     if not item then return end
     local lines = R.WedgeLines(item)
-    local rest = {}
-    for i = 2, #lines do rest[#rest + 1] = lines[i] end
-    R.ShowTip(btn, lines[1], rest)
+    return R.ShowTip(btn, lines[1], lines, 2)
 end
 
 -- A wedge's chrome in the applied skin (Pad_Render.Chrome): the padlock's tint (the catalog art only),
@@ -571,7 +564,7 @@ end
 
 --- A wedge no longer hovered: the tooltip hidden, its hover glow off.
 function R.LeaveWedge(btn)
-    GameTooltip:Hide()
+    NS.Tip.HideFor(btn)
     Glow.SetHover(btn, false)
 end
 

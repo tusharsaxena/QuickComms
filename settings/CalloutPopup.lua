@@ -301,8 +301,9 @@ local function showTokenHelp(owner)
     NS.Tip.Beside(GameTooltip, owner, Pop.frame)
 end
 
-local function hideTooltip()
-    if GameTooltip then GameTooltip:Hide() end
+-- The glyph's leave, and the box's release: the glyph's own tooltip hidden, never another frame's.
+local function hideTooltip(owner)
+    NS.Tip.HideFor(owner)
 end
 
 -- The info glyph beside the Text box's label (the library's catalog "info" mark). As the library
@@ -335,7 +336,7 @@ local function tokenGlyph(box)
     glyph:SetPoint("LEFT", label, "LEFT", (tonumber(label:GetStringWidth()) or 0) + GLYPH_GAP, 0)
     glyph:Show()
     onRelease(box, function()
-        hideTooltip()
+        hideTooltip(glyph)
         glyph:Hide()
     end)
     return glyph

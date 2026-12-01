@@ -22,10 +22,10 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
 | SEND-1..7 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key |
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
-| PAD-1..25 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click |
+| PAD-1..26 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face |
 | EDIT-1..37 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row |
 | PREVIEW-1..15 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row |
-| TIP-1..6 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above |
+| TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
 | DIAL-1..43 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N |
 | LAYOUT-1..6 | Settings layout | Item 020: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout, Labels, Ring map) and its headings; no setting lost or changed, through a /reload |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
@@ -33,7 +33,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | LOOK-1..7 | Window, Header, Section titles (Pad header and Section header before item 020) | The Comms Pad's three window tabs: the section titles' font, the pad's border and background, the header's look, size and alignment, the tab strip and headings, the section header's band and height; the pad's window repainting only when its look moves |
 | BUTTON-1..2 | Buttons tab | The buttons' size, color, border and font; the button glow |
 | ICONS-1..7 | Icons tab | The buttons' and wedges' icon look, border and glow triggers; the glows through LibKa0s-Glow-1.0; no native icon edge on the HUD |
-| ICON-1..5 | Icons | Choosing an icon, for a callout and for a group; the LibKa0s v1.75.0 re-vendor: the icon browser's three sets and the library-drawn marks; the popup and the browser over the preview dial; test mode's numbered groups and the default icons |
+| ICON-1..6 | Icons | Choosing an icon, for a callout and for a group; the LibKa0s v1.75.0 re-vendor: the icon browser's three sets and the library-drawn marks; the popup and the browser over the preview dial; test mode's numbered groups and the default icons; what opens and closes the browser on the library's lease |
 | ART-1..2 | Art | The dial's round art: the hub's styles, the dots and pill, the indicator background, the borders and the arrow plates; every texture loading from its folder |
 | SHINE-1..4 | Shine | The shine overlay: each look on a pad and on a dial, and a pad and a dial keeping their own |
 | BG-1..9 | Battlegrounds | Node rings on the dial, one slice per node; the faction and location colors; the battleground instance ids; the objective groups (Alterac Valley, Isle of Conquest's bases, a flag map) and their migration; the four node buttons; Silvershard Mines' and Temple of Kotmogu's groups |
@@ -480,6 +480,14 @@ and the X's right-click hides nothing. Repeat on the first pad's strip → its o
 with `/qc lock` (the strip shows for test mode) → a right-click on the strip still opens that pad's page.
 Fail: a right-click that opens the landing page or another pad, opens nothing, or hides the pad.
 Result:
+
+**PAD-26. The header's lock mark shows the lock state (2026-12-01, RV124A-QC, LibKa0s v1.124.0 WidgetsHeader
+minor 3).** `/qc unlock` → the pad header's lock mark is the open padlock, in the strip's tint, and its
+tooltip reads "Lock the pads". Click it → the closed padlock, the tooltip "Unlock the pads", the drag strip
+gone. `/qc unlock` from chat → the open padlock again. `/reload` while locked → the closed padlock. The mark
+looks exactly as it did before this build (same size, tint and hover color). Fail: a padlock that keeps its
+old face after a click or a slash verb, or a mark that changed size or color.
+Result: owed
 
 ## Editors
 
@@ -1691,6 +1699,17 @@ draws a white folder; give it a callout with no icon → the callout's pad butto
 a white speech bubble, and so do its row on the Groups page's Callouts tab and the callout popup's
 icon preview; the group's General tab icon preview shows the folder. Choose an icon, then clear it →
 back to the folder or the bubble. Fail: a question mark anywhere while LibKa0s is loaded. Result: Owner reported pass, 2026-10-31.
+
+**ICON-6. The icon browser on the library's lease (2026-12-01, RV124A-QC, LibKa0s v1.124.0 IconBrowser
+minor 3).** Groups → a group → General → Choose icon… → the icon browser opens as before (title Quick
+Comms, the three tabs, over the settings window). Pick an icon and Choose → the group's icon changes. Open
+it again and close the settings window (Escape or its X) → the browser closes with it. Open it again and
+switch profile on the Profiles page (or `/qc profile <name>`) → the browser closes. Open it from Edit
+callout → the browser draws over the callout popup; Cancel the popup → the browser closes with it.
+`/qc disable`, open settings → Choose icon… still opens the
+browser. Fail: a browser that never opens, stays open after the settings window or the profile goes, or
+refuses to open while the addon is disabled.
+Result: owed
 
 ## Art
 
@@ -3024,6 +3043,28 @@ than 8 is kept. `/qc diag` shows `tooltip=right/0` for the first. Fail: an empty
 offered.
 Result: owed
 
+**TIP-7. Every tooltip keeps its look on the library's ShowLines (2026-12-01, RV124A-QC, LibKa0s v1.124.0
+Tooltip minor 2).** On Ka0s Default, hover a pad button, a section title and the header row; with Groups as
+Tabs, roll the wheel over the header in combat; open the dial and hover a wedge, the hub and a page arrow;
+`/qc preview arena` and hover the dropdown and End preview; lock the window (Preview while editing) and hover
+its close mark. Each tooltip reads as before: its title in the tooltip title gold, every other line white and
+wrapped at the tooltip's width, the Preview as window's typed command (`/qc preview <name>`) last, in gray,
+on one line; each opens where TIP-1 to TIP-4 say. Switch to another skin → the title and lines take that
+skin's tooltip colors. Rename a group to a very long name and hover its section title → the title wraps onto a
+second line rather than widening the tooltip (the one change, by design). Fail: a line in a different color,
+gray body lines, a missing title, or a tooltip at a new place.
+Result: owed
+
+**TIP-8. A leave hides only its own tooltip (2026-12-01, RV124A-QC, LibKa0s v1.124.0 Tooltip minor 2).** Move
+the pointer straight from one pad button onto the next → the second button's tooltip shows and stays up.
+Move from the pad header onto a button, and from a section title onto a button → the button's tooltip stays.
+Open the dial and move from the hub onto a wedge, and from a wedge onto a page arrow → the new element's
+tooltip stays. On the Preview as window, move from the dropdown onto End preview → End preview's tooltip
+stays. Leaving any of them for empty screen → its tooltip goes at once. Groups → Edit callout → hover the info
+glyph then move off → the Tokens tooltip goes. Fail: a tooltip that blinks off when the pointer crosses from
+one element to the next, or one left behind on empty screen.
+Result: owed
+
 ## Pending sign-off
 
 The owner ran every check above on 2026-10-21 and reported all of them passed (the client build was
@@ -3130,6 +3171,8 @@ Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-
 Owed from the seeds and ForeverDB run (SF-QC-01, LibKa0s#102, Ka0sAddonsCommonTasks `docs/2026-11-25-SEEDS_AND_FOREVERDB/`): FOREVER-27, new, owed.
 
 On 2026-11-25 the owner reported that it passed, recorded on its `Result:` line as `passed (owner, 2026-11-25)`: FOREVER-27.
+
+Owed from the LibKa0s v1.124.0 re-vendor's clear-win adoptions (RV124A-QC, Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`): TIP-7, TIP-8, PAD-26 and ICON-6, new, each owed.
 
 ## Help glyph (2026-11-27)
 

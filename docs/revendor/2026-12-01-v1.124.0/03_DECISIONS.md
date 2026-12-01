@@ -1,0 +1,49 @@
+# 03 — Decisions
+
+No interview, by the run's design (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/00_PLAN.md`,
+*Owner rulings*, asked upfront on 2026-12-01). No GitHub issue is filed for a decline (owner rulings of
+2026-11-06 and 2026-12-01); the run's `plan-data/declined.tsv` lists no Quick Comms row.
+
+## Owner rulings that reach this addon
+
+| Ruling | Candidate | Decision | Item |
+|---|---|---|---|
+| DragHandle place spec (#120): adopt in all six, Quick Comms among them | dragplace | Adopt: `place = { extent = root, grow = ... }`, no `onDrop`, no snap, so the growth-edge save keeps saving the point; every host move path calls `handle:Place()`. | PS-QC |
+| Icon chooser rows: adopt in Quick Comms (Groups page) | iconchooser | Adopt: the Groups page row becomes `O.IconChooser` with the shared lease (`B.Lease`, from iblease). The callout popup keeps a host row only if `O.IconChooser` cannot lay out its two columns; IC-QC records which. | IC-QC |
+| Clear-win adoptions: the lead adopts every candidate both passes rated `adopt` | placeor, showlines, hidefor, iblease, kitmock, headerart | Adopt, all six. | RV124A-QC |
+
+The other rulings (PFE `W.DropRecord`, PanelMaster `W.SnapNearest`, TooltipBlock, the new icon settings,
+header mark badges, the Skin Tester samples) name no Quick Comms surface.
+
+## The clear wins, as adopted (RV124A-QC)
+
+- **placeor: adopted.** `NS.Tip.Beside` and `NS.Tip.Attached` are `T.PlaceOr` with kind nil and `"chrome"`.
+  The seam's own PlaceBeside-then-PlaceAttached chain is retired; the attach above stays only for the arm
+  where the library is absent. Same calls, same 2 px gap, same answers; Replace now re-runs the whole chain.
+- **showlines: adopted.** One seam, `NS.Tip.ShowLines(owner, title, lines, kind, group, place, from)`, onto
+  `T.ShowLines` in the addon's skin, used by the pad button, section title, header Why and wheel refusal, every
+  dial tooltip and both Preview as window tooltips. Retired: the five own / fill / show / place bodies,
+  PreviewWindow's `tipLine` and `placeTip`, and `R.Chrome()`'s `tip` / `tipTitle` cache entries. Kept as the
+  discovery said: the callout popup's token tooltip (gtip.value title, gtip.line first line, double lines).
+  The one visible difference, accepted by both passes' risk notes: the title is drawn wrapped (the library's
+  `SetText(..., 1, true)`), so a very long group name wraps instead of widening the tooltip. Colors are read
+  through the skin facade at each show, not from the per-look cache; the dial's per-frame path still reads no
+  token (the hub's tooltip reads its colors once, when its hover starts).
+- **hidefor: adopted.** `NS.Tip.HideFor(owner)` on every leave listed in 02 (the pad button, section title and
+  header; the dial hub, page arrow and wedge; the Preview as window's controls and title marks; the callout
+  popup's glyph and its release step). `settings/Groups_When.lua:394` stays as it is (the library's
+  `O.AttachTooltip` convention, out of span).
+- **iblease: adopted, with the skeptic's correction.** `B.Lease()` makes the one `IB.Lease` (helpers read at the
+  first build); `B.Browser()` is its `Browser()`. The SettingsPanel hook is the lease's. PROFILE_CHANGED calls
+  `lease:ProfileChanged()` (no `db`: the addon's message fires after the profile's migrations and skin);
+  LIBRARY_CHANGED calls `lease:Revalidate()`; a stand-down still Cancels only, so the browser opens while the
+  addon is disabled. IC-QC passes `B.Lease()` as the chooser rows' shared lease.
+- **kitmock: adopted.** `tests/test_keybinds.lua` hands the case's mock to `keybindThroughTab`; the
+  `currentMock` / `mockView` proxy and the `mock =` expose key are gone.
+- **headerart: adopted.** `R.PaintLock` swaps the lock mark's face with `btn:SetArt`, so `GetArt` matches what
+  is drawn; the direct texture write stays only for a library without `SetArt`. `btn.__tip` is still written
+  directly (no public tooltip setter).
+
+## Declined
+
+None. No candidate was refuted on re-verification.

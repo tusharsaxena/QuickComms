@@ -280,6 +280,23 @@ test("pad close: the header row's lock calls the one lock seam and follows the l
     assertEqual(lock.__tip, "Lock the pads")
 end)
 
+-- RV124A-QC (WidgetsHeader minor 3): the lock mark's face is set through the mark's public SetArt, so
+-- the art drawn and the mark's GetArt agree.
+test("pad close: the lock mark draws the lock or unlock art for its state, and GetArt says which", function()
+    local NS = live()
+    local lock = inst(NS).header.qcLock
+    local icon = rawget(lock, "icon")
+    assertTrue(icon ~= nil, "an art mark")
+    assertEqual(icon.__texture, NS.Icon("unlock"), "unlocked: the unlock art")
+    NS.addon:OnSlashCommand("lock")
+    assertEqual(icon.__texture, NS.Icon("lock"), "locked: the lock art")
+    -- red under: R.PaintLock's rawget(btn, "icon"):SetTexture, which leaves __art at the build-time face
+    assertEqual(lock:GetArt(), "lock", "GetArt follows the face")
+    NS.addon:OnSlashCommand("unlock")
+    assertEqual(icon.__texture, NS.Icon("unlock"))
+    assertEqual(lock:GetArt(), "unlock")
+end)
+
 -- ── the closed set is per profile (AF-STRIP-QC review fix) ───────────────────────────────────────
 -- Pad ids are unique within one profile only (Library takeId counts per profile, and the default pad
 -- is p1 everywhere), so a pad closed in one profile must not hide the same id in another, nor survive a

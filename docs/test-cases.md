@@ -720,7 +720,7 @@ Total.
 - editors: [CA-M2-R2] the summary draws a stored pipe literal, never as a UI escape
 - editors: [CA-M2-R2] a Line skipped for the macro's budget is measured against that budget
 
-### test_callout_popup.lua (56)
+### test_callout_popup.lua (57)
 
 - popup: Add opens blank with Smart group
 - popup: edit opens filled in
@@ -737,6 +737,7 @@ Total.
 - popup: Escape and a profile change cancel
 - popup: there is no token dropdown; an info glyph sits right of the Text label
 - popup: the info glyph's tooltip lists the tokens, {group1} to {group8} only for a raid channel
+- popup: leaving the info glyph leaves alone a tooltip another frame has taken since
 - popup: the preview is headed What it sends, a gap above Save then Cancel
 - callout helpers: TokenHelp folds {group1}-{group8} into one line and names {spell:ID}
 - popup: [icons] Choose icon… opens the browser; its Choose writes the draft's icon, not the callout
@@ -779,7 +780,7 @@ Total.
 - popup: [CA-M2-8] a bad emote, ping or marker names its own field
 - popup: [CA-M2-8] a ping-only callout with an empty Line on a chat channel still saves
 
-### test_icon_browser.lua (14)
+### test_icon_browser.lua (15)
 
 - icon browser: Settings.IconBrowser is one LibKa0s browser, built with the host's spec
 - icon browser: the window is the popup's chrome, stacked above the popup and its catcher
@@ -790,6 +791,7 @@ Total.
 - icon browser: the Wowhead address shows in the addon's copy window, over the browser
 - icon browser: Choose is refused in combat; the chat line is the addon's print
 - icon browser: Escape over the popup closes the browser only; the popup's Escape comes back after
+- icon browser: the one browser is the library's lease, built on the first ask
 - icon browser: the popup closing, the settings window hiding, a profile change and a deletion close it
 - icon browser: a popup that closes leaves a browser opened by another owner alone
 - icon browser: a stand-down closes it; the settings still edit while disabled, so it opens again
@@ -1509,7 +1511,7 @@ Total.
 - pad: [F-006] a rebuild that moved no line rewrites no button's type or macrotext
 - pad: [F-006] after a rebuild, every button outside the active set carries no type and is not armed
 
-### test_pad_close.lua (20)
+### test_pad_close.lua (21)
 
 - pad close: a pad's drag strip carries all three marks, [?][settings][close]
 - pad close: each strip mark says its own words, never the strip's description
@@ -1527,6 +1529,7 @@ Total.
 - pad close: the header row's X hides that pad and keeps its settings, as the strip's does
 - pad close: the header row's settings mark opens this pad's own page
 - pad close: the header row's lock calls the one lock seam and follows the lock's state
+- pad close: the lock mark draws the lock or unlock art for its state, and GetArt says which
 - pad close: a pad closed in one profile leaves the same id in another profile shown
 - pad close: a profile reset forgets the pads closed in that profile
 - pad close: deleting a closed pad drops it from the closed set
@@ -1608,7 +1611,7 @@ Total.
 - dial: [art] the hub draws textures, not segments
 - dial: [art] the pill is three pieces with round ends
 
-### test_tooltips.lua (18)
+### test_tooltips.lua (27)
 
 - tooltips: only core/TooltipSetup.lua leases LibKa0s-Tooltip-1.0 (library-stack-§7)
 - tooltips: no own tooltip is owned on the cursor or at a corner; every SetOwner is ANCHOR_NONE
@@ -1628,6 +1631,15 @@ Total.
 - tooltips: [callout popup] the token glyph's tooltip opens beside the popup, not beside its catcher
 - tooltips: [migration 21] a dial's retired Above or Below side becomes Beside; the old default offset 0
 - tooltips: [migration 21] the runner moves a stored schemaVersion 20 profile's Above to Beside
+- tooltips: [lines] a pad button's, a section title's, the header's Why and the wheel's refusal
+- tooltips: [lines] a dial page arrow's and the dial hub's
+- tooltips: [lines] the Preview as window's: a title, its body, then the typed command unwrapped
+- tooltips: [leave] leaving each element hides the tooltip it owns
+- tooltips: [placeor] the seam's two placers are the library's one PlaceOr chain
+- tooltips: [showlines] every titled tooltip is the library's ShowLines in the owner's skin
+- tooltips: [showlines] the dial's span and side, and the Preview as window's typed line
+- tooltips: [showlines] with LibKa0s absent the seam still draws the title and the lines, attached above
+- tooltips: [leave] leaving an element leaves alone a tooltip another frame has taken since
 
 ### test_anim.lua (46)
 
@@ -2419,6 +2431,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -2451,8 +2468,8 @@ Total.
 | test_library.lua | 83 |
 | test_members.lua | 28 |
 | test_editors.lua | 25 |
-| test_callout_popup.lua | 56 |
-| test_icon_browser.lua | 14 |
+| test_callout_popup.lua | 57 |
+| test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
 | test_groups_when.lua | 22 |
 | test_page_groups.lua | 53 |
@@ -2480,11 +2497,11 @@ Total.
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
 | test_pad.lua | 47 |
-| test_pad_close.lua | 20 |
+| test_pad_close.lua | 21 |
 | test_dial.lua | 38 |
 | test_dial_catcher.lua | 13 |
 | test_dial_look.lua | 16 |
-| test_tooltips.lua | 18 |
+| test_tooltips.lua | 27 |
 | test_anim.lua | 46 |
 | test_anim_styles.lua | 140 |
 | test_anim_surfaces.lua | 42 |
@@ -2518,5 +2535,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 37 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2125** |
+| **Total** | **2139** |
