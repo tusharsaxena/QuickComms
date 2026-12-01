@@ -154,7 +154,7 @@ change it), or both; leave it and it fades away. Nothing is sent unless you clic
 |---|---|
 | `/qc` says the addon is disabled | Type `/qc enable`, or tick **Enable Ka0s Quick Comms** on the General page. |
 | The minimap button is gone | Tick **Minimap button** on the General page. |
-| The pad won't move | Type `/qc unlock` and drag the strip above it; it can't move in combat. |
+| The pad won't move | Type `/qc unlock` and drag the strip on its top or bottom edge; it can't move in combat. |
 | The dial's key does nothing | Check Open Comms Dial in WoW's Options → Keybindings → Ka0s Quick Comms, or on General → Keybindings in this addon's settings. The dial opens only where at least one of its groups is active. |
 | A message didn't arrive and chat says it may have been dropped | The game drops messages sent too close together on a boss. Wait for the buttons to brighten before pressing again. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |

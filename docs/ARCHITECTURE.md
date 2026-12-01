@@ -48,7 +48,7 @@ Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBO
 LibSharedMedia, LibDataBroker, LibDBIcon
 and LibCustomGlow-1.0 (the Icons tab's glows, resolved at call time by LibKa0s-Glow-1.0 and optional; versions and
 licenses in `DEPENDENCIES.md`) are vendored under `libs/`, and so is the whole
-LibKa0s v1.113.0 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
+LibKa0s v1.124.0 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
 lists the toolchain):
 
 | Major | Setup file | Gives |
@@ -56,12 +56,12 @@ lists the toolchain):
 | Core | `core/CoreSetup.lua` | the `[QC]` printer, secret-safe stringifier, SafeRegister family, the window edge (`NS.ApplySkin`, for this owner), the close mark, the resize grip, and the class-color resolver (`NS.ResolveColor`) |
 | Skin | `core/SkinSetup.lua` | the skin this addon wears ([Skins](#skins)): the owner `QuickComms` and its `qc.*` tokens, `NS.Skin` (the owner's facade), the apply and paint helpers, and the first-run skin picker |
 | Media | `core/MediaSetup.lua` | the icon catalog and the monospace face, and `NS.MediaFetch` (a LibSharedMedia entry by name) |
-| IconBrowser | `core/IconBrowserSetup.lua` | the icon browser (`NS.IconBrowserLib`, since v1.86.0, promoted out of this addon): `settings/IconBrowser.lua` builds the one browser with `IB:New` and keeps `Settings.IconBrowser`'s surface as its adapter; `modules/Library.lua`'s glyph helpers (`IsGlyph`, `ValidIconColor`, `IconTint`, `IconColorFrom`) are the major's `IsGlyph`, `ValidColor`, `Tint` and `ColorFrom` |
+| IconBrowser | `core/IconBrowserSetup.lua` | the icon browser (`NS.IconBrowserLib`, since v1.86.0, promoted out of this addon): `settings/IconBrowser.lua` holds the one browser through the major's lease (`IB.Lease`, IconBrowser minor 3, `B.Lease()`, RV124A-QC: built on the first ask, closed as Cancel when the settings window hides, `PROFILE_CHANGED` its `ProfileChanged`, `LIBRARY_CHANGED` its `Revalidate`), which the icon chooser rows share, and keeps `Settings.IconBrowser`'s surface as its adapter; `modules/Library.lua`'s glyph helpers (`IsGlyph`, `ValidIconColor`, `IconTint`, `IconColorFrom`) are the major's `IsGlyph`, `ValidColor`, `Tint` and `ColorFrom` |
 | Env | `core/EnvSetup.lua` | the addon's own TOC metadata and version |
 | Pool | `core/PoolSetup.lua` | the frame pool (one array pool per pad for its buttons; per dial, one for its ring containers and one per container for its wedges) |
 | Glow | `core/GlowSetup.lua` | the stateless LibCustomGlow-1.0 driver (`NS.GlowLib`): `modules/Glow.lua` starts and stops the icon and button glows through it under its two keys |
-| Widgets | `core/WidgetsSetup.lua` | the one file that leases the major: the drag strip (`NS.MakeDragHandle`) above each pad, every own window's title-bar marks (`NS.HeaderButtons`, `W.HeaderButtons` with this owner, and `NS.HEADER`, the strip's figures), the reorder lists on the editor pages (`NS.MakeReorderList`), the icon browser's Wowhead address window (`NS.MakeCopyWindow`, the library's `CopyWindow`), the Preview as window's dropdown (`NS.MakeDropdown`) and the callout popup's emote menu (`NS.OpenContextMenu`, `NS.CloseMenu`); `NS.HasWidget` asks whether one is there |
-| Tooltip | `core/TooltipSetup.lua` | the one file that leases `LibKa0s-Tooltip-1.0` (AD-92-QC, LibKa0s#92): where every tooltip the addon places itself opens, `NS.Tip.Beside` for a body element and `NS.Tip.Attached` for a chrome element ([Tooltip placement](#tooltip-placement)); no stub, since each seam degrades inline to a plain attach above the element (`tests/test_tooltips.lua` holds every other file off the major) |
+| Widgets | `core/WidgetsSetup.lua` | the one file that leases the major: the drag strip (`NS.MakeDragHandle`) on each pad's growth edge, placed by the library's DragHandle place spec (WidgetsDragPlace, LibKa0s#120, PS-QC), every own window's title-bar marks (`NS.HeaderButtons`, `W.HeaderButtons` with this owner, and `NS.HEADER`, the strip's figures), the reorder lists on the editor pages (`NS.MakeReorderList`), the icon browser's Wowhead address window (`NS.MakeCopyWindow`, the library's `CopyWindow`), the Preview as window's dropdown (`NS.MakeDropdown`) and the callout popup's emote menu (`NS.OpenContextMenu`, `NS.CloseMenu`); `NS.HasWidget` asks whether one is there |
+| Tooltip | `core/TooltipSetup.lua` | the one file that leases `LibKa0s-Tooltip-1.0` (AD-92-QC, LibKa0s#92): where every tooltip the addon places itself opens, `NS.Tip.Beside` for a body element and `NS.Tip.Attached` for a chrome element (the library's `T.PlaceOr`, Tooltip minor 2, RV124A-QC), `NS.Tip.ShowLines` for a titled tooltip of plain lines (`T.ShowLines`) and `NS.Tip.HideFor` for every leave (`T.HideFor`) ([Tooltip placement](#tooltip-placement)); no stub, since each seam degrades inline to a plain attach above the element (`tests/test_tooltips.lua` holds every other file off the major) |
 | Bus | `core/Bus.lua` | the strict message catalog and the tracked receivers |
 | Lifecycle | `core/LifecycleSetup.lua` | the stand-down latch |
 | Perf | `core/PerfSetup.lua` | the performance harness |
@@ -69,7 +69,7 @@ lists the toolchain):
 | Launcher | `core/LauncherSetup.lua` | the minimap button and broker plugin, one object |
 | Toast | `core/ToastSetup.lua` | auto-thank's "buffed you" toast (`NS.NewToast`, #19): the stacked, draggable alert shell `modules/AutoThank_Toast.lua` draws in, at the library's HIGH strata, with a no-op stub (`NS.ToastStub`) when the library is absent |
 | Schema | `settings/SchemaSetup.lua` | the write seam's runtime |
-| Options | `settings/OptionsSetup.lua` | the settings panel, the When tab's drawers among its rows (`H.Drawer`, `OptionsDrawer.lua`, since v1.73.0) |
+| Options | `settings/OptionsSetup.lua` | the settings panel, the When tab's drawers among its rows (`H.Drawer`, `OptionsDrawer.lua`, since v1.73.0), and the icon chooser row (`O.IconChooser`, OptionsIconChooser minor 1, IC-QC) on the Groups page and in the callout popup (`Ed.IconChooser`, on the browser's lease) |
 | Slash | `settings/Slash.lua` | the `/qc` dispatcher |
 
 `LibKa0s-Compat-1.0` is wired for its two secret guards only (`IsSecret`, `IsSafeKey`, assigned in
@@ -376,7 +376,8 @@ the settings pages and the library's own windows.
     `lock` while the pads are locked and `unlock` while they are not, its tooltip Unlock the pads / Lock
     the pads, and its click the one lock seam (`SlashVerbs.ToggleLock`, as `/qc lock`, the Lock frame row
     and the launcher's Locked entry); `Pad.ApplyLock`, run on every `locked` change and rebuild,
-    repaints it (`PadRender.PaintLock`). Settings opens this pad's page (`Pad.OpenSettings`). The close
+    repaints it (`PadRender.PaintLock`, which swaps the mark's face with the strip's `btn:SetArt`, so `GetArt` answers
+    what is drawn: WidgetsHeader minor 3, RV124A-QC). Settings opens this pad's page (`Pad.OpenSettings`). The close
     is built through Core's `MakeCloseButton` with the owner and hides this pad on this character,
     keeping its settings (`SlashVerbs.ClosePad`, the drag strip's X's twin); its one-line tooltip is
     Hide this pad: /qc show or Show window brings it back. The marks sit at the strip's 18 px slots, 6
@@ -396,7 +397,13 @@ the settings pages and the library's own windows.
     profiles, and forgotten on a profile reset, copy or delete and on the pad's deletion), its tooltip Hide this pad and the three ways back:
     `/qc show`, the launcher's Show window (which reads off once every enabled pad is closed, and shows
     them all again on its next click) and Show this pad on the pad's General tab. The strip's own
-    tooltip is the library's, above the strip; this addon never passed `tooltipPlace`. The callout popup and the icon browser are built from Blizzard's
+    tooltip is the library's, above the strip; this addon never passed `tooltipPlace`. The library places the strip
+    (the place spec, `place = { extent = root, grow = ... }`, WidgetsDragPlace minor 1, LibKa0s#120, PS-QC): on the
+    edge the pad grows away from (above for down growth, below for up growth), `DRAG_HANDLE.GAP` out, at
+    `max(root width, Measure())`, and flipped to the other side when it would leave the screen; the header row
+    stays on the growth edge. There is no `onDrop` and no snap, so `savePoint`'s growth-edge point is still the
+    save, and every move path the pad drives (the drag stop, the position reset, the layout pass in
+    `Pad.ApplyLock`, the two queued combat-end paths) calls `handle:Place()` (`placeHandle`, `modules/Pad.lua`). The callout popup and the icon browser are built from Blizzard's
   `SettingsFrameTemplate` and wear the skin's window under every skin, Ka0s Default included: LibKa0s
   v1.81.0 retired the stock look (R-2, Ka0sAddonsCommonTasks D-06), so the WoW Default skin is the way
   to Blizzard's settings window ([Documented deviations](#documented-deviations)); the browser's
@@ -443,7 +450,13 @@ the settings pages and the library's own windows.
 
 Every tooltip this addon places itself goes through `core/TooltipSetup.lua` onto `LibKa0s-Tooltip-1.0`
 (AD-92-QC, LibKa0s#92; WowAddonStandards standalone-windows, *Tooltip placement*). It is owned at
-`ANCHOR_NONE`, filled, shown, then placed; none is on the cursor, none at a corner of its control. With
+`ANCHOR_NONE`, filled, shown, then placed; none is on the cursor, none at a corner of its control. A
+titled tooltip of plain lines goes through one seam, `NS.Tip.ShowLines(owner, title, lines, kind, group,
+place, from)`, onto the library's `T.ShowLines` in this addon's skin (Tooltip minor 2, RV124A-QC): the pad
+button, the section title, the header's Why and the wheel refusal, every dial tooltip and both of the
+Preview as window's. Its title wraps (the library's `SetText(..., 1, true)`), so a very long group name
+wraps rather than widening the tooltip. The callout popup's token tooltip keeps its own fill. Every leave
+hides only the tooltip its element still owns (`NS.Tip.HideFor(owner)`, `T.HideFor`). With
 the library absent, or a geometry read that is not a plain number, it is attached centered 2 pixels
 above its element. `tests/test_tooltips.lua` pins each surface (the placer, the element and the group)
 and holds every `SetOwner` in the source at `ANCHOR_NONE`, the out-of-scope file below excepted.
@@ -601,17 +614,17 @@ The layout-§1 census of authored `.lua` files over the 1500-line cap. Vendored 
 the repository has no generated data file.
 
 Nothing is over the cap today. `tests/test_page_groups.lua` reached it exactly and was split along its
-own section headings (`80a0fbb`, 2026-10-25): 1205 lines now, beside `tests/test_page_groups_nesting.lua`
-at 418. `tests/test_dial.lua` was split the same way at 1471 lines (2026-10-31): 764 now, beside
+own section headings (`80a0fbb`, 2026-10-25): 1205 lines then, beside `tests/test_page_groups_nesting.lua`
+at 418. `tests/test_dial.lua` was split the same way at 1471 lines (2026-10-31): 764 then, beside
 `tests/test_dial_catcher.lua` at 288 and `tests/test_dial_look.lua` at 388, with their shared helpers in
 `tests/dial_helpers.lua`. `locales/enUS.lua` reached 1474 lines and was split along localization-§6
 (CA-M0-3, 2026-11-11): the strings only `settings/` reads moved into the topic file
 `locales/enUS_Settings.lua`, so `enUS.lua` was 693 lines then, beside `enUS_Settings.lua` at 826, and
 `tests/test_locale.lua` holds the union gates and the placement both ways; auto-thank added a third
 topic file, `locales/enUS_AutoThank.lua`, the strings only `modules/AutoThank*.lua` reads. Today
-`enUS.lua` is 731 lines, `enUS_Settings.lua` 891 and `enUS_AutoThank.lua` 21. Ten files sit in the
-1000-1500 band (`modules/Library.lua` 1455, `core/Compat.lua` 1022, `settings/SchemaMembers.lua` 1019,
-`tests/test_callout_popup.lua` 1323, `tests/test_library.lua` 1271, `tests/wow_mock.lua` 1208,
-`tests/test_page_groups.lua` 1205, `tests/test_autothank.lua` 1124, `tests/test_pad.lua` 1049,
-`tests/test_skin_flip.lua` 1064; recounted 2026-11-15); `modules/Library.lua` is the nearest the cap, and the
+`enUS.lua` is 744 lines, `enUS_Settings.lua` 905 and `enUS_AutoThank.lua` 27. Eleven files sit in the
+1000-1500 band (`modules/Library.lua` 1458, `core/Compat.lua` 1022, `settings/SchemaMembers.lua` 1026,
+`modules/Pad_Render.lua` 1013, `tests/test_callout_popup.lua` 1369, `tests/test_library.lua` 1271,
+`tests/wow_mock.lua` 1214, `tests/test_page_groups.lua` 1260, `tests/test_autothank.lua` 1124,
+`tests/test_pad.lua` 1069, `tests/test_skin_flip.lua` 1071; recounted 2026-12-02); `modules/Library.lua` is the nearest the cap, and the
 automated-test record's watch list gives each its disposition.

@@ -366,7 +366,7 @@ local function build(id)
         label = pad.name or L["Comms Pad"],
         moveFrame = root,
         -- The place spec (WidgetsDragPlace, LibKa0s#120, PS-QC): the library sits the strip on the
-        -- edge the pad grows away from, DRAG_GAP out, at the pad's width (never under its own label
+        -- edge the pad grows away from, DRAG_HANDLE.GAP out, at the pad's width (never under its own label
         -- and marks), and flips it to the other side near the screen's edge. No onDrop and no snap:
         -- savePoint keeps saving the growth edge's point (migrations and restores read it).
         place = { extent = root, grow = function() return growsUp(id) and "UP" or "DOWN" end },
