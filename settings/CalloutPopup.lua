@@ -92,7 +92,7 @@ local GLYPH_GAP, GLYPH_MIN, GLYPH_MAX = 4, 10, 12
 -- EditBox's box and a Button's art EDGE in from the widget's left and right edges, so EDGE is where
 -- every visible left edge sits: each field's label is moved EDGE in (AceGUI puts it at 0), the
 -- Channel dropdown DROPDOWN_NUDGE left (its art starts that much further in than an EditBox's), the
--- icon EDGE in (Ed.IconChooser), the What it sends rule EDGE in from both sides (AceGUI's Heading draws it
+-- icon EDGE in (alignChooser), the What it sends rule EDGE in from both sides (AceGUI's Heading draws it
 -- 3 in), and the preview and error lines EDGE in (textLine).
 local EDGE, DROPDOWN_NUDGE = 2, 2
 
@@ -571,6 +571,52 @@ local function alignButtons(pair)
     split(pair, kids[2])
 end
 
+-- A widget's set width: AceGUI keeps it on the frame (WidgetBase.SetWidth), the test kit on the widget.
+local function widthOf(w)
+    if type(w.width) == "number" then return w.width end
+    local f = w.frame
+    return f and (f.width or (f.GetWidth and f:GetWidth())) or 0
+end
+
+-- THE ICON CHOOSER IN THE COLUMNS. The library's row (O.IconChooser, through Ed.IconChooser) lays
+-- itself out in relative widths and has no columns option, so the popup puts it into its two columns
+-- as it does the library's field rows and button pair: Choose icon… and the clear mark end where the
+-- left column does, the gutter goes before the swatch (split), which is the right column, half a pixel
+-- short (a Flow row that sums to exactly its width can wrap its last widget), and the Icon label sits
+-- EDGE in on a gap, as textLine's lines do. No host row is kept (IC-QC).
+local function alignChooser(c, into)
+    local col = column()
+    local lead = 0
+    for _, kid in ipairs(c.row.children or {}) do
+        if kid == c.choose then break end
+        lead = lead + widthOf(kid)
+    end
+    -- SetFullWidth(false) drops the relative mode AceGUI's Flow layout would otherwise re-apply.
+    c.choose:SetFullWidth(false)
+    c.choose:SetWidth(col - lead - widthOf(c.clear))
+    if c.swatch then
+        c.swatch:SetFullWidth(false)
+        c.swatch:SetWidth(col - 0.5)
+        split(c.row, c.swatch)
+    end
+    c.label:SetRelativeWidth((bodyWidth() - EDGE - 0.5) / bodyWidth())
+    into:AddChild(Ed.Gap(EDGE), c.label)
+end
+
+-- The draft's icon chooser: the browser's Choose and the clear write the draft, the swatch its color.
+local function iconChooser(h)
+    h.RenderGrid(ctx, { { wide = true, make = function(c, into)
+        local chooser = Ed.IconChooser(c, {
+            kind = "callout",   -- the preview of no icon: the callout default (Ed.NoIcon)
+            get = function() return draft and draft.icon, draft and draft.iconColor end,
+            choose = function(icon, color) Pop.SetIcon(icon, color) end,
+            setColor = function(color) setField("iconColor", color) end,
+            owner = "popup", lift = { addonName .. "CalloutPopup" },
+        }, into)
+        if chooser then alignChooser(chooser, into) end
+    end } })
+end
+
 function render()
     local h = H()
     h.ClearScroll(ctx)
@@ -582,14 +628,7 @@ function render()
     local drawn = renderFields(h, draftRows())
     boxes.name, boxes.text = drawn.name, drawn.text
     Pop.tokenGlyph = tokenGlyph(boxes.text)
-    Ed.IconChooser(ctx, {
-        kind = "callout",   -- the preview of no icon: the callout default (Ed.NoIcon)
-        get = function() return draft and draft.icon, draft and draft.iconColor end,
-        choose = function(icon, color) Pop.SetIcon(icon, color) end,
-        setColor = function(color) setField("iconColor", color) end,
-        owner = "popup", lift = { addonName .. "CalloutPopup" },
-        columns = { col = column(), gutter = gutter(), inset = EDGE },
-    })
+    iconChooser(h)
     -- The Groups page's term for the same line (item 020, QUI-L08: headed Preview until then).
     alignHeading(h.Section(ctx, L["What it sends"]))
     -- One label, refreshed in place on every draft write and every situation change.

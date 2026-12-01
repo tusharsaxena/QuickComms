@@ -44,6 +44,25 @@ header mark badges, the Skin Tester samples) name no Quick Comms surface.
   is drawn; the direct texture write stays only for a library without `SetArt`. `btn.__tip` is still written
   directly (no public tooltip setter).
 
+## The icon chooser row, as adopted (IC-QC)
+
+- **Groups page: adopted.** `Ed.IconChooser` is now the library's `O.IconChooser` row on the shared lease
+  (`B.Lease()`, the iblease of RV124A-QC), with this addon's words passed as `spec.L` (Icon, Choose icon…,
+  Clear icon and their tooltips, so the shipped enUS strings stay), `default` = `Ed.NoIcon(kind)`, and the
+  window icon's edge (R5-ICON) laid on the library's preview after each paint (`Ed.FrameEdge`, split out of
+  `Ed.FramedImage`). Retired: the host row's body, `chooserLabel`, `Ed.OpenIconBrowser`, `swatchWrite`, the
+  `CHOOSER_*` / `CLEAR_*` constants, the host clear mark (`Ed.RemoveMark` + `qcGlyph = "clear"`) and the
+  row swatch's `Ed.TrackPicker` / `Ed.ReleasePicker` chain (the library tracks its own swatch; the
+  editors' tracking stays for the browser's swatch, the lease's `trackPicker`). Visible changes, within
+  the ruling: the clear is the skin's `close` mark in `icon.tint` on a skinned window, the clear is idle
+  while the stored icon is the default, and every control refuses in combat.
+- **Callout popup: no host row kept.** `O.IconChooser` has no `columns` option, but its handle exposes
+  the row, the label, Choose icon…, the clear and the swatch, so the popup lays it into its two columns
+  the same way it already lays the library's field rows and button pair (`alignChooser`: Choose icon… and
+  the clear end at the left column, `split` puts the gutter before the swatch, the swatch is the right
+  column half a pixel short, and the Icon label sits `EDGE` in on a gap). The popup's existing layout
+  test pins the same widths and order it pinned for the host row.
+
 ## Declined
 
 None. No candidate was refuted on re-verification.

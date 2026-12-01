@@ -532,8 +532,8 @@ test("popup: [icons] the clear glyph takes the draft's icon and color off; Save 
     assertTrue(Pop.Save())
     assertEqual(NS.db.profile.callouts[cid].icon, NS.Icon("star"))
     local w = P.during(function() Pop.Open(gid, cid) end)
-    local clear = P.glyph(w, "clear")
-    -- red under: draw no clear glyph in Ed.IconChooser (only /qc set could take an icon off)
+    local clear = P.chooser(w).clear
+    -- red under: draw no clear mark in the chooser (only /qc set could take an icon off)
     assertTrue(clear ~= nil)
     assertFalse(clear.disabled)
     clear:__fire("OnClick")
@@ -927,9 +927,37 @@ test("popup: Name and Channel share a line, Text spans both, the icon has no box
     for i, c in ipairs(row.children) do order[i] = c.type end
     assertEqual(table.concat(order, ","), "Icon,Label,Button,Icon,Label,ColorPicker")
     assertEqual(row.children[2].width, 8, "a gap clears the icon from Choose icon…")
-    assertTrue(row.children[4] == P.glyph(w, "clear"), "the clear glyph right after Choose icon…")
+    assertTrue(row.children[4] == P.chooser(w).clear, "the clear mark right after Choose icon…")
     assertEqual(row.children[4].width, 24)
     assertEqual(row.children[5].width, GUTTER, "the columns' gutter before the swatch")
+end)
+
+-- IC-QC characterization: the chooser's Icon label sits on the boxes' edge, EDGE (2) in, on a gap
+-- right before it (an AceGUI Label anchors its own text to its left), and keeps QC's words.
+test("popup: [icons] the chooser's Icon label sits 2 in, on a gap; its controls keep the addon's words", function()
+    local NS, _, P, Pop = open()
+    local gid = NS.Library.CreateGroup({ name = "Mine" })
+    local w = P.during(function() Pop.Open(gid) end)
+    local label = P.find(w, "Label", "Icon")
+    local holder, at
+    for _, g in ipairs(P.all(w, "SimpleGroup")) do
+        for i, c in ipairs(g.children or {}) do if c == label then holder, at = g, i end end
+    end
+    assertTrue(holder ~= nil and at > 1, "the label has a widget before it")
+    local gap = holder.children[at - 1]
+    assertEqual(gap.type, "Label")
+    assertEqual(gap.text, "")
+    -- red under: chooserLabel with no inset (a page's full-width label) in the popup
+    assertEqual(gap.width, 2, "the boxes' edge")
+    assertTrue(P.find(w, "Button", "Choose icon…") ~= nil, "the addon's Choose icon… (an ellipsis)")
+    local parts = P.chooser(w)
+    -- red under: the library's own words (Reset icon / Back to the default icon.)
+    assertEqual(P.tipOf(parts.clear), "Clear icon\nRemove the icon, so none is drawn.")
+    assertEqual(P.tipOf(parts.choose),
+        "Choose icon…\nPick from the raid markers, the game's icons and the LibKa0s glyphs.")
+    assertEqual(P.tipOf(parts.preview), "Icon\nClick to choose another icon.")
+    assertEqual(P.tipOf(parts.swatch),
+        "Icon color\nThe color a LibKa0s glyph is drawn in. Only a glyph takes a color; white is none.")
 end)
 
 test("popup: every field's label and control share a left edge; Preview's rule and the buttons the columns' edges", function()

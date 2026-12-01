@@ -111,6 +111,37 @@ return function(NS, m)
         return nil
     end
 
+    --- The icon chooser row's parts, found by its Choose icon… button: { row, preview, choose, clear,
+    --- swatch }, the widgets in the row's draw order (the clear right after Choose icon…), or nil.
+    function P.chooser(widgets)
+        local choose
+        for _, w in ipairs(widgets) do
+            if w.type == "Button" and w.text == "Choose icon…" then choose = w end
+        end
+        if not choose then return nil end
+        for _, g in ipairs(widgets) do
+            for i, c in ipairs(g.children or {}) do
+                if c == choose then
+                    local out = { row = g, choose = choose, clear = g.children[i + 1] }
+                    for _, k in ipairs(g.children) do
+                        if k.type == "Icon" and not out.preview then out.preview = k end
+                        if k.type == "ColorPicker" then out.swatch = k end
+                    end
+                    return out
+                end
+            end
+        end
+        return nil
+    end
+
+    --- What GameTooltip shows after `widget`'s OnEnter, its lines joined by newlines.
+    function P.tipOf(widget)
+        widget:__fire("OnEnter")
+        local said = {}
+        for _, line in ipairs(m.GameTooltip.__lines or {}) do said[#said + 1] = line[1] end
+        return table.concat(said, "\n")
+    end
+
     --- A drawer's header button (LibKa0s O.Drawer) by its label, or nil: the button the library
     --- hangs on the header SimpleGroup's frame, which records its dress (`__ka0sDrawer*`) and takes
     --- the click (`:__fire("OnClick")`).

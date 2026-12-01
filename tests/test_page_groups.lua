@@ -22,6 +22,8 @@ end
 
 local function pick(NS, gid) NS.addon.Settings.Editors.Select("group", gid) end
 
+local function Ed_NoIcon(NS, kind) return NS.addon.Settings.Editors.NoIcon(kind) end
+
 test("groups page: [exit] a new group with a callout and a When shows first on the pad in that situation", function()
     local NS, _, P = open(MPLUS)
     P.bannerAction(P.ctx("groups")):__fire("OnClick")
@@ -927,8 +929,8 @@ test("groups page: [icons] General's clear glyph takes the group's icon and colo
     assertTrue(NS.Library.SetIcon("group", gid, NS.Icon("star"), "ff8000"))
     Ed.Select("group", gid)
     local w = P.redraw("groups")
-    local clear = P.glyph(w, "clear")
-    -- red under: draw no clear glyph in Ed.IconChooser (only /qc set could take an icon off)
+    local clear = P.chooser(w).clear
+    -- red under: draw no clear mark in the chooser (only /qc set could take an icon off)
     assertTrue(clear ~= nil, "a clear glyph beside Choose icon…")
     assertFalse(clear.disabled, "an icon to take off")
     assertEqual(clear.image.atlas, "transmog-icon-remove")
@@ -937,6 +939,59 @@ test("groups page: [icons] General's clear glyph takes the group's icon and colo
     assertTrue(not NS.db.profile.groups[gid].iconColor, "and its color with it")
     assertEqual(P.find(w, "Icon").image[1], Ed.NoIcon("group"), "the chooser shows the group default")
     assertTrue(clear.disabled, "nothing left to take off")
+end)
+
+-- IC-QC (LibKa0s v1.123.0, OptionsIconChooser minor 1): the chooser is the library's O.IconChooser
+-- row, on the icon browser's one lease (B.Lease, the iblease of RV124A-QC), in the addon's words.
+test("groups page: [IC-QC] the General tab's chooser is the library's row on the shared browser lease", function()
+    local NS, _, P = open()
+    local gid = NS.Library.CreateGroup({ name = "Mine" })
+    local B = NS.addon.Settings.IconBrowser
+    pick(NS, gid)
+    local w = P.redraw("groups")
+    local parts = P.chooser(w)
+    local handle = parts.row.__iconChooser
+    -- red under: Ed.IconChooser's own row (no library handle on it)
+    assertTrue(handle ~= nil, "O.IconChooser's handle on the row")
+    assertTrue(handle.preview == parts.preview and handle.clear == parts.clear and handle.swatch == parts.swatch)
+    -- red under: no spec.lease (the library builds a second browser of its own)
+    assertTrue(handle.spec.lease ~= nil and handle.spec.lease == B.Lease(), "the one lease the adapter hands out")
+    assertEqual(handle.spec.default(), Ed_NoIcon(NS, "group"), "the group default for no icon")
+    assertEqual(P.tipOf(parts.clear), "Clear icon\nRemove the icon, so none is drawn.", "the addon's words")
+    parts.choose:__fire("OnClick")
+    assertTrue(B.IsOpen(), "Choose icon… opens the shared browser")
+    assertEqual(B.State().owner, "group")
+    B.Cancel()
+end)
+
+test("groups page: [IC-QC] the chooser refuses in combat: no browser, no clear, no color", function()
+    local NS, m, P = open()
+    local gid = NS.Library.CreateGroup({ name = "Mine", icon = NS.Icon("star"), iconColor = "ff0000" })
+    local B = NS.addon.Settings.IconBrowser
+    pick(NS, gid)
+    local parts = P.chooser(P.redraw("groups"))
+    m.__setCombat(true)
+    parts.choose:__fire("OnClick")
+    -- red under: Ed.IconChooser's open, which reached the browser in combat
+    assertFalse(B.IsOpen(), "the browser stays shut in combat")
+    parts.clear:__fire("OnClick")
+    assertEqual(NS.db.profile.groups[gid].icon, NS.Icon("star"), "the clear is refused")
+    parts.swatch:__fire("OnValueChanged", 0, 0, 1, 1)
+    assertEqual(NS.db.profile.groups[gid].iconColor, "ff0000", "and the swatch")
+    m.__setCombat(false)
+    parts.clear:__fire("OnClick")
+    assertTrue(not NS.db.profile.groups[gid].icon, "out of combat the clear takes it off")
+end)
+
+test("groups page: [IC-QC] the clear is idle while the group's icon is its default", function()
+    local NS, _, P = open()
+    local gid = NS.Library.CreateGroup({ name = "Mine" })
+    assertTrue(NS.Library.SetIcon("group", gid, NS.DefaultIcon("group")))
+    pick(NS, gid)
+    local parts = P.chooser(P.redraw("groups"))
+    -- red under: Ed.IconChooser's clear (live whenever an icon is stored)
+    assertTrue(parts.clear.disabled, "nothing to go back to")
+    assertEqual(parts.preview.image[1], NS.DefaultIcon("group"))
 end)
 
 test("groups page: [icons] General has no Icon box: the icon is chosen under an Icon label alone", function()

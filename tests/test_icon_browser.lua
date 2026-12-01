@@ -238,10 +238,14 @@ test("icon browser: a chooser's swatch released with the picker up hides it and 
     Pop.SetIcon(NS.Icon("star"), "ff8000")
     local swatch = P.find(w, "ColorPicker", "Icon color")
     openPicker(f, swatch)
+    -- IC-QC: the chooser's swatch is the library's (O.IconChooser), which notes its own picker.
+    local O = m.LibStub("LibKa0s-Options-1.0")
+    assertTrue(O.__iconChooserPickerOwner() == swatch, "the library noted the swatch that opened it")
+    assertFalse(Ed.PickerTracked(swatch), "not the browser's tracking: the row's swatch is the library's")
     AceGUI:Release(swatch)
     -- red under: no OnRelease on the chooser's swatch
     assertFalse(f:IsShown(), "the picker goes with its swatch")
-    assertFalse(Ed.PickerTracked(swatch), "the pooled swatch is no longer ours")
+    assertNil(O.__iconChooserPickerOwner(), "the pooled swatch is no longer the library's")
     m.ColorPickerFrame = nil
 end)
 

@@ -720,7 +720,7 @@ Total.
 - editors: [CA-M2-R2] the summary draws a stored pipe literal, never as a UI escape
 - editors: [CA-M2-R2] a Line skipped for the macro's budget is measured against that budget
 
-### test_callout_popup.lua (57)
+### test_callout_popup.lua (58)
 
 - popup: Add opens blank with Smart group
 - popup: edit opens filled in
@@ -759,6 +759,7 @@ Total.
 - popup: [icons] an icon chosen that is no glyph drops the draft's color, and Save clears it
 - popup: [icons] Add saves a glyph with its color; a malformed color stays open and names the field
 - popup: Name and Channel share a line, Text spans both, the icon has no box and sits under an Icon label
+- popup: [icons] the chooser's Icon label sits 2 in, on a gap; its controls keep the addon's words
 - popup: every field's label and control share a left edge; Preview's rule and the buttons the columns' edges
 - popup: [icons] an icon that is no texture stays open and names the icon chooser
 - popup: [CA-M1-11] the draft carries emote, ping and marker, after the emote and before the icon
@@ -831,7 +832,7 @@ Total.
 - when: [arena] Add the arena you are in reads the live snapshot, and refuses outside an arena
 - when: [CA-M4-14] ContentValues is public, and the content row offers exactly its values
 
-### test_page_groups.lua (53)
+### test_page_groups.lua (56)
 
 - groups page: [exit] a new group with a callout and a When shows first on the pad in that situation
 - groups page: the picker lists every group by name, a seeded set among them, active ones dotted
@@ -873,6 +874,9 @@ Total.
 - groups page: [final 18] Add the instance you are in reads the instance at the click, not at the draw
 - groups page: [icons] General shows the icon, Choose icon… and the swatch; the browser's Choose writes the group's icon
 - groups page: [icons] General's clear glyph takes the group's icon and color off; idle with no icon
+- groups page: [IC-QC] the General tab's chooser is the library's row on the shared browser lease
+- groups page: [IC-QC] the chooser refuses in combat: no browser, no clear, no color
+- groups page: [IC-QC] the clear is idle while the group's icon is its default
 - groups page: [icons] General has no Icon box: the icon is chosen under an Icon label alone
 - groups page: [icons] a glyph's swatch writes the group's color; a game icon chosen clears it in the same act
 - groups page: [icons] the browser closes as Cancel when the settings window hides or the group is deleted
@@ -2297,7 +2301,7 @@ Total.
 - skin tools: NS.SkinPaintAceTree paints every widget under a container
 - skin tools: NS.SkinOnRelease runs the host's release work AND the skin's restore
 - skin tools: the host's release work goes through NS.SkinOnRelease, never a callback
-- skin tools: the icon chooser's swatch release still drops a tracked color picker
+- skin tools: the icon browser's swatch release still drops a tracked color picker
 - skin tools: the Profiles page paints AceConfigDialog's tree after each Open
 - skin tools: without LibKa0s the release work takes the AceGUI callback, and nothing paints
 - skin tools: the pages' colored lines keep today's bytes under Ka0s Default
@@ -2468,11 +2472,11 @@ Total.
 | test_library.lua | 83 |
 | test_members.lua | 28 |
 | test_editors.lua | 25 |
-| test_callout_popup.lua | 57 |
+| test_callout_popup.lua | 58 |
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
 | test_groups_when.lua | 22 |
-| test_page_groups.lua | 53 |
+| test_page_groups.lua | 56 |
 | test_page_groups_nesting.lua | 19 |
 | test_page_pads.lua | 28 |
 | test_page_dials.lua | 28 |
@@ -2537,4 +2541,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2139** |
+| **Total** | **2143** |

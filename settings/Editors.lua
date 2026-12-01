@@ -246,25 +246,23 @@ end
 
 -- ── the icon (icon browser spec, "Goals") ───────────────────────────────────────────────────
 
--- Where an editor's icon is chosen (the callout popup, a user group's General tab): an "Icon" label
--- over one row holding the icon as it is drawn (a glyph in its color; for none, the default the
--- member draws, Ed.NoIcon),
--- Choose icon…, which opens the icon browser (settings/IconBrowser.lua) over whatever opened it, and
--- a clear glyph that takes the icon off (the member then draws its default: a group the folder, a
--- callout the speech bubble, NS.DefaultIcon; idle while there is no icon to take),
--- and the glyph's color swatch, live only while the icon is a glyph (no other icon takes a color).
--- There is no Icon text box: the icon is stored as a texture path or id (the member's icon row, which /qc
--- still reaches), and picked only here. Every control writes through `spec`, never the profile
--- itself, and the row is put back in place (Ed.Live) after any write.
+-- Where an editor's icon is chosen (the callout popup, a user group's General tab): the library's icon
+-- chooser row (O.IconChooser, LibKa0s v1.123.0 OptionsIconChooser minor 1, promoted out of this file;
+-- IC-QC of Ka0sAddonsCommonTasks docs/2026-12-01-REVENDOR_LIBKA0S_V1_124). An "Icon" label over one
+-- row: the icon as it is drawn (a glyph in its color; for none, the default the member draws,
+-- Ed.NoIcon), Choose icon…, which opens the icon browser (settings/IconBrowser.lua, the shared lease
+-- B.Lease) over whatever opened it, a clear mark that takes the icon off (the member then draws its
+-- default: a group the folder, a callout the speech bubble, NS.DefaultIcon; idle while there is none
+-- to take, or the default is what is stored), and the glyph's color swatch, live only while the icon
+-- is a glyph. The library refuses every write and the open in combat, cleans up the color picker its
+-- swatch opened, and paints the clear in the skin's `close` mark. What stays this addon's: the words
+-- (QC's, through spec.L), the default, the lease, and the window icon's edge on the preview (R5-ICON,
+-- Ed.FrameEdge). There is no Icon text box: the icon is stored as a texture path or id (the member's
+-- icon row, which /qc still reaches), and picked only here. Every control writes through `spec`,
+-- never the profile itself.
 --- What a member of `kind` ("group" or "callout") with no icon draws, so the preview shows it
 --- (QC-02 of Ka0sAddonsCommonTasks docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK, D-21).
 function Ed.NoIcon(kind) return NS.DefaultIcon(kind) end
-local CHOOSER_ICON = 32
--- The preview is the icon plus CHOOSER_EDGE on each side, so the icon sits CHOOSER_EDGE in from the
--- row's left edge, where an EditBox's and a Button's own art begins; CHOOSER_GAP clears it from
--- Choose icon…. The clear glyph is CLEAR_GLYPH art in a CLEAR_W cell, right after Choose icon….
-local CHOOSER_EDGE, CHOOSER_GAP = 2, 8
-local CLEAR_GLYPH, CLEAR_W = 16, 24
 
 --- An empty AceGUI Label `width` wide: the horizontal gap in a Flow row.
 function Ed.Gap(width)
@@ -274,48 +272,22 @@ function Ed.Gap(width)
     return gap
 end
 
--- The chooser's "Icon" label, in the gold small face the field labels above an EditBox use, `inset`
--- in from the left (a Flow row with a gap first: an AceGUI Label anchors its own text to its left).
-local function chooserLabel(AceGUI, inset)
-    local label = AceGUI:Create("Label")
-    label:SetText(L["Icon"])
-    if label.SetFontObject and _G.GameFontNormalSmall then label:SetFontObject(_G.GameFontNormalSmall) end
-    if not (inset and inset > 0) then
-        label:SetFullWidth(true)
-        return label
-    end
-    local row = AceGUI:Create("SimpleGroup")
-    row:SetLayout("Flow")
-    row:SetFullWidth(true)
-    row:AddChild(Ed.Gap(inset))
-    label:SetRelativeWidth(0.9)
-    row:AddChild(label)
-    return row
-end
-
---- Open the icon browser on what `spec.get()` answers (see Ed.IconChooser).
---- @return boolean opened
-function Ed.OpenIconBrowser(spec)
-    local icon, color = spec.get()
-    return Settings.IconBrowser.Open({ icon = icon, color = color, onChoose = spec.choose,
-        owner = spec.owner, lift = spec.lift, valid = spec.valid })
-end
-
--- The swatch's write: the picked color as stored (white is none), only when it changed. AceGUI's
--- ColorPicker sends OnValueChanged on every drag tick while the picker is open, and OK confirms
--- nothing new (its color is the last tick's), so the swatch writes on both callbacks, as
--- AceConfigDialog does; Cancel confirms the old color, which puts it back.
-local function swatchWrite(spec, r, g, b)
-    local _, current = spec.get()
-    local picked = NS.Library.IconColorFrom(r, g, b) or nil
-    if picked ~= (current or nil) then spec.setColor(picked) end
+-- The chooser's words, this addon's rather than the library's (spec.L, read with rawget).
+local function chooserWords()
+    return {
+        LABEL = L["Icon"], PREVIEW_TIP = L["Click to choose another icon."],
+        CHOOSE = L["Choose icon…"], CHOOSE_TIP = L["Pick from the raid markers, the game's icons and the LibKa0s glyphs."],
+        CLEAR = L["Clear icon"], CLEAR_TIP = L["Remove the icon, so none is drawn."],
+        COLOR = L["Icon color"], COLOR_TIP = L["The color a LibKa0s glyph is drawn in. Only a glyph takes a color; white is none."],
+    }
 end
 
 -- THE COLOR PICKER OUTLIVES ITS SWATCH. Blizzard's ColorPickerFrame is not modal, and AceGUI's
 -- ColorPicker binds it to the widget that opened it. Left up when that widget goes (the icon
--- browser closing, the popup closing, a page redraw giving the row back to AceGUI's shared pool),
--- it would drive the next owner of the swatch, another addon's included. So a swatch of ours is
--- tracked (Ed.TrackPicker) and, when it goes, hides the picker if it opened it (Ed.ReleasePicker).
+-- browser closing, its opener closing), it would drive the next owner of the swatch, another addon's
+-- included. So the browser's swatch is tracked (Ed.TrackPicker, the lease's trackPicker) and, when it
+-- goes, hides the picker if it opened it (Ed.ReleasePicker); the chooser row's own swatch is the
+-- library's, which does the same for itself.
 -- AceGUI pools the frame, so its OnClick is hooked once and answers only while it is ours.
 local swatchOf = setmetatable({}, { __mode = "k" })   -- swatch frame -> our widget, while ours
 local hooked = setmetatable({}, { __mode = "k" })
@@ -352,82 +324,34 @@ function Ed.ReleasePicker(swatch, untrack)
     if picker and picker:IsShown() then picker:Hide() end
 end
 
---- The chooser: its label, then one row. `spec` = { kind ("group" or "callout": the default its
---- preview shows for no icon, Ed.NoIcon); get() -> icon, color; choose(icon, color) (the
---- browser's Choose, and the clear glyph's choose(nil, nil)); setColor(color|nil) (the swatch); owner, lift, valid (handed to the browser);
---- columns (optional) = { col, gutter, inset } }. With `columns` (the callout popup) the row keeps to
---- the editor's two columns: Choose icon… and the clear glyph end where the left column does, `col` wide from the row's
---- left edge, and the swatch starts the right column, `gutter` further on; the label is `inset` in.
---- Without it the widths are relative, as on a page.
-function Ed.IconChooser(ctx, spec)
+--- The chooser: the library's row (O.IconChooser) in this addon's words, on the shared browser lease.
+--- `spec` = { kind ("group" or "callout": the default its preview shows for no icon, Ed.NoIcon);
+--- get() -> icon, color; choose(icon, color) (the browser's Choose, and the clear's choose(nil, nil));
+--- setColor(color|nil) (the swatch); owner, lift, valid (handed to the browser) }. Drawn into `parent`
+--- (a RenderGrid make's container) when given, else as a wide row of the page.
+--- @return table|nil handle  the library's ({ row, label, preview, choose, clear, swatch, ... }), or nil
+---   on an Options copy without O.IconChooser (the degraded Helpers stub answers nil too)
+function Ed.IconChooser(ctx, spec, parent)
     local h = H()
-    local columns = spec.columns
-    h.RenderGrid(ctx, { { wide = true, make = function(_, parent)
-        local AceGUI = h.AceGUI
-        parent:AddChild(chooserLabel(AceGUI, columns and columns.inset))
-        local preview = AceGUI:Create("Icon")
-        preview:SetImageSize(CHOOSER_ICON, CHOOSER_ICON)
-        preview:SetWidth(CHOOSER_ICON + 2 * CHOOSER_EDGE)
-        preview:SetHeight(44)
-        preview:SetCallback("OnClick", function() Ed.OpenIconBrowser(spec) end)
-        h.AttachTooltip(preview, L["Icon"], L["Click to choose another icon."])
-        local choose = AceGUI:Create("Button")
-        choose:SetText(L["Choose icon…"])
-        choose:SetCallback("OnClick", function() Ed.OpenIconBrowser(spec) end)
-        h.AttachTooltip(choose, L["Choose icon…"], L["Pick from the raid markers, the game's icons and the LibKa0s glyphs."])
-        -- The one way back to no icon (the browser has no "none" cell): choose nothing, as one act.
-        local clear = AceGUI:Create("Icon")
-        clear:SetImageSize(CLEAR_GLYPH, CLEAR_GLYPH)
-        if clear.image and clear.image.SetAtlas then Ed.RemoveMark(clear) end
-        clear:SetWidth(CLEAR_W)
-        clear.userdata.qcGlyph = "clear"
-        clear:SetCallback("OnClick", function()
-            if spec.get() ~= nil then spec.choose(nil, nil) end
-        end)
-        h.AttachTooltip(clear, L["Clear icon"], L["Remove the icon, so none is drawn."])
-        local swatch = AceGUI:Create("ColorPicker")
-        swatch:SetLabel(L["Icon color"])
-        swatch:SetHasAlpha(false)
-        if columns then
-            choose:SetWidth(columns.col - CHOOSER_ICON - 2 * CHOOSER_EDGE - CHOOSER_GAP - CLEAR_W)
-            -- Half a pixel short: a Flow row that sums to exactly its width can wrap its last widget.
-            swatch:SetWidth(columns.col - 0.5)
-        else
-            choose:SetRelativeWidth(0.4)
-            swatch:SetRelativeWidth(0.4)
-        end
-        local function pick(_, _, r, g, b)
-            if Ed.PickerTracked(swatch) then swatchWrite(spec, r, g, b) end
-        end
-        swatch:SetCallback("OnValueChanged", pick)
-        swatch:SetCallback("OnValueConfirmed", pick)
-        Ed.TrackPicker(swatch)
-        -- Chained onto the swatch's own release (NS.SkinOnRelease, core/SkinSetup.lua), so the skin's
-        -- restore of the widget runs after it.
-        NS.SkinOnRelease(swatch, function() Ed.ReleasePicker(swatch, true) end)
-        h.AttachTooltip(swatch, L["Icon color"], L["The color a LibKa0s glyph is drawn in. Only a glyph takes a color; white is none."])
-        local function paint()
-            local icon, color = spec.get()
-            Ed.FramedImage(preview, icon or Ed.NoIcon(spec.kind))
-            Ed.Tint(preview.image, icon, color)
-            swatch:SetColor(NS.Library.IconTint(icon, color))
-            swatch:SetDisabled(not NS.Library.IsGlyph(icon))
-            clear:SetDisabled(icon == nil)
-        end
-        paint()
-        Ed.Live(ctx, paint)
-        local row = AceGUI:Create("SimpleGroup")
-        row:SetLayout("Flow")
-        row:SetFullWidth(true)
-        row:AddChild(preview)
-        row:AddChild(Ed.Gap(CHOOSER_GAP))
-        row:AddChild(choose)
-        row:AddChild(clear)
-        if columns then row:AddChild(Ed.Gap(columns.gutter)) end
-        row:AddChild(swatch)
-        parent:AddChild(row)
-        return row
-    end } })
+    if type(h.IconChooser) ~= "function" then return nil end
+    local kind = spec.kind
+    local handle = h.IconChooser(ctx, {
+        get = spec.get, choose = spec.choose, setColor = spec.setColor,
+        default = function() return Ed.NoIcon(kind) end,
+        owner = spec.owner, lift = spec.lift, valid = spec.valid,
+        lease = Settings.IconBrowser.Lease(), L = chooserWords(),
+    }, parent)
+    if not handle then return nil end
+    local function paint()
+        if not handle.live then return end
+        handle.Paint()
+        Ed.FrameEdge(handle.preview, handle.texture)
+    end
+    Ed.FrameEdge(handle.preview, handle.texture)
+    -- The library repaints on the page's refreshers; the lines a page draws itself (Ed.Live) are what
+    -- a situation change re-runs, so the row and its edge are put back there too.
+    Ed.Live(ctx, paint)
+    return handle
 end
 
 -- ── the reorder lists (options-ui-§18) ──────────────────────────────────────────────────────
@@ -538,9 +462,16 @@ end
 --- (NS.SkinOnRelease). A glyph or a raid marker is drawn whole, with no edge.
 function Ed.FramedImage(widget, icon)
     local IS = NS.IconStyle
-    local native = IS.NativeEdge(icon)
-    if native then widget:SetImage(icon, unpack(IS.WINDOW_CROP)) else widget:SetImage(icon) end
-    IS.WindowEdge(widget, widget.frame, widget.image, native)
+    if IS.NativeEdge(icon) then widget:SetImage(icon, unpack(IS.WINDOW_CROP)) else widget:SetImage(icon) end
+    Ed.FrameEdge(widget, icon)
+end
+
+--- The edge half of Ed.FramedImage, on `widget` already drawing `icon` (the icon chooser's preview,
+--- which the library draws and crops): edged when the art has a native edge, bare otherwise, and the
+--- edge handed back on release.
+function Ed.FrameEdge(widget, icon)
+    local IS = NS.IconStyle
+    IS.WindowEdge(widget, widget.frame, widget.image, IS.NativeEdge(icon))
     if widget.qcIconEdge and not widget.qcIconRelease then
         widget.qcIconRelease = true
         NS.SkinOnRelease(widget, function(w)

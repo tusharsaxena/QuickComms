@@ -115,12 +115,14 @@ test("skin tools: the host's release work goes through NS.SkinOnRelease, never a
         end
     end
     assertEqual(#hits, 0, "a host OnRelease callback:\n  " .. table.concat(hits, "\n  "))
-    assertEqual(chained, 6, "the popup's release list, the swatch, the reorder label, the table row, the table name, "
-        .. "a framed icon's edge (R5-ICON, Ed.FramedImage)")
+    -- IC-QC: the icon chooser's swatch is the library's (O.IconChooser cleans up its own picker).
+    assertEqual(chained, 5, "the popup's release list, the reorder label, the table row, the table name, "
+        .. "a framed icon's edge (R5-ICON, Ed.FrameEdge)")
 end)
 
-test("skin tools: the icon chooser's swatch release still drops a tracked color picker", function()
-    -- The swatch's host step (Ed.ReleasePicker) moved onto the chain: a release must still reach it.
+test("skin tools: the icon browser's swatch release still drops a tracked color picker", function()
+    -- The swatch's host step (Ed.ReleasePicker, the lease's releasePicker) is on the chain: a release
+    -- must still reach it.
     local NS, _, _, Raw = skinned()
     local Ed = NS.Editors or NS.addon.Settings.Editors
     assertTrue(Ed ~= nil and Ed.ReleasePicker ~= nil, "the editors module")

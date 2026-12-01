@@ -33,7 +33,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | LOOK-1..7 | Window, Header, Section titles (Pad header and Section header before item 020) | The Comms Pad's three window tabs: the section titles' font, the pad's border and background, the header's look, size and alignment, the tab strip and headings, the section header's band and height; the pad's window repainting only when its look moves |
 | BUTTON-1..2 | Buttons tab | The buttons' size, color, border and font; the button glow |
 | ICONS-1..7 | Icons tab | The buttons' and wedges' icon look, border and glow triggers; the glows through LibKa0s-Glow-1.0; no native icon edge on the HUD |
-| ICON-1..6 | Icons | Choosing an icon, for a callout and for a group; the LibKa0s v1.75.0 re-vendor: the icon browser's three sets and the library-drawn marks; the popup and the browser over the preview dial; test mode's numbered groups and the default icons; what opens and closes the browser on the library's lease |
+| ICON-1..8 | Icons | Choosing an icon, for a callout and for a group; the LibKa0s v1.75.0 re-vendor: the icon browser's three sets and the library-drawn marks; the popup and the browser over the preview dial; test mode's numbered groups and the default icons; what opens and closes the browser on the library's lease; the icon chooser row as the library's, on the Groups page and in the callout popup's two columns |
 | ART-1..2 | Art | The dial's round art: the hub's styles, the dots and pill, the indicator background, the borders and the arrow plates; every texture loading from its folder |
 | SHINE-1..4 | Shine | The shine overlay: each look on a pad and on a dial, and a pad and a dial keeping their own |
 | BG-1..9 | Battlegrounds | Node rings on the dial, one slice per node; the faction and location colors; the battleground instance ids; the objective groups (Alterac Valley, Isle of Conquest's bases, a flag map) and their migration; the four node buttons; Silvershard Mines' and Temple of Kotmogu's groups |
@@ -1711,6 +1711,32 @@ browser. Fail: a browser that never opens, stays open after the settings window 
 refuses to open while the addon is disabled.
 Result: owed
 
+**ICON-7. The Groups page's icon chooser is the library's row (2026-12-01, IC-QC, LibKa0s v1.124.0
+OptionsIconChooser minor 1).** Groups → a group of yours → General. Under the gold "Icon" label: the icon,
+Choose icon…, a small clear mark and the Icon color swatch, in one row, as before. The words are
+unchanged: hover the clear mark → "Clear icon" / "Remove the icon, so none is drawn."; Choose icon… →
+"Pick from the raid markers, the game's icons and the LibKa0s glyphs." With a skin on the settings
+window the clear mark is the Ka0s close mark in the skin's icon tint (the client's red remove mark on a
+stock window). A game icon in the preview is cropped and edged as before; a glyph is drawn whole in its
+color, and the swatch is live only on a glyph. Choose a glyph and a color → the group's icon and color
+change on the pad. Click the clear mark → the folder default, and the clear mark goes idle. Pick the
+folder icon itself in the browser → the clear mark is idle (it is already the default). In combat
+(target dummy): Choose icon…, the clear mark and the swatch each refuse (one gray chat line for the combat), and
+nothing changes. Fail: a missing or doubled control, the library's words ("Reset icon"), a write in
+combat, a second icon browser window (the row must open the same browser ICON-6 opens), or an
+error.
+Result: owed
+
+**ICON-8. The callout popup's icon chooser in its two columns (2026-12-01, IC-QC).** Groups → a group →
+Callouts → a row's edit glyph (or Add callout). The Icon label sits on the boxes' left edge, as the Name
+label does. The icon, Choose icon… and the clear mark fill the left column: the clear mark ends where Name's
+box ends. The Icon color swatch starts the right column, in line with Channel's box and Cancel. Choose an
+icon, the clear mark and the swatch write the draft only: Cancel keeps the stored icon, Save stores it.
+Close and reopen the popup several times, and resize the settings window between opens → the row stays in
+its columns, never wrapping the swatch onto a line of its own. Fail: a swatch on its own line, a row that
+runs past the popup's right edge, a label off the boxes' edge, or a write before Save.
+Result: owed
+
 ## Art
 
 The dial's own round art (crisp dial art, 2026-10-21): `media/textures/dial/dial-disc.tga` and the
@@ -3173,6 +3199,8 @@ Owed from the seeds and ForeverDB run (SF-QC-01, LibKa0s#102, Ka0sAddonsCommonTa
 On 2026-11-25 the owner reported that it passed, recorded on its `Result:` line as `passed (owner, 2026-11-25)`: FOREVER-27.
 
 Owed from the LibKa0s v1.124.0 re-vendor's clear-win adoptions (RV124A-QC, Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`): TIP-7, TIP-8, PAD-26 and ICON-6, new, each owed.
+
+Owed from the same run's icon chooser adoption (IC-QC, LibKa0s v1.124.0 OptionsIconChooser minor 1): ICON-7 and ICON-8, new, each owed.
 
 ## Help glyph (2026-11-27)
 
