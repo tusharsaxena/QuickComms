@@ -555,6 +555,10 @@ local function build()
             self.__w, self.__h = w, h
             return self
         end
+        -- The width the client answers is the width SetSize gave (PS-QC): the drag strip's place spec
+        -- (WidgetsDragPlace) floors the strip at its extent's GetWidth, the pad's root. A frame the kit
+        -- armed (__setGeom) answers what it was armed with, as the kit's own GetWidth does.
+        frame.GetWidth = function(self) return (self.__geomLive and self.__geomW) or self.__w or 0 end
         frame.SetHeight = function(self, h)
             self.__h = h
             return self

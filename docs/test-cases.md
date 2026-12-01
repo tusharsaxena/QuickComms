@@ -1539,6 +1539,13 @@ Total.
 - pad close: deleting a closed pad drops it from the closed set
 - pad close: in test mode the X says the pad hides when test mode ends, and a second click says so too
 
+### test_pad_place.lua (4)
+
+- pad place: the strip is built on the place spec, its extent the pad's root, its side the growth's
+- pad place: every move path places the strip: the layout pass, a drag stop, a reset, a profile change
+- pad place: a down-growing pad at the top of the screen flips its strip below; a drag away flips it back
+- pad place: a position reset re-places the strip off a flipped side
+
 ### test_dial.lua (38)
 
 - dial: Apply builds QuickCommsDial<n> with a ring per page, each callout wedge armed with its baked line
@@ -2502,6 +2509,7 @@ Total.
 | test_pad_header.lua | 11 |
 | test_pad.lua | 47 |
 | test_pad_close.lua | 21 |
+| test_pad_place.lua | 4 |
 | test_dial.lua | 38 |
 | test_dial_catcher.lua | 13 |
 | test_dial_look.lua | 16 |
@@ -2541,4 +2549,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2143** |
+| **Total** | **2147** |

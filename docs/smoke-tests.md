@@ -22,7 +22,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
 | SEND-1..7 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key |
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
-| PAD-1..26 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face |
+| PAD-1..28 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge |
 | EDIT-1..37 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row |
 | PREVIEW-1..15 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
@@ -487,6 +487,29 @@ tooltip reads "Lock the pads". Click it → the closed padlock, the tooltip "Unl
 gone. `/qc unlock` from chat → the open padlock again. `/reload` while locked → the closed padlock. The mark
 looks exactly as it did before this build (same size, tint and hover color). Fail: a padlock that keeps its
 old face after a click or a slash verb, or a mark that changed size or color.
+Result: owed
+
+**PAD-27. The drag strip sits where it did, on the library's place spec (2026-12-01, PS-QC, LibKa0s#120,
+LibKa0s v1.124.0 WidgetsDragPlace minor 1).** `/qc unlock` with the pad in the middle of the screen, growing
+down (the default) → the drag strip sits 2 px above the pad, exactly as wide as the pad, with its three marks
+[?] [settings] [X]. Set the pad's growth to an upward one (Comms Pad → Layout) → the strip moves below the pad,
+the header row to the pad's bottom. Change the orientation so the pad narrows → the strip narrows with it,
+never under its own label and marks. Rename the pad to a name longer than the pad → the strip widens to show
+it. `/qc test` while locked → the strip still shows, carrying TEST MODE. Drag the pad and `/reload` → it comes
+back exactly where it was dropped. Master controls → Reset position → the pad and its strip go back to the
+default place. Fail: a strip that is offset, narrower or wider than before, a missing mark, or a pad that
+moves on a reload.
+Result: owed
+
+**PAD-28. Near the screen's edge the strip flips to the pad's other side (2026-12-01, PS-QC, LibKa0s#120).**
+Unlocked, with the pad growing down, drag it up until its top edge is against the top of the screen → on the
+drop the strip moves BELOW the pad, still the pad's width, with its marks, and stays usable (drag it, right-click
+it, its X). The header row stays at the pad's top. `/reload` → the pad is where it was dropped and the strip is
+still below it. Drag the pad back down to the middle → on the drop the strip returns above the pad. Do the
+same with an upward-growing pad against the bottom of the screen → its strip flips above. Switch to another
+profile and back, and click Reset position, each with the pad at the top → the strip is always on the side
+that fits on the screen. Fail: a strip drawn off the screen, a strip that flips while the pad is mid-screen,
+or a pad whose saved position moves because the strip flipped.
 Result: owed
 
 ## Editors
@@ -3201,6 +3224,8 @@ On 2026-11-25 the owner reported that it passed, recorded on its `Result:` line 
 Owed from the LibKa0s v1.124.0 re-vendor's clear-win adoptions (RV124A-QC, Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`): TIP-7, TIP-8, PAD-26 and ICON-6, new, each owed.
 
 Owed from the same run's icon chooser adoption (IC-QC, LibKa0s v1.124.0 OptionsIconChooser minor 1): ICON-7 and ICON-8, new, each owed.
+
+Owed from the same run's DragHandle place spec adoption (PS-QC, LibKa0s#120, WidgetsDragPlace minor 1): PAD-27 and PAD-28, new, each owed.
 
 ## Help glyph (2026-11-27)
 

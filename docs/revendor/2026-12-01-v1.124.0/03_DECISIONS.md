@@ -63,6 +63,34 @@ header mark badges, the Skin Tester samples) name no Quick Comms surface.
   column half a pixel short, and the Icon label sits `EDGE` in on a gap). The popup's existing layout
   test pins the same widths and order it pinned for the host row.
 
+## The DragHandle place spec, as adopted (PS-QC)
+
+- **Placement and width: adopted.** The pad's drag strip is built with
+  `place = { extent = root, grow = function() return growsUp(id) and "UP" or "DOWN" end }` and no `onDrop`
+  or `snap`, so `savePoint`'s growth-edge point is still the save (migrations and restores read it). The
+  library sits the strip on the edge the pad grows away from, `DRAG_HANDLE.GAP` out, at
+  `max(root width, Measure())`, and flips it to the other side when it would leave the screen (the one
+  on-screen gain). Retired: `anchorEdge`'s strip half (its two SetPoints), `Pad.ApplyLock`'s
+  `ApplyWidth(inst.width)` and the `NS.DRAG_GAP` seam constant, which only those used (the suites read the
+  library's `DRAG_HANDLE.GAP`). The header row stays on the growth edge; only the strip flips.
+- **Every move path places.** Without `onDrop` the library re-places only on the strip's show and hide and
+  the root's size change, so `placeHandle(inst)` (feature-detected `handle:Place()`) runs on the drag stop
+  (`savePoint`, saved or refused), the position reset, the layout pass (`Pad.ApplyLock`, which every Apply
+  runs, and so a profile change through Surfaces), and the two queued combat-end paths (`endDrags` for a
+  drag dropped into another profile, `refileHeldDrags`).
+- **The sim / test strip: not applicable.** Quick Comms docks no test strip: its PREVIEW / TEST MODE marker
+  is drawn in the drag strip's own label (`R.StripLabel`), and a locked pad keeps the strip shown while it
+  carries the marker. There is no strip to dock with `dock = "anchor"`, so none is invented.
+- **The three marks: kept.** [?] [settings] [X] on the strip are unchanged (AF-STRIP-QC; `test_pad_close`).
+- **Stacking constants: none to move.** Quick Comms reserves no room for the strip (no `HANDLE_ROOM`-like
+  figure); the default point (`TOP`, `CENTER`, 0, -150) leaves room above, so a fresh pad's strip does not
+  flip. A flipped strip sits under a down-growing pad, outside it, never over its buttons.
+- **Re-pins.** `tests/wow_mock.lua`'s frames answer `GetWidth` with the width `SetSize` gave (the library
+  measures the root, the pad's extent; the kit's armed geometry still wins); no other case moved. The
+  [B2], [R3] and [bg buttons] cases read the library's `DRAG_HANDLE.GAP` instead of `NS.DRAG_GAP`, and their
+  red-under notes name the place spec. Perf: `padRebuild12` 86401.2 -> 86676.4 bytes/iter, under its
+  87040 ceiling, so no ceiling moved.
+
 ## Declined
 
 None. No candidate was refuted on re-verification.
