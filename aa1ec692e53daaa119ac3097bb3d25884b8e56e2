@@ -1,0 +1,1 @@
+RV1241-QC pass: libs/LibKa0s + tests/_kit byte-identical to LibKa0s v1.124.1 archive (icons all intact; sounds pruned to none per no sounds line); provenance v1.124.1, icons line kept; only version lines + new bundle, no tests touched; eol CRLF (kit .sh LF); gate: Retail 2147/0/1skip, Forever 2147/0/1skip (2148), luacheck 0/0 in 189 files, pytest tools/seeds 17 passed
