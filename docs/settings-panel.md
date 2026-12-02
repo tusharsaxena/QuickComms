@@ -176,7 +176,8 @@ band      [ Group v (picker; a green dot after its name marks a group active now
           listed, indented, right after it) ][ New group ][x] Preview while editing   (one row)
 strip     [ General ][ Callouts ][ When ][ What it sends ]
 General   Name, Enable this group, then the icon under an Icon label with Choose icon…, the clear
-          glyph and its color swatch (settings/Editors.lua's chooser, no Icon text box), then
+          mark and its color swatch (settings/Editors.lua's chooser, the library's
+          O.IconChooser row, no Icon text box), then
           Parent group (None, or a top-level group) alone, then Duplicate group and Delete group…,
           then a
           gap, a gray line ("Adds back the built-in groups and callouts you deleted. Changes
@@ -335,19 +336,23 @@ refused Name (any field the library draws) prints its reason too. A seeded set's
 any group's.
 
 **The icon** (General): under an **Icon** label, the icon as the pad and the dial draw
-it (a glyph in its color; for none, the group default it draws, a folder, the question mark only without LibKa0s), **Choose icon…**, a **clear** glyph (the
-`transmog-icon-remove` atlas, tooltip *Clear icon*) and the **Icon color** swatch.
+it (a glyph in its color; for none, the group default it draws, a folder, the question mark only without LibKa0s), **Choose icon…**, a **clear** mark (tooltip *Clear icon*) and the **Icon color** swatch. The row is the
+library's icon chooser (`O.IconChooser`, OptionsIconChooser minor 1, IC-QC of the LibKa0s v1.124.0
+re-vendor) in this addon's words, on the icon browser's shared lease (`B.Lease()`); the icon as drawn
+keeps the window icon's edge (R5-ICON, `Ed.FrameEdge`). The clear mark is the skin's `close` mark in
+`icon.tint` on a skinned page, else the client's remove atlas, and every control refuses in combat.
 There is no Icon text box: the icon is picked only here, and stored as a texture path or id
 (`group.icon`, which `/qc set` still reaches). A
 click on the icon or on Choose icon… opens the icon browser (below) over the settings window; its
 Choose writes the group's icon and color as one act (`Library.SetIcon`), so a game icon or a marker
 chosen over a colored glyph clears the color in the same write. The swatch opens Blizzard's color
 picker and writes `group.iconColor` through the seam; it is live only while the icon is a glyph
-(white is none). The color is drawn with the icon, never as a text box of its own. The clear glyph
+(white is none). The color is drawn with the icon, never as a text box of its own. The clear mark
 is the one way back to no icon (the browser has no "none" cell): it calls the spec's choose with no
 icon and no color, so the group's icon and color go as one act (`Library.SetIcon` with `false`); it
-is idle while there is no icon. The callout popup draws the same chooser (`Ed.IconChooser`), where
-the clear glyph empties the draft's icon and color and Save stores none.
+is idle while there is no icon, or while the stored icon is the default. The callout popup draws the
+same chooser (`Ed.IconChooser`), laid into its two columns, where the clear mark empties the draft's
+icon and color and Save stores none.
 
 **Callouts**: the group owns its callouts. Each user callout sits in exactly one
 user group, so there is no Callouts page and no shared callout.
@@ -431,7 +436,7 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
 - **The layout.** Two columns, each the library's button-pair width (`Helpers.BUTTON_PAIR_REL` of
   the body, the width `InlineButtonPair` gives Save and Cancel, options-ui-§8), with the whole pixels
   the pair leaves (8 px) as the gutter between them: Name and Channel, the icon with Choose icon…
-  and the clear glyph, and the swatch, Save (left, since 2026-10-22) and Cancel each fill one, so their outer edges meet the Text box's and the What it sends rule's,
+  and the clear mark, and the swatch, Save (left, since 2026-10-22) and Cancel each fill one, so their outer edges meet the Text box's and the What it sends rule's,
   and the right column starts at the same place on every line. The pair keeps its width; the popup
   only puts the gutter between its two buttons. The fields are
   drawn by the library's field maker (`RenderField`) into the popup's own lines, not by
@@ -471,7 +476,7 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
 
 - **The draft.** The popup edits a plain copy of the callout's fields (name, text, channel, emote,
   ping, marker, icon) and its icon's glyph color (blank for Add: no emote, ping or marker). Choose icon… opens the icon browser over the popup; its Choose writes the
-  draft's icon and color, the clear glyph empties both, and the swatch writes the draft's color.
+  draft's icon and color, the clear mark empties both, and the swatch writes the draft's color.
   An icon that is no glyph drops the draft's color. Every control writes the draft, never the
   profile, and What it sends bakes the draft, so it follows each edit before anything is saved. A text
   box commits to the draft on Enter
@@ -515,8 +520,8 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
 Where an icon is picked, opened by Choose icon… (or a click on the icon) in the callout popup and on
 a group's General tab. It is not a page. Since LibKa0s v1.86.0 the browser is the library's
 (LibKa0s-IconBrowser-1.0, promoted out of this addon; its document is LibKa0s
-`docs/api/IconBrowser/version-1.1.1-docs.md`), and `settings/IconBrowser.lua` is the adapter that builds
-it with this addon's spec and keeps `Settings.IconBrowser`'s surface; what follows is unchanged for
+`docs/api/IconBrowser/version-1.3.3-docs.md`), and `settings/IconBrowser.lua` is the adapter that holds
+it through the major's lease (`IB.Lease`, `B.Lease()`, RV124A-QC) with this addon's spec and keeps `Settings.IconBrowser`'s surface; what follows is unchanged for
 the player. Its window is the popup's (Blizzard's `SettingsFrameTemplate`, titled "Ka0s Quick Comms",
 its close X, the gold header), 560 × 594, with its own full-screen catcher in the popup's
 `FULLSCREEN` strata, above the popup and the popup's catcher by a band of levels of its own

@@ -701,6 +701,9 @@ end)
 
 -- ── icons and polish (2026-10-19): the title, the growth edge ───────────────────────────────
 
+-- The gap between the drag strip and the pad: the library's DRAG_HANDLE.GAP (2 px).
+local function gap(m) return m.LibStub("LibKa0s-Widgets-1.0").DRAG_HANDLE.GAP end
+
 local function pointsOf(frame)
     local out = {}
     for i = 1, #(frame.__points or {}) do
@@ -727,13 +730,14 @@ test("pad: [B1] a group named as the header's situation draws no title row of it
 end)
 
 test("pad: [B2] down growth pins the pad's top edge; the header is on top and the strip above", function()
-    local NS = applied()
+    local NS, m = applied()
     local inst = NS.Pad.Instance("p1")
     -- red under: applyPoint anchoring the stored CENTER point (a resize drifts both ways)
     assertEqual(pointOf(inst), "TOP,CENTER,0,-150")
     -- Inside the window's edge and its inner rule (R5-QC1; round 4 had it at 0,0, over the edge).
     assertEqual(pointsOf(inst.header), "TOPLEFT,QuickCommsPadp1,TOPLEFT,2,-2 | TOPRIGHT,QuickCommsPadp1,TOPRIGHT,-2,-2")
-    assertEqual(pointsOf(inst.handle), "BOTTOM,QuickCommsPadp1,TOP,0," .. NS.DRAG_GAP)
+    -- The strip's gap is the library's (DRAG_HANDLE.GAP); the place spec puts it there (PS-QC).
+    assertEqual(pointsOf(inst.handle), "BOTTOM,QuickCommsPadp1,TOP,0," .. gap(m))
 end)
 
 test("pad: [B2] up growth pins the bottom edge, puts the header at the bottom and the strip below", function()
@@ -744,7 +748,7 @@ test("pad: [B2] up growth pins the bottom edge, puts the header at the bottom an
     assertEqual(pointOf(inst), "BOTTOM,CENTER,0,-150")
     assertEqual(pointsOf(inst.header),
         "BOTTOMLEFT,QuickCommsPadp1,BOTTOMLEFT,2,2 | BOTTOMRIGHT,QuickCommsPadp1,BOTTOMRIGHT,-2,2")
-    assertEqual(pointsOf(inst.handle), "TOP,QuickCommsPadp1,BOTTOM,0," .. -NS.DRAG_GAP)
+    assertEqual(pointsOf(inst.handle), "TOP,QuickCommsPadp1,BOTTOM,0," .. -gap(m))
     -- A drop is saved as the bottom edge, so the reload and every resize keep the strip where it was.
     local h = inst.root.__h
     startDrag(NS, m)
@@ -788,7 +792,7 @@ test("pad: [R3] the strip reads the pad's name and PREVIEW / TEST MODE, spans th
     assertTrue(inst.handle:IsShown(), "locked, test mode still shows the strip that carries the marker")
     local reserve = inst.handle:Reserve() * 2
     assertTrue(6 * #"A rather long raid pad name  TEST MODE" + reserve < inst.root.__w, "the label fits the pad")
-    -- red under: ApplyWidth(0) in Pad.ApplyLock (the strip shrinks to its label, narrower than the pad)
+    -- red under: a place spec with no extent (the strip shrinks to its label, narrower than the pad)
     assertEqual(widths[#widths], inst.root.__w, "the strip spans the pad")
     -- red under: canDrag ignoring the lock now that the strip shows while locked
     inst.handle:__fire("OnDragStart")
@@ -812,7 +816,7 @@ test("pad: [R3] the strip reads the pad's name and PREVIEW / TEST MODE, spans th
 end)
 
 test("pad: [bg buttons] the strip matches the pad's width through a resize, and below an up-growing pad", function()
-    local NS = live()
+    local NS, m = live()
     NS.SchemaRuntime.Set("locked", false)
     local inst = NS.Pad.Instance("p1")
     local widths = {}
@@ -820,7 +824,7 @@ test("pad: [bg buttons] the strip matches the pad's width through a resize, and 
     NS.Pad.Apply("p1", planFor(NS))
     assertTrue(inst.handle:IsShown())
     local wide = inst.root.__w
-    -- red under: ApplyWidth(0) in Pad.ApplyLock
+    -- red under: a place spec with no extent (the strip shrinks to its label)
     assertEqual(widths[#widths], wide, "the strip spans the pad")
     -- a resize: one column narrows the pad, and the strip follows it
     NS.db.profile.pads.p1.layout.orientation = "vertical"
@@ -832,7 +836,7 @@ test("pad: [bg buttons] the strip matches the pad's width through a resize, and 
     -- up growth: the strip sits below the pad, the same width
     NS.db.profile.pads.p1.layout.growth = "rightUp"
     NS.Pad.Apply("p1", planFor(NS))
-    assertEqual(pointsOf(inst.handle), "TOP,QuickCommsPadp1,BOTTOM,0," .. -NS.DRAG_GAP)
+    assertEqual(pointsOf(inst.handle), "TOP,QuickCommsPadp1,BOTTOM,0," .. -gap(m))
     assertEqual(widths[#widths], math.max(inst.root.__w, inst.handle:Measure()), "below the pad, still its width")
 end)
 

@@ -77,16 +77,16 @@ end
 --- (sent text.accent, dropped qc.dropped, guarded sem.warn), `lockdown` and `stale` the header's and the
 --- hub's tags (qc.lockdown, text.disabled), `preview` the PREVIEW / TEST MODE marks (qc.preview),
 --- `arrowDim` a dial's arrow at an end (qc.arrowDim), `title` a font block's fallback gold
---- (title.text), `body` a button's fallback fill (btn.bg), `tip` the tooltip lines (gtip.value) and
---- `tipTitle` their title (gtip.title). The veils are cover.dim's color at their own alphas: each skin
---- has its own wash, and the alpha is what tells a refused button from a cooling one.
+--- (title.text) and `body` a button's fallback fill (btn.bg); the tooltips read their colors through
+--- NS.Tip.ShowLines. The veils are cover.dim's color at their own alphas: each skin has its own wash,
+--- and the alpha is what tells a refused button from a cooling one.
 function R.Chrome()
     if chrome and chrome.gen == looksGen then return chrome end
     chrome = { gen = looksGen, lock = rgba("text.accent"), veil = veilOf("qc.veil"), veilCool = veilOf("qc.veilCool"),
         hover = rgba("qc.hover"), lockdown = rgba("qc.lockdown"), stale = rgba("text.disabled"),
         preview = rgba("qc.preview"), arrowDim = rgba("qc.arrowDim"), title = rgba("title.text"),
         iconTint = rgba("icon.tint"), link = rgba("text.link"),
-        body = rgba("btn.bg"), tip = rgba("gtip.value"), tipTitle = rgba("gtip.title"),
+        body = rgba("btn.bg"),
         flash = { sent = rgba("text.accent"), dropped = rgba("qc.dropped"), guarded = rgba("sem.warn") } }
     return chrome
 end
@@ -304,36 +304,22 @@ function R.Veiled(slot)
     return slot.line == nil and slot.selfText == nil
 end
 
---- A button's tooltip (a body element of a HUD display, AD-92-QC): beside the whole pad, its top level
---- with the button (NS.Tip.Beside; the group is the pad and its drag strip, Pad.lua's `qcTipGroup`).
+--- A button's tooltip (a body element of a HUD display, AD-92-QC): its first TooltipLines line the
+--- title, beside the whole pad, its top level with the button (NS.Tip.ShowLines; the group is the pad
+--- and its drag strip, Pad.lua's `qcTipGroup`).
 function R.ShowTooltip(btn)
     local slot = btn.qcSlot
     if not slot then return end
-    NS.Tip.Own(GameTooltip, btn)
-    local ch = R.Chrome()
-    local tip, title = ch.tip, ch.tipTitle
-    for i, line in ipairs(R.TooltipLines(slot)) do
-        if i == 1 then
-            GameTooltip:SetText(line, title[1], title[2], title[3])
-        else
-            GameTooltip:AddLine(line, tip[1], tip[2], tip[3], true)
-        end
-    end
-    GameTooltip:Show()
-    NS.Tip.Beside(GameTooltip, btn, btn.qcTipGroup)
+    local lines = R.TooltipLines(slot)
+    NS.Tip.ShowLines(btn, lines[1], lines, nil, btn.qcTipGroup, nil, 2)
 end
 
 --- A titled tooltip of plain lines for `owner`: a CHROME element's (`attached` true: the pad header's "Why
 --- is this showing?"), attached above it; else a BODY element's (a section title), beside the pad
 --- (`owner.qcTipGroup`; without one, the library's GroupOf).
 function R.ShowLines(owner, title, lines, attached)
-    NS.Tip.Own(GameTooltip, owner)
-    local ch = R.Chrome()
-    local tip, top = ch.tip, ch.tipTitle
-    GameTooltip:SetText(title, top[1], top[2], top[3])
-    for _, line in ipairs(lines or {}) do GameTooltip:AddLine(line, tip[1], tip[2], tip[3], true) end
-    GameTooltip:Show()
-    if attached then NS.Tip.Attached(GameTooltip, owner) else NS.Tip.Beside(GameTooltip, owner, owner.qcTipGroup) end
+    if attached then return NS.Tip.ShowLines(owner, title, lines, "chrome") end
+    return NS.Tip.ShowLines(owner, title, lines, nil, owner.qcTipGroup)
 end
 
 --- A button's or a wedge's overlay frame (frame-layering-§3, QUI-Z03/Z04): a plain, mouse-off child at
@@ -390,7 +376,7 @@ function R.Dress(btn, onEnter, onLeave)
         if onEnter then onEnter(self) end
     end)
     btn:HookScript("OnLeave", function(self)
-        GameTooltip:Hide()
+        NS.Tip.HideFor(self)
         Glow.SetHover(self, false)
         if onLeave then onLeave(self) end
     end)
@@ -892,13 +878,16 @@ end
 function R.PaintLock(header, locked)
     local btn = header and header.qcLock
     if not btn then return end
-    local _, tip, glyph = lockFace(locked)
+    local art, tip, glyph = lockFace(locked)
     btn.__tip = tip
     btn.qcLocked = locked == true
-    local path = lockArt(locked)
-    local icon = rawget(btn, "icon")
+    -- The mark's public setter (WidgetsHeader minor 3), so its GetArt matches what is drawn; a mark
+    -- from an older library without it takes the art straight onto its texture.
+    if not (btn.SetArt and btn:SetArt(art)) then
+        local icon, path = rawget(btn, "icon"), lockArt(locked)
+        if icon and path then icon:SetTexture(path) end
+    end
     local label = rawget(btn, "label")
-    if icon and path then icon:SetTexture(path) end
     if label then label:SetText(glyph) end
 end
 

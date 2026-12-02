@@ -1,8 +1,10 @@
 local addonName, NS = ...
 -- settings/IconBrowser.lua — the icon browser (icon browser spec), the library's: an adapter over
--- LibKa0s-IconBrowser-1.0 (LibKa0s v1.86.0, promoted out of this file). It builds the one browser
--- with `IB:New` (core/IconBrowserSetup.lua's seam) and keeps Settings.IconBrowser's surface, so its
--- openers (settings/Editors.lua's chooser, settings/CalloutPopup.lua) did not change.
+-- LibKa0s-IconBrowser-1.0 (LibKa0s v1.86.0, promoted out of this file). The one browser is the
+-- library's lease (`IB.Lease`, IconBrowser minor 3, LibKa0s v1.123.0, RV124A-QC; core/IconBrowserSetup.lua's
+-- seam): built on the first ask, never at load, and closed when the settings window hides. It keeps
+-- Settings.IconBrowser's surface, so its openers (settings/Editors.lua's chooser,
+-- settings/CalloutPopup.lua) did not change; B.Lease hands the lease to whatever shares it.
 --
 -- The browser (the window, the tabs Markers / Game icons / Glyphs, the toolbar, the virtualized
 -- grid, search, the glyph sets and color, the Wowhead hint, the footer, Choose and Cancel, Escape and
@@ -21,12 +23,13 @@ local addonName, NS = ...
 --     trackPicker / releasePicker  settings/Editors.lua's, so the color picker the swatch opened
 --              closes with the browser as a chooser's does
 --
--- And what closes it, as Cancel, stays this addon's: its opener closing (the popup's close calls
--- Cancel("popup")), the settings window hiding, a profile change, the opener's member ceasing to
--- exist (LIBRARY_CHANGED, the request's `valid`: Revalidate) and a stand-down (Cancel only: the
--- library's StandDown would also refuse an Open until the stand-up, and the browser opened while
--- disabled before the promotion, since a group's or a callout's Choose icon... edits then as every
--- settings page does). The library registers no bus message.
+-- And what closes it, as Cancel: its opener closing (the popup's close calls Cancel("popup")), the
+-- settings window hiding (the lease's own hook), a profile change (the bus message, which this addon
+-- sends after the profile's migrations and skin: the lease's ProfileChanged, not its `db`), the
+-- opener's member ceasing to exist (LIBRARY_CHANGED, the request's `valid`: the lease's Revalidate)
+-- and a stand-down (Cancel only: the lease's StandDown would also refuse an Open until the stand-up,
+-- and the browser opened while disabled before the promotion, since a group's or a callout's Choose
+-- icon... edits then as every settings page does). The library registers no bus message.
 --
 -- THE SKIN. The browser draws through this addon's skin owner; its four owner tokens (ib.selStrong,
 -- ib.note, ib.markGray, ib.modalDim) are laid onto the owner by the library on the first build, with
@@ -40,8 +43,7 @@ local LAYERS = NS.Constants.LAYERS
 Settings.IconBrowser = Settings.IconBrowser or {}
 local B = Settings.IconBrowser
 
-local browser
-local cancel   -- what closes it, below
+local lease
 
 -- The words this addon shows differently from the library's English (spec.L, read with rawget).
 local WORDS = { LINK_TITLE = L["Quick Comms: Wowhead icons"] }
@@ -52,14 +54,17 @@ local function copyWindow(d)
     return NS.MakeCopyWindow(d)
 end
 
---- The library's browser, built on the first ask, or nil without the major or the Options instance.
+--- The one lease over the library's browser, made on the first ask (it builds nothing itself), or nil
+--- without the major's Lease.
 --- @return table|nil
-function B.Browser()
-    if browser then return browser end
-    local IB, helpers = NS.IconBrowserLib, Settings.Helpers
-    if not (IB.New and type(helpers) == "table") then return nil end
-    browser = IB:New({
-        owner = addonName, name = addonName .. "IconBrowser", title = NS.BRAND, helpers = helpers, L = WORDS,
+function B.Lease()
+    if lease then return lease end
+    local IB = NS.IconBrowserLib
+    if type(IB.Lease) ~= "function" then return nil end
+    lease = IB.Lease({
+        owner = addonName, name = addonName .. "IconBrowser", title = NS.BRAND, L = WORDS,
+        -- read at the first build: the Options instance may come after this file
+        helpers = function() return Settings.Helpers end,
         layers = { strata = LAYERS.STRATA.MODAL, over = LAYERS.LEVEL.MODAL_OVER, popup = LAYERS.STRATA.POPUP },
         print = function(line) NS.Print(line) end,
         inCombat = function() return NS.Compat.InCombat() end,
@@ -68,11 +73,14 @@ function B.Browser()
         trackPicker = function(swatch) Settings.Editors.TrackPicker(swatch) end,
         releasePicker = function(swatch) Settings.Editors.ReleasePicker(swatch) end,
     })
-    -- The settings window hiding closes it, as Cancel. Hooked when the browser is made, as the
-    -- browser was built here before: its openers live in that window, so it exists by then.
-    local settingsWindow = _G.SettingsPanel
-    if settingsWindow and settingsWindow.HookScript then settingsWindow:HookScript("OnHide", cancel) end
-    return browser
+    return lease
+end
+
+--- The library's browser, built on the first ask, or nil without the major or the Options instance.
+--- @return table|nil
+function B.Browser()
+    local l = B.Lease()
+    return l and l:Browser() or nil
 end
 
 -- ── the surface, as it was: each call reaches the browser ───────────────────────────────────
@@ -113,11 +121,11 @@ end })
 
 -- ── what closes it ──────────────────────────────────────────────────────────────────────────
 
-cancel = function() if browser then browser:Cancel() end end
+local function cancel() if lease then lease:Cancel() end end
 
 local HANDLERS = {
-    { NS.MSG.LIBRARY_CHANGED, function() if browser then browser:Revalidate() end end },
-    { NS.MSG.PROFILE_CHANGED, cancel },
+    { NS.MSG.LIBRARY_CHANGED, function() if lease then lease:Revalidate() end end },
+    { NS.MSG.PROFILE_CHANGED, function() if lease then lease:ProfileChanged() end end },
 }
 
 -- Its own target (core/Bus.lua): one target holds several different messages.

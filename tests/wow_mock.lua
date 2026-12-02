@@ -555,6 +555,10 @@ local function build()
             self.__w, self.__h = w, h
             return self
         end
+        -- The width the client answers is the width SetSize gave (PS-QC): the drag strip's place spec
+        -- (WidgetsDragPlace) floors the strip at its extent's GetWidth, the pad's root. A frame the kit
+        -- armed (__setGeom) answers what it was armed with, as the kit's own GetWidth does.
+        frame.GetWidth = function(self) return (self.__geomLive and self.__geomW) or self.__w or 0 end
         frame.SetHeight = function(self, h)
             self.__h = h
             return self
@@ -668,6 +672,8 @@ local function build()
         t.__owner, t.__anchor, t.__lines = owner, anchor, {}
         return t
     end
+    -- The frame SetOwner named, as the client's GetOwner answers (the library's HideFor reads it).
+    function tip.GetOwner(t) return t.__owner end
     function tip.ClearLines(t) t.__lines = {} return t end
     -- Its anchors, recorded as a region's are, so a tooltip placed by hand (the dial's, outside the
     -- dial) can be asserted on.

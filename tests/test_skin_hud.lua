@@ -381,6 +381,9 @@ end)
 test("skin hud: the dial's per-frame update reads no token", function()
     local NS, m = live()
     m.__click(NS.Dial.Instance("d2").header)
+    -- The first frame starts the hub's hover, whose Why tooltip reads its colors once through the
+    -- library's ShowLines (RV124A-QC); every frame after it is the per-frame path pinned here.
+    NS.DialRender.PointerUpdate(NS.Dial.Instance("d2").header.qcPointer)
     local reads = 0
     for _, name in ipairs({ "Token", "Color", "Resolve" }) do
         local real = NS.Skin[name]

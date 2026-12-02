@@ -89,6 +89,15 @@ local function applyPoint(inst)
     inst.root:SetPoint(point, UIParent, pt[2] or "CENTER", tonumber(pt[3]) or 0, y)
 end
 
+-- Place the drag strip on the pad's growth edge, at its width, flipped to the other side when it would
+-- leave the screen (the DragHandle place spec, LibKa0s#120, PS-QC). The spec has no onDrop, so the
+-- library re-places only on the strip's show and hide and on the root's size change; every move path
+-- the pad drives (a drag stop, a reset, the layout pass) calls this. Nothing without the library.
+local function placeHandle(inst)
+    local h = inst.handle
+    if h and type(h.Place) == "function" then h:Place() end
+end
+
 -- The point is the `pad.point` member row: Library.SetSurfacePoint writes it through the seam; the pad only asks.
 -- Whatever point the client left after the drag is turned into the growth edge's, at the height the
 -- pad is drawn at.
@@ -103,6 +112,7 @@ local function savePoint(inst)
         NS.Debug(TAG, "%s move to %s %s,%s refused", inst.id, point, x, y)
         applyPoint(inst)
     end
+    placeHandle(inst)
 end
 
 -- ── buttons ───────────────────────────────────────────────────────────────────────────────────
@@ -167,8 +177,8 @@ local function newTitleHit(inst)
         local g = self.qcGroupId and NS.Library.Group(self.qcGroupId)
         R.ShowLines(self, g and g.name or "", { L["Right-click to edit this group."] })
     end)
-    hit:SetScript("OnLeave", function()
-        GameTooltip:Hide()
+    hit:SetScript("OnLeave", function(self)
+        NS.Tip.HideFor(self)
         Pad.SetHover(inst.id, false)
     end)
     hit:SetScript("OnMouseWheel", function(_, delta) Pad.Wheel(inst.id, delta) end)
@@ -333,7 +343,7 @@ local function build(id)
         Pad.ShowWhy(id, header)
     end)
     header:SetScript("OnLeave", function()
-        GameTooltip:Hide()
+        NS.Tip.HideFor(header)
         Pad.SetHover(id, false)
     end)
     -- The header row's marks, collapse · lock · settings · close (AF-HDR-QC; standalone-windows, *Which
@@ -355,6 +365,11 @@ local function build(id)
         ignoreParentAlpha = true,
         label = pad.name or L["Comms Pad"],
         moveFrame = root,
+        -- The place spec (WidgetsDragPlace, LibKa0s#120, PS-QC): the library sits the strip on the
+        -- edge the pad grows away from, DRAG_HANDLE.GAP out, at the pad's width (never under its own label
+        -- and marks), and flips it to the other side near the screen's edge. No onDrop and no snap:
+        -- savePoint keeps saving the growth edge's point (migrations and restores read it).
+        place = { extent = root, grow = function() return growsUp(id) and "UP" or "DOWN" end },
         canDrag = function() return not isLocked() and not inCombat() end,
         -- A new drag supersedes any stop still held for an earlier one (endDrags).
         onDragStart = function()
@@ -390,9 +405,9 @@ local function build(id)
     return inst
 end
 
--- The header row and the drag strip on the growth edge: on top (the strip above) for down growth, at
--- the bottom (the strip below) for up growth. The row stands `edge` in from the window's edge on three
--- sides (R5-QC1, Loot History's band: R.WindowLook's edge). Out of combat, from Apply.
+-- The header row on the growth edge: on top for down growth, at the bottom for up growth. The row
+-- stands `edge` in from the window's edge on three sides (R5-QC1, Loot History's band: R.WindowLook's
+-- edge). Out of combat, from Apply. The drag strip is the library's to place (placeHandle).
 local function anchorEdge(inst, up, edge)
     local root, header, e = inst.root, inst.header, edge or 0
     header:ClearAllPoints()
@@ -402,14 +417,6 @@ local function anchorEdge(inst, up, edge)
     else
         header:SetPoint("TOPLEFT", root, "TOPLEFT", e, -e)
         header:SetPoint("TOPRIGHT", root, "TOPRIGHT", -e, -e)
-    end
-    if inst.handle then
-        inst.handle:ClearAllPoints()
-        if up then
-            inst.handle:SetPoint("TOP", root, "BOTTOM", 0, -NS.DRAG_GAP)
-        else
-            inst.handle:SetPoint("BOTTOM", root, "TOP", 0, NS.DRAG_GAP)
-        end
     end
 end
 
@@ -451,7 +458,7 @@ local function releaseAll(inst)
     NS.Pool.ReleaseAll(inst.titleHits, releaseTitleHit)
 end
 
--- The root sized to the layout's box, the header row and drag strip on its growth edge.
+-- The root sized to the layout's box, the header row on its growth edge.
 local function sizeRoot(inst, layout, box)
     inst.root:SetScale(rootScale(layout))
     inst.root:SetSize(box.width, box.height)
@@ -566,10 +573,11 @@ end
 
 --- The drag strip: shown on a live pad while unlocked, and on a locked one while it draws a preview
 --- or test mode, because the strip carries the PREVIEW / TEST MODE marker (canDrag still refuses a
---- locked drag). The strip is not protected. It spans the pad (bg buttons, 2026-10-20): its width is
---- floored at the pad's, which Apply sets before it calls this, so a resize carries the strip with it;
---- a label longer than the pad still widens it, as the widget's floor allows. The strip is a child of
---- the root, so the root's scale is already in both widths.
+--- locked drag). The strip is not protected. It spans the pad (bg buttons, 2026-10-20): the place spec
+--- floors its width at the root's, which Apply sizes before it calls this, so a resize carries the
+--- strip with it; a label longer than the pad still widens it, as the widget's floor allows. The strip
+--- is a child of the root, so the root's scale is already in both widths. Placed here on every Apply,
+--- which is the layout pass and, through Surfaces, a profile change.
 function Pad.ApplyLock()
     local locked = isLocked()
     for _, inst in pairs(pads) do
@@ -579,8 +587,8 @@ function Pad.ApplyLock()
             if not inst.live or (locked and not inst.mark) then
                 inst.handle:Hide()
             else
-                inst.handle:ApplyWidth(inst.width or 0)
                 inst.handle:Show()
+                placeHandle(inst)
             end
         end
     end
@@ -614,11 +622,7 @@ function Pad.Wheel(id, delta)
     local inst, pad = pads[id], profilePad(id)
     if not (inst and inst.plan and pad and pad.groupsAs == "tabs") then return false end
     if inCombat() then
-        NS.Tip.Own(GameTooltip, inst.header)
-        local tr, tg, tb = NS.SkinColor("gtip.title")
-        GameTooltip:SetText(L["Tabs switch after combat."], tr, tg, tb)
-        GameTooltip:Show()
-        NS.Tip.Attached(GameTooltip, inst.header)   -- the header row is chrome: above it
+        NS.Tip.ShowLines(inst.header, L["Tabs switch after combat."], nil, "chrome")   -- the header row is chrome: above it
         return false
     end
     local tabs = session("padTab")
@@ -645,7 +649,10 @@ function Pad.ResetPositions(quiet)
     if not p then return end
     for id in pairs(p.pads) do NS.Library.SetSurfacePoint("pad", id, nil) end
     NS.SendEngine.RunOrQueue("positions", function()
-        for _, inst in pairs(pads) do applyPoint(inst) end
+        for _, inst in pairs(pads) do
+            applyPoint(inst)
+            placeHandle(inst)
+        end
     end)
     if not quiet then NS.Print(L["Pad positions reset."]) end
 end
@@ -713,7 +720,10 @@ local function endDrags()
             if inst.dragHeld then
                 inst.dragHeld = nil
                 inst.root:StopMovingOrSizing()
-                if NS.db and NS.db:GetCurrentProfile() == profile then savePoint(inst) else applyPoint(inst) end
+                if NS.db and NS.db:GetCurrentProfile() == profile then savePoint(inst) else
+                    applyPoint(inst)
+                    placeHandle(inst)
+                end
             end
         end
     end)
@@ -761,6 +771,7 @@ local function refileHeldDrags()
                 inst.dragHeld = nil
                 inst.root:StopMovingOrSizing()
                 applyPoint(inst)
+                placeHandle(inst)
             end
         end
     end)

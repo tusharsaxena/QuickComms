@@ -238,10 +238,14 @@ test("icon browser: a chooser's swatch released with the picker up hides it and 
     Pop.SetIcon(NS.Icon("star"), "ff8000")
     local swatch = P.find(w, "ColorPicker", "Icon color")
     openPicker(f, swatch)
+    -- IC-QC: the chooser's swatch is the library's (O.IconChooser), which notes its own picker.
+    local O = m.LibStub("LibKa0s-Options-1.0")
+    assertTrue(O.__iconChooserPickerOwner() == swatch, "the library noted the swatch that opened it")
+    assertFalse(Ed.PickerTracked(swatch), "not the browser's tracking: the row's swatch is the library's")
     AceGUI:Release(swatch)
     -- red under: no OnRelease on the chooser's swatch
     assertFalse(f:IsShown(), "the picker goes with its swatch")
-    assertFalse(Ed.PickerTracked(swatch), "the pooled swatch is no longer ours")
+    assertNil(O.__iconChooserPickerOwner(), "the pooled swatch is no longer the library's")
     m.ColorPickerFrame = nil
 end)
 
@@ -311,6 +315,24 @@ test("icon browser: Escape over the popup closes the browser only; the popup's E
     -- red under: no spec.schedule (C_Timer.After, which the harness's flush does not run)
     P.flush()
     assertTrue(listed(m.UISpecialFrames, "QuickCommsCalloutPopup"), "the popup's Escape is back")
+end)
+
+-- RV124A-QC (IconBrowser minor 3): the build-once seam is the library's IB.Lease, the one lease the
+-- icon chooser rows share (B.Lease); nothing is built until the first ask.
+test("icon browser: the one browser is the library's lease, built on the first ask", function()
+    local NS, m, _, B = boot()
+    local IB = m.LibStub("LibKa0s-IconBrowser-1.0")
+    -- red under: B.Browser's own lazy IB:New (no lease)
+    assertTrue(type(B.Lease) == "function", "the adapter hands out its lease")
+    local lease = B.Lease()
+    assertTrue(lease ~= nil and getmetatable(lease) == getmetatable(IB.Lease({ owner = "probe" })), "an IB.Lease")
+    assertTrue(B.Lease() == lease, "one lease for the session")
+    assertFalse(lease:Built(), "nothing built before the first ask")
+    local b = B.Browser()
+    assertTrue(b ~= nil and lease:Browser() == b, "the lease's browser")
+    assertTrue(lease:Built())
+    assertEqual(lease.spec.owner, "QuickComms")
+    assertTrue(NS.addon.Settings.Helpers ~= nil and b.helpers == NS.addon.Settings.Helpers, "the Options instance")
 end)
 
 test("icon browser: the popup closing, the settings window hiding, a profile change and a deletion close it", function()

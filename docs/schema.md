@@ -154,7 +154,7 @@ Session-only, in `NS.State` (`core/State.lua` declares the shared ones) and rese
 
 Local to one file, never in `NS.State`: the callout popup's draft (`settings/CalloutPopup.lua`,
 dropped whenever the popup closes); the icon browser's open request, tab, filter, selection and color
-(the LibKa0s-IconBrowser-1.0 browser `settings/IconBrowser.lua` builds, dropped whenever it closes), its
+(the LibKa0s-IconBrowser-1.0 browser built through `settings/IconBrowser.lua`'s lease, dropped whenever it closes), its
 search text (kept for the session) and the library's game icon lists (kept for the session once the
 client answers with icons); the thank toast's waiting payloads and its pump timer
 (`modules/AutoThank_Toast.lua` `TH.pending`, `TH.pumpTimer`, emptied by the stand-down).
