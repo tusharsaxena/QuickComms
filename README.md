@@ -79,7 +79,9 @@ To check how things look somewhere else, pick a situation in Preview as… or ty
 small window lets you switch situations or end the preview. While you preview, and in test mode, a
 click sends nothing and chat shows you the line it would have sent. Editing a group on the Groups page
 previews just that group. To see why a group is showing, hover the pad's header or the dial's middle,
-or type `/qc why`.
+or type `/qc why`. That and the other read-outs (`/qc check` with a callout's id, `/qc probe`,
+`/qc preview list`) open the debug window and write there, with one line in chat to say so; **Copy**
+in that window lets you share what they found.
 
 Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc help` (or
 `/quickcomms help`) lists the commands.
@@ -157,6 +159,8 @@ change it), or both; leave it and it fades away. Nothing is sent unless you clic
 | The pad won't move | Type `/qc unlock` and drag the strip on its top or bottom edge; it can't move in combat. |
 | The dial's key does nothing | Check Open Comms Dial in WoW's Options → Keybindings → Ka0s Quick Comms, or on General → Keybindings in this addon's settings. The dial opens only where at least one of its groups is active. |
 | A message didn't arrive and chat says it may have been dropped | The game drops messages sent too close together on a boss. Wait for the buttons to brighten before pressing again. |
+| On WoW Forever, a dungeon, raid or battleground shows the wrong callouts | While you're inside it, type `/qc probe`, then follow [Reporting a bug](#reporting-a-bug) below. What the probe finds lands in the same debug window, so the copy carries it. |
+| On WoW Forever, a dungeon or raid is missing from Preview as… or has the wrong name | Type `/qc probe ids` anywhere out of combat, then follow [Reporting a bug](#reporting-a-bug) below. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
 ## Reporting a bug
@@ -164,13 +168,6 @@ change it), or both; leave it and it fades away. Nothing is sent unless you clic
 - Type `/qc debug on` and reproduce the bug.
 - Type `/qc diagnostics`.
 - If the debug window isn't open, open it with `/qc debug`. Press **Copy**, copy the entire output, and include it with your bug report.
-- On WoW Forever, if a dungeon, raid or battleground shows the wrong callouts, type `/qc probe` while
-  you are inside it and include the lines it writes to the debug window.
-- On WoW Forever, if a dungeon or raid is missing from Preview as... or carries the wrong name, type
-  `/qc probe ids` anywhere, out of combat, and include the lines it writes to the debug window.
-
-`/qc why`, `/qc check <id>`, `/qc probe` and `/qc preview list` write their read-outs to the debug
-window, which opens by itself, and chat gets one line saying so. Press **Copy** there to share one.
 
 The report is added after the debug trace in the same window, so one copy carries both.
 
