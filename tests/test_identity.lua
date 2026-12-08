@@ -196,7 +196,7 @@ test("identity: the General page's Role row writes this character's pick and ref
     assertEqual(S.Get("role"), "auto")
     local row = S.FindRow("role")
     assertEqual(row.page, "general")
-    assertEqual(row.subgroup, "Your role")
+    assertEqual(row.subgroup, "Pads and dials", "Role sits under Pads and dials (settings rework P6)")
     local values = row.values()
     assertEqual(values[1].value, "auto")
     -- red under: a static Automatic label

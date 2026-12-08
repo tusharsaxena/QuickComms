@@ -390,7 +390,7 @@ test("anim: two dials never share their anim table", function()
     assertTrue(NS.db.profile.dials.d2.anim ~= NS.Library.TEMPLATES.dial.anim, "a dial's table is its own")
 end)
 
-test("anim: the rows are the owner's: Open and Close on the dial's Animation tab, knobs only while they apply", function()
+test("anim: the rows are the owner's: Open and Close on the dial's Layout and animation tab, knobs only while they apply", function()
     local NS = T.enableAddon()
     local function row(path)
         for _, r in ipairs(NS.addon.Settings.Schema) do
@@ -398,7 +398,7 @@ test("anim: the rows are the owner's: Open and Close on the dial's Animation tab
         end
     end
     local style = row("dial.anim.closeStyle")
-    assertEqual(style.group, NS.L["Animation"])
+    assertEqual(style.group, NS.L["Layout and animation"])
     assertEqual(style.subgroup, NS.L["Close"])
     assertEqual(row("dial.anim.openStyle").subgroup, NS.L["Open"])
     local d = row("dial.anim.closeDuration")

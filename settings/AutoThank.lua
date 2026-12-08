@@ -3,8 +3,10 @@ local _, NS = ...
 --
 -- One row per setting under the profile's `thank` block, each default read from NS.C.PROFILE.thank
 -- (savedvariables-§2), never a literal here. The rows draw on the Auto-thank page (pageKey
--- "autothank"): General (on or off, what the Thank button sends, the text, who is muted), Where (one
--- check box per content kind) and Filter (raid buffs only). The toast's dragged
+-- "autothank"): General (on or off, what the Thank button sends, the text) and Filter, every input of
+-- "why did this buff toast, or not?" (settings rework 2026-12-09, P5: Where and Filter were two tabs
+-- and Mute sat on General until then): Where (one check box per content kind), then Casters and buffs
+-- (who is muted, raid buffs only). The toast's dragged
 -- spot is a row so a named `/qc reset thank.position` reaches it; it is drawn by nothing and a
 -- page's Defaults keeps it (settings/Schema.lua resetExempt).
 --
@@ -17,8 +19,9 @@ local D = NS.C.PROFILE.thank
 
 local PAGE    = "autothank"
 local GENERAL = L["General"]
-local WHERE   = L["Where"]
 local FILTER  = L["Filter"]
+local WHERE   = L["Where"]
+local CASTERS = L["Casters and buffs"]
 
 local function rewire()
     if NS.AutoThank and NS.AutoThank.Rewire then NS.AutoThank.Rewire() end
@@ -47,26 +50,28 @@ local ROWS = {
     { path = "thank.text", type = "string", default = D.text, dialogControl = "EditBox",
       maxLetters = NS.Bake.MAX_BYTES, validate = isString, label = L["Whisper text"],
       desc = L["The whisper the Thank button sends. {name} is the caster, {buff} the buff."] },
-    { path = "thank.mute", type = "string", default = D.mute, values = MUTE, validate = oneOf(MUTE),
-      label = L["Mute"],
-      desc = L["Whose buffs show no toast: no one's, strangers', or your friends' and guildmates'."] },
     { path = "thank.position", type = "point", default = D.position, skipRender = true, validate = isPoint,
       label = L["Toast position"],
       desc = L["Where the thank toast sits. Drag the toast to move it."] },
 }
 
--- Where: one check box per content kind, in NS.Resolver.TOKENS.content's order, labeled as the pad's
--- situation chip. Every kind has a row on every client, so the stored set and `/qc set` are one shape;
+-- Filter > Where: one check box per content kind, in NS.Resolver.TOKENS.content's order, labeled as
+-- the pad's situation chip. Every kind has a row on every client, so the stored set and `/qc set` are one shape;
 -- the page draws only the kinds Settings.GroupsWhen.ContentValues offers on this client (the When
 -- editor's own list), read when the page draws (`skipRender` below), never at load.
 for _, kind in ipairs(NS.Resolver.TOKENS.content) do
     ROWS[#ROWS + 1] = { path = "thank.content." .. kind, type = "bool", default = D.content[kind],
-        group = WHERE, label = NS.PadRender.CONTENT[kind] or kind,
+        group = FILTER, subgroup = WHERE, label = NS.PadRender.CONTENT[kind] or kind,
         desc = L["Show thank toasts here."], qcKind = kind }
 end
 
+-- Filter > Casters and buffs: who cast the buff, then which buffs. After the content kinds, so the
+-- heading follows Where's run.
+ROWS[#ROWS + 1] = { path = "thank.mute", type = "string", default = D.mute, values = MUTE, validate = oneOf(MUTE),
+    group = FILTER, subgroup = CASTERS, label = L["Mute"],
+    desc = L["Whose buffs show no toast: no one's, strangers', or your friends' and guildmates'."] }
 ROWS[#ROWS + 1] = { path = "thank.raidBuffsOnly", type = "bool", default = D.raidBuffsOnly, group = FILTER,
-    label = L["Raid buffs only"],
+    subgroup = CASTERS, label = L["Raid buffs only"],
     desc = L["Auto-thank guesses at a buff: one of a minute or more that another player cast on you. With this on, only the raid buffs a stranger can give you show a toast."] }
 
 -- What a row's `skipRender` answers when the page draws: a content kind this client does not offer, and
@@ -105,8 +110,9 @@ NS.SchemaRuntime.AddRows(ROWS)
 -- Through the editor pages' registration (settings/Editors.lua Ed.RegisterPage, the canvas and the
 -- Defaults button of Panel.lua's buildGeneralPage), whose RegisterOptionsPage the degraded load
 -- stubs (settings/OptionsSetup.lua). The tabs are the rows' groups; a tab whose every row is hidden
--- draws no tab (untabbedSkipRender). Defaults resets every row the page draws but the toast's
--- position (settings/Schema.lua resetExempt).
+-- would draw no tab (untabbedSkipRender), which no tab is now that Mute always draws on Filter.
+-- Defaults resets every row the page draws but the toast's position (settings/Schema.lua
+-- resetExempt).
 local Ed = NS.addon.Settings.Editors
 local function H() return NS.addon.Settings.Helpers end
 

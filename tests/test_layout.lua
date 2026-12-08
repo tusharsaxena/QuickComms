@@ -84,16 +84,17 @@ end
 
 -- ── General page ────────────────────────────────────────────────────────────────────────────
 
-test("layout: [general] Behavior reads Sending, then Pads and dials, with the new labels (QUI-L01, L02)", function()
+test("layout: [general] Behavior reads Sending, then Pads and dials with Role last (QUI-L01, L02; settings rework P6)", function()
     local NS = open("General")
     local rows = rowsOf(NS, "general", "Behavior")
     -- red under: the old order (soloFallback, spamGuard, dropNotes, whyTooltips, lockdownChip, ...)
-    -- QFE-F4 adds Your role last (the Role row, this character's).
+    -- QFE-F4 adds Role last (this character's); settings rework 2026-12-09 P6 folds its one-row Your
+    -- role heading into Pads and dials.
     assertEqual(paths(rows), "behavior.soloFallback,behavior.spamGuard,behavior.sounds,behavior.dropNotes,"
         .. "behavior.autoPromote,behavior.lockdownChip,behavior.whyTooltips,role")
     for i = 1, 4 do assertEqual(rows[i].subgroup, "Sending", rows[i].path) end
-    for i = 5, 7 do assertEqual(rows[i].subgroup, "Pads and dials", rows[i].path) end
-    assertEqual(rows[8].subgroup, "Your role")
+    -- red under: Role back under its own Your role heading
+    for i = 5, 8 do assertEqual(rows[i].subgroup, "Pads and dials", rows[i].path) end
     assertEqual(row(NS, "behavior.autoPromote").label, "Put instance-specific groups first")
     assertEqual(row(NS, "behavior.whyTooltips").label, "Explain why groups show (tooltips)")
     assertEqual(row(NS, "behavior.lockdownChip").label, "Show the LOCKDOWN tag")
@@ -151,7 +152,7 @@ test("layout: [groups] When opens with Inherit when conditions, above the hint, 
     assertTrue(cb ~= nil and hint ~= nil and cb < hint, "Inherit sits above the gray hint")
     assertTrue(w[cb].disabled, "no parent: nothing to inherit")
     assertEqual(row(NS, "group.inheritWhen").group, "When")
-    assertTrue(row(NS, "group.inheritWhen").desc:find("Set the parent on the General tab.", 1, true) ~= nil)
+    assertTrue(row(NS, "group.inheritWhen").desc:find("Needs Parent group (Groups > General).", 1, true) ~= nil)
     assertEqual(strip(NS, "groups"), "General,When", "the schema strip (Callouts and the listing are host tabs)")
 end)
 
@@ -217,7 +218,7 @@ test("layout: [pads] Buttons runs Size, Font, Background, Border, Button glow, S
         if not seen[r.subgroup] then seen[r.subgroup] = true order[#order + 1] = r.subgroup end
     end
     assertEqual(table.concat(order, ","), "Size,Font,Background,Border,Button glow,Shine")
-    assertEqual(row(NS, "pad.button.glowType").desc, "How the glow looks. Drawn at the Icons tab's default knobs.")
+    assertEqual(row(NS, "pad.button.glowType").desc, "How the glow looks. Drawn at the default knobs on Pad > Icons.")
     for _, tab in ipairs({ "Window", "Header", "Section titles", "Buttons" }) do
         local w = P.tab("pads", tab)
         assertTrue(P.find(w, "ColorPicker", "Background color") ~= nil, tab .. " labels its swatch Background color")
@@ -233,9 +234,10 @@ test("layout: [pads] Icons folds the glow offsets under Icon glow (QUI-L13, L14)
     assertTrue(at(P, w, "Slider", "Glow X offset") > at(P, w, "Heading", "Icon glow"))
 end)
 
-test("layout: [pads] the Defaults tooltip names every tab it resets (QUI-L18)", function()
+test("layout: [pads] the Defaults tooltip names every tab it resets, in strip order (QUI-L18; settings rework D-8)", function()
     local _, _, P = open("Pad", { "pad", "p1" })
-    assertEqual(P.ctx("pads").panel.defaultsTooltip, "Put the selected pad's visibility, groups-as, layout, header, section titles, window, buttons and icons back to their defaults, and turn it on. Its name, groups and position are kept.")
+    -- red under: header and section titles listed ahead of window, against the strip
+    assertEqual(P.ctx("pads").panel.defaultsTooltip, "Put the selected pad's visibility, groups-as, layout, window, header, section titles, buttons and icons back to their defaults, and turn it on. Its name, groups and position are kept.")
 end)
 
 test("layout: the Defaults tooltips are real locale rows, not the key falling through (#13)", function()
@@ -249,16 +251,17 @@ end)
 
 -- ── Dial page ───────────────────────────────────────────────────────────────────────────────
 
-test("layout: [dials] the strip: Layout for Wheel, one Labels tab, and Ring map (QUI-L08, L19, L22)", function()
+test("layout: [dials] the strip: eight tabs, Layout and animation, Wheel, Text, and Ring map (settings rework P1, P2, P4)", function()
     local NS, _, P = open("Dial", { "dial", "d2" })
-    -- red under: the Slice labels and Group labels tabs, or the Wheel tab name
-    assertEqual(strip(NS, "dials"), "General,Groups,Layout,Slices,Hub,Paging,Labels,Icons,Animation")
+    -- red under: the ten-tab strip (Layout, Slices, Hub, Paging, Labels, Icons, Animation), over
+    -- options-ui-§13's eight-label ceiling
+    assertEqual(strip(NS, "dials"), "General,Groups,Layout and animation,Wheel,Paging,Text,Icons")
     assertEqual(hostTabs(NS, P, "dials").preview.label, "Ring map")
     local keys = {}
     for k in pairs(hostTabs(NS, P, "dials")) do keys[#keys + 1] = k end
     table.sort(keys)
-    assertEqual(table.concat(keys, ","), "Animation,General,Groups,Hub,Icons,Labels,Layout,Paging,Slices,preview")
-    assertEqual(P.ctx("dials").panel.defaultsTooltip, "Put the selected dial's groups-as, layout, slices, hub, paging, labels, tooltip placement, icons and animation back to their defaults, and turn it on. Its name, groups, position and key are kept.")
+    assertEqual(table.concat(keys, ","), "General,Groups,Icons,Layout and animation,Paging,Text,Wheel,preview")
+    assertEqual(P.ctx("dials").panel.defaultsTooltip, "Put the selected dial's groups-as, layout and animation, wheel, paging, text with the tooltip placement, and icons back to their defaults, and turn it on. Its name, groups, position and key are kept.")
 end)
 
 test("layout: [dials] General: Enable this dial, then the key line (QUI-L29, L-new3)", function()
@@ -279,32 +282,51 @@ test("layout: [dials] Groups draws Add group above the hint (QUI-L07)", function
     assertTrue(P.hasText(P.tab("dials", "Groups"), "This dial lists no group. Add one above."))
 end)
 
-test("layout: [dials] Layout: Slices per ring | Ring radius, Slice gap, then Position with Open at (QUI-L21, L35)", function()
+test("layout: [dials] Layout and animation: Shape and size, Position with Open at, then Open and Close (QUI-L21, L35; settings rework P2, P3)", function()
     local NS, _, P = open("Dial", { "dial", "d2" })
-    assertEqual(paths(rowsOf(NS, "dials", "Layout")), "dial.slices,dial.radius,dial.slice.gap,dial.openAt,dial.point")
-    assertNil(row(NS, "dial.slice.gap").subgroup, "the Gap heading goes")
-    local w = P.tab("dials", "Layout")
+    assertEqual(paths(rowsOf(NS, "dials", "Layout and animation")), "dial.slices,dial.radius,dial.slice.gap,dial.openAt,dial.point,"
+        .. "dial.anim.openStyle,dial.anim.openDuration,dial.anim.openDirection,"
+        .. "dial.anim.closeStyle,dial.anim.closeDuration,dial.anim.closeDirection")
+    for _, path in ipairs({ "dial.slices", "dial.radius", "dial.slice.gap" }) do
+        assertEqual(row(NS, path).subgroup, "Shape and size", path)
+    end
+    local w = P.tab("dials", "Layout and animation")
+    local shape = at(P, w, "Heading", "Shape and size")
     local slices, gap = at(P, w, "Dropdown", "Slices per ring"), at(P, w, "Slider", "Slice gap")
     local pos, openAt = at(P, w, "Heading", "Position"), at(P, w, "Dropdown", "Open at")
-    assertTrue(slices and gap and pos and openAt, "every control drawn")
-    assertTrue(slices < gap and gap < pos and pos < openAt and openAt < at(P, w, "EditBox", "X offset"))
+    local reset, openH, closeH = at(P, w, "Button", "Reset this dial's position"), at(P, w, "Heading", "Open"), at(P, w, "Heading", "Close")
+    assertTrue(shape and slices and gap and pos and openAt and reset and openH and closeH, "every control drawn")
+    -- red under: X and Y appended after Close, so Position comes back and draws its heading twice
+    assertTrue(shape < slices and slices < gap and gap < pos and pos < openAt and openAt < at(P, w, "EditBox", "X offset"))
+    assertTrue(at(P, w, "EditBox", "Y offset") < reset and reset < openH and openH < closeH, "Reset under Y, then Open, then Close")
+    assertEqual(#P.all(w, "Heading", "Position"), 1, "Position drawn once")
     assertTrue(row(NS, "dial.slices").desc:find("wedge", 1, true) == nil, "one word: slice")
 end)
 
-test("layout: [dials] Slices: one Colors heading, then Shine (QUI-L23)", function()
+test("layout: [dials] Wheel: one Slices heading, then Shine, then the hub (QUI-L23; settings rework P1)", function()
     local NS, _, P = open("Dial", { "dial", "d2" })
-    local w = P.tab("dials", "Slices")
-    assertEqual(#P.all(w, "Heading", "Colors"), 1)
-    for _, gone in ipairs({ "Background", "Highlight", "Gap" }) do assertEqual(#P.all(w, "Heading", gone), 0, gone) end
+    local w = P.tab("dials", "Wheel")
+    -- red under: the old Colors heading, ambiguous beside the hub's colors
+    assertEqual(#P.all(w, "Heading", "Slices"), 1)
+    for _, gone in ipairs({ "Colors", "Background", "Highlight", "Gap" }) do assertEqual(#P.all(w, "Heading", gone), 0, gone) end
     assertTrue(at(P, w, "ColorPicker", "Slice color") < at(P, w, "ColorPicker", "Highlight color"))
     assertTrue(at(P, w, "ColorPicker", "Highlight color") < at(P, w, "Heading", "Shine"))
-    assertTrue(#rowsOf(NS, "dials", "Slices") > 0)
+    assertTrue(at(P, w, "Heading", "Shine") < at(P, w, "Heading", "Hub"))
+    local order, seen = {}, {}
+    for _, r in ipairs(rowsOf(NS, "dials", "Wheel")) do
+        if not seen[r.subgroup] then seen[r.subgroup] = true order[#order + 1] = r.subgroup end
+    end
+    assertEqual(table.concat(order, ","), "Slices,Shine,Hub,Hub border,Hub circle,Pointer")
 end)
 
-test("layout: [dials] Hub: Hub, Hub border, Hub circle, Pointer, each size beside its color (QUI-L24)", function()
+test("layout: [dials] Wheel's hub: Hub, Hub border, Hub circle, Pointer, each size beside its color (QUI-L24)", function()
     local NS = open("Dial", { "dial", "d2" })
-    local got = {}
-    for _, r in ipairs(rowsOf(NS, "dials", "Hub")) do got[#got + 1] = r.path:match("[^.]+$") .. "@" .. r.subgroup end
+    local got, hub = {}, { Hub = true, ["Hub border"] = true, ["Hub circle"] = true, Pointer = true }
+    for _, r in ipairs(rowsOf(NS, "dials", "Wheel")) do
+        if hub[r.subgroup] then
+            got[#got + 1] = r.path:match("[^.]+$") .. "@" .. r.subgroup
+        end
+    end
     assertEqual(table.concat(got, ","), "style@Hub,size@Hub,background@Hub,useClassColorBackground@Hub,backgroundFromSkin@Hub,"
         .. "borderSize@Hub border,borderColor@Hub border,useClassColorBorder@Hub border,borderColorFromSkin@Hub border,"
         .. "circleSize@Hub circle,lineWidth@Hub circle,circleColor@Hub circle,useClassColorCircle@Hub circle,circleColorFromSkin@Hub circle,"
@@ -326,14 +348,14 @@ test("layout: [dials] Paging: Page row, Arrows, Page indicator, Indicator border
     assertFalse(row(NS, "dial.page.dotBackPadding").startsLine == true, "padding pairs with its toggle")
 end)
 
-test("layout: [dials] Labels: Slice labels, Group labels, then Tooltip (QUI-L19)", function()
+test("layout: [dials] Text: Slice labels, Group labels, then Tooltip (QUI-L19; settings rework P4)", function()
     local NS, _, P = open("Dial", { "dial", "d2" })
     local got, seen = {}, {}
-    for _, r in ipairs(rowsOf(NS, "dials", "Labels")) do
+    for _, r in ipairs(rowsOf(NS, "dials", "Text")) do
         if not seen[r.subgroup] then seen[r.subgroup] = true got[#got + 1] = r.subgroup end
     end
     assertEqual(table.concat(got, ","), "Slice labels,Group labels,Tooltip")
-    local w = P.tab("dials", "Labels")
+    local w = P.tab("dials", "Text")
     assertTrue(at(P, w, "CheckBox", "Show slice labels") < at(P, w, "CheckBox", "Show group labels"))
     assertTrue(at(P, w, "CheckBox", "Show group labels") < at(P, w, "Dropdown", "Tooltip side"))
     assertEqual(#P.all(w, "Heading", "Font"), 0, "each font block sits under its labels' heading")
@@ -351,11 +373,15 @@ end)
 
 -- ── the Position block (LibKa0s#59, QC-ADOPT): pinned on the hand-built block before it moved ─────
 
--- The block as the player meets it, heading to Reset: "type:label", then each offset box's width.
+-- The block as the player meets it, heading to Reset: "type:label", up to the next heading (the
+-- Dial's Open, settings rework 2026-12-09).
 local function positionBlock(w)
     local out, on = {}, false
     for _, x in ipairs(w) do
-        if x.type == "Heading" and x.text == "Position" then on = true end
+        if x.type == "Heading" then
+            if on then break end
+            on = x.text == "Position"
+        end
         if on and x.type ~= "SimpleGroup" and x.type ~= "Label" then
             out[#out + 1] = x.type .. ":" .. tostring(x.labelText or x.text)
         end
@@ -385,7 +411,7 @@ end)
 
 test("layout: [position] the dial's block holds Open at, then the boxes, with their tooltip and Reset", function()
     local _, m, P = open("Dial", { "dial", "d2" })
-    local w = P.tab("dials", "Layout")
+    local w = P.tab("dials", "Layout and animation")
     assertEqual(positionBlock(w),
         "Heading:Position,Dropdown:Open at,EditBox:X offset,EditBox:Y offset,Button:Reset this dial's position")
     assertEqual(#P.all(w, "Heading", "Position"), 1, "one heading")
@@ -413,7 +439,7 @@ test("layout: [position] both blocks come from the library's composer", function
     end
     P.tab("pads", "Layout")
     P.show("Dial")
-    P.tab("dials", "Layout")
+    P.tab("dials", "Layout and animation")
     H.PositionBlock = compose
     -- red under: the hand-built offset boxes
     assertEqual(table.concat(calls, ","), "pads:Position,dials:Position")
@@ -427,13 +453,13 @@ local function labels(P, widgets)
     return table.concat(out, ",")
 end
 
-test("layout: [autothank] the page's tabs are General, Where and Filter, with a Defaults that keeps the position", function()
+test("layout: [autothank] the page's tabs are General and Filter, with a Defaults that keeps the position (settings rework P5)", function()
     local NS, _, P = open("Auto-thank")
     -- red under: no Auto-thank page registered by settings/AutoThank.lua
     assertTrue(P.ctx("autothank") ~= nil, "the page")
-    assertEqual(strip(NS, "autothank"), "General,Where,Filter")
-    assertEqual(paths(rowsOf(NS, "autothank", "General")),
-        "thank.enabled,thank.send,thank.text,thank.mute,thank.position")
+    -- red under: the three-tab strip (General, Where, Filter) with a one-row Filter tab
+    assertEqual(strip(NS, "autothank"), "General,Filter")
+    assertEqual(paths(rowsOf(NS, "autothank", "General")), "thank.enabled,thank.send,thank.text,thank.position")
     assertEqual(P.ctx("autothank").panel.defaultsTooltip,
         "Put auto-thank's settings back to their defaults. The toast's position is kept.")
     local w = P.tab("autothank", "General")
@@ -442,16 +468,16 @@ test("layout: [autothank] the page's tabs are General, Where and Filter, with a 
     assertNil(P.find(w, nil, "Toast position"), "the position is the toast's drag, never a widget")
 end)
 
-test("layout: [autothank] Where draws one check box per content kind this client offers", function()
+test("layout: [autothank] Filter's Where draws one check box per content kind this client offers", function()
     local NS, _, P = open("Auto-thank")
-    local w = P.tab("autothank", "Where")
-    assertEqual(labels(P, w), "World,Dungeon,M+,Raid,Delve,Scenario,Battleground,Arena,Housing")
+    local w = P.tab("autothank", "Filter")
+    assertEqual(labels(P, w), "World,Dungeon,M+,Raid,Delve,Scenario,Battleground,Arena,Housing,Raid buffs only")
     NS.GameIds.UseClient("forever")
-    w = P.tab("autothank", "Where")
+    w = P.tab("autothank", "Filter")
     -- red under: a Where row drawn for a kind in NS.GameIds.HIDDEN_CONTENT
-    assertEqual(labels(P, w), "World,Dungeon,Raid,Battleground", "WoW Forever's kinds")
+    assertEqual(labels(P, w), "World,Dungeon,Raid,Battleground,Raid buffs only", "WoW Forever's kinds")
     NS.GameIds.UseClient("retail")
-    local box = P.find(P.tab("autothank", "Where"), "CheckBox", "Dungeon")
+    local box = P.find(P.tab("autothank", "Filter"), "CheckBox", "Dungeon")
     box:__fire("OnValueChanged", true)
     assertTrue(NS.db.profile.thank.content.dungeon == true, "a tick writes the kind")
 end)
@@ -459,7 +485,7 @@ end)
 test("layout: [autothank] Filter's raid-buffs-only toggle is hidden on a client with no raid-buff ids (FRB)", function()
     local NS, _, P = open("Auto-thank")
     assertTrue(P.find(P.tab("autothank", "Filter"), "CheckBox", "Raid buffs only") ~= nil)
-    assertEqual(strip(NS, "autothank"), "General,Where,Filter")
+    assertEqual(strip(NS, "autothank"), "General,Filter")
     NS.GameIds.UseClient("forever")
     assertTrue(next(NS.GameIds.THANK_RAID_BUFFS) ~= nil, "WoW Forever's ids are derived, so it keeps the toggle")
     assertTrue(P.find(P.tab("autothank", "Filter"), "CheckBox", "Raid buffs only") ~= nil)
@@ -467,7 +493,41 @@ test("layout: [autothank] Filter's raid-buffs-only toggle is hidden on a client 
     local w = P.redraw("autothank")
     -- red under: the toggle drawn over an empty allowlist, which would toast nothing
     assertNil(P.find(w, "CheckBox", "Raid buffs only"))
+    assertTrue(P.find(w, "Dropdown", "Mute") ~= nil, "Mute stays, so the Filter tab still draws a row")
+    assertEqual(strip(NS, "autothank"), "General,Filter")
     assertTrue(NS.SchemaRuntime.FindRow("thank.raidBuffsOnly").skipRender == true)
     NS.GameIds.UseClient("retail")
     assertFalse(NS.SchemaRuntime.FindRow("thank.raidBuffsOnly").skipRender == true)
+end)
+
+test("layout: [autothank] Filter runs Where, then Casters and buffs with Mute and Raid buffs only (settings rework P5)", function()
+    local NS, _, P = open("Auto-thank")
+    local order, seen = {}, {}
+    for _, r in ipairs(rowsOf(NS, "autothank", "Filter")) do
+        if not seen[r.subgroup] then seen[r.subgroup] = true order[#order + 1] = r.subgroup end
+    end
+    -- red under: Mute on General, or a Buffs heading that mislabels who cast the buff
+    assertEqual(table.concat(order, ","), "Where,Casters and buffs")
+    assertEqual(row(NS, "thank.mute").group, "Filter")
+    assertEqual(row(NS, "thank.mute").subgroup, "Casters and buffs")
+    local w = P.tab("autothank", "Filter")
+    local where, casters = at(P, w, "Heading", "Where"), at(P, w, "Heading", "Casters and buffs")
+    local mute, raid = at(P, w, "Dropdown", "Mute"), at(P, w, "CheckBox", "Raid buffs only")
+    assertTrue(where and casters and mute and raid, "every control drawn")
+    assertTrue(where < at(P, w, "CheckBox", "World") and at(P, w, "CheckBox", "Housing") < casters)
+    assertTrue(casters < mute and mute < raid)
+    assertEqual(#P.all(w, "Heading", "Where"), 1, "Where drawn once")
+    assertEqual(#P.all(w, "Heading", "Casters and buffs"), 1, "Casters and buffs drawn once")
+end)
+
+test("layout: [pads] Layout: a Shape and size heading over the six shape rows, then Position (settings rework P3)", function()
+    local NS, _, P = open("Pad", { "pad", "p1" })
+    for _, leaf in ipairs({ "orientation", "columns", "growth", "style", "scale", "spacing" }) do
+        assertEqual(row(NS, "pad.layout." .. leaf).subgroup, "Shape and size", leaf)
+    end
+    local w = P.tab("pads", "Layout")
+    local shape, orient, pos = at(P, w, "Heading", "Shape and size"), at(P, w, "Dropdown", "Orientation"), at(P, w, "Heading", "Position")
+    -- red under: the six shape rows leading the tab unheaded (options-ui-§7)
+    assertTrue(shape and orient and pos and shape < orient and orient < pos)
+    assertTrue(at(P, w, "Slider", "Button spacing") < pos)
 end)

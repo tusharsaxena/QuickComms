@@ -954,7 +954,7 @@ Total.
 - dials page: New dial makes a second dial holding every built-in, selects it, and builds QuickCommsDial2
 - dials page: New dial takes the lowest free number, so a delete never leads to two names alike
 - dials page: General has no Preview as (it is in Master controls); Enabled off takes the dial down
-- dials page: Layout writes slices per ring and where it opens; X and Y move the dial; Reset puts it back
+- dials page: Layout and animation writes slices per ring and where it opens; X and Y move the dial; Reset puts it back
 - dials page: a refused X or Y says why and puts the box back to the stored offset
 - dials page: Defaults puts the dial's rows back as one act, and keeps its key and position
 - dials page: [dial rework] no Binding tab: the key is set in Options -> Keybindings alone
@@ -964,21 +964,21 @@ Total.
 - dials page: [final 20] at 12 slices per ring the Ring map names each wedge by its clock position
 - dials page: Delete dial asks, then the dial is gone, its header released, and the page heals
 - dials page: [final 11] the page's own plan builds are not timed as a surface's bake
-- dials page: [B9] Icons follows Labels, carries its headings once each, and writes the dial
+- dials page: [B9] Icons follows Text, carries its headings once each, and writes the dial
 - dials page: [glow knobs] a Glow style write drops the old style's knobs and brings its own (LibKa0s#67)
-- dials page: [labels] Labels shows or hides the wedges' names and styles them; off grays the font
-- dials page: [slices] Slices writes the fill and highlight, Layout the gap, Hub the pointer, each color with its class color
-- page dials: [polish] Slices tab has no Border heading; Slice gap is on Layout
-- page dials: [polish] Hub heading rows on the Hub tab
+- dials page: [labels] Text shows or hides the wedges' names and styles them; off grays the font
+- dials page: [slices] Wheel writes the fill and highlight and the pointer, Layout and animation the gap, each color with its class color
+- page dials: [polish] Wheel tab has no Border heading; Slice gap is on Layout and animation
+- page dials: [polish] Hub heading rows on the Wheel tab
 - dials page: [slices] every slice texture the dial names ships under media/textures
 - dials page: [paging] Paging sizes, spaces and colors the arrows and page indicators; the dial follows
 - page dials: [paging] the indicator's background and border rows, their headings, ranges and defaults
 - dials page: [wheel] Icon offset moves the icons in or out; 0 is the ring radius
-- page dials: [polish] a Hub tab right after Slices holds the Hub and Pointer headings
-- page dials: [polish] tabs read Slices, Hub, Paging, Labels, Icons
-- page dials: [polish] Icon offset is on the Icons tab, not Layout
+- page dials: [polish] the Wheel tab holds the slices' paint, then the Hub and Pointer headings (settings rework P1)
+- page dials: [polish] tabs read Layout and animation, Wheel, Paging, Text, Icons (settings rework)
+- page dials: [polish] Icon offset is on the Icons tab, not Layout and animation
 - page dials: [polish] the page is titled Dial
-- page dials: [shine] the Slices tab has a Shine heading
+- page dials: [shine] the Wheel tab has a Shine heading
 
 ### test_flush_notes.lua (7)
 
@@ -1700,7 +1700,7 @@ Total.
 - anim: step 12 reads a stored false as kept
 - anim: step 12 runs for every stored profile, not the active one
 - anim: two dials never share their anim table
-- anim: the rows are the owner's: Open and Close on the dial's Animation tab, knobs only while they apply
+- anim: the rows are the owner's: Open and Close on the dial's Layout and animation tab, knobs only while they apply
 - anim: a close never holds a frame that is already down, and a snap off no track releases nothing
 - anim: step 12 takes a value that is no profile quietly
 - anim pose: every style is hidden at 0 and whole at 1, and rests as A.Rest
@@ -2037,9 +2037,9 @@ Total.
 - layers: [audit QC-21] a modal window is clamped, never toplevel, never raised
 - layers: [QUI-Z06] the icon link window is lifted to POPUP
 
-### test_layout.lua (31)
+### test_layout.lua (33)
 
-- layout: [general] Behavior reads Sending, then Pads and dials, with the new labels (QUI-L01, L02)
+- layout: [general] Behavior reads Sending, then Pads and dials with Role last (QUI-L01, L02; settings rework P6)
 - layout: [general] the header Defaults carries the library's Reset all settings tooltip (QUI-L-new2)
 - layout: [groups] the band is one row: picker, New group and Preview while editing (QUI-L34)
 - layout: [groups] General: Name | Enable this group, the icon, Parent group, Duplicate | Delete group, then Restore (QUI-L04, L05, L-new3)
@@ -2052,24 +2052,26 @@ Total.
 - layout: [pads] Layout names Pad scale and Button spacing (QUI-L36)
 - layout: [pads] Buttons runs Size, Font, Background, Border, Button glow, Shine (QUI-L12, L13)
 - layout: [pads] Icons folds the glow offsets under Icon glow (QUI-L13, L14)
-- layout: [pads] the Defaults tooltip names every tab it resets (QUI-L18)
+- layout: [pads] the Defaults tooltip names every tab it resets, in strip order (QUI-L18; settings rework D-8)
 - layout: the Defaults tooltips are real locale rows, not the key falling through (#13)
-- layout: [dials] the strip: Layout for Wheel, one Labels tab, and Ring map (QUI-L08, L19, L22)
+- layout: [dials] the strip: eight tabs, Layout and animation, Wheel, Text, and Ring map (settings rework P1, P2, P4)
 - layout: [dials] General: Enable this dial, then the key line (QUI-L29, L-new3)
 - layout: [dials] Groups draws Add group above the hint (QUI-L07)
-- layout: [dials] Layout: Slices per ring | Ring radius, Slice gap, then Position with Open at (QUI-L21, L35)
-- layout: [dials] Slices: one Colors heading, then Shine (QUI-L23)
-- layout: [dials] Hub: Hub, Hub border, Hub circle, Pointer, each size beside its color (QUI-L24)
+- layout: [dials] Layout and animation: Shape and size, Position with Open at, then Open and Close (QUI-L21, L35; settings rework P2, P3)
+- layout: [dials] Wheel: one Slices heading, then Shine, then the hub (QUI-L23; settings rework P1)
+- layout: [dials] Wheel's hub: Hub, Hub border, Hub circle, Pointer, each size beside its color (QUI-L24)
 - layout: [dials] Paging: Page row, Arrows, Page indicator, Indicator border, Indicator background (QUI-L25, L26)
-- layout: [dials] Labels: Slice labels, Group labels, then Tooltip (QUI-L19)
+- layout: [dials] Text: Slice labels, Group labels, then Tooltip (QUI-L19; settings rework P4)
 - layout: [dials] Icons: Size, offset and crop holds Icon size | Icon offset, then Zoom (QUI-L27)
 - layout: [position] the pad's block is typed boxes under one heading, with their tooltip and Reset
 - layout: [position] the dial's block holds Open at, then the boxes, with their tooltip and Reset
 - layout: [position] the box follows the stored point on a refresh
 - layout: [position] both blocks come from the library's composer
-- layout: [autothank] the page's tabs are General, Where and Filter, with a Defaults that keeps the position
-- layout: [autothank] Where draws one check box per content kind this client offers
+- layout: [autothank] the page's tabs are General and Filter, with a Defaults that keeps the position (settings rework P5)
+- layout: [autothank] Filter's Where draws one check box per content kind this client offers
 - layout: [autothank] Filter's raid-buffs-only toggle is hidden on a client with no raid-buff ids (FRB)
+- layout: [autothank] Filter runs Where, then Casters and buffs with Mute and Raid buffs only (settings rework P5)
+- layout: [pads] Layout: a Shape and size heading over the six shape rows, then Position (settings rework P3)
 
 ### test_skinsetup.lua (25)
 
@@ -2545,7 +2547,7 @@ Total.
 | test_glow.lua | 11 |
 | test_shine.lua | 8 |
 | test_layers.lua | 14 |
-| test_layout.lua | 31 |
+| test_layout.lua | 33 |
 | test_skinsetup.lua | 25 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin_windows.lua | 27 |
@@ -2570,4 +2572,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2164** |
+| **Total** | **2166** |

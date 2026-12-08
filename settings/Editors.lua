@@ -209,12 +209,13 @@ local OFFSET_INDEX = { x = 3, y = 4 }
 --- the rows bind to it rather than name a path. They stay typed boxes, not the composer's sliders: a
 --- point takes any place on the screen, and the seam's refusal, printed by `spec.setOffset`, is put
 --- back by the refresh every row write runs.
---- @param spec table page; point() the point as an array; setOffset(axis, text); tooltip; resetText;
+--- @param spec table page; group (optional, the tab: L["Layout"] by default, the Dial's L["Layout and
+---   animation"]); point() the point as an array; setOffset(axis, text); tooltip; resetText;
 ---   resetTooltip; onReset
 --- @return table rows, function|nil hook key the hook by L["Position"] in RenderRows' afterSubgroup
 function Ed.PositionRows(spec)
     local rows, hook = H().PositionBlock({
-        page = spec.page, group = L["Layout"], subgroup = L["Position"],
+        page = spec.page, group = spec.group or L["Layout"], subgroup = L["Position"],
         labels = { x = L["X offset"], y = L["Y offset"] },
         tooltips = { x = spec.tooltip, y = spec.tooltip },
         bind = {

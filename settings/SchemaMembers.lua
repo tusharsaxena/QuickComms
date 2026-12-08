@@ -20,6 +20,10 @@ local Lib = NS.Library
 local T   = Lib.TEMPLATES
 
 local GENERAL = L["General"]
+-- The Layout tabs' first heading on both editor pages (settings rework 2026-12-09, P3), and the
+-- Dial's Layout and animation tab (P2: the Animation tab's Open and Close joined Layout).
+local SHAPE = L["Shape and size"]
+local DIAL_LAYOUT = L["Layout and animation"]
 
 -- A Library validator's reason code, as the line the seam hands back as its `why`.
 local WHY = {
@@ -292,7 +296,7 @@ local ROWS = {
     { path = "group.inheritWhen", instance = "group", type = "bool", default = T.group.inheritWhen,
       page = "groups", group = L["When"], label = L["Inherit when conditions"],
       validate = check(function(v) return type(v) == "boolean", "badChoice" end),
-      desc = L["Use the parent group's When instead of this group's own. This group's own conditions are kept for when you untick it. Only a group inside another group inherits. Set the parent on the General tab."] },
+      desc = L["Use the parent group's When instead of this group's own. This group's own conditions are kept for when you untick it. Only a group inside another group inherits. Needs Parent group (Groups > General)."] },
     { path = "group.when", instance = "group", type = "when",
       page = "groups", group = L["When"], label = L["When"],
       desc = L["The conditions under which this group is active. Every condition you set must match; a condition left as Any does not limit the group; within a condition, any value may."],
@@ -324,26 +328,28 @@ local ROWS = {
       page = "pads", group = L["Groups"], label = L["Show groups as"],
       desc = L["Sections under small headings, one merged list, or one group at a time (the mouse wheel over the pad switches; not in combat)."],
       validate = oneOf(GROUPS_AS) },
+    -- Pad > Layout's shape rows under their own Shape and size heading, above Position (settings
+    -- rework 2026-12-09, P3: unheaded until then, options-ui-§7).
     { path = "pad.layout.orientation", instance = "pad", type = "string", default = T.pad.layout.orientation,
-      values = ORIENTATION, page = "pads", group = L["Layout"], label = L["Orientation"],
+      values = ORIENTATION, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Orientation"],
       desc = L["One row, one column, or a grid."], validate = oneOf(ORIENTATION) },
     { path = "pad.layout.columns", instance = "pad", type = "number", default = T.pad.layout.columns,
-      min = 1, max = 12, step = 1, page = "pads", group = L["Layout"], label = L["Grid columns"],
+      min = 1, max = 12, step = 1, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Grid columns"],
       desc = L["Buttons per row when the orientation is Grid."],
       disabledIf = function() return NS.SchemaRuntime.Get("pad.layout.orientation") ~= "grid" end,
       validate = NUMBER, normalize = clamp(1, 12, true) },
     { path = "pad.layout.growth", instance = "pad", type = "string", default = T.pad.layout.growth,
-      values = GROWTH, page = "pads", group = L["Layout"], label = L["Growth"],
+      values = GROWTH, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Growth"],
       desc = L["Which way the buttons fill from the pad's anchor."], validate = oneOf(GROWTH) },
     { path = "pad.layout.style", instance = "pad", type = "string", default = T.pad.layout.style,
-      values = STYLE, page = "pads", group = L["Layout"], label = L["Button style"],
+      values = STYLE, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Button style"],
       desc = L["Icon only puts the callout's name in its tooltip."], validate = oneOf(STYLE) },
     { path = "pad.layout.scale", instance = "pad", type = "number", default = T.pad.layout.scale,
-      min = 0.5, max = 2, step = 0.05, page = "pads", group = L["Layout"], label = L["Pad scale"],
+      min = 0.5, max = 2, step = 0.05, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Pad scale"],
       desc = L["This pad's size. Multiplied by Master scale on the General page > Master controls."],
       validate = NUMBER, normalize = clamp(0.5, 2) },
     { path = "pad.layout.spacing", instance = "pad", type = "number", default = T.pad.layout.spacing,
-      min = 0, max = 20, step = 1, page = "pads", group = L["Layout"], label = L["Button spacing"],
+      min = 0, max = 20, step = 1, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Button spacing"],
       desc = L["Pixels between buttons."], validate = NUMBER, normalize = clamp(0, 20, true) },
     -- Position's default is false, the default place, so `/qc reset pad.point` brings a pad back; the
     -- page's Defaults keeps the position (settings/Schema.lua resetExempt), as its tooltip says.
@@ -366,33 +372,34 @@ local ROWS = {
       page = "dials", group = L["Groups"], label = L["Show groups as"],
       desc = L["Categories: the first ring holds your groups and a click opens one. Flat: the first ring holds callouts, highest group first, with More for the rest."],
       validate = oneOf(MODE) },
-    -- The Layout tab (the Wheel tab until item 020, QUI-L22: the Pad page's name for the same tab).
+    -- The Layout and animation tab (the Wheel tab until item 020, QUI-L22; Layout until settings rework
+    -- 2026-12-09, P2, when the Animation tab's Open and Close joined it): Shape and size, then Position.
     { path = "dial.slices", instance = "dial", type = "number", default = T.dial.slices, values = SLICES,
-      page = "dials", group = L["Layout"], label = L["Slices per ring"],
+      page = "dials", group = DIAL_LAYOUT, subgroup = SHAPE, label = L["Slices per ring"],
       desc = L["How many slices a ring has. Auto spreads a ring's slices evenly around it, up to 12. A ring with more turns pages with the arrows under the dial. A ring that opens other rings has at most 8."],
       validate = oneOf(SLICES) },
     { path = "dial.radius", instance = "dial", type = "number", default = T.dial.radius,
       min = NS.DialLayout.RADIUS_MIN, max = NS.DialLayout.RADIUS_MAX, step = 2,
-      page = "dials", group = L["Layout"], label = L["Ring radius"],
+      page = "dials", group = DIAL_LAYOUT, subgroup = SHAPE, label = L["Ring radius"],
       desc = L["How big the dial is, in pixels (120 by default). The disc grows with it, and automatic icon offset and size follow it."],
       validate = NUMBER, normalize = clamp(NS.DialLayout.RADIUS_MIN, NS.DialLayout.RADIUS_MAX, true) },
     -- The gap between slices (`dial.slice.*`, its path kept): on Layout, alone after Slices per ring |
     -- Ring radius, since it feeds the Auto count beside it (item 020, QUI-L21; on Slices under its own
     -- Gap heading until then).
     { path = "dial.slice.gap", instance = "dial", type = "number", default = T.dial.slice.gap,
-      min = 0, max = 20, step = 1, page = "dials", group = L["Layout"], label = L["Slice gap"], startsLine = true,
+      min = 0, max = 20, step = 1, page = "dials", group = DIAL_LAYOUT, subgroup = SHAPE, label = L["Slice gap"], startsLine = true,
       desc = L["The space between slices, in pixels. 0 draws them touching."],
       validate = NUMBER, normalize = clamp(0, 20, true) },
     -- The Position block's first row, above X and Y (settings/Dials.lua renderLayout).
     { path = "dial.openAt", instance = "dial", type = "string", default = T.dial.openAt, values = OPEN_AT,
-      page = "dials", group = L["Layout"], subgroup = L["Position"], label = L["Open at"],
+      page = "dials", group = DIAL_LAYOUT, subgroup = L["Position"], label = L["Open at"],
       desc = L["Where the dial opens: at its place (set below), or wherever the cursor is."],
       validate = oneOf(OPEN_AT) },
     -- Position's default is false (the default place), so `/qc reset dial.point` reaches it; the page's
     -- Defaults keeps it (settings/Schema.lua resetExempt), as its tooltip says. As the pad.point row.
     -- A dial has no key row: its key is WoW's own binding (Options -> Keybindings, modules/Dial.lua).
     { path = "dial.point", instance = "dial", type = "point", default = false,
-      page = "dials", group = L["Layout"], label = L["Position"],
+      page = "dials", group = DIAL_LAYOUT, label = L["Position"],
       desc = L["Where the dial opens at its place. Type an offset from the middle of the screen."],
       validate = check(Lib.ValidPoint) },
 }
@@ -662,7 +669,7 @@ local function buttonRows()
     out[#out + 1] = row(GLOW, { path = BUTTONP .. "glowEnabled", type = "bool", default = cdef.glowEnabled,
         label = L["Glow"], desc = L["Draw a glow around each button."], validate = BOOL, startsLine = true })
     out[#out + 1] = row(GLOW, { path = BUTTONP .. "glowType", type = "string", default = cdef.glowType, values = styles,
-        label = L["Glow style"], desc = L["How the glow looks. Drawn at the Icons tab's default knobs."],
+        label = L["Glow style"], desc = L["How the glow looks. Drawn at the default knobs on Pad > Icons."],
         validate = oneOf(styles), disabledIf = glowOff })
     stampBlock(out, O.ColorPair(blockSpec(BUTTONP, BUTTON, GLOW, cdef, { key = "glowColor",
         companionKey = "useClassColorGlow", label = L["Glow color"], follow = true })), BUTTONP, checks)
@@ -676,17 +683,17 @@ end
 
 for _, row in ipairs(buttonRows()) do ROWS[#ROWS + 1] = row end
 
--- The Dial page's Slices tab (2026-10-21): the Colors heading, each slice's fill and the hovered
--- slice's (one heading since item 020, QUI-L23: Background and Highlight before; the Slice gap moved
--- to Layout, QUI-L21), then the Shine heading (shineRows, shine overlay 2026-10-21); then the Hub tab
--- (dial polish, 2026-10-21: the Hub and Pointer headings, which sat on Slices until then, their paths
--- kept): the Hub (hubRows) and the pointer (`dial.slice.pointer*`). Each color a composed swatch with
--- its class-color companion, stamped as dial member rows. The options library orders a page's tabs
--- by each group's first row, so these rows come after Layout's and before Paging's, Slices' first,
--- and the Hub tab follows Slices.
-local SLICES_TAB, HUB_TAB, SLICEP = L["Slices"], L["Hub"], "dial.slice."
+-- The Dial page's Wheel tab (settings rework 2026-12-09, P1: the Slices and Hub tabs merged, the
+-- paths kept), the wheel's paint under six headings: Slices, each slice's fill and the hovered
+-- slice's (headed Colors until then; one heading since item 020, QUI-L23; the Slice gap moved to
+-- Layout, QUI-L21), then Shine (shineRows, shine overlay 2026-10-21), then the hub (hubRows: Hub, Hub
+-- border, Hub circle) and the pointer (`dial.slice.pointer*`), which were the Hub tab from dial polish
+-- (2026-10-21) until the merge. Each color a composed swatch with its class-color companion, stamped
+-- as dial member rows. The options library orders a page's tabs by each group's first row, so these
+-- rows come after Layout and animation's first row and before Paging's.
+local WHEEL_TAB, SLICEP = L["Wheel"], "dial.slice."
 
--- The Hub tab's Hub, Hub border and Hub circle headings (dial polish, 2026-10-21; `dial.hub.*`,
+-- The Wheel tab's Hub, Hub border and Hub circle headings (dial polish, 2026-10-21; `dial.hub.*`,
 -- defaults/PadStyle.lua's DialHub), each sub-part's size beside its color (item 020, QUI-L24: one
 -- interleaved Hub heading until then): Hub holds the style, the backdrop's size (the hub's geometry)
 -- and its color; Hub border its thickness and color; Hub circle the circle's size, the ring styles'
@@ -705,19 +712,19 @@ local function hubRows(O, checks)
     end
     local function size(subgroup, key, label, lo, hi, desc, extra)
         local r = { path = HUBP .. key, instance = "dial", type = "number", default = hdef[key], min = lo, max = hi,
-            step = 1, page = "dials", group = HUB_TAB, subgroup = subgroup, label = label, desc = desc,
+            step = 1, page = "dials", group = WHEEL_TAB, subgroup = subgroup, label = label, desc = desc,
             validate = NUMBER, normalize = clamp(lo, hi, true) }
         for k, v in pairs(extra or {}) do r[k] = v end
         return r
     end
     local out = { { path = HUBP .. "style", instance = "dial", type = "string", default = hdef.style, values = HUB_STYLE,
-        page = "dials", group = HUB_TAB, subgroup = HUB, label = L["Hub style"], startsLine = true,
+        page = "dials", group = WHEEL_TAB, subgroup = HUB, label = L["Hub style"], startsLine = true,
         desc = L["What the middle of the dial draws: a filled circle, a hollow ring, a ring with a dot, or a filled circle on a rimmed disc."],
         validate = oneOf(HUB_STYLE) },
       size(HUB, "size", L["Hub size"], 24, 80,
         L["How wide the middle of the dial is, in pixels. The slices and the pointer start at its edge."]) }
     local function pair(subgroup, key, label, companion)
-        stampBlock(out, O.ColorPair(blockSpec(HUBP, HUB_TAB, subgroup, hdef,
+        stampBlock(out, O.ColorPair(blockSpec(HUBP, WHEEL_TAB, subgroup, hdef,
             { key = key, label = label, companionKey = companion, follow = true })), HUBP, checks, "dial")
     end
     pair(HUB, "background", L["Backdrop color"], "useClassColorBackground")
@@ -746,20 +753,20 @@ local function sliceRows()
     local sdef = T.dial.slice
     local POINTER = L["Pointer"]
     local function pointerOff() return NS.SchemaRuntime.Get(SLICEP .. "pointerShow") == false end
-    local function row(subgroup, r, tab)
-        r.instance, r.page, r.group, r.subgroup = "dial", "dials", tab or SLICES_TAB, subgroup
+    local function row(subgroup, r)
+        r.instance, r.page, r.group, r.subgroup = "dial", "dials", WHEEL_TAB, subgroup
         return r
     end
-    local function pair(subgroup, key, label, companion, tab)
+    local function pair(subgroup, key, label, companion)
         local out = {}
-        stampBlock(out, O.ColorPair(blockSpec(SLICEP, tab or SLICES_TAB, subgroup, sdef,
+        stampBlock(out, O.ColorPair(blockSpec(SLICEP, WHEEL_TAB, subgroup, sdef,
             { key = key, label = label, companionKey = companion, follow = true })), SLICEP, checks, "dial")
         return out
     end
-    local COLORS = L["Colors"]
-    local out = pair(COLORS, "background", L["Slice color"])
-    for _, r in ipairs(pair(COLORS, "highlight", L["Highlight color"])) do out[#out + 1] = r end
-    for _, r in ipairs(shineRows(O, checks, { prefix = SLICEP, instance = "dial", page = "dials", tab = SLICES_TAB,
+    local SLICE_FILL = L["Slices"]
+    local out = pair(SLICE_FILL, "background", L["Slice color"])
+    for _, r in ipairs(pair(SLICE_FILL, "highlight", L["Highlight color"])) do out[#out + 1] = r end
+    for _, r in ipairs(shineRows(O, checks, { prefix = SLICEP, instance = "dial", page = "dials", tab = WHEEL_TAB,
         defaults = sdef, lookToken = "qc.sliceShine", tintToken = "qc.sliceShineTint",
         strengthToken = "qc.sliceShineStrength" })) do
         out[#out + 1] = r
@@ -768,16 +775,16 @@ local function sliceRows()
     for _, r in ipairs(hubRows(O, checks)) do out[#out + 1] = r end
     out[#out + 1] = row(POINTER, { path = SLICEP .. "pointerShow", type = "bool", default = sdef.pointerShow,
         label = L["Show pointer"], startsLine = true,
-        desc = L["Draw the pointer in the middle of the dial that turns toward the cursor."], validate = BOOL }, HUB_TAB)
+        desc = L["Draw the pointer in the middle of the dial that turns toward the cursor."], validate = BOOL })
     out[#out + 1] = row(POINTER, { path = SLICEP .. "pointerSize", type = "number", default = sdef.pointerSize,
         min = 10, max = 48, step = 1, label = L["Pointer size"], disabledIf = pointerOff,
-        desc = L["How big the pointer is, in pixels."], validate = NUMBER, normalize = clamp(10, 48, true) }, HUB_TAB)
+        desc = L["How big the pointer is, in pixels."], validate = NUMBER, normalize = clamp(10, 48, true) })
     out[#out + 1] = row(POINTER, { path = SLICEP .. "pointerOffset", type = "number", default = sdef.pointerOffset,
         min = 0, max = 150, step = 1, label = L["Pointer offset (0 = automatic)"], zeroText = L["Automatic"],
         disabledIf = pointerOff, startsLine = true,
         desc = L["How far the pointer sits from the middle of the dial, in pixels. 0 puts it just outside the middle button."],
-        validate = NUMBER, normalize = clamp(0, 150, true) }, HUB_TAB)
-    for _, r in ipairs(pair(POINTER, "pointerColor", L["Pointer color"], "useClassColorPointer", HUB_TAB)) do
+        validate = NUMBER, normalize = clamp(0, 150, true) })
+    for _, r in ipairs(pair(POINTER, "pointerColor", L["Pointer color"], "useClassColorPointer")) do
         r.disabledIf = pointerOff
         out[#out + 1] = r
     end
@@ -791,7 +798,7 @@ for _, row in ipairs(sliceRows()) do ROWS[#ROWS + 1] = row end
 -- the page indicators under three headings (QUI-L26; one Page indicator heading until then): Page
 -- indicator (sizes, spacing, the current and other pages' colors), Indicator border and Indicator
 -- background (dial polish, 2026-10-21), each color a composed swatch with its class-color companion;
--- after the Slices rows, so the tab follows Slices.
+-- after the Wheel rows, so the tab follows Wheel.
 local PAGING, PAGEP = L["Paging"], "dial.page."
 local function pagingRows()
     local O = NS.addon.Settings.Helpers
@@ -861,13 +868,14 @@ end
 
 for _, row in ipairs(pagingRows()) do ROWS[#ROWS + 1] = row end
 
--- The Dial page's Labels tab (dial rework, 2026-10-21; Slice labels and Group labels were two tabs
--- from dial polish until item 020, QUI-L19, merged them back, the paths kept), under three headings:
+-- The Dial page's Text tab (dial rework, 2026-10-21; Slice labels and Group labels were two tabs
+-- from dial polish until item 020, QUI-L19, merged them back, the paths kept; named Labels until
+-- settings rework 2026-12-09, P4), under three headings:
 -- Slice labels (`dial.label.*`: Show slice labels, Label offset, then the composed Font block, as the
 -- Buttons tab's, stamped as dial member rows), Group labels (titleRows) and Tooltip (tooltipRows,
 -- where the dial's tooltips go), in that order; before the dial's Icons rows, so the tab sits between
 -- Paging and Icons.
-local LABELS, LABELP = L["Labels"], "dial.label."
+local LABELS, LABELP = L["Text"], "dial.label."
 local SLICE_LABELS = L["Slice labels"]
 -- The tooltip's side (AD-92-QC, standalone-windows *Tooltip placement*: a wedge is a body element, so its
 -- tooltip opens beside the whole dial, right when it fits, else left). Above and Below are retired
@@ -896,7 +904,7 @@ local function labelRows()
     return out
 end
 
--- Where the dial's tooltips go (`dial.label.tooltip*`, the paths kept): the Labels tab's last heading,
+-- Where the dial's tooltips go (`dial.label.tooltip*`, the paths kept): the Text tab's last heading,
 -- after Group labels (item 020, QUI-L19).
 local function tooltipRows()
     local ldef, TIP = T.dial.label, L["Tooltip"]
@@ -912,7 +920,7 @@ end
 
 for _, row in ipairs(labelRows()) do ROWS[#ROWS + 1] = row end
 
--- The Labels tab's Group labels heading (dial polish, 2026-10-21; its own tab until item 020): the
+-- The Text tab's Group labels heading (dial polish, 2026-10-21; its own tab until item 020): the
 -- ring's title above the dial. Show group labels, then the composed Font block under `dial.title.*`,
 -- grayed out while off, as the slice labels' block; after the Slice labels rows.
 local TITLES, TITLEP = L["Group labels"], "dial.title."
@@ -936,7 +944,7 @@ for _, row in ipairs(titleRows()) do ROWS[#ROWS + 1] = row end
 for _, row in ipairs(tooltipRows()) do ROWS[#ROWS + 1] = row end
 
 -- The Icons tab's rows (B9, settings/SchemaIcons.lua), with these checks: a pad's after its window and
--- Button rows, a dial's after its Labels rows, so each editor's Icons tab sits there. A dial's Icons
+-- Button rows, a dial's after its Text rows, so each editor's Icons tab sits there. A dial's Icons
 -- tab holds Icon offset (dial polish, 2026-10-21: it was a Wheel row; its path is kept) beside Icon
 -- size, under Size, offset and crop (item 020, QUI-L27: the tab's first row, under Size and crop,
 -- until then). Settings.IconRows splices it there, not with the Layout rows, because the options
@@ -954,11 +962,13 @@ do
     for _, row in ipairs(IconRows("dial", C, ICON_OFFSET)) do ROWS[#ROWS + 1] = row end
 end
 
--- The Animation tab (#13): a dial's open and close, each with its own style and duration, and every
--- style offered for both. The owner's rulings: animations are the dial's alone, no master switch, None
--- switches one off, and its Duration hides while it is None (a shownWhen naming the other styles). A
--- Direction shows only on Slide. After the Icons rows, so the tab follows Icons. Plain rows: the
--- degraded load adds them too.
+-- The Open and Close headings (#13): a dial's open and close, each with its own style and duration,
+-- and every style offered for both. The owner's rulings: animations are the dial's alone, no master
+-- switch, None switches one off, and its Duration hides while it is None (a shownWhen naming the other
+-- styles). A Direction shows only on Slide. On the Layout and animation tab after Position (settings
+-- rework 2026-12-09, P2: their own Animation tab until then), so the tab's order is the group's first
+-- row's, dial.slices, and settings/Dials.lua renderLayout splices X and Y in before these. Plain rows:
+-- the degraded load adds them too.
 local ANIM_STYLES = { { value = "none", text = L["None"] }, { value = "fade", text = L["Fade"] },
     { value = "fan", text = L["Fan"] },
     { value = "scale", text = L["Scale"] }, { value = "scaleAndFade", text = L["Scale and fade"] },
@@ -975,7 +985,7 @@ local ANIM_DIRECTIONS = { { value = "up", text = L["Up"] }, { value = "down", te
 local function animRows(subgroup, key, styleDesc, durationDesc, directionDesc)
     local P, def = "dial.anim.", T.dial.anim
     local function base(r)
-        r.instance, r.page, r.group, r.subgroup = "dial", "dials", L["Animation"], subgroup
+        r.instance, r.page, r.group, r.subgroup = "dial", "dials", DIAL_LAYOUT, subgroup
         return r
     end
     ROWS[#ROWS + 1] = base({ path = P .. key .. "Style", type = "string", default = def[key .. "Style"],
