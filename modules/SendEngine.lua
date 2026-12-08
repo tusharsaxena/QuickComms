@@ -73,6 +73,11 @@ end
 
 -- ── send buttons ────────────────────────────────────────────────────────────────────────────
 
+-- A secure-macro sender (events-frames-taint-§11): the button carries type = "macro" and the baked
+-- macrotext, and only the player's own click (or key) runs it, so the seam, player-act and
+-- hardware-event clauses are met by construction. The length, lockdown, secret-payload and test-mode
+-- clauses still bind it (Bake's MAX_MACRO refusal, the lock notes, AutoThank's secret guards, the
+-- preview print). SE.NewThankButton builds through here and inherits it.
 --- A new secure send button, or nil in combat (building a secure frame is out of combat only).
 --- @param parent table the frame it belongs to (a pad's root, a dial's ring)
 --- @param onPress function|nil onPress(button, verdict, window), called by the click hook
