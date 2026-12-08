@@ -704,6 +704,14 @@ if not Skin then
         if r and fs and fs.SetTextColor then fs:SetTextColor(r, g, b, a) end
     end
     S.GetFont = function() return _G.STANDARD_TEXT_FONT end
+    -- LibKa0s v1.129.0 (Skin minor 19's S.Escape): `text` in the token's color as an inline escape,
+    -- each channel clamped and rounded to the byte, or `tostring(text)` for a token with no color.
+    S.Escape = function(name, text)
+        local r, g, b = color(name)
+        if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return tostring(text) end
+        local function toByte(v) return math.floor(math.min(1, math.max(0, v)) * 255 + 0.5) end
+        return ("|cff%02x%02x%02x%s|r"):format(toByte(r), toByte(g), toByte(b), tostring(text))
+    end
     S.ChartStyle = function() return {} end
     S.BarStyle = function() return {} end
     -- LibKa0s v1.82.0 (SkinPaintExtras minor 7): never nil, which SetFont would read as no flags or

@@ -38,7 +38,12 @@ test("parity: the DebugLog stub carries the whole live surface", function()
 end)
 
 test("parity: the Slash stub carries the whole live surface", function()
-    T.assertSurfaceParity(degraded.SlashCommands, "LibKa0s-Slash-1.0")
+    T.assertSurfaceParity(degraded.SlashCommands, "LibKa0s-Slash-1.0", {
+        -- The perf-hold refusal line (Slash minor 24, LibKa0s v1.129.0) answers only for a descriptor
+        -- that passes isPerfHeld, and this addon's passes none: `grep -rn "PerfHeldLine\|isPerfHeld"
+        -- core modules settings` finds no call site.
+        "PerfHeldLine",
+    })
 end)
 
 test("parity: the Slash stub's one library string is the library's, byte for byte", function()
@@ -59,6 +64,9 @@ test("parity: the Options helpers stub carries the whole live surface", function
         -- The composers' value tables and labels, read only inside the live composers.
         "FONT_FLAGS", "FONT_FLAGS_SORT", "VISIBILITY_VALUES", "VISIBILITY_SORT",
         "MASTER_GROUP", "CLASS_COLOR_NOTE",
+        -- The skin notice's armed retry (Options minor 40, LibKa0s v1.129.0): nothing reaches it
+        -- without the library. `grep -rn "SkinNoticeArm" core modules settings` finds no call site.
+        "SkinNoticeArm",
     })
 end)
 
