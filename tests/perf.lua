@@ -18,7 +18,12 @@
 --                         instrumentation at all.
 --   padRebuild12          one 12-button pad rebuilt from its plan, capture on: bakeSurface,
 --                         resolverResolve and padLayout, three notes.
---   dialOpenClose         the default dial opened, one pointer frame drawn, closed: one note.
+--   dialOpenClose         dial d2 pinned to two six-callout groups, so it opens onto a ring of
+--                         groups; opened, one pointer frame drawn, closed: one note.
+--   dialOpenCloseRing     the same with d2 pinned to one twelve-callout group, so it opens straight
+--                         onto a callout ring: one note. Both shapes are pinned by hand, because the
+--                         default dial's shape is the client's seed data (Retail opens onto groups,
+--                         WoW Forever onto callouts), and the suite runs under both kit profiles.
 --   situationRefresh      one situation read whose signature did not move: one note.
 --
 -- CEILINGS (measured 2026-10-13, Lua 5.1.5, against the headless mock, whose catch-all methods
@@ -58,15 +63,24 @@
 -- locks), and the press meta with them. The cuts that change nothing (the Line's entry is B.Bake's own
 -- info, B.HasLine cleans no string, one baked action makes no join table, S.SlotLockdown makes no empty
 -- table) took it to 86205.6. The rest is the per-action design (spec §3), one set of lists per slot.
+--
+-- Re-pinned 2026-12-08 (QCS-1, QCS-12): dialOpenClose used to open the default d2, whose shape is
+-- the client's seed data, so under KA0S_KIT_CLIENT=forever it opened onto a callout ring and measured
+-- 193289.7 against the ring-of-groups ceiling. Both dial shapes are now pinned by hand, and the perf
+-- suite runs under both profiles. Before the re-measure, modules/Anim_Ghost.lua's resetSub stopped
+-- making an empty table per captured texture (QCS-12): the Retail default 47333.7 -> 45925.7, the
+-- Forever default 193289.7 -> 186761.7. Pinned, both profiles measure dialOpenClose 45924.9, under its
+-- ceiling, and dialOpenCloseRing 186762.1, its ceiling the next KiB up (187392). The ring costs more
+-- because each open and close captures twelve slices onto the ghost where the groups ring has two.
 
 local BYTE_CEILING = {
     bracketCaptureOff = 0,
     dialPointerCaptureOff = 1024, dialPointerNoHarness = 1024,
-    padRebuild12 = 87040, dialOpenClose = 53248, situationRefresh = 2048,
+    padRebuild12 = 87040, dialOpenClose = 53248, dialOpenCloseRing = 187392, situationRefresh = 2048,
 }
 local NOTES_PER_ITER = {
     bracketCaptureOff = 0, dialPointerCaptureOff = 0, dialPointerNoHarness = 0,
-    padRebuild12 = 3, dialOpenClose = 1, situationRefresh = 1,
+    padRebuild12 = 3, dialOpenClose = 1, dialOpenCloseRing = 1, situationRefresh = 1,
 }
 
 local N = 1000
@@ -194,12 +208,38 @@ measure("padRebuild12", 200, function()
     local snap = NS.Situation.Current()
     NS.Pad.Apply("p1", NS.Surfaces.BuildPlan("p1", p1, snap, NS.Surfaces.Deps(snap)))
 end)
-local header = NS.Dial.Instance("d2").header
-measure("dialOpenClose", 200, function()
-    NS.DialSecure.Open(header)
-    NS.DialRender.PointerUpdate(header.qcPointer)
-    NS.DialSecure.Close(header)
-end)
+-- Dial d2 pinned to `groups`, rebuilt; then whether the ring it opens on holds a group's ring entry.
+local d2 = NS.db.profile.dials.d2
+local function pinDial(groups)
+    while #d2.groups > 0 do Lib.RemoveGroupFromSurface("dial", "d2", d2.groups[1]) end
+    for _, gid in ipairs(groups) do Lib.AddGroupToSurface("dial", "d2", gid) end
+    NS.Surfaces.ApplyAll("perf")
+    local plan = NS.Surfaces.DialPlans().d2
+    local open = plan and plan.rings[plan.openRing]
+    if not open then return nil end
+    for _, item in ipairs(open.items) do
+        if item.kind == "ring" then return true end
+    end
+    return false
+end
+local function openClose(header)
+    return function()
+        NS.DialSecure.Open(header)
+        NS.DialRender.PointerUpdate(header.qcPointer)
+        NS.DialSecure.Close(header)
+    end
+end
+
+local six = {}
+for g = 1, 2 do
+    local list = {}
+    for i = 1, 6 do list[i] = twelve[(g - 1) * 6 + i] end
+    six[g] = Lib.CreateGroup({ name = "Six " .. g, callouts = list })
+end
+check(pinDial(six) == true, "dialOpenClose: d2 does not open onto a ring of groups")
+measure("dialOpenClose", 200, openClose(NS.Dial.Instance("d2").header))
+check(pinDial({ group }) == false, "dialOpenCloseRing: d2 does not open onto a callout ring")
+measure("dialOpenCloseRing", 200, openClose(NS.Dial.Instance("d2").header))
 measure("situationRefresh", 500, function() NS.Situation.RefreshNow("perf") end)
 Perf.on = false
 NS.Perf.Note = realNote

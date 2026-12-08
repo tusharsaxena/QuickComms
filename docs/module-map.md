@@ -187,4 +187,4 @@ files they add are listed in design spec §4.2.
 | `tests/test_client_data.lua` | the per-client game data (QFE-F3), on the client's own data (`clientData = true`) under each kit profile: the lists picked, the When editor's content kinds and drawers, Preview as..., the sets seeded and restored, the Dungeon set's per-client When (QFE-C7), a set held from Retail still matching, the battleground suggestions and the token help |
 | `tests/page_helpers.lua` | a helper, not a suite: drives an editor page through the kit's AceGUI recorder |
 | `tests/dial_pick.lua` | a helper, not a suite: a mouse pick on an open dial (the cursor on the slice that holds a wedge, then a click on its ring's catcher), for the suites that click one (QF-01, QF-02) |
-| `tests/perf.lua` | the six offline scenarios, outside the gate |
+| `tests/perf.lua` | the seven offline scenarios, outside the gate |

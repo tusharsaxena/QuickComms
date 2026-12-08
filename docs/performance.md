@@ -52,8 +52,10 @@ when capture is off.
 
 ## Offline scenarios
 
-`lua tests/perf.lua`, outside the green gate (performance-§9), asserting bytes per iteration and
-notes per iteration, never time:
+`lua tests/perf.lua`, then `KA0S_KIT_CLIENT=forever lua tests/perf.lua`, outside the green gate
+(performance-§9), asserting bytes per iteration and notes per iteration, never time. Every scenario
+must pass under both kit profiles, so a scenario whose shape the client's seed data would decide
+pins that shape by hand:
 
 | Scenario | What it shows | Ceiling | Measured 2026-10-31 |
 |---|---|---|---|
@@ -61,7 +63,8 @@ notes per iteration, never time:
 | `dialPointerCaptureOff` | the hottest bracketed path, the open dial's pointer `OnUpdate`, capture off | 1 KiB, 0 notes | 224.0 B |
 | `dialPointerNoHarness` | the same path on an instance with no Perf library; the run fails if capture off allocates more (zero overhead, performance-§9) | 1 KiB, 0 notes | 224.0 B |
 | `padRebuild12` | a 12-button pad built from its plan and applied, capture on | 85 KiB, 3 notes (raised from 69 KiB for the combined actions' per-action lists, 2026-11-11) | 86193.5 B (2026-11-15) |
-| `dialOpenClose` | the default dial opened, one pointer frame (which lights a slice and shows its wedge's tooltip), closed | 52 KiB, 1 note | 46214.0 B (2026-11-15; most of it the capture and the mock's tables, `tests/perf.lua`) |
+| `dialOpenClose` | dial `d2` pinned to two six-callout groups, so it opens onto a ring of groups; opened, one pointer frame (which lights a slice and shows its wedge's tooltip), closed | 52 KiB, 1 note | 45924.9 B (2026-12-08, both profiles; most of it the capture and the mock's tables, `tests/perf.lua`) |
+| `dialOpenCloseRing` | the same with `d2` pinned to one twelve-callout group, so it opens straight onto a callout ring | 183 KiB, 1 note | 186762.1 B (2026-12-08, both profiles; twelve slices captured onto the ghost per open and close, against the groups ring's two) |
 | `situationRefresh` | a situation read whose signature did not move | 2 KiB, 1 note | 2016.0 B |
 
 The ceilings are the headless mock's figures, rounded up to the next KiB; its catch-all methods allocate a closure per call, so compare runs with runs, never with the client.
@@ -100,6 +103,15 @@ that change no behavior took it to 86205.6 B: the Line's entry is `B.Bake`'s own
 `B.HasLine` answers without cleaning the text (`tests/test_bake.lua` pins it to `B.CleanText`'s verdict);
 a single baked action makes no join table; and `S.SlotLockdown` makes no empty table. The rest is the
 design's own cost, one set of action lists per slot (spec §3), so the ceiling was raised to 85 KiB.
+
+**The 2026-12-08 re-pin (QCS-1, QCS-12).** `dialOpenClose` opened the default dial `d2`, whose shape is
+the client's seed data: Retail's opens onto a ring of groups, WoW Forever's onto a callout ring. The
+suite ran under Retail's profile only, so nothing measured the Forever shape, which stood at
+193289.7 B against the 52 KiB ceiling. `modules/Anim_Ghost.lua`'s `resetSub` first stopped making an
+empty table per captured texture (QCS-12): Retail's default 47333.7 -> 45925.7 B, Forever's
+193289.7 -> 186761.7 B. Then both shapes were pinned by hand, `dialOpenClose` (two groups, 45924.9 B,
+the ceiling unchanged) and the new `dialOpenCloseRing` (one group, 186762.1 B, its ceiling the next
+KiB up), and the perf suite runs under both profiles.
 
 ## In game
 
