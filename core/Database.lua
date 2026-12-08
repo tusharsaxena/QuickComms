@@ -28,6 +28,20 @@ function NS.RetireFonts(t)
     return n
 end
 
+--- Moves the probe store from `global.probes`, the name it shipped under, to `global.probe`, the
+--- name slash-commands-§2 and debug-logging-§15 give it, still keyed by client. A client whose list
+--- is already under the new key keeps it; the old key goes either way. Idempotent.
+function NS.MoveProbeStore(g)
+    if type(g) ~= "table" or g.probes == nil then return end
+    local old = g.probes
+    g.probes = nil
+    if type(old) ~= "table" then return end
+    if type(g.probe) ~= "table" then g.probe = {} end
+    for client, list in pairs(old) do
+        if g.probe[client] == nil then g.probe[client] = list end
+    end
+end
+
 -- The steps, in order. `run(sv)` for a global step, `run(sv, profile)` for a `perProfile` one.
 NS.MIGRATIONS = {
     { to = 1, run = function() end },   -- 0 -> 1: the stamp itself
@@ -89,6 +103,9 @@ NS.MIGRATIONS = {
     -- beside the dial; the retired Above and Below sides become Beside the dial, Left keeps its side
     -- (Beside, prefer left), and the old default offset (8, measured from the title) becomes 0.
     { to = 21, perProfile = true, run = function(_, profile) NS.Library.MigrateDialTipSide(profile) end },
+    -- 21 -> 22 (QCS-4, slash-commands-§2, debug-logging-§15): `/qc probe`'s store, `global.probes`,
+    -- becomes `global.probe`, keyed by client as before.
+    { to = 22, run = function(sv) NS.MoveProbeStore(sv.global) end },
 }
 
 -- The runner's target: the highest step's `to`.

@@ -842,8 +842,8 @@ L["a first name and surname"] = "a first name and surname"
 -- The probe (QFE-F5: settings/SlashVerbs.lua ProbeLines, the `probe` row in settings/Slash.lua)
 L["Record where you are, your role and the client's emotes, or with `ids` the client's map, dungeon finder and battleground names, in the saved settings — `/qc probe`, `/qc probe ids`, or `/qc probe clear`"] =
     "Record where you are, your role and the client's emotes, or with `ids` the client's map, dungeon finder and battleground names, in the saved settings — `/qc probe`, `/qc probe ids`, or `/qc probe clear`"
-L["Probe %d saved for %s (QuickCommsDB.global.probes; /qc probe clear empties it)."] =
-    "Probe %d saved for %s (QuickCommsDB.global.probes; /qc probe clear empties it)."
+L["Probe %d saved for %s (QuickCommsDB.global.probe; /qc probe clear empties it)."] =
+    "Probe %d saved for %s (QuickCommsDB.global.probe; /qc probe clear empties it)."
 L["  place: %s, type %s, difficulty %s (%s), %s players, instance %s"] =
     "  place: %s, type %s, difficulty %s (%s), %s players, instance %s"
 L["  content: %s; group: %s; role: %s"] = "  content: %s; group: %s; role: %s"
@@ -857,8 +857,8 @@ L["The probe is not available before the saved settings load."] =
     "The probe is not available before the saved settings load."
 
 -- The ids probe (QuickComms#21: settings/SlashVerbs.lua ProbeIdsSummary)
-L["Ids probe %d saved for %s (QuickCommsDB.global.probes; /qc probe clear empties it)."] =
-    "Ids probe %d saved for %s (QuickCommsDB.global.probes; /qc probe clear empties it)."
+L["Ids probe %d saved for %s (QuickCommsDB.global.probe; /qc probe clear empties it)."] =
+    "Ids probe %d saved for %s (QuickCommsDB.global.probe; /qc probe clear empties it)."
 L["  map names read: %d of ids 0 to %d; dungeon finder: %d entries; battlegrounds: %d"] =
     "  map names read: %d of ids 0 to %d; dungeon finder: %d entries; battlegrounds: %d"
 L["  shipped ids the client does not name: %s"] = "  shipped ids the client does not name: %s"

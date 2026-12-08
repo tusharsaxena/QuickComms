@@ -1,6 +1,6 @@
 -- tests/test_probe.lua — `/qc probe` and `/qc probe clear` (QFE-F5, the Forever port design §4.5,
 -- owner-rulings C4): a record of the place, the situation, the role, the spec, the talent groups and
--- the client's emote tokens, kept in QuickCommsDB.global.probes by client key, never a new
+-- the client's emote tokens, kept in QuickCommsDB.global.probe by client key, never a new
 -- SavedVariables global. Out of combat only. Both kit profiles.
 
 local T = _G.QUICKCOMMS_TEST
@@ -45,7 +45,7 @@ test("probe: records the place, the situation, the role, the spec, the talent gr
     end
     said(NS, m)
     NS.addon:OnSlashCommand("probe")
-    local list = NS.db.global.probes[NS.Compat.ClientKey()]
+    local list = NS.db.global.probe[NS.Compat.ClientKey()]
     -- red under: no `probe` row in settings/Slash.lua
     assertEqual(#list, 1)
     local rec = list[1]
@@ -79,20 +79,20 @@ test("probe: probes append in order, keep the newest PROBE_KEEP, and clear empti
     NS.addon:OnSlashCommand("probe")
     NS.addon:OnSlashCommand("probe")
     local key = NS.Compat.ClientKey()
-    assertEqual(#NS.db.global.probes[key], 2)
-    NS.db.global.probes.other = { {}, {}, {} }
+    assertEqual(#NS.db.global.probe[key], 2)
+    NS.db.global.probe.other = { {}, {}, {} }
     local keep = NS.SlashVerbs.PROBE_KEEP
     NS.SlashVerbs.PROBE_KEEP = 2
     env.GetServerTime = function() return 1762790500 end
     NS.addon:OnSlashCommand("probe")
     NS.SlashVerbs.PROBE_KEEP = keep
-    local list = NS.db.global.probes[key]
+    local list = NS.db.global.probe[key]
     -- red under: no cap (the list grows to 3)
     assertEqual(#list, 2)
     assertEqual(list[2].time, 1762790500, "the newest is last")
     m.prints = {}
     NS.addon:OnSlashCommand("probe clear")
-    assertNil(NS.db.global.probes)
+    assertNil(NS.db.global.probe)
     assertTrue(m.prints[1]:find("Probes cleared: 5 removed.", 1, true) ~= nil, m.prints[1])
     m.prints = {}
     NS.addon:OnSlashCommand("probe clear")
@@ -108,13 +108,13 @@ test("probe: refused in combat with one line, recording nothing; an unknown word
     -- red under: drop the combat check in settings/SlashVerbs.lua ProbeLines
     assertEqual(#m.prints, 1)
     assertTrue(m.prints[1]:find("not available in combat", 1, true) ~= nil, m.prints[1])
-    assertNil(NS.db.global.probes)
+    assertNil(NS.db.global.probe)
     m.inCombat = false
     m.prints = {}
     NS.addon:OnSlashCommand("probe bogus")
     assertEqual(#m.prints, 1)
     assertTrue(m.prints[1]:find("/qc probe clear", 1, true) ~= nil, m.prints[1])
-    assertNil(NS.db.global.probes)
+    assertNil(NS.db.global.probe)
 end)
 
 test("probe: never a new SavedVariables global, and the TOC lists none for it", function()
@@ -122,7 +122,7 @@ test("probe: never a new SavedVariables global, and the TOC lists none for it", 
     place(env)
     NS.addon:OnSlashCommand("probe")
     -- db.sv is the raw SavedVariables table AceDB was handed (QuickCommsDB)
-    assertTrue(type(NS.db.sv.global.probes) == "table", "in QuickCommsDB")
+    assertTrue(type(NS.db.sv.global.probe) == "table", "in QuickCommsDB")
     local toc = assert(io.open("QuickComms.toc", "rb")):read("*a")
     local sv = toc:match("## SavedVariables:%s*([^\r\n]*)")
     -- red under: a QuickCommsProbeDB (or any third) SavedVariables global
@@ -136,7 +136,7 @@ test("probe: missing client APIs are stored as nil", function()
     env.GetServerTime = nil
     env.MAXEMOTEINDEX = nil
     NS.addon:OnSlashCommand("probe")
-    local rec = NS.db.global.probes[NS.Compat.ClientKey()][1]
+    local rec = NS.db.global.probe[NS.Compat.ClientKey()][1]
     assertNil(rec.time)
     assertNil(rec.instance.name)
     assertNil(rec.instance.inInstance)
@@ -155,7 +155,7 @@ test("probe: [QFE-REV] secret client answers are stored as nil, never as the val
     end
     env.GetServerTime = function() return T.secret(1762790400) end
     NS.addon:OnSlashCommand("probe")
-    local rec = NS.db.global.probes[NS.Compat.ClientKey()][1]
+    local rec = NS.db.global.probe[NS.Compat.ClientKey()][1]
     local i = rec.instance
     -- red under: a probe that stores GetInstanceInfo's or GetServerTime's values without the plain readers
     assertNil(rec.time)
@@ -262,7 +262,7 @@ local function idsClient(NS, env)
 end
 
 local function idsRecord(NS)
-    local list = NS.db.global.probes[NS.Compat.ClientKey()]
+    local list = NS.db.global.probe[NS.Compat.ClientKey()]
     return list and list[#list]
 end
 
@@ -572,7 +572,7 @@ test("probe ids: refused in combat and while disabled with one line, reading and
     assertEqual(#m.prints, 1)
     assertTrue(m.prints[1]:find("not available in combat", 1, true) ~= nil, m.prints[1])
     assertEqual(#calls, 0, "no sweep")
-    assertNil(NS.db.global.probes)
+    assertNil(NS.db.global.probe)
     m.inCombat = false
     NS.addon:OnSlashCommand("disable")
     m.prints = {}
@@ -580,7 +580,7 @@ test("probe ids: refused in combat and while disabled with one line, reading and
     assertEqual(#m.prints, 1)
     assertTrue(m.prints[1]:find(NS.SlashCommands:DisabledLine(), 1, true) ~= nil, m.prints[1])
     assertEqual(#calls, 0, "no sweep")
-    assertNil(NS.db.global.probes)
+    assertNil(NS.db.global.probe)
 end)
 
 test("probe ids: ids and place records share one list and the PROBE_KEEP cap; clear removes both", function()
@@ -593,14 +593,14 @@ test("probe ids: ids and place records share one list and the PROBE_KEEP cap; cl
     NS.addon:OnSlashCommand("probe ids")
     NS.addon:OnSlashCommand("probe ids")
     NS.SlashVerbs.PROBE_KEEP = keep
-    local list = NS.db.global.probes[NS.Compat.ClientKey()]
+    local list = NS.db.global.probe[NS.Compat.ClientKey()]
     -- red under: an ids store of its own, or one past the cap
     assertEqual(#list, 2)
     assertEqual(list[1].kind, "ids"); assertEqual(list[2].kind, "ids")
     m.prints = {}
     NS.addon:OnSlashCommand("probe clear")
     assertTrue(m.prints[1]:find("Probes cleared: 2 removed.", 1, true) ~= nil, m.prints[1])
-    assertNil(NS.db.global.probes)
+    assertNil(NS.db.global.probe)
 end)
 
 test("probe ids: the usage line and the help row name the three forms", function()

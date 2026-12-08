@@ -2678,14 +2678,14 @@ The probe (QFE-F5; **code:** `settings/SlashVerbs.lua` `ProbeLines`, `core/Compa
   groups with their points and the emote count (a few hundred). In combat → one line, *The probe is
   not available in combat.*, and nothing is recorded. Then `/qc probe ids` (FOREVER-25). Log out, then
   send Claude `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/QuickComms.lua`: its
-  `global.probes.forever` holds one record per probe, oldest first, the place records (no `kind`, each
+  `global.probe.forever` holds one record per probe, oldest first, the place records (no `kind`, each
   with every `GetInstanceInfo` value, the situation, the role and source, the spec and the emote
   tokens) and the ids record (`kind = "ids"`) in one list. Record any place whose content kind or
   instance id differs from `defaults/GameIds_Clients.lua`. Result: owed (the expected result changed: AD-79-QC, 2026-11-18, moved the report lines to the debug console; it passed on 2026-11-10, owner, when they were in chat)
 - **FOREVER-23. `/qc probe` on Retail, and `probe clear`.** On Retail, type `/qc probe` in the open world
   → the same four lines in the debug console, *saved for retail*, with no talent groups (*none*). Then `/qc probe clear` →
   *Probes cleared: N removed.*, N being the probes taken on this client; after a /reload the
-  file has no `probes` table. `/qc help` lists `probe`. Result: owed (the expected result changed: AD-79-QC, 2026-11-18, moved the report lines to the debug console; it passed on 2026-11-10, owner, when they were in chat)
+  file has no `probe` table. `/qc help` lists `probe`. Result: owed (the expected result changed: AD-79-QC, 2026-11-18, moved the report lines to the debug console; it passed on 2026-11-10, owner, when they were in chat)
 
 The Dungeon set on Forever (QFE-C7, the lead's call; **code:** `defaults/GameIds_Clients.lua`
 `BUILTIN_WHEN`, `defaults/BuiltIns.lua` `WhenOf`, `modules/Library.lua` `seedGroup`).

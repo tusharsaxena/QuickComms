@@ -902,7 +902,7 @@ test("database: [CA-M3-5] the runner from 19 runs step 20 on every stored profil
     db.global.schemaVersion = 19
     NS.addon:RunMigrations()
     -- red under: no step 20 in core/Database.lua NS.MIGRATIONS
-    assertEqual(db.global.schemaVersion, 21)   -- re-pinned 20 -> 21 by AD-92-QC (step 21)
+    assertEqual(db.global.schemaVersion, 22)   -- re-pinned 20 -> 21 by AD-92-QC (step 21), 21 -> 22 by QCS-4
     local old, heal = db.sv.profiles.Old, db.sv.profiles.Heal
     assertEqual(old.callouts.c1.emote, "WAVE", "part 1 on a stored profile")
     assertEqual(heal.callouts.c1.emote, "CHARGE", "Pulling next pack gains CHARGE")
@@ -912,4 +912,46 @@ test("database: [CA-M3-5] the runner from 19 runs step 20 on every stored profil
     NS.addon:RunMigrations()
     assertEqual(#heal.groups.g1.callouts, 3, "a re-stamp adds nothing twice")
     assertEqual(#heal.groups.g2.callouts, 4)
+end)
+
+-- ── step 22: global.probes -> global.probe (QCS-4, slash-commands-§2, debug-logging-§15) ──────────
+
+test("database: [QCS-4] NS.MoveProbeStore moves global.probes into global.probe, keeps a client already there, and is idempotent", function()
+    local NS = T.newAddon()
+    local g = { probes = { retail = { { a = 1 } }, forever = { { b = 2 } } } }
+    -- red under: no NS.MoveProbeStore in core/Database.lua
+    NS.MoveProbeStore(g)
+    assertNil(g.probes, "the old key goes")
+    assertEqual(g.probe.retail[1].a, 1, "moved, keyed by client")
+    assertEqual(g.probe.forever[1].b, 2)
+    local kept = { { new = true } }
+    g = { probe = { retail = kept }, probes = { retail = { { old = true } }, forever = { { b = 2 } } } }
+    NS.MoveProbeStore(g)
+    assertTrue(g.probe.retail == kept, "a client's list already under the new key is kept")
+    assertEqual(g.probe.forever[1].b, 2, "a client only the old key had moves")
+    assertNil(g.probes)
+    NS.MoveProbeStore(g)
+    assertTrue(g.probe.retail == kept, "a second run changes nothing")
+    assertEqual(#g.probe.forever, 1)
+    g = {}
+    NS.MoveProbeStore(g)
+    assertNil(g.probe, "nothing to move makes nothing")
+    g = { probes = "damaged" }
+    NS.MoveProbeStore(g)
+    assertNil(g.probes, "a damaged old key goes")
+    assertNil(g.probe)
+end)
+
+test("database: [QCS-4] the runner from 21 runs step 22 once, moving the stored probes", function()
+    local NS = T.bootAddon()
+    local db = NS.addon.db
+    db.global.probe = nil
+    db.global.probes = { retail = { { a = 1 } } }
+    db.global.schemaVersion = 21
+    NS.addon:RunMigrations()
+    -- red under: no step 22 in core/Database.lua NS.MIGRATIONS
+    assertEqual(db.global.schemaVersion, 22)
+    assertEqual(NS.SCHEMA_VERSION, 22)
+    assertNil(db.global.probes)
+    assertEqual(db.global.probe.retail[1].a, 1)
 end)

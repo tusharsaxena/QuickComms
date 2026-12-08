@@ -441,7 +441,7 @@ end
 --
 -- A record of where the player is, as the client reports it, for checking the WoW Forever seeds
 -- (instance ids, difficulty ids, content kinds, talent trees, emote tokens) off a saved file. It
--- writes into this addon's own SavedVariables, `QuickCommsDB.global.probes[<client key>]`, an array
+-- writes into this addon's own SavedVariables, `QuickCommsDB.global.probe[<client key>]`, an array
 -- in probe order (never a new SavedVariables global, owner-rulings C4); `/qc probe clear` empties
 -- it. Out of combat only: the emote scan reads several hundred globals. Both clients. The chat gets
 -- a short summary; the full record is in the file once the client writes it (at logout or /reload).
@@ -453,15 +453,16 @@ V.PROBE_KEEP = 50
 local PROBE_SITUATION = { "content", "instanceID", "difficultyID", "difficulty", "keyLevel", "challengeMapID",
     "group", "instanceGroup", "classFile", "specID", "character" }
 
--- The probe store, `db.global.probes`, made on first use when `create`; nil before the database.
+-- The probe store, `db.global.probe` (slash-commands-§2; schema step 22 moved it from `probes`),
+-- made on first use when `create`; nil before the database.
 local function probeStore(create)
     local g = NS.db and NS.db.global
     if type(g) ~= "table" then return nil end
-    if type(g.probes) ~= "table" then
+    if type(g.probe) ~= "table" then
         if not create then return nil end
-        g.probes = {}
+        g.probe = {}
     end
-    return g.probes
+    return g.probe
 end
 
 --- One probe record, read now (never stored): the place, the situation, the role, the spec, the
@@ -505,7 +506,7 @@ end
 function V.ProbeSummary(rec, n)
     local i = rec.instance
     return {
-        L["Probe %d saved for %s (QuickCommsDB.global.probes; /qc probe clear empties it)."]:format(n, rec.client),
+        L["Probe %d saved for %s (QuickCommsDB.global.probe; /qc probe clear empties it)."]:format(n, rec.client),
         L["  place: %s, type %s, difficulty %s (%s), %s players, instance %s"]:format(orDash(i.name),
             orDash(i.instanceType), orDash(i.difficultyID), orDash(i.difficultyName), orDash(i.maxPlayers),
             orDash(i.instanceID)),
@@ -660,7 +661,7 @@ function V.ProbeIdsSummary(rec, n)
     for _ in pairs(rec.maps) do count = count + 1 end
     local missing, names = unnamedShipped(rec.maps)
     return {
-        L["Ids probe %d saved for %s (QuickCommsDB.global.probes; /qc probe clear empties it)."]:format(n, rec.client),
+        L["Ids probe %d saved for %s (QuickCommsDB.global.probe; /qc probe clear empties it)."]:format(n, rec.client),
         L["  map names read: %d of ids 0 to %d; dungeon finder: %d entries; battlegrounds: %d"]:format(count,
             V.PROBE_MAP_MAX, #rec.lfg, #rec.battlegrounds),
         L["  shipped ids the client does not name: %s"]:format(listOrNone(missing)),
@@ -678,7 +679,7 @@ local function probeClearLines()
     for _, list in pairs(store or {}) do
         if type(list) == "table" then removed = removed + #list end
     end
-    if store then NS.db.global.probes = nil end
+    if store then NS.db.global.probe = nil end
     return { L["Probes cleared: %d removed."]:format(removed) }
 end
 

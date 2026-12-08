@@ -99,7 +99,7 @@ nothing.
 | `schemaVersion` | `0` | the migration stamp; the runner owns it |
 | `minimap.hide` | `false` | LibDBIcon's own key; the Minimap button row inverts onto it, and no `shown` twin exists (launcher-§3) |
 | `minimap.minimapPos` | absent | LibDBIcon's own write |
-| `probes` | absent | `/qc probe`'s records (QFE-F5): `probes[<client key>]` is an array, oldest first, of the newest 50 records of either form. A place record (bare `/qc probe`) has no `kind` and holds `client`, `time`, `instance`, `content`, `situation`, `role`, `spec`, `groups`, `emotes`. An ids record (`/qc probe ids`, QuickComms#21) holds `kind = "ids"`, `client`, `time`, `maps` (`{ [map id] = name }`, every id 0..4000 `GetRealZoneText` names), `lfg` (the dungeon finder's entries in its order, each `{ id, name, typeID, subtypeID, mapID }`, `mapID` being `GetLFGDungeonInfo`'s 22nd return, lfgMapID, and a random entry also `random = true`), `battlegrounds` (`{ index, name, battlegroundID, mapID, isRandom }` per `C_PvP.GetBattlegroundInfo` row) and `groupFinder` (the group finder's activities, each once and at most 2000, in the order `C_LFGList.GetAvailableCategories` then `GetAvailableActivities` give them, each `{ id, name, categoryID, mapID, maxNumPlayers, isPvp }` from `GetActivityInfoTable`'s `fullName`, `categoryID`, `mapID`, `maxNumPlayers` and `isPvpActivity`). A value the client gives as a secret, or not at all, is absent; `/qc probe clear` removes the table |
+| `probe` | absent | `/qc probe`'s records (QFE-F5; `probes` until schema step 22): `probe[<client key>]` is an array, oldest first, of the newest 50 records of either form. A place record (bare `/qc probe`) has no `kind` and holds `client`, `time`, `instance`, `content`, `situation`, `role`, `spec`, `groups`, `emotes`. An ids record (`/qc probe ids`, QuickComms#21) holds `kind = "ids"`, `client`, `time`, `maps` (`{ [map id] = name }`, every id 0..4000 `GetRealZoneText` names), `lfg` (the dungeon finder's entries in its order, each `{ id, name, typeID, subtypeID, mapID }`, `mapID` being `GetLFGDungeonInfo`'s 22nd return, lfgMapID, and a random entry also `random = true`), `battlegrounds` (`{ index, name, battlegroundID, mapID, isRandom }` per `C_PvP.GetBattlegroundInfo` row) and `groupFinder` (the group finder's activities, each once and at most 2000, in the order `C_LFGList.GetAvailableCategories` then `GetAvailableActivities` give them, each `{ id, name, categoryID, mapID, maxNumPlayers, isPvp }` from `GetActivityInfoTable`'s `fullName`, `categoryID`, `mapID`, `maxNumPlayers` and `isPvpActivity`). A value the client gives as a secret, or not at all, is absent; `/qc probe clear` removes the table |
 
 ## `QuickCommsDB.char` (per character)
 
@@ -126,7 +126,7 @@ Saved:
 | `char.role.last` | `libs/LibKa0s/Role.lua` (vendored) | `Role.Resolve`, called by `core/Compat.lua` `Compat.PlayerRole` on every situation read | the last role read on this character (above); `char.role.override` is the `role` row's, through the seam |
 | `char.padsHidden` | `settings/SlashVerbs.lua` | `V.TogglePads`, reached by `/qc toggle`, the launcher's Show window entry and the Toggle Comms Pads key | whether this character's Comms Pads are hidden (above) |
 | `char.padsClosed` | `settings/SlashVerbs.lua` | `V.ClosePad` (a pad's X, on its header row or drag strip), `V.ShowPad` (the Pad page's Show this pad), `V.ShowPads` (`/qc show`) and `V.TogglePads` (showing the pads clears the current profile's set); `V.ForgetClosed` from `QC:OnProfileReset` / `OnProfileCopied` / the `OnProfileDeleted` callback (core/QuickComms.lua) and `Lib.DeleteSurface` (modules/Library.lua) | the pads closed with their X (above) |
-| `global.probes` | `settings/SlashVerbs.lua` | `V.ProbeLines`, reached by `/qc probe` and `/qc probe ids` (each appends) and `/qc probe clear` (removes it) | the probe records (above) |
+| `global.probe` | `settings/SlashVerbs.lua` | `V.ProbeLines`, reached by `/qc probe` and `/qc probe ids` (each appends) and `/qc probe clear` (removes it) | the probe records (above) |
 | `global.minimap.minimapPos` | LibDBIcon | LibDBIcon's own drag write, into the table `core/LauncherSetup.lua` hands it | the minimap button's angle |
 | the structural registry: membership of `callouts`, `groups`, `pads` and `dials`, `padOrder`, `dialOrder`, each group's `callouts` and each surface's `groups`, `nextId`, `seeded`, `seededSets`, a seeded member's `origin` | `modules/Library.lua` | Library's own functions and its schemaVersion steps in `modules/Library_Migrate.lua` (the same `NS.Library`); panel pages and slash verbs call it or the seam and never write these keys | above |
 | `global.schemaVersion` | `core/Database.lua` | the migration runner, after each step returns | the migration stamp |
@@ -243,6 +243,11 @@ placement*). Every stored dial's `label.tooltipSide` that is not `"left"` or `"r
 `label.tooltipOffset` of 8, the old default, measured from the title or the labels, becomes 0, so the
 tooltip sits the standard 2 pixels past the labels; any other offset is the player's and is kept, as a
 nudge. A player who picked 8 cannot be told from the default and moves to 0.
+Step 22 (QCS-4, 2026-12-08, global, `NS.MoveProbeStore` in `core/Database.lua`): `/qc probe`'s store
+moves from `global.probes`, the name it shipped under, to `global.probe`, the name slash-commands-§2
+and debug-logging-§15 give it, still keyed by client. A client whose list is already under
+`global.probe` keeps it; every other client's list moves; `global.probes` goes either way, a damaged
+one too. A second run changes nothing.
 `NS.SCHEMA_VERSION` is 21.
 No schema step for the bg buttons (2026-10-20, owner ruling: the addon is unreleased, so a profile is
 reset rather than migrated): In Group and Silvershard Mines' and Temple of Kotmogu's groups reach a
