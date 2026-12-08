@@ -112,7 +112,7 @@ no library token holds the Ka0s Default value exactly, add an owner token to `NS
 `core/SkinSetup.lua` (named `qc.*`, its `default` today's value, `follow` its nearest library role
 token), and add every library token you read to `NS.SKIN_FALLBACK` there in the same change.
 `tests/test_skin_windows.lua`'s literal gate fails on a color literal in a scanned file, and
-`tests/test_skinsetup.lua` holds the host copy to the library ([ARCHITECTURE.md → Skins](ARCHITECTURE.md#skins)).
+`tests/test_skinsetup.lua` holds the host copy to the library ([`skins.md`](skins.md)).
 
 ## Regenerate the test inventory
 

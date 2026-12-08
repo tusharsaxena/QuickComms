@@ -90,7 +90,7 @@ are unchanged.
 
 ## General → Skin
 
-The skin this addon wears (skinning-§2, §3; [ARCHITECTURE.md → Skins](ARCHITECTURE.md#skins)). The
+The skin this addon wears (skinning-§2, §3; [`skins.md`](skins.md)). The
 tab is the library's (`O.AppearanceTab`, OptionsAppearance minor 3, keyed `Appearance` and labeled
 *Skin*), built in `settings/Panel.lua` with `{ owner, get = NS.SkinChoice, set = NS.WriteSkinChoice }`
 and handed to `RenderTabbedSchema`'s `opts.tabs` ahead of Keybindings, so the strip reads Master

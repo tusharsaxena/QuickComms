@@ -1,6 +1,7 @@
 # Module map — Ka0s Quick Comms
 
-Every non-vendored file, its responsibility, and the TOC load order. `libs/` (Ace3, LibSharedMedia,
+Every non-vendored file, its responsibility, the TOC load order, and the per-client feature table
+(clients-§4, [Per-client features](#per-client-features)). `libs/` (Ace3, LibSharedMedia,
 LibDataBroker, LibDBIcon, LibCustomGlow-1.0, LibKa0s v1.124.1 (media/icons held to CLAUDE.md's `LibKa0s icons:` line, all)) and `tests/_kit/` are vendored and never edited.
 
 ## Load order (the TOC)
@@ -188,3 +189,32 @@ files they add are listed in design spec §4.2.
 | `tests/page_helpers.lua` | a helper, not a suite: drives an editor page through the kit's AceGUI recorder |
 | `tests/dial_pick.lua` | a helper, not a suite: a mouse pick on an open dial (the cursor on the slice that holds a wedge, then a click on its ring's catcher), for the suites that click one (QF-01, QF-02) |
 | `tests/perf.lua` | the seven offline scenarios, outside the gate |
+
+## Per-client features
+
+The addon serves Retail and WoW Forever from one codebase (clients-§1; the roster's Clients value is
+`Retail · Forever`; `## Interface: 120105, 16001`). Every difference is gated through
+`LibKa0s-Compat-1.0`'s `IsForever()` / `ClientKey()` and per-client seed lists (clients-§5), never an interface number.
+The headless suite runs under both kit profiles (clients-§6), and the kit's missing-globals suite checks
+the tracked source against both clients' API sets.
+
+| Feature | Retail | WoW Forever | Where |
+|---|---|---|---|
+| Comms Pads, Comms Dials, the secure send path, the throttle and the dropped-line note | yes | yes, the same path (the owner's ruling R4) | `modules/SendEngine.lua`, `modules/Pad.lua`, `modules/Dial.lua` |
+| Settings panel, slash verbs, launcher, diagnostics, profiles | yes | yes | `settings/`, `core/LauncherSetup.lua` |
+| The default skin | Ka0s Default | WoW Forever | `NS.DEFAULT_SKIN = Skin:DefaultSkin()`, `core/SkinSetup.lua` |
+| A strata read handed back to the client | plain | a secret read takes a fallback: the ghost the dial's `HUD_POPUP`, a lifted confirm Blizzard's `DIALOG` | `Compat.FrameStrata`, `core/Compat.lua` |
+| Content kinds offered (the When editor's Content row, Preview as...) | all nine | open world, dungeon, raid and battleground; Mythic+, delve, scenario, arena and housing are hidden. The classify step is the same, and a stored When that names a hidden kind still loads and matches (UI and seeds only, rulings R1, C3) | `HIDDEN_CONTENT`, `defaults/GameIds_Clients.lua`; `settings/Groups_When.lua`, `modules/Preview.lua` |
+| The When editor's drawers | every row | no Difficulty, Key level or Arena drawer | `HIDDEN_ROWS`, `W.Rows()` |
+| The callout text's token help | every token | no `{dungeon}` or `{key}`, both Mythic+ only (typed, they still bake) | `HIDDEN_TOKENS`, `Callouts.TokensFor` |
+| Place lists (Preview as..., the Instance row) | the season's dungeons and raids, every journal instance, every arena | the 30 dungeons Forever's group finder lists (the classic ones, Scarlet Monastery and Scholomance among them, Forever's own nine, Demon Fall Canyon and Karazhan Crypts) and the 12 raids it lists (Molten Core, Onyxia's Lair, Blackwing Lair, Zul'Gurub, both Ahn'Qiraj, Naxxramas, Storm Cliffs, The Tainted Scar, The Crystal Vale, Nightmare Grove, Scarlet Enclave), by Forever's map ids: derived from its own GroupFinderActivity and Map tables (build 1.60.1.70862) joined on map id, so each list is exactly the group finder's maps of its instance type (the forever-ids design's D3-R and D5), and checked in game by `/qc probe ids`; Darkspear Islands, a battleground the group finder lists, gets no set (the battleground kind matches it); no arena list (Forever has no arena map, D4) | `BY_CLIENT`, `defaults/GameIds_Clients.lua` |
+| Built-in sets seeded and restored | every set | no Arena set; of the battlegrounds Warsong Gulch, Arathi Basin and Alterac Valley, with Retail's ids and objective callouts, then the generic Battleground set. Darkspear Islands and Battle for Gilneas, which Forever's BattlemasterList adds, get no set of their own and match the generic one (D3) | `SKIP_BUILTINS`, `BATTLEGROUND_SETS`, `BuiltIns.Seeded()`, `modules/Library.lua` |
+| The Dungeon set's When as seeded and restored | content Dungeon and Mythic+ | content Dungeon alone: no Mythic+ and no key level (the lead's call C7). A copy already stored keeps its When | `BUILTIN_WHEN`, `BuiltIns.WhenOf`, `seedGroup` in `modules/Library.lua` |
+| The character key (the Character row, `{me}`, the chat-sender test) | `Name-Realm` | `First Surname`, no realm (names are unique per region) | `Compat.CharacterKey`, `core/Compat.lua` (LibKa0s Compat) |
+| The Class row's list (the When editor's picker) | Retail's thirteen classes (`GameIds.CLASSES`) | Forever's nine, its own ChrClasses rows: no Death Knight, Monk, Demon Hunter or Evoker (owner ruling 2026-11-25, "split per client", SF-QC-01). A stored When that names one of the four still loads, matches and stays listed so it can be cleared: validation reads `GameIds.ALL_CLASSES` on both clients | `FOREVER_CLASSES`, `BY_CLIENT.<client>.CLASSES`, `defaults/GameIds_Clients.lua`; `classValues` in `settings/Groups_When.lua`; `Lib.ValidWhenValue` |
+| The Specialization row's list | read from the client (`Role.SpecsForClass`), Retail's shipped `GameIds.SPECS` as the fallback | read from the client the same way, so Forever needs no seed (C2) | `LibKa0s-Role-1.0`, `settings/Groups_When.lua` |
+| The role (the Role condition, `{role}`, `/qc why`) | the player's pick, then the group's assigned role, then the spec's | the pick, the assigned role, then the talent tree with the most points spent, then the spec's (C1) | `Role.Resolve` over `db.char.role`, `core/Compat.lua` `PlayerRole`; the Role row on General → Behavior |
+| `/qc probe`, `/qc probe ids`, `/qc probe clear` | yes, records under `global.probe.retail` | yes, records under `global.probe.forever`, with the talent groups; `probe ids` is the in-game check of Forever's derived ids, read with no travel (QuickComms#21), its group finder line comparing the shipped ids with the activities Forever's own group finder lists (D5) | `settings/SlashVerbs.lua`, `Compat.ProbeInstance` / `TalentGroups` / `EmoteTokens` / `ProbeMapNames` / `ProbeDungeonFinder` / `ProbeBattlegrounds` / `ProbeGroupFinder` |
+| Emote callouts (`emote`, a custom `/e`; `gameEmote`, the client's own emote) and the Emotes set | yes | yes, the same (the emote lists are byte-identical, C5) | `modules/Channels.lua`, `modules/Emotes.lua`, `defaults/BuiltIns_Emotes.lua` |
+| Auto-thank's raid-buffs-only allowlist (#19, `thank.raidBuffsOnly`) | Arcane Intellect, Power Word: Fortitude and Mark of the Wild (1459, 21562, 1126) | every rank of the same three (Arcane Intellect 1459-1461, 10156, 10157; Power Word: Fortitude 1243-1245, 2791, 10937, 10938; Mark of the Wild 1126, 5232, 6756, 5234, 8907, 9884, 9885), from Forever's own spell tables, so the toggle shows on both clients (FRB); a client whose list were empty would hide it. The ids passed in game (smoke THANK-7, owner, 2026-11-13) | `THANK_RAID_BUFFS`, `defaults/GameIds_Clients.lua`; `settings/AutoThank.lua` |
+| A callout's Ping (#17) and Raid marker (#18) actions, on the target | yes: `/ping [@target,exists] <n>` (Blizzard_PingUI's secure `/ping`) and `/tm [@target,exists] !<n>` | yes, the same: Forever ships Blizzard_PingUI and the same `/ping` and `/tm` handlers (build 1.60.1.70888); its servers deliver a ping (smoke PING-3) and `/tm` is its command (smoke MARK-6), both passed in game (owner, 2026-11-13). Each command is the client's localized one, and a client with no `C_Ping` drops the Ping action alone | `modules/Bake.lua` (`B.BakeActions`), `Compat.PingCommand` / `MarkerCommand`, `core/Compat.lua` |

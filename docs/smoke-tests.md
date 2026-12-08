@@ -1977,7 +1977,7 @@ O2, O3 and X3 to X10 below are its rulings, D1 to D11 its Quick Comms calls in `
 seam is `core/SkinSetup.lua`, the HUD's faces and border styles `modules/Pad_Render.lua` (`FontKey`,
 `BorderKey`, `Chrome`) and `modules/IconStyle.lua`, the one-time reset schema step 10
 (`modules/Library_Migrate.lua` `MigrateFollowSkin`); the Skin tab, the picker and the EllesmereUI
-provider are the library's. See [ARCHITECTURE.md → Skins](ARCHITECTURE.md#skins). Start each check
+provider are the library's. See [`skins.md`](skins.md). Start each check
 from a **fresh client start** after updating (the skins' font and texture files are new, and the client
 reads new files only at start), and pick skins on Settings → Ka0s Quick Comms → General → **Skin**.
 Every check also fails on a Lua error or a taint warning.

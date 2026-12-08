@@ -19,7 +19,7 @@ level, the settings panel with *Preview as…* and *Why is this showing?*. Expor
 removed on 2026-10-25, before release, to be rebuilt later (tracked in the GitHub issues).
 
 It serves **Retail Midnight and WoW Forever** (Interface 120105, 16001) from one codebase
-([`ARCHITECTURE.md`](ARCHITECTURE.md) → *Per-client features*). On WoW Forever the content kinds are
+([`module-map.md`](module-map.md#per-client-features) → *Per-client features*). On WoW Forever the content kinds are
 the open world, dungeons, raids and battlegrounds: Mythic+, arenas, delves, scenarios and housing are
 Retail only. Forever seeds no Arena set and only three battlegrounds, and its Dungeon set matches
 dungeons alone. The role comes from the talent tree with the most points spent, the character is
