@@ -94,7 +94,10 @@ end
 local function resetSub(sub)
     for i = 1, sub.qcTexUsed do
         local t = sub.qcTex[i]
-        for _, mask in ipairs(t.qcMasks or {}) do t:RemoveMaskTexture(mask) end
+        local masks = t.qcMasks
+        if masks then
+            for _, mask in ipairs(masks) do t:RemoveMaskTexture(mask) end
+        end
         t.qcMasks = nil
         t:Hide()
     end

@@ -18,16 +18,16 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | PROFILE-1..2 | Profiles | The Profiles page and the `profile` verb |
 | STATE-1..7 | State | Enable/disable, the launcher menu, `/qc toggle`, the pads' hidden state across /reload, a new profile's prebuilts, the owner's Solo / In Group / Dungeon / Raid defaults |
 | COMBAT-1 | Combat | The settings panel in combat |
-| DIAG-1..3 | Diagnostics | The debug console, the report, perf, the report verbs (`why`, `check`, `probe`, `preview list`) in the console with one chat line |
+| DIAG-1..4 | Diagnostics | The debug console, the report, perf, the report verbs (`why`, `check`, `probe`, `preview list`) in the console with one chat line, the press and Thank debug lines with logging on |
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
 | SEND-1..7 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key |
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
 | PAD-1..28 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge |
-| EDIT-1..37 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row |
+| EDIT-1..38 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it |
 | PREVIEW-1..15 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
 | DIAL-1..43 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N |
-| LAYOUT-1..6 | Settings layout | Item 020: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout, Labels, Ring map) and its headings; no setting lost or changed, through a /reload |
+| LAYOUT-1..7 | Settings layout | Item 020: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout, Labels, Ring map) and its headings; no setting lost or changed, through a /reload; a note one row gap above its control |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
 | KEY-1..6 | Key bindings | A dial's key as WoW's own binding in Options → Keybindings, Character Specific Keybindings, Toggle Comms Pads; item 015: the Ka0s Quick Comms section of its own, the General → Keybindings tab in sync both ways, its capture and combat refusal |
 | LOOK-1..7 | Window, Header, Section titles (Pad header and Section header before item 020) | The Comms Pad's three window tabs: the section titles' font, the pad's border and background, the header's look, size and alignment, the tab strip and headings, the section header's band and height; the pad's window repainting only when its look moves |
@@ -49,7 +49,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | THANK-1..15 | [Auto-thank](#auto-thank) | Retail, then Forever: a stranger's buff toasted and thanked (#19), whether the caster reads, the whisper and the emote at a cross-realm caster, a buff mid-fight, a burst throttled, raid buffs only, where it stays quiet, combat with a toast up, a right-click, the spam guard, the mute modes, the skinned toast, `/qc test`'s sample toast and its library sample caster |
 | PING-1..5 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown |
 | MARK-1..7 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter |
-| SKIN-1..36 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow |
+| SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 
 ## Before you start
 
@@ -200,6 +200,15 @@ id c999.*), `/qc check <id of a /raid callout>` while solo (*<id> -> not sent he
 (DEGRADED-1), `/qc why` prints its lines in chat with no pointer line. *Failure:* a report line in chat, a
 second chat line, a pointer count that does not match, logging turned on, a one-line answer in the
 console, or a Lua error. Result: owed
+
+**DIAG-4. The press and Thank debug lines appear with logging on (2026-12-08, QCS-14, review F-004).**
+The hot paths now build their debug lines only while logging is on (`NS.DebugEnabled`). `/qc debug on`,
+open the console, press a pad button → one `[Send] press <id> on <surface> -> <chat types>` line. With
+auto-thank on and a stranger's buff landing (THANK rows), the console holds the `[Thank] caster ...`
+line, and a click on the Thank button adds `click <id>: button=LeftButton ... type=macro macro=[...]`
+lines. `/qc debug off`, press and click again → the send and the thank-you go out as before, and the
+console gains no new `[Send]` or `[Thank]` line. *Failure:* a missing line with logging on, a line with
+logging off, or a Lua error. Result: owed
 
 ## Degraded
 
@@ -904,6 +913,15 @@ rows; on WoW Forever, under its default **WoW Forever** skin → gold, not the s
 ticked row in a skin's own accent rather than gold, in any skin.
 Result:
 
+**EDIT-38. The icon browser's color picker closes with it (2026-12-08, QCS-15, LibKa0s v1.129.0
+IconBrowser minor 4).** Groups → pick a group → Edit callout → Choose icon… → Glyphs → Icon color → Blizzard's
+color picker opens above the browser. Press the browser's Cancel → the browser and the picker close
+together. Open the browser again, open Icon color, then close the settings window → the picker goes with
+the browser. Open Blizzard's color picker from another addon's swatch, then open and cancel the icon browser
+→ that picker stays up. With BugSack or `/console scriptErrors 1`, no Lua error. Fail: a picker left up
+after its browser closed, or another addon's picker closed by the browser.
+Result:
+
 ## Preview window
 
 The "Preview as…" selector window (`modules/PreviewWindow.lua`, 2026-10-23): a small window titled
@@ -1554,6 +1572,16 @@ a position is a number of pixels and the box goes back to 40; Reset puts the pad
 follow. Drag the unlocked pad → the boxes follow. Dial → Layout: the same under Position, with Open at
 first. Result:
 
+**LAYOUT-7. A note sits one row gap above the control under it (2026-12-08, LibKa0s#127, LibKa0s v1.129.0
+OptionsWidgets minor 47).** Each of these gray or green lines now has the same gap under it as a setting row
+has, where it used to touch the control: Dial → General, the key line over **Delete dial…**; Dial → Groups and
+Pad → Groups, *Higher groups come first… Drag to reorder.* over the list; Pad → General with the pad closed
+by its X, the closed line over **Show this pad**; Groups → General, the Restore line over **Restore built-in
+groups**; Groups → What it sends, *Active now.* over the table; Groups → When, *Active now.* over **Inherit
+when conditions** and the *Every condition you set must match.* line over the first drawer, one gap, not
+two. Check on Retail and on WoW Forever. Fail: a line touching its control, or a double gap.
+Result:
+
 ## Frame layering
 
 Item 030 (frame-layering, standard v2.88.0; `core/Constants.lua` `NS.Constants.LAYERS`).
@@ -1977,7 +2005,7 @@ O2, O3 and X3 to X10 below are its rulings, D1 to D11 its Quick Comms calls in `
 seam is `core/SkinSetup.lua`, the HUD's faces and border styles `modules/Pad_Render.lua` (`FontKey`,
 `BorderKey`, `Chrome`) and `modules/IconStyle.lua`, the one-time reset schema step 10
 (`modules/Library_Migrate.lua` `MigrateFollowSkin`); the Skin tab, the picker and the EllesmereUI
-provider are the library's. See [ARCHITECTURE.md → Skins](ARCHITECTURE.md#skins). Start each check
+provider are the library's. See [`skins.md`](skins.md). Start each check
 from a **fresh client start** after updating (the skins' font and texture files are new, and the client
 reads new files only at start), and pick skins on Settings → Ka0s Quick Comms → General → **Skin**.
 Every check also fails on a Lua error or a taint warning.
@@ -2313,6 +2341,17 @@ Result:
 Contrast** (`/qc skin`), `/qc test` → the pad buttons' and the dial wedges' labels, with their font's shadow
 following the skin, draw a 1 px black shadow down and to the right, the same offset as under Obsidian, with
 no heavy second copy of each letter. Fail: a 2 px shadow block, or no shadow at all.
+Result:
+
+**SKIN-37. The one-time skin notice waits out combat, raised (2026-12-08, LIB-PCS-25, LibKa0s v1.129.0
+O.SkinNoticeArm).** With Quick Comms the only Ka0s addon enabled, clear the account record
+(`/run QuickCommsDB.global.skinNotice = nil`) and the profile's (`/qc set skin.pickerSeen true`), then
+`/reload` while in combat with a target dummy, and stay in combat about 15 seconds → no picker in combat
+and no Lua error. Leave combat → within about 5 seconds the skin picker opens once, in front of the pads
+and their buttons, which take no click through it. Close it, `/reload` → it does not open again. Once more
+from a cleared record: `/reload` in combat, `/qc disable` before leaving combat, leave combat and wait 10
+seconds → no picker. Fail: a picker in combat, a picker behind a pad, a second picker, or one after the
+disable.
 Result:
 
 ## Animations
@@ -2678,14 +2717,14 @@ The probe (QFE-F5; **code:** `settings/SlashVerbs.lua` `ProbeLines`, `core/Compa
   groups with their points and the emote count (a few hundred). In combat → one line, *The probe is
   not available in combat.*, and nothing is recorded. Then `/qc probe ids` (FOREVER-25). Log out, then
   send Claude `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/QuickComms.lua`: its
-  `global.probes.forever` holds one record per probe, oldest first, the place records (no `kind`, each
+  `global.probe.forever` holds one record per probe, oldest first, the place records (no `kind`, each
   with every `GetInstanceInfo` value, the situation, the role and source, the spec and the emote
   tokens) and the ids record (`kind = "ids"`) in one list. Record any place whose content kind or
   instance id differs from `defaults/GameIds_Clients.lua`. Result: owed (the expected result changed: AD-79-QC, 2026-11-18, moved the report lines to the debug console; it passed on 2026-11-10, owner, when they were in chat)
 - **FOREVER-23. `/qc probe` on Retail, and `probe clear`.** On Retail, type `/qc probe` in the open world
   → the same four lines in the debug console, *saved for retail*, with no talent groups (*none*). Then `/qc probe clear` →
   *Probes cleared: N removed.*, N being the probes taken on this client; after a /reload the
-  file has no `probes` table. `/qc help` lists `probe`. Result: owed (the expected result changed: AD-79-QC, 2026-11-18, moved the report lines to the debug console; it passed on 2026-11-10, owner, when they were in chat)
+  file has no `probe` table. `/qc help` lists `probe`. Result: owed (the expected result changed: AD-79-QC, 2026-11-18, moved the report lines to the debug console; it passed on 2026-11-10, owner, when they were in chat)
 
 The Dungeon set on Forever (QFE-C7, the lead's call; **code:** `defaults/GameIds_Clients.lua`
 `BUILTIN_WHEN`, `defaults/BuiltIns.lua` `WhenOf`, `modules/Library.lua` `seedGroup`).
@@ -3226,6 +3265,8 @@ Owed from the LibKa0s v1.124.0 re-vendor's clear-win adoptions (RV124A-QC, Ka0sA
 Owed from the same run's icon chooser adoption (IC-QC, LibKa0s v1.124.0 OptionsIconChooser minor 1): ICON-7 and ICON-8, new, each owed.
 
 Owed from the same run's DragHandle place spec adoption (PS-QC, LibKa0s#120, WidgetsDragPlace minor 1): PAD-27 and PAD-28, new, each owed.
+
+Owed from the 2026-12-08 collection sweep (QCS-14, review F-004: the debug lines built only with logging on): DIAG-4, new, owed.
 
 ## Help glyph (2026-11-27)
 

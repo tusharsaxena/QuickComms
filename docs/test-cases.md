@@ -134,7 +134,7 @@ Total.
 - perf: [review] a refresh whose signature moves notes situationRefresh before the rebuild it publishes
 - perf: [phase 5] the Comms Dial page's Preview notes neither bakeSurface nor resolverResolve
 
-### test_database.lua (32)
+### test_database.lua (34)
 
 - database: the defaults stamp schemaVersion 0, and the runner moves it to the code's target
 - database: the target is the last step's `to`, and the steps climb in order
@@ -168,6 +168,8 @@ Total.
 - database: [CA-M3-4] step 20 part 2: a stale counter whose fresh id the list holds already adds it once
 - database: [CA-M3-4] step 20 part 2 skips a damaged group and a dangling or damaged list entry
 - database: [CA-M3-5] the runner from 19 runs step 20 on every stored profile once
+- database: [QCS-4] NS.MoveProbeStore moves global.probes into global.probe, keeps a client already there, and is idempotent
+- database: [QCS-4] the runner from 21 runs step 22 once, moving the stored probes
 
 ### test_profile.lua (12)
 
@@ -184,7 +186,7 @@ Total.
 - profile: [CA-M4-3] the thank defaults: on in the open world alone (R-B), an emote, no mute
 - profile: [CA-M4-3] the auto-thank constants (spec §9)
 
-### test_schema.lua (29)
+### test_schema.lua (30)
 
 - schema: every row validates against the defaults
 - schema: a stored row whose path has no default is counted, not passed vacuously
@@ -215,6 +217,7 @@ Total.
 - schema: [CA-M4-13] the toast's position is reset-exempt: a page's Defaults keeps it, a named reset clears it
 - schema: [CA-M4-13] every thank.* write re-runs AT.Rewire, the only wire
 - schema: [CA-M4-13] switching auto-thank off through the seam takes the frame's UNIT_AURA down
+- schema: [QCS-5] each dimmed color row's disabledIf is its own feature's switch, and no other color row is dimmed
 
 ### test_slash.lua (22)
 
@@ -241,7 +244,7 @@ Total.
 - slash: [toggle] the hidden state is this character's: a /reload or the next login restores it
 - slash: [characterization] PreviewLines' every branch: refused starts, a repeat, list's header, off with nothing on
 
-### test_disabled.lua (27)
+### test_disabled.lua (28)
 
 - disabled 1: enabled, the addon registers exactly the events it declares
 - disabled 2: through /qc disable, nothing is registered, heard or scheduled
@@ -270,6 +273,7 @@ Total.
 - disabled [by hold]: under the perf hold alone, test mode and Preview as refuse with the capture line
 - disabled [by hold]: with both holds the disabled line wins
 - disabled: [CA-M4-5] auto-thank's unit-filter frame holds UNIT_AURA for the player, and the stand-down takes it down
+- disabled: [QCS-3] the skin notice's combat retry dies with the stand-down and writes nothing
 
 ### test_diagnostics.lua (14)
 
@@ -288,7 +292,7 @@ Total.
 - diagnostics: [shine] the pad's button line and the dial's slices line print the look and strength
 - diagnostics: [CA-M2-5] a combined macro shows each newline as \n, on one Send row
 
-### test_compat.lua (32)
+### test_compat.lua (33)
 
 - compat: plain readers pass plain values and drop secrets
 - compat: InstanceInfo with a secret instanceID reads nil, never raises
@@ -316,6 +320,7 @@ Total.
 - mock: [CA-M4-1] GUIDs, player info, group, friend and guild answers are settable
 - mock: [CA-M4-1] every frame answers its alpha and whether the cursor is over it
 - compat: [CA-M4-2] AuraCaster reads the caster's GUID first, then the aura's sourceUnit, and drops when neither reads
+- compat: [QCS-14] AuraCaster with logging off builds no debug argument
 - compat: [CA-M4-2] AuraCaster rejects an NPC, a pet, the player and a group member (a secret answer reads as in group)
 - compat: [CA-M4-2] AuraCaster drops an unreadable name, and marks a friend or a guildmate known
 - compat: [CA-M4-2] AuraByInstance answers the player's plain aura, nil when secret or gone
@@ -743,7 +748,7 @@ Total.
 - popup: [icons] Choose icon… opens the browser; its Choose writes the draft's icon, not the callout
 - popup: [icons] a glyph chosen with a color: the draft carries both; the swatch writes the draft's color
 - popup: [icons] the clear glyph takes the draft's icon and color off; Save stores no icon
-- popup: a section's gap sits above Preview: the fields count as a drawn group
+- popup: a section's gap sits above What it sends, asked of O.Section with gapAbove
 - popup: [icons] the swatch writes the draft on a drag tick (OnValueChanged) with no confirm, as OK leaves it
 - popup: the window is Blizzard's settings-window template, and its own close X cancels
 - popup: the template's background sits over the catcher's dim and under the border
@@ -787,7 +792,7 @@ Total.
 - icon browser: the window is the popup's chrome, stacked above the popup and its catcher
 - icon browser: the popup and the browser stack above the preview dial by band (QC-06, #14)
 - icon browser: a click selects, a double-click chooses; Choose hands the opener the icon
-- icon browser: the swatch is tracked by the editors' picker, which closes with the browser
+- icon browser: the swatch's picker closes with the browser, and no host hook rides the pooled frame
 - icon browser: a chooser's swatch released with the picker up hides it and lets the swatch go
 - icon browser: the Wowhead address shows in the addon's copy window, over the browser
 - icon browser: Choose is refused in combat; the chat line is the addon's print
@@ -975,6 +980,16 @@ Total.
 - page dials: [polish] the page is titled Dial
 - page dials: [shine] the Slices tab has a Shine heading
 
+### test_flush_notes.lua (7)
+
+- flush notes: the Dial page's General tab (the key line over Delete dial)
+- flush notes: the Dial page's Groups tab (Drag to reorder over the list)
+- flush notes: the Pad page's General tab, with the pad closed (the closed line over Show this pad)
+- flush notes: the Pad page's Groups tab (Drag to reorder over the list)
+- flush notes: the Groups page's General tab (the Restore line over its button)
+- flush notes: the Groups page's Preview tab (the active line over the table)
+- flush notes: the Groups page's When tab (the active line over Inherit; the hint over the drawers)
+
 ### test_check.lua (9)
 
 - check: a seeded callout prints its line and channel
@@ -1013,7 +1028,7 @@ Total.
 - echo: [CA-M2-4] a press's entries settle once, when every one has echoed
 - echo: [CA-M2-4] Expire reports one drop per press: the first of its entries to expire
 
-### test_sendengine.lua (49)
+### test_sendengine.lua (51)
 
 - sendengine: a send button is a named secure button registered for both edges
 - sendengine: Arm sends exactly the line; Disarm clears both attributes and sends nothing
@@ -1064,8 +1079,10 @@ Total.
 - send: [CA-M2-4] a locked Line beside an emote prints its note and awaits only the emote
 - send: [CA-M2-4] every action a locked chat action: print each, then no tick and no echo
 - send: [CA-M2-4] a locked Line beside a ping ticks and reports sent at once
+- send: [QCS-14] a press with logging off never joins its chat types for the debug line
+- send: [QCS-14] a Thank click with logging off reads no attribute for the debug trail
 
-### test_autothank.lua (68)
+### test_autothank.lua (69)
 
 - autothank: [CA-M4-4] Accept takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)
 - autothank: [CA-M4-4] Accept rejects a harmful aura, an NPC's, no caster, and anything not plainly true
@@ -1081,6 +1098,7 @@ Total.
 - autothank: [CA-M4-4] Macro holds the whole macro to 255 bytes, the whisper's text cut to fit
 - autothank: [CA-M4-4] Macro refuses a / text and an empty one; both keeps the emote
 - autothank: [CA-M4-4] Macro reads the client's own /w through Compat: none refuses the whisper
+- autothank: [QCS-2] Macro: default send, empty emote name, noEmote, both without /w, exact caps
 - autothank: [CA-M4-5] the frame hears UNIT_AURA for the player alone, on in the open world
 - autothank: [CA-M4-5] off, in a dungeon by default, or stood down, the frame hears nothing
 - autothank: [CA-M4-5] a profile switch re-reads the thank settings
@@ -2221,7 +2239,7 @@ Total.
 - skin fix: the active dot's mark is drawn in sem.good
 - skin fix: the degraded facade answers Ka0s Default for gtip.line and icon.arrow
 
-### test_skin_picker.lua (28)
+### test_skin_picker.lua (31)
 
 - skin picker: the spec names this owner, its seams, General's Skin tab and the eye
 - skin picker: the preview hook goes through test mode's own seam and reads the launcher's state
@@ -2236,6 +2254,9 @@ Total.
 - skin picker: a profile switched off shows no picker on its adoption
 - skin picker: a show raises the window over a pad in its own strata
 - skin picker: a queued show answers as the library did and raises nothing
+- skin notice: refused in combat, one retry asks again after it and raises the window it shows
+- skin notice: still in combat at the retry, it arms the next one
+- skin notice: the retry is the library's O.SkinNoticeArm, made once
 - skin picker: opened with the pads hidden it enters test mode, and stays in front
 - skin picker: the eye toggles test mode off and on, and its paint follows
 - skin picker: every close puts test mode back off when the picker turned it on
@@ -2301,14 +2322,13 @@ Total.
 - default icons: a dial's group wedge with no icon draws the folder, a callout's the bubble
 - default icons: the editors' preview shows what the member draws
 
-### test_skin_tools.lua (14)
+### test_skin_tools.lua (13)
 
 - skin tools: the pages' AceGUI handle is the owner proxy, which paints for this owner
 - skin tools: under the default Scope (Ignore settings panel) a page widget stays stock
 - skin tools: NS.SkinPaintAceTree paints every widget under a container
 - skin tools: NS.SkinOnRelease runs the host's release work AND the skin's restore
 - skin tools: the host's release work goes through NS.SkinOnRelease, never a callback
-- skin tools: the icon browser's swatch release still drops a tracked color picker
 - skin tools: the Profiles page paints AceConfigDialog's tree after each Open
 - skin tools: without LibKa0s the release work takes the AceGUI callback, and nothing paints
 - skin tools: the pages' colored lines keep today's bytes under Ka0s Default
@@ -2457,13 +2477,13 @@ Total.
 | test_bus.lua | 2 |
 | test_surface_parity.lua | 21 |
 | test_setup.lua | 28 |
-| test_database.lua | 32 |
+| test_database.lua | 34 |
 | test_profile.lua | 12 |
-| test_schema.lua | 29 |
+| test_schema.lua | 30 |
 | test_slash.lua | 22 |
-| test_disabled.lua | 27 |
+| test_disabled.lua | 28 |
 | test_diagnostics.lua | 14 |
-| test_compat.lua | 32 |
+| test_compat.lua | 33 |
 | test_identity.lua | 12 |
 | test_probe.lua | 18 |
 | test_restrictions.lua | 20 |
@@ -2487,11 +2507,12 @@ Total.
 | test_page_groups_nesting.lua | 19 |
 | test_page_pads.lua | 28 |
 | test_page_dials.lua | 28 |
+| test_flush_notes.lua | 7 |
 | test_check.lua | 9 |
 | test_reports.lua | 7 |
 | test_send_guard.lua | 13 |
-| test_sendengine.lua | 49 |
-| test_autothank.lua | 68 |
+| test_sendengine.lua | 51 |
+| test_autothank.lua | 69 |
 | test_autothank_testmode.lua | 10 |
 | test_sample_names.lua | 5 |
 | test_dial_secure.lua | 20 |
@@ -2531,12 +2552,12 @@ Total.
 | test_title_bars.lua | 15 |
 | test_skin_hud.lua | 21 |
 | test_skin_flip.lua | 61 |
-| test_skin_picker.lua | 28 |
+| test_skin_picker.lua | 31 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 7 |
 | test_skin_fonts.lua | 12 |
 | test_icons_default.lua | 8 |
-| test_skin_tools.lua | 14 |
+| test_skin_tools.lua | 13 |
 | test_glyphs.lua | 1 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
@@ -2549,4 +2570,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2147** |
+| **Total** | **2164** |

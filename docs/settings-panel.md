@@ -90,7 +90,7 @@ are unchanged.
 
 ## General → Skin
 
-The skin this addon wears (skinning-§2, §3; [ARCHITECTURE.md → Skins](ARCHITECTURE.md#skins)). The
+The skin this addon wears (skinning-§2, §3; [`skins.md`](skins.md)). The
 tab is the library's (`O.AppearanceTab`, OptionsAppearance minor 3, keyed `Appearance` and labeled
 *Skin*), built in `settings/Panel.lua` with `{ owner, get = NS.SkinChoice, set = NS.WriteSkinChoice }`
 and handed to `RenderTabbedSchema`'s `opts.tabs` ahead of Keybindings, so the strip reads Master
@@ -447,8 +447,8 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
   lines 2 px in. Every anchor the popup moves is put back when AceGUI takes the widget back (an
   `OnRelease` callback per widget), so a pooled frame reaches another addon as AceGUI made it. The
   What it sends heading (*Preview* until item 020, QUI-L08: the Groups page's term for the same
-  line) keeps a section's gap above it (`O.Section`'s 10 px): the popup sets
-  `ctx.lastGroup` to the fields' group after drawing them, as `RenderRows` would.
+  line) keeps a section's gap above it (`O.Section`'s 10 px): the fields are drawn by hand, so the
+  popup asks for it with `O.Section(ctx, label, { gapAbove = true })` (LibKa0s v1.129.0, #127).
 - **The four actions** (QuickComms#15, #16, #17, #18). A callout holds up to four actions, one of each
   kind, and one press runs them all, in a fixed order: the Line, the emote, the ping, the marker
   (`Bake.BakeActions`). The Channel dropdown sets the Line's channel; it lists **Emote** (`emote`, a

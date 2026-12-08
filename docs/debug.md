@@ -3,6 +3,11 @@
 The console is LibKa0s-DebugLog's, built from the descriptor in `core/DebugLogSetup.lua`. The
 logging flag is `NS.State.debug`: session-only, default off, never saved, independent of the window.
 
+`NS.Debug` drops a line with logging off, but its arguments are built before it is called. The hot
+paths therefore test `NS.DebugEnabled()` first and build nothing with logging off (review F-004): a
+press's line (`modules/SendEngine.lua` `press`), the Thank click's trail (`debugThank`, two attribute
+reads per edge) and the caster line (`core/Compat.lua` `Compat.AuraCaster`, once per considered aura).
+
 ## Commands
 
 | Command | What it does |

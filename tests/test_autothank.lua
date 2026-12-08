@@ -203,6 +203,43 @@ test("autothank: [CA-M4-4] Macro reads the client's own /w through Compat: none 
     assertEqual(AT.Macro(caster(), "x", settings{ send = "both", text = "ty" }), NS.Emotes.Command("THANK") .. " Bob")
 end)
 
+-- QCS-2: characterization before AT.Macro split into an emote-line and a whisper-line helper (CCN
+-- 16, the release gate's one warning). Pins what the existing cases leave open: the default send, an
+-- empty emote name, no THANK emote under either emote mode, "both" without a whisper command, and
+-- the cap arithmetic to the byte (the emote line and its newline come out of B.MAX_MACRO, the whisper
+-- head out of the text's budget).
+test("autothank: [QCS-2] Macro: default send, empty emote name, noEmote, both without /w, exact caps", function()
+    local NS, m = boot()
+    local AT, B = NS.AutoThank, NS.Bake
+    local thank = NS.Emotes.Command("THANK")
+    local macro, why, whisper = AT.Macro(caster(), "x", settings{ send = false })
+    assertEqual(macro, thank .. " Bob", "no send: the emote") assertNil(why) assertFalse(whisper)
+    assertEqual(AT.Macro(caster{ emoteName = "" }, "x", settings()), thank .. " Bob-MockRealm",
+        "an empty emote name: the whisper form")
+    local real = NS.Emotes.Command
+    NS.Emotes.Command = function() return nil end
+    for _, send in ipairs({ "emote", "both" }) do
+        macro, why, whisper = AT.Macro(caster(), "x", settings{ send = send, text = "ty" })
+        assertNil(macro, send .. ": no emote") assertEqual(why, "noEmote") assertFalse(whisper)
+    end
+    macro, why, whisper = AT.Macro(caster(), "x", settings{ send = "line", text = "ty" })
+    assertEqual(macro, m.SLASH_WHISPER1 .. " Bob-MockRealm ty", "line never asks for the emote")
+    assertNil(why) assertTrue(whisper)
+    NS.Emotes.Command = real
+    local slash = m.SLASH_WHISPER1
+    m.SLASH_WHISPER1 = nil
+    macro, why, whisper = AT.Macro(caster(), "x", settings{ send = "both", text = "ty" })
+    assertEqual(macro, thank .. " Bob") assertEqual(why, "noWhisper") assertFalse(whisper)
+    m.SLASH_WHISPER1 = slash
+    local head = slash .. " Bob-MockRealm "
+    local emote = thank .. " Bob"
+    macro, why, whisper = AT.Macro(caster(), "x", settings{ send = "both", text = string.rep("y", 400) })
+    assertEqual(macro, emote .. "\n" .. head .. string.rep("y", math.min(B.MAX_BYTES, B.MAX_MACRO - #emote - 1) - #head))
+    assertNil(why) assertTrue(whisper)
+    macro = AT.Macro(caster(), "x", settings{ send = "line", text = string.rep("y", 400) })
+    assertEqual(macro, head .. string.rep("y", B.MAX_BYTES - #head), "line: the whisper's own cap")
+end)
+
 -- ── the unit-filter frame (CA-M4-5, events-frames-taint-§1's carve-out) ─────────────────────────
 
 local DUNGEON = { inInstance = true, instanceType = "party", difficultyID = 1, inGroup = true }
@@ -995,6 +1032,7 @@ test("autothank: [CA-THX-2] the debug log traces the caster, the armed macro and
     local NS, m, _, _, _, b = thanking("both")
     local logged = {}
     local debug0 = NS.Debug
+    NS.State.debug = true   -- the trail is built only with logging on (QCS-14)
     NS.Debug = function(tag, fmt, ...)
         if tag == "Thank" then logged[#logged + 1] = select("#", ...) > 0 and fmt:format(...) or fmt end
     end
@@ -1006,6 +1044,7 @@ test("autothank: [CA-THX-2] the debug log traces the caster, the armed macro and
     assertTrue(all:find("type=macro", 1, true) ~= nil, "the type attribute")
     local NS2, m2 = hosting()
     local seen = {}
+    NS2.State.debug = true
     NS2.Debug = function(tag, fmt, ...)
         if tag == "Thank" then seen[#seen + 1] = select("#", ...) > 0 and fmt:format(...) or fmt end
     end

@@ -8,7 +8,7 @@ ignore:
   - .pkgmeta         # dev-only: this file configures the packager; it is not part of the package
   - .gitignore
   - .gitattributes   # dev-only: the repo's line-ending policy (line-endings)
-  # - .claude        # ONLY once the repo HAS a .claude/ (packaging); it has none today
+  # - .claude        # owed only while .claude/ is tracked (packaging); a local .claude/ is git-ignored and never ships
   - .superpowers     # dev-only agent tooling: present in local checkouts (git-excluded), never shipped
   # - .playwright-mcp  # ONLY once a checkout HAS a .playwright-mcp/ (packaging): dev-only browser-tool scratch; absent today
   - docs             # holds docs/brainstorm/, docs/superpowers/ and the record stores too

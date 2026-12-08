@@ -511,6 +511,8 @@ local function dropPickerTimer()
     pickerTimer = nil
 end
 
+local dropNoticeTimer   -- defined with the notice below; the stand-down reaches it through HideSkinPicker
+
 local function inCombat()
     return type(InCombatLockdown) == "function" and InCombatLockdown() == true
 end
@@ -526,6 +528,7 @@ end
 function NS.HideSkinPicker()
     dropPickerDeferral()
     dropPickerTimer()
+    dropNoticeTimer()
     local O = options()
     if not (O and type(O.HideSkinPicker) == "function") then return end
     quietClose = true
@@ -573,13 +576,22 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
+-- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds
+-- until combat ends. The ask and its retry are the library's O.SkinNoticeArm (LibKa0s v1.129.0,
+-- OptionsSkinPickerQueue minor 2, LIB-PCS-25): one armed retry at a time, record-only while stood
+-- down, and a retry that fires while stood down does nothing. Two host parts stay: the retry runs on
+-- this addon's AceTimer, so the stand-down cancels it (NS.HideSkinPicker, slash-commands-§7), and it
+-- asks again through NS.MaybeShowSkinNotice, so the window it shows is raised over the pads (#14).
 local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+local notice              -- O.SkinNoticeArm's handle, made on the first ask
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
     return d and d.global or nil
+end
+
+function dropNoticeTimer()
+    if notice then notice.Cancel() end
 end
 
 local noticeStore = {
@@ -587,24 +599,27 @@ local noticeStore = {
     set = function(v) local g = noticeGlobal(); if g then g.skinNotice = v end end,
 }
 
+local function stoodDown() return NS.IsStoodDown ~= nil and NS.IsStoodDown() == true end
+
+-- The retry, on the addon's AceTimer. It puts out its own handle and asks through
+-- NS.MaybeShowSkinNotice, so its window is raised; stood down, it does nothing, as the library's.
+local function scheduleRetry(delay)
+    if not (NS.addon and NS.addon.ScheduleTimer) then return nil end
+    return NS.addon:ScheduleTimer(function()
+        if notice then notice.Cancel() end
+        if stoodDown() then return end
+        NS.MaybeShowSkinNotice()
+    end, delay)
+end
+
 function NS.MaybeShowSkinNotice()
     local O = options()
-    if not (O and type(O.SkinNotice) == "function" and noticeGlobal()) then return nil, "unavailable" end
-    if NS.IsStoodDown and NS.IsStoodDown() then
-        -- A stood-down addon shows nothing, but a seen record still silences the rest (SG-L3).
-        O.SkinNotice(nil, noticeStore, true)
-        return nil, "standdown"
-    end
-    local spec = NS.SkinPickerSpec()
-    local frame, why = raisedPicker(O.SkinNotice(spec, noticeStore))
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
-            NS.MaybeShowSkinNotice()
-        end)
-    end
-    return frame, why
+    if not (O and type(O.SkinNoticeArm) == "function" and noticeGlobal()) then return nil, "unavailable" end
+    notice = notice or O.SkinNoticeArm(NS.SkinPickerSpec, noticeStore, {
+        isStoodDown = stoodDown, retry = NOTICE_RETRY, schedule = scheduleRetry,
+        cancel = function(h) if NS.addon and NS.addon.CancelTimer then NS.addon:CancelTimer(h) end end,
+    })
+    return raisedPicker(notice.Ask())
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker
@@ -695,6 +710,14 @@ if not Skin then
         if r and fs and fs.SetTextColor then fs:SetTextColor(r, g, b, a) end
     end
     S.GetFont = function() return _G.STANDARD_TEXT_FONT end
+    -- LibKa0s v1.129.0 (Skin minor 19's S.Escape): `text` in the token's color as an inline escape,
+    -- each channel clamped and rounded to the byte, or `tostring(text)` for a token with no color.
+    S.Escape = function(name, text)
+        local r, g, b = color(name)
+        if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return tostring(text) end
+        local function toByte(v) return math.floor(math.min(1, math.max(0, v)) * 255 + 0.5) end
+        return ("|cff%02x%02x%02x%s|r"):format(toByte(r), toByte(g), toByte(b), tostring(text))
+    end
     S.ChartStyle = function() return {} end
     S.BarStyle = function() return {} end
     -- LibKa0s v1.82.0 (SkinPaintExtras minor 7): never nil, which SetFont would read as no flags or

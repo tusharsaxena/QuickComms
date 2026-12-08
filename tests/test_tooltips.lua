@@ -415,7 +415,7 @@ test("tooltips: [migration 21] a dial's retired Above or Below side becomes Besi
     assertNil(l.e.label)
     NS.Library.MigrateDialTipSide(profile)
     assertEqual(l.b.label.tooltipOffset, 30, "idempotent")
-    assertEqual(NS.MIGRATIONS[#NS.MIGRATIONS].to, 21)
+    assertEqual(NS.MIGRATIONS[21].to, 21)   -- step 21 is this one; QCS-4's step 22 follows it
 end)
 
 -- Review fix (AD-92-QC): step 21 through the runner, not only called directly.
@@ -427,7 +427,7 @@ test("tooltips: [migration 21] the runner moves a stored schemaVersion 20 profil
     db.sv.profiles.other = { dials = { x = { label = { tooltipSide = "bottom", tooltipOffset = 30 } } } }
     db.global.schemaVersion = 20
     NS.addon:RunMigrations()
-    assertEqual(db.global.schemaVersion, 21)
+    assertEqual(db.global.schemaVersion, 22)   -- re-pinned 21 -> 22 by QCS-4 (the probe store)
     assertEqual(l.tooltipSide .. "," .. l.tooltipOffset, "right,0", "the active profile")
     local o = db.sv.profiles.other.dials.x.label
     assertEqual(o.tooltipSide .. "," .. o.tooltipOffset, "right,30", "every stored profile, a chosen offset kept")

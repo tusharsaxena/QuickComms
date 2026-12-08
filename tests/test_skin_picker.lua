@@ -265,6 +265,66 @@ test("skin picker: a queued show answers as the library did and raises nothing",
     assertEqual(why, "queued")
 end)
 
+-- ── the one-time notice's combat retry (LIB-PCS-25, LibKa0s v1.129.0 O.SkinNoticeArm) ─────────────
+
+--- An instance with the login timer dropped, the notice unrecorded and unclaimed, and the instance's
+--- SkinPicker answering a window that counts its raises. Answers NS, the mock, the Options instance,
+--- the library table and the raise counter (a table: `.n`).
+local function noticeSetup()
+    local NS, m, O = setup()
+    NS.HideSkinPicker()                     -- the login timer, so only the notice's retry is armed
+    local Opt = m.LibStub("LibKa0s-Options-1.0")
+    NS.addon.db.global.skinNotice = nil
+    Opt.__noticeClaimed = nil
+    local raised = { n = 0 }
+    O.SkinPicker = function() return { Raise = function() raised.n = raised.n + 1 end } end
+    return NS, m, O, Opt, raised
+end
+
+test("skin notice: refused in combat, one retry asks again after it and raises the window it shows", function()
+    local NS, m, _, Opt, raised = noticeSetup()
+    m.__setCombat(true)
+    local before = #m.__timers()
+    assertEqual(select(2, NS.MaybeShowSkinNotice()), "combat")
+    assertEqual(select(2, NS.MaybeShowSkinNotice()), "combat", "asked again in combat")
+    assertEqual(#m.__timers(), before + 1, "one retry armed, not one per ask")
+    assertEqual(NS.addon.db.global.skinNotice, nil, "nothing recorded in combat")
+    m.__setCombat(false)
+    m.__fireTimers()
+    assertEqual(raised.n, 1, "the retry's window is raised over the pads (#14)")
+    assertEqual(NS.addon.db.global.skinNotice, Opt.SKIN_NOTICE_VERSION, "the retry claimed and recorded it")
+    assertEqual(#m.__timers(), 0, "nothing left armed")
+    Opt.__noticeClaimed = nil
+end)
+
+test("skin notice: still in combat at the retry, it arms the next one", function()
+    local NS, m, _, Opt, raised = noticeSetup()
+    m.__setCombat(true)
+    NS.MaybeShowSkinNotice()
+    m.__fireTimers()
+    assertEqual(raised.n, 0, "nothing shown in combat")
+    assertEqual(#m.__timers(), 1, "the next retry is armed")
+    m.__setCombat(false)
+    m.__fireTimers()
+    assertEqual(raised.n, 1)
+    Opt.__noticeClaimed = nil
+end)
+
+test("skin notice: the retry is the library's O.SkinNoticeArm, made once", function()
+    local NS, m, O, Opt = noticeSetup()
+    local made, real = 0, O.SkinNoticeArm
+    assertEqual(type(real), "function", "the Options instance carries SkinNoticeArm")
+    O.SkinNoticeArm = function(...) made = made + 1; return real(...) end
+    m.__setCombat(true)
+    NS.MaybeShowSkinNotice()
+    NS.MaybeShowSkinNotice()
+    O.SkinNoticeArm = real
+    -- red under: the hand-rolled NOTICE_RETRY block in core/SkinSetup.lua
+    assertEqual(made, 1, "one armed notice for the session")
+    m.__setCombat(false)
+    Opt.__noticeClaimed = nil
+end)
+
 -- ── the real window ──────────────────────────────────────────────────────────────────────────────
 
 --- Run `fn(f, NS, m, O, Skin)` on this addon's real picker, shown.

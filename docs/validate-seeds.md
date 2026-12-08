@@ -40,7 +40,7 @@ runs are `docs/seed-research/2026-11-15-retail/` and `docs/seed-research/2026-11
      and 562 not shipped) and `defaults/GameIds_Clients.lua` (Forever's lists are exactly the
      group finder's maps of each instance type, D3-R and D5; no arena list, D4; Darkspear Islands
      gets no set);
-  3. the forever-ids design and its rulings (QuickComms#21, `docs/ARCHITECTURE.md` →
+  3. the forever-ids design and its rulings (QuickComms#21, `docs/module-map.md` →
      *Per-client features*), and `tools/derive-gameids.py`'s `DROPPED_ARENAS` and
      `NOT_SHIPPED_PVP`.
 - **Season lists are a choice, not a derivation.** `DUNGEONS` (the current Mythic+ season) and

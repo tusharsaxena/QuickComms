@@ -143,7 +143,7 @@ and seeds, `defaults/GameIds_Clients.lua`) passes `clientData = true`, as `test_
 |---|---|---|---|
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | **gates** | gates |
 | `tests` | `lua tests/run.lua`, then `KA0S_KIT_CLIENT=forever lua tests/run.lua` | **gates**, both profiles | gates, both profiles |
-| `perf` | `lua tests/perf.lua` (offline scenarios; see [`performance.md`](performance.md)) | recorded, never fails a run or blocks a commit | gates |
+| `perf` | `lua tests/perf.lua`, then `KA0S_KIT_CLIENT=forever lua tests/perf.lua` (offline scenarios, both profiles; see [`performance.md`](performance.md)) | recorded, never fails a run or blocks a commit | gates |
 | `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` (the sighted shadow) | recorded, never fails a run or blocks a commit | gates, with zero functions above CCN 15 and `blindFiles` 0; a lizard run that crashed or hit its bound is a complexity fail, never a pass (the crashed files are listed apart, `crashedFiles` 0 at release; automated-tests-§3) |
 
 The release gate is evaluated by `/dev-copilot:bump-version` from the run's `manifest.json`

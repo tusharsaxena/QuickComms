@@ -828,3 +828,48 @@ test("send: [CA-M2-4] a locked Line beside a ping ticks and reports sent at once
     assertEqual(table.concat(out, ","), "c8@p1=sent", "nothing to echo")
     assertEqual(NS.SendEngine.EchoState().pending, 0)
 end)
+
+-- ── the debug trail costs nothing with logging off (review F-004, QCS-14) ─────────────────────
+
+-- A press with logging off builds no debug argument: the chat types are never joined.
+test("send: [QCS-14] a press with logging off never joins its chat types for the debug line", function()
+    local NS, m = T.enableAddon()
+    local meta = { calloutId = "c1", surfaceId = "p1", name = "Pull", chatTypes = { "PARTY" },
+        actions = { { kind = "line", chatType = "PARTY" } } }
+    local joins = 0
+    m.table = setmetatable({ concat = function(t, ...)
+        if t == meta.chatTypes then joins = joins + 1 end
+        return table.concat(t, ...)
+    end }, { __index = table })
+    local b = armed(NS, m, meta)
+    NS.State.debug = false
+    m.__click(b)
+    local off = joins
+    NS.State.debug = true
+    m.__click(b)
+    m.table = nil
+    -- red under: an ungated NS.Debug(TAG_S, "press ...", table.concat(meta.chatTypes ...)) in press
+    assertEqual(off, 0, "logging off: no join")
+    assertEqual(joins, 1, "logging on: the line is still built")
+end)
+
+-- A Thank click edge with logging off reads neither attribute for the trail.
+test("send: [QCS-14] a Thank click with logging off reads no attribute for the debug trail", function()
+    local NS, m = T.enableAddon()
+    local b = NS.SendEngine.NewButton(m.UIParent)
+    b.qcMeta = { kind = "thank", calloutId = "thank" }
+    local reads = 0
+    local get = b.GetAttribute
+    b.GetAttribute = function(self, k)
+        if k == "type" or k == "macrotext" then reads = reads + 1 end
+        return get(self, k)
+    end
+    NS.State.debug = false
+    NS.SendEngine.OnClick(b, "LeftButton", false)
+    local off = reads
+    NS.State.debug = true
+    NS.SendEngine.OnClick(b, "LeftButton", false)
+    -- red under: debugThank building its arguments before NS.Debug's own gate
+    assertEqual(off, 0, "logging off: no read")
+    assertEqual(reads, 2, "logging on: type and macrotext are read for the line")
+end)

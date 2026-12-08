@@ -283,46 +283,10 @@ local function chooserWords()
 end
 
 -- THE COLOR PICKER OUTLIVES ITS SWATCH. Blizzard's ColorPickerFrame is not modal, and AceGUI's
--- ColorPicker binds it to the widget that opened it. Left up when that widget goes (the icon
--- browser closing, its opener closing), it would drive the next owner of the swatch, another addon's
--- included. So the browser's swatch is tracked (Ed.TrackPicker, the lease's trackPicker) and, when it
--- goes, hides the picker if it opened it (Ed.ReleasePicker); the chooser row's own swatch is the
--- library's, which does the same for itself.
--- AceGUI pools the frame, so its OnClick is hooked once and answers only while it is ours.
-local swatchOf = setmetatable({}, { __mode = "k" })   -- swatch frame -> our widget, while ours
-local hooked = setmetatable({}, { __mode = "k" })
-local pickerOwner                                     -- the swatch of ours that opened the picker
-
---- Track `swatch` (an AceGUI ColorPicker): from now on, a click that opens the picker on it is noted.
-function Ed.TrackPicker(swatch)
-    local frame = swatch.frame
-    swatchOf[frame] = swatch
-    if hooked[frame] or not frame.HookScript then return end
-    hooked[frame] = true
-    frame:HookScript("OnClick", function(self)
-        local w, picker = swatchOf[self], ColorPickerFrame
-        if not (w and picker and picker:IsShown()) then return end
-        pickerOwner = w
-        if not hooked[picker] and picker.HookScript then
-            hooked[picker] = true
-            picker:HookScript("OnHide", function() pickerOwner = nil end)
-        end
-    end)
-end
-
---- Whether `swatch` is still tracked (its picks are still ours to write).
-function Ed.PickerTracked(swatch)
-    return swatchOf[swatch.frame] == swatch
-end
-
---- Hide the picker if `swatch` opened it; `untrack` also lets the swatch go (it is being released).
-function Ed.ReleasePicker(swatch, untrack)
-    if untrack then swatchOf[swatch.frame] = nil end
-    if pickerOwner ~= swatch then return end
-    pickerOwner = nil
-    local picker = ColorPickerFrame
-    if picker and picker:IsShown() then picker:Hide() end
-end
+-- ColorPicker binds it to the widget that opened it. Both swatches that open it here are the
+-- library's: the icon browser's (IconBrowser minor 4 notes the picker its swatch opened without a
+-- hook on the pooled frame, and hides it when the browser closes or the swatch is released; QCS-15)
+-- and the chooser row's (O.IconChooser, which does the same for itself). The addon tracks neither.
 
 --- The chooser: the library's row (O.IconChooser) in this addon's words, on the shared browser lease.
 --- `spec` = { kind ("group" or "callout": the default its preview shows for no icon, Ed.NoIcon);

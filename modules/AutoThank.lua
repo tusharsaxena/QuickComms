@@ -83,6 +83,29 @@ function AT.Fill(text, name, buff, budget)
     return s
 end
 
+-- The emote line for `caster`: nil and "noEmote" when the client has no THANK emote. Names the
+-- caster by `emoteName` when it is a non-empty string, else by `whisperName` (AT.Macro).
+local function emoteLine(caster)
+    local cmd = NS.Emotes.Command("THANK")
+    if not cmd then return nil, "noEmote" end
+    local name = caster.emoteName
+    local who = type(name) == "string" and name ~= "" and name or caster.whisperName
+    return cmd .. " " .. who
+end
+
+-- The whisper line for `caster`, held to B.MAX_BYTES and to what B.MAX_MACRO leaves after `emote`
+-- and its newline. Nil and the reason when it cannot be built (AT.Macro).
+local function whisperLine(caster, buff, text, emote)
+    local B = NS.Bake
+    local whisper = NS.Compat.WhisperCommand()
+    if not whisper then return nil, "noWhisper" end
+    local head = whisper .. " " .. caster.whisperName .. " "
+    local cap = math.min(B.MAX_BYTES, B.MAX_MACRO - (emote and #emote + 1 or 0))
+    local filled, why = AT.Fill(text, caster.name, buff, cap - #head)
+    if not filled then return nil, why end
+    return head .. filled
+end
+
 --- The Thank button's macro for `caster` (Compat.AuraCaster's answer) and the buff named `buff`,
 --- under `settings` (the profile's `thank`): "emote" is the client's /thank on the caster, named by
 --- `caster.emoteName` (the bare name: the emote did not resolve the whisper form "Name-Realm", while
@@ -94,25 +117,18 @@ end
 --- @return string|nil macro, string|nil reason, boolean whisper
 function AT.Macro(caster, buff, settings)
     if type(caster) ~= "table" or type(caster.whisperName) ~= "string" then return nil, "noCaster", false end
-    local B = NS.Bake
     local send = settings.send or "emote"
     local emote
     if send == "emote" or send == "both" then
-        local cmd = NS.Emotes.Command("THANK")
-        if not cmd then return nil, "noEmote", false end
-        local who = type(caster.emoteName) == "string" and caster.emoteName ~= "" and caster.emoteName
-            or caster.whisperName
-        emote = cmd .. " " .. who
+        local why
+        emote, why = emoteLine(caster)
+        if not emote then return nil, why, false end
         if send == "emote" then return emote, nil, false end
     end
-    local whisper = NS.Compat.WhisperCommand()
-    if not whisper then return emote, "noWhisper", false end
-    local head = whisper .. " " .. caster.whisperName .. " "
-    local cap = math.min(B.MAX_BYTES, B.MAX_MACRO - (emote and #emote + 1 or 0))
-    local text, why = AT.Fill(settings.text, caster.name, buff, cap - #head)
-    if not text then return emote, why, false end
-    if emote then return emote .. "\n" .. head .. text, nil, true end
-    return head .. text, nil, true
+    local line, why = whisperLine(caster, buff, settings.text, emote)
+    if not line then return emote, why, false end
+    if emote then return emote .. "\n" .. line, nil, true end
+    return line, nil, true
 end
 
 -- ── the unit-filter frame (spec §9 The event; events-frames-taint-§1's carve-out) ───────────────

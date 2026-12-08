@@ -186,7 +186,8 @@ local function renderGeneral(ctx, rows)
     h.RenderRows(ctx, Ed.Scalar(rows), nil, nil, { noHeadings = true })
     -- Where the dial's key is set: a static line, no key box and no readout (item 020, QUI-L29).
     -- In the settings pages' hint gray (qc.hint, core/SkinSetup.lua).
-    h.TextRow(ctx, NS.SkinMarkup("qc.hint", L["Set this dial's key on the General page > Keybindings. A dial's key follows its place in the dial order."]))
+    h.TextRow(ctx, NS.SkinMarkup("qc.hint", L["Set this dial's key on the General page > Keybindings. A dial's key follows its place in the dial order."]),
+        { gapBelow = true })   -- one row gap above Delete dial (LibKa0s#127)
     h.InlineButtonPair(ctx, { text = L["Delete dial…"],
         tooltip = L["Delete this dial. Its groups and callouts are kept. Asks first."],
         onClick = function() DD.Delete(id) end }, nil)
@@ -207,7 +208,7 @@ local function renderGroups(ctx, rows)
     if #list == 0 then
         h.TextRow(ctx, L["This dial lists no group. Add one above."])
     else
-        h.TextRow(ctx, L["Higher groups come first on the dial. Drag to reorder."])
+        h.TextRow(ctx, L["Higher groups come first on the dial. Drag to reorder."], { gapBelow = true })
         local active = NS.Resolver.ActiveGroups(NS.Library.AllGroups(), Ed.Snapshot())
         local entries = {}
         for i, gid in ipairs(list) do

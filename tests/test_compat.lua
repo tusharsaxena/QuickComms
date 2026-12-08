@@ -442,6 +442,26 @@ test("compat: [CA-M4-2] AuraCaster reads the caster's GUID first, then the aura'
     assertNil(C.AuraCaster(b.auraInstanceID, T.secret(b)), "a secret aura is never indexed")
 end)
 
+-- The caster's debug line with logging off builds nothing: RegionalNames is read once, by
+-- WhisperName, and not again for the line (review F-004, QCS-14).
+test("compat: [QCS-14] AuraCaster with logging off builds no debug argument", function()
+    local NS, m = T.newAddon()
+    m.issecretvalue = T.isSecret
+    local C = NS.Compat
+    local a = stranger(m)
+    local real, calls = C.RegionalNames, 0
+    C.RegionalNames = function() calls = calls + 1; return real() end
+    NS.State.debug = false
+    assertEqual(C.AuraCaster(a.auraInstanceID, a).guid, STRANGER)
+    local off = calls
+    calls = 0
+    NS.State.debug = true
+    assertEqual(C.AuraCaster(a.auraInstanceID, a).guid, STRANGER)
+    C.RegionalNames = real
+    -- red under: `if NS.Debug then` (which tests that the seam exists, not that logging is on)
+    assertEqual(calls - off, 1, "only the debug line's read differs")
+end)
+
 test("compat: [CA-M4-2] AuraCaster rejects an NPC, a pet, the player and a group member (a secret answer reads as in group)", function()
     local NS, m = T.newAddon()
     m.issecretvalue = T.isSecret
