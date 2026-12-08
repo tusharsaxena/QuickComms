@@ -70,11 +70,6 @@ files["tests/"] = {
   },
 }
 
--- EllesmereUI (## OptionalDeps), read only by its bridge: lint keeps every other file off it.
-files["core/EUIBridge.lua"] = {
-  read_globals = { "EllesmereUI" },
-}
-
 -- Compat.HasTemplate: whether the client has an XML template (the callout popup's window). Scoped
 -- here so no feature file reads it directly (compat). The macro icon lists left with Compat.MacroIcons
 -- for LibKa0s-IconBrowser-1.0 (v1.86.0), which reads them itself.
