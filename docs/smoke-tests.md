@@ -27,7 +27,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | PREVIEW-1..15 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
 | DIAL-1..43 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N |
-| LAYOUT-1..6 | Settings layout | Item 020: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout, Labels, Ring map) and its headings; no setting lost or changed, through a /reload |
+| LAYOUT-1..7 | Settings layout | Item 020: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout, Labels, Ring map) and its headings; no setting lost or changed, through a /reload; a note one row gap above its control |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
 | KEY-1..6 | Key bindings | A dial's key as WoW's own binding in Options → Keybindings, Character Specific Keybindings, Toggle Comms Pads; item 015: the Ka0s Quick Comms section of its own, the General → Keybindings tab in sync both ways, its capture and combat refusal |
 | LOOK-1..7 | Window, Header, Section titles (Pad header and Section header before item 020) | The Comms Pad's three window tabs: the section titles' font, the pad's border and background, the header's look, size and alignment, the tab strip and headings, the section header's band and height; the pad's window repainting only when its look moves |
@@ -1571,6 +1571,16 @@ Reset this pad's position. Type 40 in X offset and press Enter → the pad moves
 a position is a number of pixels and the box goes back to 40; Reset puts the pad back and both boxes
 follow. Drag the unlocked pad → the boxes follow. Dial → Layout: the same under Position, with Open at
 first. Result:
+
+**LAYOUT-7. A note sits one row gap above the control under it (2026-12-08, LibKa0s#127, LibKa0s v1.129.0
+OptionsWidgets minor 47).** Each of these gray or green lines now has the same gap under it as a setting row
+has, where it used to touch the control: Dial → General, the key line over **Delete dial…**; Dial → Groups and
+Pad → Groups, *Higher groups come first… Drag to reorder.* over the list; Pad → General with the pad closed
+by its X, the closed line over **Show this pad**; Groups → General, the Restore line over **Restore built-in
+groups**; Groups → What it sends, *Active now.* over the table; Groups → When, *Active now.* over **Inherit
+when conditions** and the *Every condition you set must match.* line over the first drawer, one gap, not
+two. Check on Retail and on WoW Forever. Fail: a line touching its control, or a double gap.
+Result:
 
 ## Frame layering
 

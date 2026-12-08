@@ -773,7 +773,7 @@ function W.Render(ctx, gid)
         return
     end
     -- Refreshed in place (Ed.Live): a write to this group or a situation change re-reads it.
-    local active = h.TextRow(ctx, W.ActiveText(gid))
+    local active = h.TextRow(ctx, W.ActiveText(gid), { gapBelow = true })   -- over Inherit (LibKa0s#127)
     Ed.Live(ctx, function() if active then active:SetText(W.ActiveText(gid)) end end)
     h.RenderGrid(ctx, { Settings.Groups.InheritItem(gid) })
     local from, inherited = W.Source(gid)
@@ -782,7 +782,7 @@ function W.Render(ctx, gid)
         h.TextRow(ctx, NS.SkinMarkup("log.tag", L["Uses %s's conditions. Untick Inherit when conditions above to set this group's own."]
             :format(parent.name or from)))
     end
-    h.TextRow(ctx, NS.SkinMarkup("qc.hint", L["Every condition you set must match. A condition left as Any does not limit the group."]))
-    h.AddSpacer(h.EnsureScroll(ctx), h.ROW_VSPACER)
+    h.TextRow(ctx, NS.SkinMarkup("qc.hint", L["Every condition you set must match. A condition left as Any does not limit the group."]),
+        { gapBelow = true })   -- the library's gap, once, in place of a hand AddSpacer (LibKa0s#127)
     for _, row in ipairs(W.Rows()) do renderDrawer(ctx, gid, row, from) end
 end

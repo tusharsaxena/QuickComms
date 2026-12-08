@@ -210,7 +210,8 @@ end
 local function restoreRow(ctx)
     local h = H()
     h.AddSpacer(h.EnsureScroll(ctx), h.ROW_VSPACER)
-    h.TextRow(ctx, NS.SkinMarkup("qc.hint", L["Adds back the built-in groups and callouts you deleted. Changes nothing you have."]))
+    h.TextRow(ctx, NS.SkinMarkup("qc.hint", L["Adds back the built-in groups and callouts you deleted. Changes nothing you have."]),
+        { gapBelow = true })   -- one row gap above its button (LibKa0s#127)
     h.InlineButtonPair(ctx, { text = L["Restore built-in groups"],
         tooltip = L["Bring back every built-in group, and every built-in callout, you deleted, as new ones: a group at the end of every pad and dial. Nothing you have is changed."],
         onClick = function() G.RestoreBuiltins() end }, nil)
@@ -606,7 +607,7 @@ local function renderPreview(ctx)
     -- The active-now line and the table's texts are refreshed in place (Ed.Live) on a write or a
     -- situation change.
     local W = Settings.GroupsWhen
-    local active = h.TextRow(ctx, W.ActiveText(gid))
+    local active = h.TextRow(ctx, W.ActiveText(gid), { gapBelow = true })   -- over the table (LibKa0s#127)
     Ed.Live(ctx, function() if active then active:SetText(W.ActiveText(gid)) end end)
     local blocks, any = G.PreviewBlocks(gid), false
     for _, b in ipairs(blocks) do any = any or #b.rows > 0 end

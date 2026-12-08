@@ -177,7 +177,8 @@ local function renderGeneral(ctx, rows)
     -- A pad closed with its X (AF-STRIP-QC, AF-HDR-QC): one of the three ways back, beside /qc show and
     -- the launcher's Show window. Shown only while this character has it closed.
     if NS.SlashVerbs.PadClosed(id) then
-        h.TextRow(ctx, NS.SkinMarkup("qc.hint", L["You closed this pad with its X, so it is hidden on this character. Its settings are kept."]))
+        h.TextRow(ctx, NS.SkinMarkup("qc.hint", L["You closed this pad with its X, so it is hidden on this character. Its settings are kept."]),
+            { gapBelow = true })   -- one row gap above Show this pad (LibKa0s#127)
         h.InlineButtonPair(ctx, { text = L["Show this pad"],
             tooltip = L["Show this pad again on this character, as it was."],
             onClick = function()
@@ -214,7 +215,7 @@ local function renderGroups(ctx, rows)
     if #list == 0 then
         h.TextRow(ctx, L["This pad lists no group. Add one above."])
     else
-        h.TextRow(ctx, L["Higher groups come first on the pad. Drag to reorder."])
+        h.TextRow(ctx, L["Higher groups come first on the pad. Drag to reorder."], { gapBelow = true })
         local active = NS.Resolver.ActiveGroups(NS.Library.AllGroups(), Ed.Snapshot())
         local entries = {}
         for i, gid in ipairs(list) do

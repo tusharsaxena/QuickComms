@@ -980,6 +980,16 @@ Total.
 - page dials: [polish] the page is titled Dial
 - page dials: [shine] the Slices tab has a Shine heading
 
+### test_flush_notes.lua (7)
+
+- flush notes: the Dial page's General tab (the key line over Delete dial)
+- flush notes: the Dial page's Groups tab (Drag to reorder over the list)
+- flush notes: the Pad page's General tab, with the pad closed (the closed line over Show this pad)
+- flush notes: the Pad page's Groups tab (Drag to reorder over the list)
+- flush notes: the Groups page's General tab (the Restore line over its button)
+- flush notes: the Groups page's Preview tab (the active line over the table)
+- flush notes: the Groups page's When tab (the active line over Inherit; the hint over the drawers)
+
 ### test_check.lua (9)
 
 - check: a seeded callout prints its line and channel
@@ -2497,6 +2507,7 @@ Total.
 | test_page_groups_nesting.lua | 19 |
 | test_page_pads.lua | 28 |
 | test_page_dials.lua | 28 |
+| test_flush_notes.lua | 7 |
 | test_check.lua | 9 |
 | test_reports.lua | 7 |
 | test_send_guard.lua | 13 |
@@ -2559,4 +2570,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2157** |
+| **Total** | **2164** |
