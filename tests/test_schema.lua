@@ -496,3 +496,42 @@ test("schema: [CA-M4-13] switching auto-thank off through the seam takes the fra
     NS.addon:OnSlashCommand("set thank.content.openWorld true")
     assertEqual(units(), "player")
 end)
+
+-- QCS-5 (options-ui-§17, v2.122.0): a color row MAY carry disabledIf only on a condition that leaves
+-- no part of it read, color or alpha, and here that is its own feature's switch. Every dimmed color
+-- row is listed with that switch: off dims it, on brings it back. A new gate must join the list.
+local DIMMED_COLORS = {
+    ["pad.button.shineTint"] = { "pad.button.shineLook", "gloss", "none" },
+    ["dial.slice.shineTint"] = { "dial.slice.shineLook", "gloss", "none" },
+    ["dial.slice.pointerColor"] = { "dial.slice.pointerShow", true, false },
+    ["dial.page.dotBorderColor"] = { "dial.page.dotBorder", 1, 0 },
+    ["dial.page.dotBackColor"] = { "dial.page.dotBackShow", true, false },
+    ["dial.label.fontColor"] = { "dial.label.show", true, false },
+    ["dial.title.fontColor"] = { "dial.title.show", true, false },
+}
+
+test("schema: [QCS-5] each dimmed color row's disabledIf is its own feature's switch, and no other color row is dimmed", function()
+    local NS = T.enableAddon()
+    local RT = NS.SchemaRuntime
+    local ids = { pad = NS.State.editing.pad, dial = NS.State.editing.dial }
+    RT.Set("pad.button.shineFromSkin", false, ids.pad)    -- the stored look draws
+    RT.Set("dial.slice.shineFromSkin", false, ids.dial)
+    local seen = 0
+    for _, row in ipairs(NS.addon.Settings.Schema) do
+        if row.type == "color" and row.disabledIf then
+            local sw = DIMMED_COLORS[row.path]
+            -- red under: a color row dimmed on anything but a listed switch
+            assertTrue(sw ~= nil, row.path .. " is dimmed but not listed")
+            local id = ids[row.instance]
+            RT.Set(sw[1], sw[2], id)
+            assertEqual(row.disabledIf(), false, row.path .. ": live while " .. sw[1] .. " is on")
+            RT.Set(sw[1], sw[3], id)
+            assertTrue(row.disabledIf(), row.path .. ": dimmed while " .. sw[1] .. " is off")
+            RT.Set(sw[1], sw[2], id)
+            seen = seen + 1
+        end
+    end
+    local listed = 0
+    for _ in pairs(DIMMED_COLORS) do listed = listed + 1 end
+    assertEqual(seen, listed, "every listed row is dimmed")
+end)

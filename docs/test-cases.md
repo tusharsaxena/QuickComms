@@ -186,7 +186,7 @@ Total.
 - profile: [CA-M4-3] the thank defaults: on in the open world alone (R-B), an emote, no mute
 - profile: [CA-M4-3] the auto-thank constants (spec §9)
 
-### test_schema.lua (29)
+### test_schema.lua (30)
 
 - schema: every row validates against the defaults
 - schema: a stored row whose path has no default is counted, not passed vacuously
@@ -217,6 +217,7 @@ Total.
 - schema: [CA-M4-13] the toast's position is reset-exempt: a page's Defaults keeps it, a named reset clears it
 - schema: [CA-M4-13] every thank.* write re-runs AT.Rewire, the only wire
 - schema: [CA-M4-13] switching auto-thank off through the seam takes the frame's UNIT_AURA down
+- schema: [QCS-5] each dimmed color row's disabledIf is its own feature's switch, and no other color row is dimmed
 
 ### test_slash.lua (22)
 
@@ -2463,7 +2464,7 @@ Total.
 | test_setup.lua | 28 |
 | test_database.lua | 34 |
 | test_profile.lua | 12 |
-| test_schema.lua | 29 |
+| test_schema.lua | 30 |
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
 | test_diagnostics.lua | 14 |
@@ -2553,4 +2554,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2151** |
+| **Total** | **2152** |
