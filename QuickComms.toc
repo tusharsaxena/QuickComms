@@ -121,6 +121,7 @@ defaults\PadStyle.lua
 defaults\GameIds.lua
 # Conventional: data (the When editor's instance and arena lists), read at call time
 defaults\GameIds_Instances.lua
+# LOAD-BEARING: reads NS.GameIds' Retail lists (defaults\GameIds.lua, defaults\GameIds_Instances.lua, above) at file scope and picks the client's own through Compat.ClientKey().
 defaults\GameIds_Clients.lua
 
 # Modules
