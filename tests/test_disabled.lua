@@ -571,3 +571,29 @@ test("disabled: [CA-M4-5] auto-thank's unit-filter frame holds UNIT_AURA for the
         assertEqual(unitRegistered(m), "UNIT_AURA:player", "the stand-up registers it again")
     end
 end)
+
+-- QCS-3 (slash-commands-§7): the skin notice's combat retry is an AceTimer handle the stand-down
+-- cancels. Refused in combat, the notice arms a retry; disabled before it fires, nothing is left to
+-- wake, and a retry that fired anyway would take the stood-down branch, whose record-only call writes
+-- db.global.skinNotice once another addon has claimed the notice.
+test("disabled: [QCS-3] the skin notice's combat retry dies with the stand-down and writes nothing", function()
+    local NS, _, m = T.enableAddon()
+    local Opt = m.LibStub("LibKa0s-Options-1.0")
+    NS.addon.db.global.skinNotice = nil
+    Opt.__noticeClaimed = nil
+    m.__setCombat(true)
+    local before = #m.__timers()
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    assertEqual(#m.__timers(), before + 1, "the retry is armed")
+    NS.addon:OnSlashCommand("disable")
+    assertTrue(NS.IsStoodDown())
+    -- red under: arm the retry with C_Timer.After (core/SkinSetup.lua), which no stand-down can cancel
+    assertEqual(#m.__timers(), 0, "no live timer after the stand-down")
+    Opt.__noticeClaimed = Opt.SKIN_NOTICE_VERSION   -- another addon claims the notice meanwhile
+    m.__setCombat(false)
+    m.__fireTimers()
+    m.__fireTimers()
+    assertEqual(NS.addon.db.global.skinNotice, nil, "no write to global.skinNotice")
+    Opt.__noticeClaimed = nil
+end)

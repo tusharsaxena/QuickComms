@@ -241,7 +241,7 @@ Total.
 - slash: [toggle] the hidden state is this character's: a /reload or the next login restores it
 - slash: [characterization] PreviewLines' every branch: refused starts, a repeat, list's header, off with nothing on
 
-### test_disabled.lua (27)
+### test_disabled.lua (28)
 
 - disabled 1: enabled, the addon registers exactly the events it declares
 - disabled 2: through /qc disable, nothing is registered, heard or scheduled
@@ -270,6 +270,7 @@ Total.
 - disabled [by hold]: under the perf hold alone, test mode and Preview as refuse with the capture line
 - disabled [by hold]: with both holds the disabled line wins
 - disabled: [CA-M4-5] auto-thank's unit-filter frame holds UNIT_AURA for the player, and the stand-down takes it down
+- disabled: [QCS-3] the skin notice's combat retry dies with the stand-down and writes nothing
 
 ### test_diagnostics.lua (14)
 
@@ -2462,7 +2463,7 @@ Total.
 | test_profile.lua | 12 |
 | test_schema.lua | 29 |
 | test_slash.lua | 22 |
-| test_disabled.lua | 27 |
+| test_disabled.lua | 28 |
 | test_diagnostics.lua | 14 |
 | test_compat.lua | 32 |
 | test_identity.lua | 12 |
@@ -2550,4 +2551,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2148** |
+| **Total** | **2149** |

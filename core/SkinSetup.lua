@@ -511,6 +511,8 @@ local function dropPickerTimer()
     pickerTimer = nil
 end
 
+local dropNoticeTimer   -- defined with the notice below; the stand-down reaches it through HideSkinPicker
+
 local function inCombat()
     return type(InCombatLockdown) == "function" and InCombatLockdown() == true
 end
@@ -526,6 +528,7 @@ end
 function NS.HideSkinPicker()
     dropPickerDeferral()
     dropPickerTimer()
+    dropNoticeTimer()
     local O = options()
     if not (O and type(O.HideSkinPicker) == "function") then return end
     quietClose = true
@@ -574,12 +577,19 @@ end
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
 -- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
+-- The retry is an AceTimer handle, so the stand-down cancels it (NS.HideSkinPicker, slash-commands-§7):
+-- a retry that fired while stood down would take the record-only branch and could still write.
 local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+local noticeTimer         -- the combat retry's AceTimer handle, until it fires or the stand-down drops it
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
     return d and d.global or nil
+end
+
+function dropNoticeTimer()
+    if noticeTimer and NS.addon and NS.addon.CancelTimer then NS.addon:CancelTimer(noticeTimer) end
+    noticeTimer = nil
 end
 
 local noticeStore = {
@@ -597,12 +607,11 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = raisedPicker(O.SkinNotice(spec, noticeStore))
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
+    if why == "combat" and not noticeTimer and NS.addon and NS.addon.ScheduleTimer then
+        noticeTimer = NS.addon:ScheduleTimer(function()
+            noticeTimer = nil
             NS.MaybeShowSkinNotice()
-        end)
+        end, NOTICE_RETRY)
     end
     return frame, why
 end
