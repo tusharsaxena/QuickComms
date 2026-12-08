@@ -546,7 +546,7 @@ test("popup: [icons] the clear glyph takes the draft's icon and color off; Save 
     assertTrue(not NS.db.profile.callouts[cid].iconColor)
 end)
 
-test("popup: a section's gap sits above Preview: the fields count as a drawn group", function()
+test("popup: a section's gap sits above What it sends, asked of O.Section with gapAbove", function()
     local NS, _, P, Pop = open()
     local gid = NS.Library.CreateGroup({ name = "Mine" })
     local w = P.during(function() Pop.Open(gid) end)
@@ -556,9 +556,18 @@ test("popup: a section's gap sits above Preview: the fields count as a drawn gro
     for i, kid in ipairs(body.children) do if kid == heading then at = i end end
     assertTrue(at ~= nil and at > 2)
     local before = body.children[at - 1]
-    -- red under: leave ctx.lastGroup nil after renderFields (O.Section then skips its top spacer)
+    -- red under: neither Section{gapAbove} nor a drawn group (O.Section then skips its top spacer)
     assertEqual(before.type, "SimpleGroup", "a spacer right above the Preview heading")
     assertEqual(before.height, 10, "SECTION_TOP_SPACER")
+    -- LibKa0s v1.129.0 (#127): the gap is asked for with O.Section's gapAbove, never by setting the
+    -- library's own ctx.lastGroup by hand. red under: `ctx.lastGroup = ...` in renderFields
+    local fh = assert(io.open("settings/CalloutPopup.lua", "rb"))
+    local src = fh:read("*a")
+    fh:close()
+    for ln in src:gmatch("[^\n]+") do
+        local code = ln:gsub("%-%-.*$", "")
+        assertTrue(not code:find("ctx%.lastGroup%s*="), "a hand-set ctx.lastGroup: " .. code)
+    end
 end)
 
 test("popup: [icons] the swatch writes the draft on a drag tick (OnValueChanged) with no confirm, as OK leaves it", function()

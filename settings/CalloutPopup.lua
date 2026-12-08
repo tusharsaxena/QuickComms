@@ -437,9 +437,6 @@ local function renderFields(h, rows)
     h.AddSpacer(ctx.scroll, h.ROW_VSPACER)
     for _, field in ipairs(FIELDS) do alignField(out[field]) end
     alignField(out.emote)
-    -- The rows' group, as RenderRows would leave it: O.Section puts its 10px gap above What it sends only
-    -- once a group has been drawn (ctx.lastGroup), and ClearScroll resets it to nil.
-    ctx.lastGroup = rows.name.group or true
     return out
 end
 
@@ -630,7 +627,9 @@ function render()
     Pop.tokenGlyph = tokenGlyph(boxes.text)
     iconChooser(h)
     -- The Groups page's term for the same line (item 020, QUI-L08: headed Preview until then).
-    alignHeading(h.Section(ctx, L["What it sends"]))
+    -- The fields are drawn by hand, so no RenderRows has set ctx.lastGroup: gapAbove asks O.Section for
+    -- its 10px top gap all the same (LibKa0s v1.129.0, #127).
+    alignHeading(h.Section(ctx, L["What it sends"], { gapAbove = true }))
     -- One label, refreshed in place on every draft write and every situation change.
     local live = textLine(h, table.concat(C.PreviewLines(draft), "\n"))
     Ed.Live(ctx, function()

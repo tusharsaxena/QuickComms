@@ -748,7 +748,7 @@ Total.
 - popup: [icons] Choose icon… opens the browser; its Choose writes the draft's icon, not the callout
 - popup: [icons] a glyph chosen with a color: the draft carries both; the swatch writes the draft's color
 - popup: [icons] the clear glyph takes the draft's icon and color off; Save stores no icon
-- popup: a section's gap sits above Preview: the fields count as a drawn group
+- popup: a section's gap sits above What it sends, asked of O.Section with gapAbove
 - popup: [icons] the swatch writes the draft on a drag tick (OnValueChanged) with no confirm, as OK leaves it
 - popup: the window is Blizzard's settings-window template, and its own close X cancels
 - popup: the template's background sits over the catcher's dim and under the border
