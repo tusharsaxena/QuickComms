@@ -20,8 +20,9 @@ local addonName, NS = ...
 --     inCombat NS.Compat.InCombat
 --     schedule the addon's AceTimer: an Escape's lift is put back on the next frame
 --     copyWindow  NS.MakeCopyWindow, under the window names and title it had here
---     trackPicker / releasePicker  settings/Editors.lua's, so the color picker the swatch opened
---              closes with the browser as a chooser's does
+--     (no trackPicker / releasePicker: since LibKa0s v1.129.0, IconBrowser minor 4, the browser notes
+--              the color picker its own swatch opened without hooking the pooled frame, and closes it
+--              with the browser, as a chooser's does; QCS-15)
 --
 -- And what closes it, as Cancel: its opener closing (the popup's close calls Cancel("popup")), the
 -- settings window hiding (the lease's own hook), a profile change (the bus message, which this addon
@@ -70,8 +71,6 @@ function B.Lease()
         inCombat = function() return NS.Compat.InCombat() end,
         schedule = function(sec, fn) return QC:ScheduleTimer(fn, sec) end,
         copyWindow = copyWindow,
-        trackPicker = function(swatch) Settings.Editors.TrackPicker(swatch) end,
-        releasePicker = function(swatch) Settings.Editors.ReleasePicker(swatch) end,
     })
     return lease
 end

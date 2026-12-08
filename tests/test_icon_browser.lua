@@ -1,7 +1,7 @@
 -- tests/test_icon_browser.lua — settings/IconBrowser.lua, the adapter over LibKa0s-IconBrowser-1.0
 -- (LibKa0s v1.86.0): the one browser this addon builds with `IB:New`, its host spec (the brand, the
--- modal band over the callout popup, the chat line, the combat test, the timer, the copy window and
--- the color picker's tracking), and what the host still owns: opening it through Settings.IconBrowser,
+-- modal band over the callout popup, the chat line, the combat test, the timer and the copy window;
+-- the color picker's tracking is the library's), and what the host still owns: opening it through Settings.IconBrowser,
 -- the popup's Escape lift, what closes it (the popup, the settings window, a profile change, a deleted
 -- member, a stand-down) and the glyph helpers' aliases. The browser itself (its tabs, grid, search,
 -- sets, tooltips and footer) is the library's and is tested there (LibKa0s tests/test_icon_browser.lua
@@ -208,15 +208,20 @@ local function openPicker(f, swatch)
     swatch.frame:__fire("OnClick")
 end
 
-test("icon browser: the swatch is tracked by the editors' picker, which closes with the browser", function()
+test("icon browser: the swatch's picker closes with the browser, and no host hook rides the pooled frame", function()
+    -- QCS-15 (QC-40, options-ui-§19): the browser's swatch is the library's, and since LibKa0s v1.129.0
+    -- (IconBrowser minor 4, LIB-QCS-15) the library notes the picker its swatch opened without hooking
+    -- the pooled frame. The addon passes no trackPicker and hooks nothing on it.
     local NS, m, _, B = boot()
     local f = picker(m)
-    local Ed = NS.addon.Settings.Editors
     openOn(B, nil)
     B.SetTab("glyphs")
     local swatch = B.Widgets().swatch
-    -- red under: no spec.trackPicker (the library tracks the swatch itself)
-    assertTrue(Ed.PickerTracked(swatch), "the editors track the browser's swatch")
+    -- red under: spec.trackPicker = Ed.TrackPicker, which HookScripts the swatch's pooled frame
+    for _, h in ipairs(m.__hooks()) do
+        assertFalse(rawequal(h.target, swatch.frame), "a host hook on the pooled swatch frame: " .. tostring(h.name))
+    end
+    assertNil(NS.addon.Settings.Editors.TrackPicker, "no host tracking of the library's swatch")
     openPicker(f, swatch)
     B.Cancel()
     assertFalse(f:IsShown(), "the picker goes with the browser")
@@ -232,7 +237,6 @@ test("icon browser: a chooser's swatch released with the picker up hides it and 
     local f = picker(m)
     local gid = NS.Library.CreateGroup({ name = "Mine", icon = NS.Icon("star"), iconColor = "ff0000" })
     local AceGUI = NS.addon.Settings.Helpers.AceGUI
-    local Ed = NS.addon.Settings.Editors
     local Pop = NS.addon.Settings.CalloutPopup
     local w = P.during(function() Pop.Open(gid) end)
     Pop.SetIcon(NS.Icon("star"), "ff8000")
@@ -241,7 +245,6 @@ test("icon browser: a chooser's swatch released with the picker up hides it and 
     -- IC-QC: the chooser's swatch is the library's (O.IconChooser), which notes its own picker.
     local O = m.LibStub("LibKa0s-Options-1.0")
     assertTrue(O.__iconChooserPickerOwner() == swatch, "the library noted the swatch that opened it")
-    assertFalse(Ed.PickerTracked(swatch), "not the browser's tracking: the row's swatch is the library's")
     AceGUI:Release(swatch)
     -- red under: no OnRelease on the chooser's swatch
     assertFalse(f:IsShown(), "the picker goes with its swatch")

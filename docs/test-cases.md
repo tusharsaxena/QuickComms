@@ -792,7 +792,7 @@ Total.
 - icon browser: the window is the popup's chrome, stacked above the popup and its catcher
 - icon browser: the popup and the browser stack above the preview dial by band (QC-06, #14)
 - icon browser: a click selects, a double-click chooses; Choose hands the opener the icon
-- icon browser: the swatch is tracked by the editors' picker, which closes with the browser
+- icon browser: the swatch's picker closes with the browser, and no host hook rides the pooled frame
 - icon browser: a chooser's swatch released with the picker up hides it and lets the swatch go
 - icon browser: the Wowhead address shows in the addon's copy window, over the browser
 - icon browser: Choose is refused in combat; the chat line is the addon's print
@@ -2309,14 +2309,13 @@ Total.
 - default icons: a dial's group wedge with no icon draws the folder, a callout's the bubble
 - default icons: the editors' preview shows what the member draws
 
-### test_skin_tools.lua (14)
+### test_skin_tools.lua (13)
 
 - skin tools: the pages' AceGUI handle is the owner proxy, which paints for this owner
 - skin tools: under the default Scope (Ignore settings panel) a page widget stays stock
 - skin tools: NS.SkinPaintAceTree paints every widget under a container
 - skin tools: NS.SkinOnRelease runs the host's release work AND the skin's restore
 - skin tools: the host's release work goes through NS.SkinOnRelease, never a callback
-- skin tools: the icon browser's swatch release still drops a tracked color picker
 - skin tools: the Profiles page paints AceConfigDialog's tree after each Open
 - skin tools: without LibKa0s the release work takes the AceGUI callback, and nothing paints
 - skin tools: the pages' colored lines keep today's bytes under Ka0s Default
@@ -2544,7 +2543,7 @@ Total.
 | test_skin_verb.lua | 7 |
 | test_skin_fonts.lua | 12 |
 | test_icons_default.lua | 8 |
-| test_skin_tools.lua | 14 |
+| test_skin_tools.lua | 13 |
 | test_glyphs.lua | 1 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
@@ -2557,4 +2556,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2155** |
+| **Total** | **2154** |

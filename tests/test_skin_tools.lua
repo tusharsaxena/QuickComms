@@ -120,24 +120,6 @@ test("skin tools: the host's release work goes through NS.SkinOnRelease, never a
         .. "a framed icon's edge (R5-ICON, Ed.FrameEdge)")
 end)
 
-test("skin tools: the icon browser's swatch release still drops a tracked color picker", function()
-    -- The swatch's host step (Ed.ReleasePicker, the lease's releasePicker) is on the chain: a release
-    -- must still reach it.
-    local NS, _, _, Raw = skinned()
-    local Ed = NS.Editors or NS.addon.Settings.Editors
-    assertTrue(Ed ~= nil and Ed.ReleasePicker ~= nil, "the editors module")
-    local real, got = Ed.ReleasePicker, nil
-    Ed.ReleasePicker = function(w, hide) got = { w, hide } end
-    local ok, err = pcall(function()
-        local swatch = NS.addon.Settings.Helpers.AceGUI:Create("ColorPicker")
-        NS.SkinOnRelease(swatch, function() Ed.ReleasePicker(swatch, true) end)
-        Raw:Release(swatch)
-        assertTrue(got ~= nil and rawequal(got[1], swatch) and got[2] == true, "the swatch's release reached Ed.ReleasePicker")
-    end)
-    Ed.ReleasePicker = real
-    if not ok then error(err, 0) end
-end)
-
 test("skin tools: the Profiles page paints AceConfigDialog's tree after each Open", function()
     -- red under: the Open with no tree paint after it (the profile manager's rows stay stock).
     local src = readFile("settings/Profiles.lua")
