@@ -27,7 +27,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | PREVIEW-1..15 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
 | DIAL-1..43 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N |
-| LAYOUT-1..7 | Settings layout | Item 020: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout, Labels, Ring map) and its headings; no setting lost or changed, through a /reload; a note one row gap above its control |
+| LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
 | KEY-1..6 | Key bindings | A dial's key as WoW's own binding in Options → Keybindings, Character Specific Keybindings, Toggle Comms Pads; item 015: the Ka0s Quick Comms section of its own, the General → Keybindings tab in sync both ways, its capture and combat refusal |
 | LOOK-1..7 | Window, Header, Section titles (Pad header and Section header before item 020) | The Comms Pad's three window tabs: the section titles' font, the pad's border and background, the header's look, size and alignment, the tab strip and headings, the section header's band and height; the pad's window repainting only when its look moves |
@@ -1315,7 +1315,8 @@ outlines; Dot border 0 → the slider reads None, no outlines, and Dot border co
 Defaults → the strip and the 1-pixel outlines are back. `/qc diagnostics` → the dial's paging line ends
 `back=true pad=4 border=1`. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
-**DIAL-35. The Hub tab (dial polish, 2026-10-21).** Settings → Dial → the strip reads General, Groups,
+**DIAL-35. The Hub tab (dial polish, 2026-10-21; its rows on Dial → Wheel after Shine since the settings
+rework of 2026-12-09, so read Hub below as Wheel).** Settings → Dial → the strip reads General, Groups,
 Wheel, Slices, Hub, Paging, Slice labels, Group labels, Icons, Preview. Slices holds Background, Gap
 and Highlight only; Hub holds the Hub heading (Hub style, sizes, colors) and the Pointer heading (Show
 pointer, size, offset, color). A dial styled before this change keeps its hub style and pointer
@@ -1524,12 +1525,20 @@ are What it sends and Ring map, Faded alpha is Faded opacity, Wedges per ring is
 Add a group is Add group, Unlock pads is Unlock all pads, and the editors' Enabled box is Enable this
 group, pad or dial.
 
-**LAYOUT-1 (SM-QC-LY). General (QUI-L01, L02, L-new2).** Settings → Ka0s Quick Comms → General →
-Behavior → two headings, Sending (When you are solo | Spam guard (seconds), then Play a sound on send |
-Note dropped callouts in chat) and Pads and dials (Put instance-specific groups first | Show the
-LOCKDOWN tag, then Explain why groups show (tooltips)); each still writes what it did (tick Show the
-LOCKDOWN tag off → no LOCKDOWN on a pad). Hover the header's Defaults → the same text as Master
-controls' Reset all settings tooltip, ending "Key bindings are not changed." Result: 2026-10-24, pass (the owner's run; client build not recorded).
+The settings rework of 2026-12-09 (`docs/settings-rework/2026-12-09/`) moved rows again, with no setting
+changed. Checks written before it use the old names: the Dial page's Slices and Hub tabs are one Wheel
+tab (the Slices tab's Colors heading is Slices), its Animation tab's Open and Close headings are on
+Layout and animation (the Layout tab), and Labels is Text; Auto-thank's Where tab and Mute are on its
+Filter tab; General → Behavior's Your role heading is gone, Role sitting under Pads and dials.
+
+**LAYOUT-1 (SM-QC-LY). General (QUI-L01, L02, L-new2; settings rework 2026-12-09, P6).** Settings →
+Ka0s Quick Comms → General → Behavior → two headings, Sending (When you are solo | Spam guard (seconds),
+then Play a sound on send | Note dropped callouts in chat) and Pads and dials (Put instance-specific
+groups first | Show the LOCKDOWN tag, then Explain why groups show (tooltips) | Role); no Your role
+heading. Each still writes what it did (tick Show the LOCKDOWN tag off → no LOCKDOWN on a pad; Role
+still reads this character's pick, as ROLE-1). Hover the header's Defaults → the same text as Master
+controls' Reset all settings tooltip, ending "Key bindings are not changed." (Rewritten by the settings
+rework; the 2026-10-24 pass covered the three-heading layout.) Result:
 
 **LAYOUT-2 (SM-QC-LY). Groups (QUI-L03 to L08, L34, L-new3).** Groups → the band is one row: the
 Group picker, New group, then Preview while editing, all level, and the strip starts at the same
@@ -1549,15 +1558,21 @@ spacing. Buttons → Size, Font, Background (Background color), Border, Button g
 glow holds the glow offsets, with no Offset heading. Every swatch on Window, Header, Section titles
 and Buttons reads Background color. Result: 2026-10-24, pass (the owner's run; client build not recorded).
 
-**LAYOUT-4 (SM-QC-LY). Dial (QUI-L07, L08, L19, L21 to L29, L35, L-new3).** Dial → the strip reads
-General, Groups, Layout, Slices, Hub, Paging, Labels, Icons, Ring map; note whether it fits one row at
-your UI scale. General → Enable this dial, then the gray line pointing at the General page >
-Keybindings, then Delete dial… (no key box). Layout → Slices per ring | Ring radius, Slice gap alone,
-then Position: Open at, X | Y, Reset. Slices → one Colors heading, then Shine. Hub → Hub, Hub border,
-Hub circle, Pointer. Paging → Page row (Distance below labels), Arrows, Page indicator, Indicator
-border, Indicator background (Show indicator background | Background padding). Labels → Slice labels,
-Group labels, then Tooltip; untick Show slice labels → only the slice labels' font grays. Icons → Size,
-offset and crop: Icon size | Icon offset, then Zoom. Ring map lists the rings as Preview did. Result: 2026-10-24, pass (the owner's run; client build not recorded).
+**LAYOUT-4 (SM-QC-LY). Dial (QUI-L07, L08, L19, L21 to L29, L35, L-new3; settings rework 2026-12-09,
+P1 to P4).** Dial → the strip reads General, Groups, Layout and animation, Wheel, Paging, Text, Icons,
+Ring map, eight tabs on one row at your UI scale (it wrapped to two at ten). General → Enable this dial,
+then the gray line pointing at the General page > Keybindings, then Delete dial… (no key box). Layout
+and animation → Shape and size (Slices per ring | Ring radius, Slice gap alone), then Position (Open
+at, X | Y, Reset, the Position heading once), then Open and Close (Style, Duration, and Direction on
+Slide); set Close to Fade → the dial closes fading, as the Animation tab did. Wheel → Slices (Slice
+color, Highlight color), Shine, Hub, Hub border, Hub circle, Pointer, each heading once. Paging → Page
+row (Distance below labels), Arrows, Page indicator, Indicator border, Indicator background (Show
+indicator background | Background padding). Text → Slice labels, Group labels, then Tooltip; untick
+Show slice labels → only the slice labels' font grays. Icons → Size, offset and crop: Icon size | Icon
+offset, then Zoom. Ring map lists the rings. Hover Defaults → "…groups-as, layout and animation, wheel,
+paging, text with the tooltip placement, and icons…"; click it → every one of those tabs resets, the
+dial's name, groups, position and key kept. (Rewritten by the settings rework; the 2026-10-24 pass
+covered the ten-tab strip.) Result:
 
 **LAYOUT-5 (SM-QC-LY). Nothing lost, nothing changed.** Before updating, note a few values you set
 (a pad's Faded alpha, Section header height, a dial's slice gap, Tooltip side, Dot border, a group's
@@ -1569,7 +1584,7 @@ look as they did, `/qc list` shows every setting (the Behavior rows in their new
 and should look as it did. Pad → Layout: one Position heading, X offset | Y offset as typed boxes, then
 Reset this pad's position. Type 40 in X offset and press Enter → the pad moves; type *left* → a line says
 a position is a number of pixels and the box goes back to 40; Reset puts the pad back and both boxes
-follow. Drag the unlocked pad → the boxes follow. Dial → Layout: the same under Position, with Open at
+follow. Drag the unlocked pad → the boxes follow. Dial → Layout and animation: the same under Position, with Open at
 first. Result:
 
 **LAYOUT-7. A note sits one row gap above the control under it (2026-12-08, LibKa0s#127, LibKa0s v1.129.0
@@ -1581,6 +1596,19 @@ groups**; Groups → What it sends, *Active now.* over the table; Groups → Whe
 when conditions** and the *Every condition you set must match.* line over the first drawer, one gap, not
 two. Check on Retail and on WoW Forever. Fail: a line touching its control, or a double gap.
 Result:
+
+**LAYOUT-8. The rest of the settings rework (2026-12-09, P3, P5, P7).** Pad → Layout → a Shape and size
+heading over Orientation | Grid columns, Growth | Button style, Pad scale | Button spacing, then
+Position. Hover the Pad page's Defaults → "…visibility, groups-as, layout, window, header, section
+titles, buttons and icons…", in strip order. Auto-thank → the strip reads General, Filter. General
+holds Enable auto-thank, Thank button sends | Whisper text, and no Mute. Filter → a Where heading over
+one box per content kind this client offers, then a Casters and buffs heading over Mute and Raid buffs
+only; set Mute to Strangers → a stranger's buff no longer toasts, as before. Groups → a child group's
+When → hover Inherit when conditions → its tooltip ends "Needs Parent group (Groups > General)." Pad →
+Buttons → hover Glow style → "How the glow looks. Drawn at the default knobs on Pad > Icons." Check on
+Retail and on WoW Forever (Forever's Filter shows World, Dungeon, Raid and Battleground under Where).
+`/qc get thank.mute`, `/qc get dial.anim.openStyle` and `/qc get role` read what they did before the
+update. Result:
 
 ## Frame layering
 
@@ -1678,7 +1706,7 @@ no taint message. Result: 2026-10-23, pass (the owner's run; client build not re
 border heading and its knobs show, grayed. Glow style Proc → Pixel border goes and Proc comes, grayed, on the
 next frame, the scroll kept. Tick Glow → the knobs come alive in place. Pad → Buttons, Shine look Gloss fade →
 no Bloom color rows and no gap where they were; Fluid glass → Bloom color A and B appear, live; None → they
-go, and Shine strength and Shine tint gray. Dial → Slices the same, and Dial → Icons as the pad's.
+go, and Shine strength and Shine tint gray. Dial → Wheel the same, and Dial → Icons as the pad's.
 `/qc list` still shows every knob and bloom. Result:
 
 **ICONS-6. No native icon edge on the HUD (R4-ZOOM, smoke round 4).** Give a pad's callout and a dial's
@@ -1794,7 +1822,7 @@ The dial's own round art (crisp dial art, 2026-10-21): `media/textures/dial/dial
 twelve-step ring ladder `dial-ring-1..12.tga`, written by `tools/gen-dial-textures.py`, in place of the
 64-segment rings and the stretched portrait mask.
 
-**ART-1. Round edges at every size (2026-10-21).** Open a dial (its key). Dial → Hub → Hub style
+**ART-1. Round edges at every size (2026-10-21).** Open a dial (its key). Dial → Wheel → Hub → Hub style
 Solid circle, Hollow ring, Target and Rimmed disc in turn, each at Hub size 24, 40 and 80, and for the
 ring styles Line width 1 and 6 → the backdrop, its rim, the ring, the filled circle and Target's dot
 are smooth round shapes with no flat facets or jagged steps, and the ring's line looks as thick all
@@ -1838,8 +1866,8 @@ dark; Use class color → your class color. Fluid glass, then Gloss cap, then No
 left behind. Layout → Button style Label only → the buttons keep their shine (it covers the plate, not
 the icon). Result: Passed (owner, 2026-11-02).
 
-**SHINE-2. Each look on a dial (2026-10-21).** Open a dial. Dial → Slices → Shine look each of the seven
-in turn, at Wheel → wedges per ring 4, 8 and 12, Slice gap 0 and 8, and Ring radius 100 and 180 → every
+**SHINE-2. Each look on a dial (2026-10-21).** Open a dial. Dial → Wheel → Shine look each of the seven
+in turn, at Layout and animation → Slices per ring 4, 8 and 12, Slice gap 0 and 8, and Ring radius 100 and 180 → every
 slice takes the look inside its own edges, moving with its slice when the gap opens, and the icons and
 labels sit over it, uncovered. Each look matches its tile in
 `docs/superpowers/specs/2026-10-21-shine-overlay/render-dial-4.png`, `-8.png` and `-12.png` (the
@@ -2079,7 +2107,7 @@ again, *Font* grayed showing it. **Use the skin's border**: under a skin with no
 (Obsidian) *Border style* and its thickness stay live and draw your pick, ticked or not; under
 **High Contrast**, Azeroth, WoW Default and WoW Midnight, ticked, both gray and the skin's border draws
 (FSKIN-12); the same boxes on Section titles and Buttons, the border box on
-Window, and on the Dial's Labels tab both font blocks' boxes. Pad → Icons and Dial → Icons: with **Show border** off, *Use the skin's
+Window, and on the Dial's Text tab both font blocks' boxes. Pad → Icons and Dial → Icons: with **Show border** off, *Use the skin's
 border* is grayed; with it on and the box ticked, *Border style* and *Border thickness* are grayed and
 the edge is the skin's icon border; untick → yours. Switch skins with a box unticked → that pick is
 kept. (Amended by FS-QC-GATE, 2026-11-01, a skin's None defers.) Result: Passed (owner, 2026-11-02).
@@ -2270,7 +2298,7 @@ or a skin whose text runs clearly wider than Ka0s Default's. Result: Owner repor
 **SKIN-29. Media pickers preview (LibKa0s v1.83.0, options-ui-§23).** Fully restart the client, then open a
 pad's Buttons tab and untick *Use the skin's font* and *Use the skin's border*. Open **Font** → every row draws
 in its own face. Open **Border** → every row shows its art. Pick one of each, `/reload` → the keys stay and
-the pad draws them. Repeat on the Dial's Labels tab Font and an icon's Border. Fail: a plain list of names, a
+the pad draws them. Repeat on the Dial's Text tab Font and an icon's Border. Fail: a plain list of names, a
 row in the wrong face, a pick lost after the reload, or a Lua error. Result: Owner reported pass, 2026-10-31.
 
 **SKIN-30. A font row and a border row on the only media picker (M3-MEDIA, 2026-11-01).** On the Skin tab
@@ -2362,13 +2390,13 @@ The issue is #13; the rulings are in `docs/superpowers/specs/2026-11-01-open-clo
 then close it → it turns and grows into place over 0.2 s, and turns and shrinks away over 0.2 s, about the
 dial's center, not the cursor. Result: Passed (owner, 2026-11-02).
 
-**ANIM-2. The handoff.** With a Shine look on the Slices tab and a glow on the Icons tab, open and close a
+**ANIM-2. The handoff.** With a Shine look on the Dial's Wheel tab and a glow on the Icons tab, open and close a
 dial slowly at 0.3 s, on the default skin and on one other → the copy matches the real dial, with no
 visible pop as it lands, no missing slice edges and no double image. Result: Passed (owner, 2026-11-02).
 
-**ANIM-3. The first styles, and the list.** On the Dial page's Animation tab try Fade, Scale and fade, Fan
+**ANIM-3. The first styles, and the list.** On Dial → Layout and animation (the Animation tab until the settings rework of 2026-12-09) try Fade, Scale and fade, Fan
 and None, open and close, at 0.5 s and at 2 s. The Open and the Close dropdowns each offer the same 18
-entries, and Scale and fade is not one of them. While a style is None its Duration is hidden. The Pad page has no Animation tab. Result: Passed (owner, 2026-11-02).
+entries, and Scale and fade is not one of them. While a style is None its Duration is hidden. The Pad page has no Open or Close heading. Result: Passed (owner, 2026-11-02).
 
 **ANIM-4. The two switches.** Set a dial's Close to None: it leaves at once and still opens animated. Do
 the same for its Open → each changes that one thing on that one dial. Result: Passed (owner, 2026-11-02).
@@ -2397,7 +2425,7 @@ next real close and open play. Result: Passed (owner, 2026-11-02).
 Mouseover → it shows and hides at once, its hover and fade answer at once, and no copy is drawn. On a
 profile that ran this branch's first step 12, `/dump` a pad's `anim` → nil. Result: Passed (owner, 2026-11-02).
 
-**ANIM-12. Text neither shimmers nor truncates.** On the Dial page's Animation tab set Scale and fade at
+**ANIM-12. Text neither shimmers nor truncates.** On Dial → Layout and animation → Open and Close set Scale and fade at
 0.5 s, then at 2 s, and open and close a dial with a long title ("Quick Comms: World") → the title and
 every label scale smoothly with the art, about the dial's center, with no shimmer, no jitter of the
 letters, no text cut short and no ellipsis at any moment; each string stays on its slice; none jumps at
@@ -2497,7 +2525,7 @@ Result:
 **PLOOK-9. WoW Forever.** Charcoal buttons with a lighter gloss. Amended by R5-QC1 (smoke round 5): the header is the skin's title band with no edge, and section titles draw no band.
 Result:
 
-**PLOOK-10. Strength and the box.** Pad → Buttons and Dial → Slices: with *Use the skin's shine* ticked
+**PLOOK-10. Strength and the box.** Pad → Buttons and Dial → Wheel: with *Use the skin's shine* ticked
 Shine strength is gray; a dial sharing the skin's look reads as light as the pad. Untick it → the row
 wakes, your stored value draws under every skin. Result: Passed (owner, 2026-11-02).
 
@@ -2637,7 +2665,7 @@ Forever. **Code:** `core/Compat.lua` (`CharacterKey`, `PlayerRole`, `SetRoleOver
 `settings/SchemaRows.lua` (the Role row), `settings/Groups_When.lua` (the Character and Specialization
 rows), `modules/Situation.lua` (`DescribeRole`), `settings/SlashVerbs.lua` (`/qc why`).
 
-- **ROLE-1. The Role row (Retail).** General → Behavior → **Your role** → the **Role** dropdown reads
+- **ROLE-1. The Role row (Retail).** General → Behavior → **Pads and dials** → the **Role** dropdown reads
   *Automatic (Tank, from your specialization: Protection)*, or your own spec and role; its tooltip
   ends *Automatic now: ...* with the same phrase. Pick **Healer** → a group whose When ticks only Role
   Healer shows on the pad at once, with no /reload; `/qc why` opens with *Your role: Healer, your
@@ -3026,7 +3054,7 @@ character or a stranger who can cast a long buff on you.
   it. Repeat after a `/reload` in combat (the toast still comes after the fight). Result: passed (owner, 2026-11-13)
 - **THANK-6. A burst is throttled.** Five strangers buff you in a burst → at most three toasts on screen,
   about a second and a half apart, and the rest after, never five at once. Result: passed (owner, 2026-11-13)
-- **THANK-7. Raid buffs only.** Tick **Filter → Raid buffs only** → Arcane Intellect, Power Word: Fortitude
+- **THANK-7. Raid buffs only.** Tick **Filter → Casters and buffs → Raid buffs only** → Arcane Intellect, Power Word: Fortitude
   and Mark of the Wild from a stranger toast and no other buff does, on Retail and on Forever (whose list
   holds every rank of the three; UNVERIFIED ids). Record any of the three that does not toast. Result: passed (owner, 2026-11-13)
 - **THANK-8. Where it stays quiet.** In a dungeon (off by default) → no toast. In the open world: a buff
@@ -3267,6 +3295,8 @@ Owed from the same run's icon chooser adoption (IC-QC, LibKa0s v1.124.0 OptionsI
 Owed from the same run's DragHandle place spec adoption (PS-QC, LibKa0s#120, WidgetsDragPlace minor 1): PAD-27 and PAD-28, new, each owed.
 
 Owed from the 2026-12-08 collection sweep (QCS-14, review F-004: the debug lines built only with logging on): DIAG-4, new, owed.
+
+Owed from the settings rework (2026-12-09, `docs/settings-rework/2026-12-09/`): LAYOUT-8, new, owed; LAYOUT-1 and LAYOUT-4 (rewritten for the new layout, so each lost its pass mark). DIAL-35, ANIM-2, ANIM-3, ANIM-12, ART-1, SHINE-2, PLOOK-10, ROLE-1, THANK-7, LAYOUT-6 and the skin checks that name the Dial's Text tab keep their sign-off (or stay owed) with their step paths repointed.
 
 ## Help glyph (2026-11-27)
 

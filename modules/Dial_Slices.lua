@@ -1,5 +1,5 @@
 local addonName, NS = ...
--- modules/Dial_Slices.lua — the Comms Dial's slices (the Slices tab, 2026-10-21). INSECURE visuals
+-- modules/Dial_Slices.lua — the Comms Dial's slices (the Wheel tab's Slices heading; the Slices tab from 2026-10-21 until the settings rework of 2026-12-09). INSECURE visuals
 -- only, as modules/Dial_Render.lua's: textures on a ring container, which the client lets an addon
 -- color, turn and show in combat; the header's snippets show and hide the ring itself.
 --
@@ -20,7 +20,7 @@ local addonName, NS = ...
 -- three pieces (crisp dial art, 2026-10-21): the disc's left half, a flat WHITE8x8 middle stretched
 -- across and the disc's right half, so the round ends stay round at any width.
 --
--- THE SHINE (shine overlay, 2026-10-21; the Slices tab's Shine heading, R.Look's `shine`): each
+-- THE SHINE (shine overlay, 2026-10-21; the Wheel tab's Shine heading, R.Look's `shine`): each
 -- place gets an overlay set, ring.qcShine[j] = { mask, disc, bevel, rim, streak, bead, bloom1, bloom2 },
 -- each layer made the first time a look draws it (none at None) and hidden when the look or the
 -- slice count stops using it. Layers sit at BACKGROUND sublevels 3 to 6, over the fill (1) and the

@@ -53,11 +53,15 @@ S1 to S4 of `02_PROPOSAL.md` section 5, unchanged. G1 to G3 are already in
 
 | Step | What | Status | Commit |
 |---|---|---|---|
-| 1 | Plan (this file) | done | (this commit) |
-| 2 | Rows: group, subgroup, declaration order | pending | |
-| 3 | Hooks: Position splice and Reset hook on the Dial | pending | |
+| 1 | Plan (this file) | done | f2d17d8 |
+| 2 | Rows: group, subgroup, declaration order | done | f2d17d8 |
+| 3 | Hooks: Position splice and Reset hook on the Dial | done | f2d17d8 |
 | 4 | Duplicates | not applicable (none in the proposal) | |
-| 5 | Words: locale keys, location strings, Defaults tooltips | pending | |
-| 6 | Tests: layout pins, strip-order cases, inventory and badge | pending | |
-| 7 | Docs: settings-panel, smoke rows, module map, testing, README, header comments | pending | |
-| 8 | Gate: luacheck 0/0, both client runs, seed tests, line cap | pending | |
+| 5 | Words: locale keys, location strings, Defaults tooltips | done | f2d17d8 |
+| 6 | Tests: layout pins, strip-order cases, inventory and badge (2164 to 2166) | done | f2d17d8 |
+| 7 | Docs: settings-panel, smoke rows, schema, module map, data flow, tooltip placement, the doc map's store list, code comments | done | (this commit) |
+| 8 | Gate: luacheck 0/0, both client runs 2166/0, seed tests 17, line cap | done | f2d17d8, (this commit) |
+
+Smoke rows owed: LAYOUT-1 and LAYOUT-4 (rewritten, sign-off cleared) and LAYOUT-8 (new). Repointed with
+their sign-off kept: DIAL-35, ANIM-2, ANIM-3, ANIM-12, ART-1, SHINE-2, PLOOK-10, ROLE-1, THANK-7, LAYOUT-6
+and the skin checks that name the Dial's Text tab. No library or standard gap was hit beyond G1 to G3.

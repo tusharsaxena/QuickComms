@@ -1035,12 +1035,12 @@ local SURFACE_DEFAULTS = {
     -- gives it a meaning; nothing reads them yet.
     dial = { mode = "categories", slices = 0, radius = 120, iconOffset = 0, depth = 2, openAt = "center", delay = 0.3,
         interaction = "relaxed", tapAction = "first", icon = NS.IconDefaults.For("dial"),
-        label = NS.PadDefaults.DialLabel(),     -- the Labels tab's Slice labels (defaults/PadStyle.lua)
-        title = NS.PadDefaults.DialTitle(),     -- the Labels tab's Group labels (defaults/PadStyle.lua)
-        slice = NS.PadDefaults.DialSlice(),     -- the Slices tab (defaults/PadStyle.lua)
-        hub = NS.PadDefaults.DialHub(),         -- the Hub tab's Hub heading (defaults/PadStyle.lua)
+        label = NS.PadDefaults.DialLabel(),     -- the Text tab's Slice labels (defaults/PadStyle.lua)
+        title = NS.PadDefaults.DialTitle(),     -- the Text tab's Group labels (defaults/PadStyle.lua)
+        slice = NS.PadDefaults.DialSlice(),     -- the Wheel tab's Slices, Shine and Pointer (defaults/PadStyle.lua)
+        hub = NS.PadDefaults.DialHub(),         -- the Wheel tab's Hub headings (defaults/PadStyle.lua)
         page = NS.PadDefaults.DialPage(),       -- the Paging tab (defaults/PadStyle.lua)
-        anim = NS.PadDefaults.DialAnim() },     -- the Animation tab (defaults/PadStyle.lua, #13)
+        anim = NS.PadDefaults.DialAnim() },     -- Layout and animation's Open and Close (defaults/PadStyle.lua, #13)
 }
 
 --- The shape of one member of each kind: what every member row's path resolves against (the

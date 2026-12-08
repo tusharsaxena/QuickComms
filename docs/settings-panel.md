@@ -9,8 +9,9 @@ eagerly at `OnEnable`; each page's body builds on its first show (options-ui-§1
 | General | `Master controls`, `Behavior`, `Skin`, `Keybindings` (last) |
 | Groups | One group (a seeded built-in set is one too): `General`, `Callouts`, `When`, `What it sends` |
 | Pad | One pad (the Comms Pad page until the dial polish, 2026-10-21): `General`, `Groups`, `Layout`, `Window`, `Header`, `Section titles`, `Buttons`, `Icons` |
-| Dial | One dial (the Comms Dial page until the dial polish, 2026-10-21): `General`, `Groups`, `Layout`, `Slices`, `Hub`, `Paging`, `Labels`, `Icons`, `Ring map` |
-| Auto-thank | Auto-thank (#19): `General`, `Where`, `Filter` |
+| Dial | One dial (the Comms Dial page until the dial polish, 2026-10-21): `General`, `Groups`, `Layout and animation`, `Wheel`, `Paging`, `Text`, `Icons`, `Ring map` |
+| Auto-thank | Auto-thank (#19): `General`, `Filter` |
+| Profiles | AceDBOptions: switch, copy, reset and delete profiles |
 
 Item 020 (2026-10-24, the settings layout) moved, regrouped and relabeled rows across these pages; no
 setting's stored path, default, range or behavior changed (`tests/test_schema.lua`'s layout guard
@@ -18,7 +19,13 @@ pins every row against `tests/schema_pins.lua`). The renamed tabs: the Groups pa
 *What it sends*; the Pad page's Pad header and Section header are *Header* and *Section titles*, and
 Window moved ahead of them (outside in); the Dial page's Wheel is *Layout*, Slice labels and Group
 labels are one *Labels* tab, and Preview is *Ring map*.
-| Profiles | AceDBOptions: switch, copy, reset and delete profiles |
+
+The settings rework of 2026-12-09 ([`settings-rework/2026-12-09/02_PROPOSAL.md`](settings-rework/2026-12-09/02_PROPOSAL.md)) moved
+rows again, with every path, default and page kept. The Dial strip went from ten tabs to eight
+(options-ui-§13): Slices and Hub are one *Wheel* tab, the Animation tab's Open and Close joined Layout
+as *Layout and animation*, and Labels is *Text*. Auto-thank's Where and Filter tabs are one *Filter*
+tab, with Mute moved in from General. Both layout tabs gained a *Shape and size* heading, and
+General > Behavior's one-row *Your role* heading folded into *Pads and dials*.
 
 ## General → Master controls
 
@@ -66,16 +73,17 @@ are not changed.* (`O.KEYBINDS_UNCHANGED`, options-ui-§12, §20; item 020, QUI-
 
 ## General → Behavior
 
-`settings/SchemaRows.lua`, under three headings (item 020, QUI-L01, L02; options-ui-§7; Your role from
-QFE-F4), the rows in this order, which `/qc list` follows:
+`settings/SchemaRows.lua`, under two headings (item 020, QUI-L01, L02; options-ui-§7), the rows in
+this order, which `/qc list` follows. Role (QFE-F4) had a one-row *Your role* heading of its own until
+the settings rework of 2026-12-09 folded it into Pads and dials, since it is an input to which groups
+show:
 
 | Heading | Left | Right |
 |---|---|---|
 | Sending | When you are solo (`behavior.soloFallback`) | Spam guard (seconds) (`behavior.spamGuard`) |
 | | Play a sound on send (`behavior.sounds`) | Note dropped callouts in chat (`behavior.dropNotes`) |
 | Pads and dials | Put instance-specific groups first (`behavior.autoPromote`) | Show the LOCKDOWN tag (`behavior.lockdownChip`) |
-| | Explain why groups show (tooltips) (`behavior.whyTooltips`) | |
-| Your role | Role (`role`) | |
+| | Explain why groups show (tooltips) (`behavior.whyTooltips`) | Role (`role`) |
 
 **Role** (QFE-F4, the Forever port design §4.4) is the role the When editor's Role condition matches,
 for this character: it is stored in `db.char.role`, not the profile, so a profile switch leaves it.
@@ -219,7 +227,8 @@ top-level group has no parent to take a When from. The Group picker's dot, the p
 Preview as, the What it sends tab and every "why" line follow it. A write repaints the page (the row
 is structural), and the page's Defaults ticks it again. Tooltip: "Use the parent group's When
 instead of this group's own. This group's own conditions are kept for when you untick it. Only a
-group inside another group inherits. Set the parent on the General tab."
+group inside another group inherits. Needs Parent group (Groups > General)." (a location string
+since the settings rework of 2026-12-09, options-ui-§21)
 
 **Restore built-in groups** (General's last row, page-wide, and on the empty "No groups yet"
 General; set apart from the group's own acts by a gap and a gray line, not a heading, since it acts
@@ -601,10 +610,10 @@ General  Name, Enable this pad, Visibility (visibility, fade and faded opacity, 
 Groups   Show groups as, then Add group (the top-level groups the pad does not hold: a group
          inside another shows with it), then the pad's groups as a drag-to-reorder list with a
          remove glyph (its priority order; it takes the group off the pad and asks nothing)
-Layout   orientation, grid columns, growth, button style, pad scale, button spacing (a button's
-         label runs to its right edge, or to the padlock on a locked button: no channel letter
-         there, the button's tooltip names the channel), then Position: X and Y and Reset this
-         pad's position
+Layout   Shape and size (orientation, grid columns, growth, button style, pad scale, button
+         spacing; a button's label runs to its right edge, or to the padlock on a locked button:
+         no channel letter there, the button's tooltip names the channel), then Position: X and Y
+         and Reset this pad's position
 Window          the pad itself: Background (Background color) and Border; no font
 Header          the pad's top row, the one that names the situation ("Quick Comms: World", M+, Raid): Size
                 (Header height), Font (face, size, color with Use class color, flags, shadow),
@@ -631,13 +640,15 @@ outside in, Window, Header, Section titles, Buttons, Icons (QUI-L09; Header and 
 Border, then effects, and labels its swatch *Background color* (QUI-L12; the Buttons tab's
 background block was headed *Color*). The Buttons tab's glow is *Button glow* and the Icons tab's
 *Icon glow*, which also holds the two glow offsets (no Offset heading; QUI-L13, L14). The Buttons
-tab's Glow style tooltip ends "Drawn at the Icons tab's default knobs." General's *Enable this pad*
+tab's Glow style tooltip ends "Drawn at the default knobs on Pad > Icons." (a location string since
+the settings rework of 2026-12-09). General's *Enable this pad*
 was *Enabled* and *Faded opacity* was *Faded alpha* (QUI-L-new3, L-new1); *Unlock all pads* / *Lock
 all pads* (the master lock, the same switch as Lock frame on the General page > Master controls) was
 *Unlock pads* / *Lock pads* (QUI-L15). On Groups, *Add group* (was *Add a group*, below the list) sits
 above the list, as the Callouts tab's add controls do (QUI-L07). On Layout, *Pad scale* and *Button
 spacing* were *Scale* and *Spacing*; Pad scale's tooltip says it is multiplied by Master scale on the
-General page > Master controls (QUI-L36).
+General page > Master controls (QUI-L36). The settings rework of 2026-12-09 headed Layout's six shape
+rows *Shape and size*, so no multi-row run leads the tab unheaded (options-ui-§7).
 
 The skin (QC-03, 2026-10-29, the skinning rollout): every Font block (Header, Section titles,
 Buttons) ends with **Use the skin's font** (`<block>.fontFromSkin`) and every Border block (Window,
@@ -706,7 +717,7 @@ the hover.
 Shine strength (0 to 100, step 5, default 85) is its opacity and Shine tint colors its light (its shade
 stays dark). Strength and Tint are grayed out at None; Bloom color A and B (pink and mint) color Fluid
 glass's two blooms and show only under it, through `shownWhen` (options-ui-§22). Each pad keeps its own; the Dial page's
-Slices tab has the same heading for a dial.
+Wheel tab has the same heading for a dial.
 
 The Icons tab's rows are `pad.icon.*` (settings/SchemaIcons.lua). Every color pair sits on one line and is
 never grayed out; Border style and thickness are grayed out while Show border is off or Use the skin's border is on; Glow when, Glow style
@@ -719,9 +730,9 @@ in the schema, so Defaults and `/qc set` still reach every knob. The Dial page's
 Glow when is Always, On hover or After sending (1.5 s from the send result; a dial closes on the send,
 so its wedge glows for 1.5 s from the next open, if that comes within 5 s). The page's Defaults puts the
 Window, Header, Section titles, Buttons and Icons rows back too, and its tooltip names every
-tab it reaches: "Put the selected pad's visibility, groups-as, layout, header, section titles, window,
-buttons and icons back to their defaults, and turn it on. Its name, groups and position are kept."
-(QUI-L18).
+tab it reaches, in strip order since the settings rework of 2026-12-09: "Put the selected pad's
+visibility, groups-as, layout, window, header, section titles, buttons and icons back to their
+defaults, and turn it on. Its name, groups and position are kept." (QUI-L18).
 
 X and Y write the whole `pad.point` row, the same one the drag strip writes; a drag on screen
 updates the boxes. A new pad holds the seeded sets the profile still has as top-level groups, in
@@ -733,26 +744,27 @@ shipped order.
 
 ```
 band     [ Dial v (picker) ][ New dial ]
-strip    [ General ][ Groups ][ Layout ][ Slices ][ Hub ][ Paging ][ Labels ][ Icons ][ Ring map ]
+strip    [ General ][ Groups ][ Layout and animation ][ Wheel ][ Paging ][ Text ][ Icons ][ Ring map ]
 General  Name, Enable this dial, a gray line ("Set this dial's key on the General page >
          Keybindings. A dial's key follows its place in the dial order."), then Delete dial…
 Groups   Show groups as (Categories or Flat), then Add group (top-level groups only), then the
          dial's groups as a drag-to-reorder list with a remove glyph (its priority order, spec §7;
          it takes the group off the dial and asks nothing)
-Layout   slices per ring (Auto by default), ring radius, then slice gap alone, then Position:
-         open at, X and Y and Reset this dial's position
-Slices   Colors (Slice color, the slices' fill; Highlight color, the hovered slice's fill) and
-         Shine (Shine look, Shine strength, Shine tint, Bloom color A and B), each color with Use
-         class color
-Hub      Hub (Hub style, Hub size, Backdrop color), Hub border (Hub border size, Hub border
-         color), Hub circle (Circle size, Line width, Circle color) and Pointer (Show pointer,
-         size, offset, color), each color with Use class color
+Layout and animation
+         Shape and size (slices per ring, Auto by default; ring radius; then slice gap alone),
+         Position (open at, X and Y and Reset this dial's position), then Open and Close (each
+         Style, Duration and, on Slide, Direction)
+Wheel    Slices (Slice color, the slices' fill; Highlight color, the hovered slice's fill), Shine
+         (Shine look, Shine strength, Shine tint, Bloom color A and B), Hub (Hub style, Hub size,
+         Backdrop color), Hub border (Hub border size, Hub border color), Hub circle (Circle
+         size, Line width, Circle color) and Pointer (Show pointer, size, offset, color), each
+         color with Use class color
 Paging   a paged ring's row under the dial: Page row (Distance below labels), Arrows (size,
          spacing, arrow color, arrow background), Page indicator (dot size, current page width,
          dot spacing, current page color, other pages color), Indicator border (dot border, dot
          border color) and Indicator background (Show indicator background, Background padding,
          Indicator background), each color with Use class color
-Labels   Slice labels (Show slice labels, label offset, then the labels' Font block: font, size,
+Text     Slice labels (Show slice labels, label offset, then the labels' Font block: font, size,
          outline, color, Use class color, shadow; grayed out while slice labels are off), Group
          labels (Show group labels, the ring's title above the dial, then its Font block, grayed
          out while off) and Tooltip (side, offset); each Font block ends with Use the skin's
@@ -779,6 +791,14 @@ labels* was *Show labels* and *Enable this dial* was *Enabled*; the Dial page's 
 wedge (QUI-L35). Add group moved above the list (QUI-L07), and General's gray line points at the
 General page > Keybindings, with no key box and no readout (QUI-L29).
 
+The settings rework of 2026-12-09 took the strip from ten tabs to eight, under options-ui-§13's
+ceiling, and changed no setting. Slices and Hub are one *Wheel* tab, the wheel's paint under six
+headings, and the slices' *Colors* heading is *Slices*, since "Colors" alone was ambiguous beside the
+hub's colors (P1). The Animation tab's Open and Close headings joined Layout, which is now *Layout and
+animation*, so how the dial opens sits beside where it opens (P2). The geometry rows lead under a
+*Shape and size* heading (P3), and Labels is *Text* (P4). Tooltip stays last on Text (QUI-L20) and
+Ring map stays a tab (QUI-L33).
+
 - **General:** Name and Enable this dial are the `dial.name` and `dial.enabled` rows; Delete dial… asks first and keeps the dial's groups and
   callouts (the key belongs to the place, so the dial that moves up takes it).
 - **Groups:** Show groups as is `dial.mode` (Categories or Flat). The list is the dial's priority
@@ -787,7 +807,7 @@ General page > Keybindings, with no key box and no readout (QUI-L29).
   page's Open the dial on this group and Skip on the dial in content, and with them this tab's
   three-rings-deep warning: a battleground's node callouts now sit three rings deep by design,
   since In Group is active beside the map's set).
-- **Layout:** Slices per ring is `dial.slices`: Auto (0, a new dial's default) gives each page one
+- **Layout and animation > Shape and size and Position:** Slices per ring is `dial.slices`: Auto (0, a new dial's default) gives each page one
   wedge per item from N, clockwise, evenly spaced (owner, 2026-10-22; from W since the dial polish
   before): one is the whole disc, its icon at N; two are halves, N and S; three are thirds, N then
   120 and 240 degrees; and so on, up to 12, and fewer
@@ -801,12 +821,13 @@ General page > Keybindings, with no key box and no readout (QUI-L29).
   pages; under them a gold pill marks the page shown and a gray dot each other page, and each arrow
   is a round plate in the slices' fill with a chevron, dimmed at an end. Ring radius is `dial.radius` (70 to 180
   pixels, default 120 since 2026-10-22, 100 before): the wedges' distance from the middle; the disc grows with it, keeping 20
-  pixels between a wedge's edge and its own. Slice gap (from Slices, item 020) is
+  pixels between a wedge's edge and its own. Slice gap (from the Slices tab, item 020) is
   `dial.slice.gap`, below. Open at is `dial.openAt` (its place or the cursor), the first row under
   Position. X and Y write the whole `dial.point` row; a refused offset says why and puts the box back. There is
   no depth control (owner ruling R5).
-- **Labels > Slice labels** (the Labels tab until the dial polish, 2026-10-21, then its own Slice
-  labels tab until item 020 merged it back; the `dial.label.*` paths kept): Show slice labels is `dial.label.show`: each wedge's name, drawn wholly outside the disc (off
+- **Text > Slice labels** (the Labels tab until the dial polish, 2026-10-21, then its own Slice
+  labels tab until item 020 merged it back into Labels, named Text since the settings rework of
+  2026-12-09; the `dial.label.*` paths kept): Show slice labels is `dial.label.show`: each wedge's name, drawn wholly outside the disc (off
   shows the icons alone; the tooltip still names them). Label offset is `dial.label.offset` (0 to
   300 pixels, 0 automatic: 4 pixels past the disc, 2 until 2026-10-22), each label's distance from the middle; the ring's
   title and the page row move out with it, and it grays out with the font. The Font block is composed by the options
@@ -821,12 +842,12 @@ General page > Keybindings, with no key box and no readout (QUI-L29).
   plus the offset past the drawn dial: the disc, its widest label, its ring title or its page row, whichever
   reaches furthest (standalone-windows, *Tooltip placement*). The offset is a player's nudge, as Multi
   Meters keeps its tooltip offset (owner ruling of wave C, 2026-11-17, applied here by inference).
-- **Labels > Group labels** (dial polish, 2026-10-21; its own tab until item 020): Show group labels is `dial.title.show` (on by default):
+- **Text > Group labels** (dial polish, 2026-10-21; its own tab until item 020): Show group labels is `dial.title.show` (on by default):
   the ring's title above the dial ("Solo", "Comms Dial"). Its Font block is composed as the
   slice labels' (`dial.title.font|fontSize|fontColor|useClassColorFont|fontFlags|fontShadow`;
   defaults gold Ka0s Prototype 16 with its shadow, `PadDefaults.DialTitle`), grayed out while off; the
   title is measured with its own line height, so a bigger font lifts it and the tooltip above it.
-- **Icons:** Icon offset (a Wheel row until the dial polish, 2026-10-21; `dial.iconOffset` kept) sits
+- **Icons:** Icon offset (a row of the geometry tab, then named Wheel, until the dial polish, 2026-10-21; `dial.iconOffset` kept) sits
   beside Icon size under Size, offset and crop (it led the tab under Size and crop until item 020): 0 to 250 pixels, 0 automatic, the icons' own distance from the
   middle, the disc keeping its size. Automatic keeps each icon in the same place in its slice at any
   ring radius (owner, 2026-10-21): the share of the band from the hub's edge to the disc's edge that
@@ -837,9 +858,10 @@ General page > Keybindings, with no key box and no readout (QUI-L29).
   0 (a new dial's default) is automatic: 48 at the default radius, 0.4 of the radius (owner,
   2026-10-22; 28 at 70, 40 at 100, 60 at 150, 72 at 180), held under a fixed wedge count to the slice's arc less the Slice gap, and within
   16 to 128; a value typed under 16 that is not 0 is 16. The rest is the Pad page's Icons tab.
-- **Slices** (2026-10-21): each heading's colors are composed swatch pairs with Use class color.
-  Under Colors, Slice color is `dial.slice.background`, each slice's fill (dark, as the disc was).
-  The Slice gap, on Layout since item 020, is `dial.slice.gap` (0 to 20 pixels, default 0; the dial
+- **Wheel > Slices and Shine** (the Slices tab from 2026-10-21 until the settings rework of
+  2026-12-09; its Slices heading was Colors): each heading's colors are composed swatch pairs with Use
+  class color. Under Slices, Slice color is `dial.slice.background`, each slice's fill (dark, as the
+  disc was). The Slice gap, on Layout and animation since item 020, is `dial.slice.gap` (0 to 20 pixels, default 0; the dial
   polish, 2026-10-21, retired the Border heading): each slice moves out along its middle line and shrinks so its outer edge stays on the
   disc and a clear strip that wide parts it from its neighbors (one slice has none). Highlight color is
   `dial.slice.highlight`, the fill the slice the cursor points into takes (gold, faint), anywhere on
@@ -852,8 +874,9 @@ General page > Keybindings, with no key box and no readout (QUI-L29).
   glass's blooms are cut to each slice with a mask, the bead kept round at every slice count, with no
   specular dots; Bevel raises every slice the same way, in the slice's own frame (owner, 2026-10-21). A
   dial's look and a pad's are separate settings.
-- **Hub** (dial polish, 2026-10-21: its Hub and Pointer headings sat on Slices until then; the
-  paths are kept, so saved settings are untouched; the tab follows Slices). Hub, Hub border and Hub
+- **Wheel > Hub, Hub border, Hub circle and Pointer** (the Hub tab from the dial polish, 2026-10-21,
+  until the settings rework of 2026-12-09 merged it into Wheel after Shine; the paths are kept, so
+  saved settings are untouched). Hub, Hub border and Hub
   circle are `dial.hub.*`, each sub-part's size beside its color: Hub style (Solid circle, the default; Hollow ring; Target, a ring with a dot; Rimmed
   disc, a filled circle on a rimmed backdrop), Hub size (24 to 80, default 32 since 2026-10-22: the backdrop's width,
   where the slices and the pointer start), Circle size (4 to 60, default 24), Line width (1 to 6,
@@ -889,30 +912,34 @@ General page > Keybindings, with no key box and no readout (QUI-L29).
   and the wedges that open a ring. It is a listing (owner ruling R3); the drawn dial is the
   in-game preview (test mode, Preview as…).
 
-The page's Defaults puts groups-as, the Layout, Slices, Hub, Paging, Labels (with the tooltip
-placement), Icons and Animation tabs back to their defaults (tooltip: "Put the selected dial's
-groups-as, layout, slices, hub, paging, labels, tooltip placement, icons and animation back to their defaults, and turn it on. Its
-name, groups, position and key are kept.", QUI-L28) and turns the dial on, in one act (`Library.Batch`); the name, groups
+The page's Defaults puts groups-as, the Layout and animation, Wheel, Paging, Text (with the tooltip
+placement) and Icons tabs back to their defaults (tooltip: "Put the selected dial's groups-as, layout
+and animation, wheel, paging, text with the tooltip placement, and icons back to their defaults, and
+turn it on. Its name, groups, position and key are kept.", QUI-L28, reworded for the new tab names by
+the settings rework of 2026-12-09, with the same reset set) and turns the dial on, in one act (`Library.Batch`); the name, groups
 and position are kept, and the key, WoW's own binding, is never touched.
 
 ## Auto-thank
 
 `settings/AutoThank.lua`, its own sidebar page (D21) after Dial and before Profiles, registered through
 `Ed.RegisterPage` with `pageKey = "autothank"`, so on a load without LibKa0s its `RegisterOptionsPage`
-is the stub's and no page is drawn (nor any `thank.*` row added). Three tabs, the rows' groups:
+is the stub's and no page is drawn (nor any `thank.*` row added). Two tabs, the rows' groups. Every
+input of "why did this buff toast, or not?" is on Filter (the settings rework of 2026-12-09, P5: Where
+and Filter were two tabs until then, Filter a single row, and Mute sat on General):
 
 - **General:** Enable auto-thank (`thank.enabled`); Thank button sends (`thank.send`: Emote, Whisper,
   Both); Whisper text (`thank.text`, its tooltip naming the tokens: *{name} is the caster, {buff} the
-  buff.*); Mute (`thank.mute`: No one, Strangers, Friends and guild). The toast's position
-  (`thank.position`) is a row drawn by nothing: the toast is dragged.
-- **Where:** one check box per content kind this client offers, in `NS.Resolver.TOKENS.content`'s order
+  buff.*). The toast's position (`thank.position`) is a row drawn by nothing: the toast is dragged.
+- **Filter > Where:** one check box per content kind this client offers, in `NS.Resolver.TOKENS.content`'s order
   and labeled as the pad's situation chip (World, Dungeon, M+, Raid, ...). The kinds are
   `Settings.GroupsWhen.ContentValues()`, the When editor's own list, lifted out of `settings/Groups_When.lua`
   for this, so WoW Forever's page shows World, Dungeon, Raid and Battleground. Every kind has a row on
   both clients; a hidden one is `skipRender`, answered when the page draws.
-- **Filter:** Raid buffs only (`thank.raidBuffsOnly`), whose tooltip says auto-thank guesses at a buff
-  and that the list holds only raid buffs a stranger can give you. Hidden, and with it the tab
-  (`untabbedSkipRender`), on a client whose `THANK_RAID_BUFFS` is empty (FRB); both clients list theirs.
+- **Filter > Casters and buffs:** Mute (`thank.mute`: No one, Strangers, Friends and guild), which
+  filters by who cast the buff, then Raid buffs only (`thank.raidBuffsOnly`), whose tooltip says
+  auto-thank guesses at a buff and that the list holds only raid buffs a stranger can give you. Raid
+  buffs only is hidden on a client whose `THANK_RAID_BUFFS` is empty (FRB; both clients list theirs);
+  Mute stays, so the tab always draws (`untabbedSkipRender` is kept and harmless).
 
 Every write re-runs `AutoThank.Rewire` (each row's `onChange`; there is no setting-change message), so
 switching auto-thank off, or unticking the kind you are in, takes the frame's `UNIT_AURA` down at once.
@@ -923,10 +950,11 @@ library's `RestoreDefaults` over the page's rows; `thank.position` is reset-exem
 
 Quick mode's delay and tap action with the C7 upgrade.
 
-## The Animation tab (#13)
+## Dial > Layout and animation > Open and Close (#13)
 
-The Dial page's last styled tab (a pad has none, the owner's ruling, 2026-11-01): an Open and a Close
-heading, each a Style dropdown (None switches that one off), a Duration slider from 0.1 to 2 s in 0.1 s
+The Dial page's animation rows (a pad has none, the owner's ruling, 2026-11-01), on the Layout and
+animation tab after Position since the settings rework of 2026-12-09 (their own Animation tab, the
+strip's last styled tab, until then): an Open and a Close heading, each a Style dropdown (None switches that one off), a Duration slider from 0.1 to 2 s in 0.1 s
 steps, hidden while the style is None through `shownWhen` with a list of the other styles
 (options-ui-§22), and a Direction dropdown (Up, Down, Left, Right), shown only on Slide. Both headings
 offer the same 18 entries, in this order: None, Fade, Fan, Scale, Scale and fade,

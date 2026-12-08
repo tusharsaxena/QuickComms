@@ -131,7 +131,7 @@ local function surfaces(out)
     end
 end
 
--- One dial's look: the Layout, Slices, Hub, Paging and Labels tabs' values that shape
+-- One dial's look: the Layout and animation, Wheel, Paging and Text tabs' values that shape
 -- what it draws.
 local function dialLook(out, id, d)
     local s, l, pg = d.slice or {}, d.label or {}, d.page or {}
