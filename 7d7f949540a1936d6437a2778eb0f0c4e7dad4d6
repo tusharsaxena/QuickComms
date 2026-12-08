@@ -1,0 +1,1 @@
+M5 review r2: pass; luacheck 0/0 (189 files); tests retail 2155 passed/0 failed/1 skipped, forever 2155/0/1; perf both profiles exit 0 (7 scenarios); complexity 0 warnings max CCN 15; pytest tools/seeds 17 passed; test-cases.md == run.lua --list, badge 2155/2155
