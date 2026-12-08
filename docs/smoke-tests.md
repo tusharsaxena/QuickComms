@@ -49,7 +49,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | THANK-1..15 | [Auto-thank](#auto-thank) | Retail, then Forever: a stranger's buff toasted and thanked (#19), whether the caster reads, the whisper and the emote at a cross-realm caster, a buff mid-fight, a burst throttled, raid buffs only, where it stays quiet, combat with a toast up, a right-click, the spam guard, the mute modes, the skinned toast, `/qc test`'s sample toast and its library sample caster |
 | PING-1..5 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown |
 | MARK-1..7 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter |
-| SKIN-1..36 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow |
+| SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 
 ## Before you start
 
@@ -2331,6 +2331,17 @@ Result:
 Contrast** (`/qc skin`), `/qc test` → the pad buttons' and the dial wedges' labels, with their font's shadow
 following the skin, draw a 1 px black shadow down and to the right, the same offset as under Obsidian, with
 no heavy second copy of each letter. Fail: a 2 px shadow block, or no shadow at all.
+Result:
+
+**SKIN-37. The one-time skin notice waits out combat, raised (2026-12-08, LIB-PCS-25, LibKa0s v1.129.0
+O.SkinNoticeArm).** With Quick Comms the only Ka0s addon enabled, clear the account record
+(`/run QuickCommsDB.global.skinNotice = nil`) and the profile's (`/qc set skin.pickerSeen true`), then
+`/reload` while in combat with a target dummy, and stay in combat about 15 seconds → no picker in combat
+and no Lua error. Leave combat → within about 5 seconds the skin picker opens once, in front of the pads
+and their buttons, which take no click through it. Close it, `/reload` → it does not open again. Once more
+from a cleared record: `/reload` in combat, `/qc disable` before leaving combat, leave combat and wait 10
+seconds → no picker. Fail: a picker in combat, a picker behind a pad, a second picker, or one after the
+disable.
 Result:
 
 ## Animations

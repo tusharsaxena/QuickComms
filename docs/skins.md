@@ -146,8 +146,10 @@ the settings pages and the library's own windows.
   `NS.Preview.SetTestMode`, the seam `/qc test`, the launcher and the panel use; the picker's own enter
   and restore are refused quietly in combat or stood down. `NS.HideSkinPicker` (the stand-down, and
   first on every profile event) takes it down without marking it seen, and cancels the one-time skin
-  notice's combat retry, an AceTimer handle, so nothing wakes after a stand-down to write
-  `db.global.skinNotice` (slash-commands-§7). A show, and `/qc skin`, raise
+  notice's combat retry, so nothing wakes after a stand-down to write `db.global.skinNotice`
+  (slash-commands-§7). The notice and its retry are the library's `O.SkinNoticeArm` (LibKa0s v1.129.0,
+  LIB-PCS-25), armed on the addon's AceTimer; the retry asks again through `NS.MaybeShowSkinNotice`, so
+  the window it shows is raised too. A show, and `/qc skin`, raise
   the window, which is `DIALOG` at its inherited level, over a pad at `UIParent + LEVEL.HUD` (#14).
 - **EllesmereUI** (skinning-§5). The provider is the library's (`SkinEUI.lua`); Quick Comms' own
   bridge (`core/EUIBridge.lua`, `settings/CalloutPopup_Skin.lua`) is retired (D1). With source `eui`

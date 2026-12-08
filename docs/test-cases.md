@@ -2229,7 +2229,7 @@ Total.
 - skin fix: the active dot's mark is drawn in sem.good
 - skin fix: the degraded facade answers Ka0s Default for gtip.line and icon.arrow
 
-### test_skin_picker.lua (28)
+### test_skin_picker.lua (31)
 
 - skin picker: the spec names this owner, its seams, General's Skin tab and the eye
 - skin picker: the preview hook goes through test mode's own seam and reads the launcher's state
@@ -2244,6 +2244,9 @@ Total.
 - skin picker: a profile switched off shows no picker on its adoption
 - skin picker: a show raises the window over a pad in its own strata
 - skin picker: a queued show answers as the library did and raises nothing
+- skin notice: refused in combat, one retry asks again after it and raises the window it shows
+- skin notice: still in combat at the retry, it arms the next one
+- skin notice: the retry is the library's O.SkinNoticeArm, made once
 - skin picker: opened with the pads hidden it enters test mode, and stays in front
 - skin picker: the eye toggles test mode off and on, and its paint follows
 - skin picker: every close puts test mode back off when the picker turned it on
@@ -2538,7 +2541,7 @@ Total.
 | test_title_bars.lua | 15 |
 | test_skin_hud.lua | 21 |
 | test_skin_flip.lua | 61 |
-| test_skin_picker.lua | 28 |
+| test_skin_picker.lua | 31 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 7 |
 | test_skin_fonts.lua | 12 |
@@ -2556,4 +2559,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2154** |
+| **Total** | **2157** |
