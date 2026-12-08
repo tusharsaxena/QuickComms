@@ -586,8 +586,10 @@ local function press(b)
     b.qcPressNotes = nil
     if not meta or NS.IsStoodDown() then return end
     if meta.kind == "thank" then return pressThank(b, meta) end
-    NS.Debug(TAG_S, "press %s on %s -> %s%s", tostring(meta.calloutId), tostring(meta.surfaceId),
-        table.concat(meta.chatTypes or {}, "+"), b.qcArmed and "" or " (disarmed)")
+    if NS.DebugEnabled() then
+        NS.Debug(TAG_S, "press %s on %s -> %s%s", tostring(meta.calloutId), tostring(meta.surfaceId),
+            table.concat(meta.chatTypes or {}, "+"), b.qcArmed and "" or " (disarmed)")
+    end
     -- A previewed button or wedge (disarmed, spec §13.3) or a test placeholder: the line it would have
     -- sent, its tokens filled at the click (NS.Preview.FillEcho, QC-07), or why it would send
     -- nothing, printed locally and nothing more. No attribute is read or written, no guard stamped
@@ -622,7 +624,7 @@ end
 -- The Thank click's debug trail (owner, 2026-11-11): each edge, whether it acts, and what the secure
 -- template is about to run (its type and macrotext as set on the button now).
 local function debugThank(b, hook, mouseButton, down)
-    if not (b.qcMeta and b.qcMeta.kind == "thank") then return end
+    if not (b.qcMeta and b.qcMeta.kind == "thank") or not NS.DebugEnabled() then return end
     NS.Debug("Thank", "%s %s: button=%s down=%s acting=%s armed=%s combat=%s type=%s macro=[%s]", hook,
         tostring(b.qcMeta.calloutId), tostring(mouseButton), tostring(down),
         tostring(actingPress(b, mouseButton, down)), tostring(b.qcArmed), tostring(inCombat()),

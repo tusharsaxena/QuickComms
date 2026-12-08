@@ -18,7 +18,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | PROFILE-1..2 | Profiles | The Profiles page and the `profile` verb |
 | STATE-1..7 | State | Enable/disable, the launcher menu, `/qc toggle`, the pads' hidden state across /reload, a new profile's prebuilts, the owner's Solo / In Group / Dungeon / Raid defaults |
 | COMBAT-1 | Combat | The settings panel in combat |
-| DIAG-1..3 | Diagnostics | The debug console, the report, perf, the report verbs (`why`, `check`, `probe`, `preview list`) in the console with one chat line |
+| DIAG-1..4 | Diagnostics | The debug console, the report, perf, the report verbs (`why`, `check`, `probe`, `preview list`) in the console with one chat line, the press and Thank debug lines with logging on |
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
 | SEND-1..7 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key |
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
@@ -200,6 +200,15 @@ id c999.*), `/qc check <id of a /raid callout>` while solo (*<id> -> not sent he
 (DEGRADED-1), `/qc why` prints its lines in chat with no pointer line. *Failure:* a report line in chat, a
 second chat line, a pointer count that does not match, logging turned on, a one-line answer in the
 console, or a Lua error. Result: owed
+
+**DIAG-4. The press and Thank debug lines appear with logging on (2026-12-08, QCS-14, review F-004).**
+The hot paths now build their debug lines only while logging is on (`NS.DebugEnabled`). `/qc debug on`,
+open the console, press a pad button → one `[Send] press <id> on <surface> -> <chat types>` line. With
+auto-thank on and a stranger's buff landing (THANK rows), the console holds the `[Thank] caster ...`
+line, and a click on the Thank button adds `click <id>: button=LeftButton ... type=macro macro=[...]`
+lines. `/qc debug off`, press and click again → the send and the thank-you go out as before, and the
+console gains no new `[Send]` or `[Thank]` line. *Failure:* a missing line with logging on, a line with
+logging off, or a Lua error. Result: owed
 
 ## Degraded
 
@@ -3226,6 +3235,8 @@ Owed from the LibKa0s v1.124.0 re-vendor's clear-win adoptions (RV124A-QC, Ka0sA
 Owed from the same run's icon chooser adoption (IC-QC, LibKa0s v1.124.0 OptionsIconChooser minor 1): ICON-7 and ICON-8, new, each owed.
 
 Owed from the same run's DragHandle place spec adoption (PS-QC, LibKa0s#120, WidgetsDragPlace minor 1): PAD-27 and PAD-28, new, each owed.
+
+Owed from the 2026-12-08 collection sweep (QCS-14, review F-004: the debug lines built only with logging on): DIAG-4, new, owed.
 
 ## Help glyph (2026-11-27)
 

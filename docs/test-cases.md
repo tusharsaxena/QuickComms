@@ -292,7 +292,7 @@ Total.
 - diagnostics: [shine] the pad's button line and the dial's slices line print the look and strength
 - diagnostics: [CA-M2-5] a combined macro shows each newline as \n, on one Send row
 
-### test_compat.lua (32)
+### test_compat.lua (33)
 
 - compat: plain readers pass plain values and drop secrets
 - compat: InstanceInfo with a secret instanceID reads nil, never raises
@@ -320,6 +320,7 @@ Total.
 - mock: [CA-M4-1] GUIDs, player info, group, friend and guild answers are settable
 - mock: [CA-M4-1] every frame answers its alpha and whether the cursor is over it
 - compat: [CA-M4-2] AuraCaster reads the caster's GUID first, then the aura's sourceUnit, and drops when neither reads
+- compat: [QCS-14] AuraCaster with logging off builds no debug argument
 - compat: [CA-M4-2] AuraCaster rejects an NPC, a pet, the player and a group member (a secret answer reads as in group)
 - compat: [CA-M4-2] AuraCaster drops an unreadable name, and marks a friend or a guildmate known
 - compat: [CA-M4-2] AuraByInstance answers the player's plain aura, nil when secret or gone
@@ -1017,7 +1018,7 @@ Total.
 - echo: [CA-M2-4] a press's entries settle once, when every one has echoed
 - echo: [CA-M2-4] Expire reports one drop per press: the first of its entries to expire
 
-### test_sendengine.lua (49)
+### test_sendengine.lua (51)
 
 - sendengine: a send button is a named secure button registered for both edges
 - sendengine: Arm sends exactly the line; Disarm clears both attributes and sends nothing
@@ -1068,6 +1069,8 @@ Total.
 - send: [CA-M2-4] a locked Line beside an emote prints its note and awaits only the emote
 - send: [CA-M2-4] every action a locked chat action: print each, then no tick and no echo
 - send: [CA-M2-4] a locked Line beside a ping ticks and reports sent at once
+- send: [QCS-14] a press with logging off never joins its chat types for the debug line
+- send: [QCS-14] a Thank click with logging off reads no attribute for the debug trail
 
 ### test_autothank.lua (69)
 
@@ -2468,7 +2471,7 @@ Total.
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
 | test_diagnostics.lua | 14 |
-| test_compat.lua | 32 |
+| test_compat.lua | 33 |
 | test_identity.lua | 12 |
 | test_probe.lua | 18 |
 | test_restrictions.lua | 20 |
@@ -2495,7 +2498,7 @@ Total.
 | test_check.lua | 9 |
 | test_reports.lua | 7 |
 | test_send_guard.lua | 13 |
-| test_sendengine.lua | 49 |
+| test_sendengine.lua | 51 |
 | test_autothank.lua | 69 |
 | test_autothank_testmode.lua | 10 |
 | test_sample_names.lua | 5 |
@@ -2554,4 +2557,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2152** |
+| **Total** | **2155** |

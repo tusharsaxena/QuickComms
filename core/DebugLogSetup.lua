@@ -1,5 +1,6 @@
 local addonName, NS = ...
--- core/DebugLogSetup.lua — NS.DebugLog from a descriptor; publishes the bare NS.Debug seam.
+-- core/DebugLogSetup.lua — NS.DebugLog from a descriptor; publishes the bare NS.Debug seam and
+-- NS.DebugEnabled, the flag a hot path tests before it builds a line.
 --
 -- The console window, the copy window, the formatters, the buffer, the gates and the diagnostics
 -- report's frame are LibKa0s-DebugLog-1.0's (debug-logging). This file supplies the frame-name
@@ -96,6 +97,7 @@ if not lib then
     NS.DebugOnce     = NS.DebugLog.DebugOnce
     NS.DebugChanged  = NS.DebugLog.DebugChanged
     NS.DebugAtEnable = NS.DebugLog.DebugAtEnable
+    NS.DebugEnabled  = function() return NS.DebugLog:IsEnabled() end
     return
 end
 
@@ -139,3 +141,6 @@ NS.Debug         = NS.DebugLog.Debug
 NS.DebugOnce     = NS.DebugLog.DebugOnce
 NS.DebugChanged  = NS.DebugLog.DebugChanged
 NS.DebugAtEnable = NS.DebugLog.DebugAtEnable
+-- Whether logging is on, for a hot path that would build a line's arguments only to have NS.Debug
+-- drop them: test it first, so a press with logging off joins and reads nothing (review F-004).
+NS.DebugEnabled  = function() return NS.DebugLog:IsEnabled() end

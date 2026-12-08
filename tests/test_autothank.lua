@@ -1032,6 +1032,7 @@ test("autothank: [CA-THX-2] the debug log traces the caster, the armed macro and
     local NS, m, _, _, _, b = thanking("both")
     local logged = {}
     local debug0 = NS.Debug
+    NS.State.debug = true   -- the trail is built only with logging on (QCS-14)
     NS.Debug = function(tag, fmt, ...)
         if tag == "Thank" then logged[#logged + 1] = select("#", ...) > 0 and fmt:format(...) or fmt end
     end
@@ -1043,6 +1044,7 @@ test("autothank: [CA-THX-2] the debug log traces the caster, the armed macro and
     assertTrue(all:find("type=macro", 1, true) ~= nil, "the type attribute")
     local NS2, m2 = hosting()
     local seen = {}
+    NS2.State.debug = true
     NS2.Debug = function(tag, fmt, ...)
         if tag == "Thank" then seen[#seen + 1] = select("#", ...) > 0 and fmt:format(...) or fmt end
     end

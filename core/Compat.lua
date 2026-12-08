@@ -815,7 +815,7 @@ function Compat.AuraCaster(auraInstanceID, aura)
     if not GetPlayerInfoByGUID then return nil end
     local _, _, _, _, _, name, realm = GetPlayerInfoByGUID(guid)
     local whisperName = Compat.WhisperName(name, realm)
-    if NS.Debug then
+    if NS.DebugEnabled and NS.DebugEnabled() then
         NS.Debug("Thank", "caster %s: name=%q realm=%q regional=%s -> whisper=%q emote=%q", guid,
             tostring(PlainString(name)), tostring(PlainString(realm)), tostring(Compat.RegionalNames()),
             tostring(whisperName), tostring(PlainString(name)))
