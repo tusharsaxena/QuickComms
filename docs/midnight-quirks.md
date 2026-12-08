@@ -329,15 +329,16 @@ Each needs an in-game probe, recorded with the build, before any section of this
 ### Pings, raid target markers and `@target` (combined actions, #17 and #18)
 
 Read in Blizzard's source, Retail 12.1.5 and Forever build 1.60.1.70888 (the combined-actions design,
-`docs/superpowers/specs/2026-11-10-combined-actions-design.md` §5 and §6). Not yet measured in game: the
-smoke checks PING-1 to PING-5 and MARK-1 to MARK-7 are owed.
+`docs/superpowers/specs/2026-11-10-combined-actions-design.md` §5 and §6). The smoke checks PING-1 to
+PING-5 and MARK-1 to MARK-7 passed in game (owner, 2026-11-13); the entries below keep what the source
+says, and none was contradicted.
 
 - **`GetRaidTargetIndex` returns a secret.** `SecretReturns = true` on both clients
   (RaidMarkersDocumentation.lua). **Measured:** source only. **Client:** Retail and Forever. **Cost:** an
   addon comparing it in its own code compares a secret. **Do:** never read it; bake `/tm ... !N`, whose `!`
   branch makes the compare Blizzard's, on the secure path. QuickComms reads it nowhere.
 - **`SetRaidTarget` has restrictions.** `HasRestrictions = true` on both clients. **Measured:** source
-  only; whether a mark lands in combat or during an encounter is MARK-7. **Client:** Retail and Forever.
+  only; a mark through `/tm` landed in combat and during an encounter (smoke MARK-7, passed 2026-11-13). **Client:** Retail and Forever.
   **Cost:** a call from addon code may be refused. **Do:** mark only through `/tm` in the secure macro, on
   an untainted click (`SECURE_ACTIONS.raidtarget` is not used: a button carries one `type`, and a combined
   callout stays one macro).
@@ -352,8 +353,8 @@ smoke checks PING-1 to PING-5 and MARK-1 to MARK-7 are owed.
 
 ### Auras and auto-thank (#19)
 
-Read in Blizzard's source, Retail 12.1.5 and Forever build 1.60.1.70888 (the combined-actions design §9). Not
-yet measured in game: the smoke checks THANK-1 to THANK-12 are owed.
+Read in Blizzard's source, Retail 12.1.5 and Forever build 1.60.1.70888 (the combined-actions design §9). The
+smoke checks THANK-1 to THANK-12 passed in game (owner, 2026-11-13).
 
 - **The `UNIT_AURA` payload is secret while auras are restricted.** `SecretWhenAurasRestricted = true` on the
   event as a whole (UnitAuraDocumentation.lua). **Measured:** source only. **Client:** Retail and Forever.
@@ -366,7 +367,8 @@ yet measured in game: the smoke checks THANK-1 to THANK-12 are owed.
   the aura cannot be read. **Do:** read nothing in combat; the after-combat diff reads each new aura then,
   through `Compat.AuraCaster` and `Compat.AuraByInstance`, and drops one it cannot read.
 - **Whether the caster reads for a stranger who is not your target, with friendly nameplates off**, and
-  what `GetPlayerInfoByGUID` names them, is THANK-2.
+  what `GetPlayerInfoByGUID` names them, is THANK-2: it passed (owner, 2026-11-13), and the values it reads
+  were not written down.
 
 ## Interface line — track both clients' builds
 

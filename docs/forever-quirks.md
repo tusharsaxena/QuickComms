@@ -323,3 +323,8 @@ is its own spell id"; two repos, with RangeMaster `docs/forever-quirks.md` (harv
 None measured on WoW Forever alone. The ping, marker and aura entries in `docs/midnight-quirks.md`'s own
 section were read in both clients' source (Retail 12.1.5 and Forever build 1.60.1.70888), are marked
 *Client:* Retail and Forever, and stay there as one copy.
+
+No Forever probe is open, so there is no `docs/forever-probes.md`: the four the code assumed (PING-3,
+whether Forever's servers deliver a ping; MARK-6, `/tm` as its marker command; THANK-2, a stranger's
+caster readable; THANK-7, the per-rank raid-buff ids) each passed in game as a smoke check (owner,
+2026-11-13, `docs/smoke-tests.md`).

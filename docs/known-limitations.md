@@ -50,8 +50,9 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   confirmed; only the chat actions are tracked.
 - A ping-only or marker-only press has no chat line to echo, so it reports *sent* at once and the button
   flashes (D16): the flash is not a confirmation that the ping or the mark landed.
-- Whether WoW Forever's servers deliver a ping (PING-3), and whether a mark lands in combat or during an
-  encounter on either client (MARK-7, `SetRaidTarget`'s restrictions), is not yet measured.
+- WoW Forever's servers deliver a ping (smoke PING-3), and a mark lands in combat and during an encounter
+  on both clients (smoke MARK-7, `SetRaidTarget`'s restrictions): both passed in game (owner, 2026-11-13).
+  No Forever probe is open, so there is no `docs/forever-probes.md` (forever-quirks-§1).
 
 ## Auto-thank (#19)
 
@@ -59,8 +60,8 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   expiry never counts) cast on you by another player who is not in your group. The game has no "this was
   a gift" flag, so a long buff from a stranger that you did not want still toasts.
 - Raid buffs only lists three buffs a stranger can give you: Arcane Intellect, Power Word: Fortitude and
-  Mark of the Wild (on WoW Forever every rank of the three, from its own spell tables). The ids are not
-  yet checked in game (THANK-7). A client whose list were empty would hide the toggle (FRB); neither is
+  Mark of the Wild (on WoW Forever every rank of the three, from its own spell tables). The ids passed in
+  game on both clients (smoke THANK-7, owner, 2026-11-13). A client whose list were empty would hide the toggle (FRB); neither is
   today.
 - In combat nothing is read: a buff gained in a fight is found by a diff of your helpful auras after it,
   so a buff gained and lost inside one fight is never seen. The 60-second minimum makes that rare.
@@ -69,8 +70,9 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   hide in combat.
 - The pads sit at DIALOG, over the toast's HIGH, so a pad placed over the toast's spot covers it. The
   default spot (TOP 0,-180) is clear of the default pad; the toast can be dragged.
-- Whether a stranger's caster reads at all when they are not your target and friendly nameplates are
-  off is not yet measured (THANK-2); a buff whose caster cannot be read shows no toast.
+- Whether a stranger's caster reads when they are not your target and friendly nameplates are off is
+  smoke THANK-2, which passed (owner, 2026-11-13) without the values it reads being written down; a buff
+  whose caster cannot be read shows no toast.
 - The whisper is the one whisper this addon sends: issue #7's rule that a callout never whispers still
   holds for callouts (F3).
 

@@ -115,8 +115,8 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
   (Offensive, Defensive) and a Kick Target callout that names your target, pings it Warning and marks
   it with a skull, all on one press; Dungeon's Brez pings your target Assist.
 - The ping is Attack, Warning, On my way or Assist, and the raid marker anything from star to skull.
-  Both go through the game's own `/ping` and `/tm` commands on the same secure button, and are meant to
-  work in combat too (pending in-game checks). With no target nothing is pinged or marked and the press
+  Both go through the game's own `/ping` and `/tm` commands on the same secure button, and work in
+  combat too, on Retail and WoW Forever. With no target nothing is pinged or marked and the press
   tells you why; in a raid, marking needs leader or assist.
 - After a press every button dims for about a second. On a boss the game quietly drops lines sent
   faster than that, so if one never arrives you get a note in chat.
