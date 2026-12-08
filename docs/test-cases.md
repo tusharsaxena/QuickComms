@@ -1065,7 +1065,7 @@ Total.
 - send: [CA-M2-4] every action a locked chat action: print each, then no tick and no echo
 - send: [CA-M2-4] a locked Line beside a ping ticks and reports sent at once
 
-### test_autothank.lua (68)
+### test_autothank.lua (69)
 
 - autothank: [CA-M4-4] Accept takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)
 - autothank: [CA-M4-4] Accept rejects a harmful aura, an NPC's, no caster, and anything not plainly true
@@ -1081,6 +1081,7 @@ Total.
 - autothank: [CA-M4-4] Macro holds the whole macro to 255 bytes, the whisper's text cut to fit
 - autothank: [CA-M4-4] Macro refuses a / text and an empty one; both keeps the emote
 - autothank: [CA-M4-4] Macro reads the client's own /w through Compat: none refuses the whisper
+- autothank: [QCS-2] Macro: default send, empty emote name, noEmote, both without /w, exact caps
 - autothank: [CA-M4-5] the frame hears UNIT_AURA for the player alone, on in the open world
 - autothank: [CA-M4-5] off, in a dungeon by default, or stood down, the frame hears nothing
 - autothank: [CA-M4-5] a profile switch re-reads the thank settings
@@ -2491,7 +2492,7 @@ Total.
 | test_reports.lua | 7 |
 | test_send_guard.lua | 13 |
 | test_sendengine.lua | 49 |
-| test_autothank.lua | 68 |
+| test_autothank.lua | 69 |
 | test_autothank_testmode.lua | 10 |
 | test_sample_names.lua | 5 |
 | test_dial_secure.lua | 20 |
@@ -2549,4 +2550,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2147** |
+| **Total** | **2148** |
