@@ -72,6 +72,10 @@
 -- Forever default 193289.7 -> 186761.7. Pinned, both profiles measure dialOpenClose 45924.9, under its
 -- ceiling, and dialOpenCloseRing 186762.1, its ceiling the next KiB up (187392). The ring costs more
 -- because each open and close captures twelve slices onto the ghost where the groups ring has two.
+--
+-- Re-measured 2026-12-08 (QCS-13, review F-003), no ceiling moved: padRebuild12 is 86688.1 on Retail,
+-- 352 bytes (0.4%) under 87040, and 80088.9 on WoW Forever. The ceiling is still the per-action
+-- design's cost; nothing has added a per-slot list since. A run over it is a rise to bisect and cut.
 
 local BYTE_CEILING = {
     bracketCaptureOff = 0,
