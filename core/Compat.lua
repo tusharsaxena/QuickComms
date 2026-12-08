@@ -802,6 +802,14 @@ local function outsideGroup(guid)
     return not Compat.IsSecret(inGroup) and inGroup ~= true
 end
 
+-- The Thank caster trace, built only while debug is on (a hot path tests the flag first).
+local function debugCaster(guid, name, realm, whisperName)
+    if not (NS.DebugEnabled and NS.DebugEnabled()) then return end
+    NS.Debug("Thank", "caster %s: name=%q realm=%q regional=%s -> whisper=%q emote=%q", guid,
+        tostring(PlainString(name)), tostring(PlainString(realm)), tostring(Compat.RegionalNames()),
+        tostring(whisperName), tostring(PlainString(name)))
+end
+
 --- Who cast the player's aura `auraInstanceID`, as { guid, name, whisperName, emoteName, known }
 --- (`emoteName` is what the Thank emote names them by: the name as it reads, with no realm, the form
 --- "/thank <Name>" typed by hand reaches; owner's smoke, 2026-11-11), or nil when
@@ -815,11 +823,7 @@ function Compat.AuraCaster(auraInstanceID, aura)
     if not GetPlayerInfoByGUID then return nil end
     local _, _, _, _, _, name, realm = GetPlayerInfoByGUID(guid)
     local whisperName = Compat.WhisperName(name, realm)
-    if NS.DebugEnabled and NS.DebugEnabled() then
-        NS.Debug("Thank", "caster %s: name=%q realm=%q regional=%s -> whisper=%q emote=%q", guid,
-            tostring(PlainString(name)), tostring(PlainString(realm)), tostring(Compat.RegionalNames()),
-            tostring(whisperName), tostring(PlainString(name)))
-    end
+    debugCaster(guid, name, realm, whisperName)
     if not whisperName then return nil end
     local friends = C_FriendList
     local known = (friends ~= nil and friends.IsFriend ~= nil and plainTrue(friends.IsFriend(guid)))
