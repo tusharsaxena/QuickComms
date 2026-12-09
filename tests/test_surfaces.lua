@@ -166,6 +166,29 @@ test("surfaces: test mode's placeholders wear the built-in callouts' names and i
     end
 end)
 
+test("surfaces: [TS-5] test mode's placeholders wear only the sets this client seeds", function()
+    local NS = live()
+    -- The harness pins Retail's lists (tests/run.lua); Forever's are picked here, before the first
+    -- TestPlan builds the placeholders' names (Surfaces caches them once per load).
+    NS.GameIds.UseClient("forever")
+    local BI, seeded = NS.BuiltIns, {}
+    local function walk(id)
+        local g = BI.groups[id]
+        for _, cid in ipairs(g.callouts or {}) do seeded[BI.callouts[cid].name] = true end
+        for _, child in ipairs(g.children or {}) do walk(child) end
+    end
+    for _, id in ipairs(BI.Seeded()) do walk(id) end
+    local n = 0
+    NS.Surfaces.EachSlot(NS.Surfaces.TestPlan("p1"), function(slot)
+        n = n + 1
+        -- red under: walking BI.order, so Forever's Test group 3 wears the Arena set's callouts
+        -- (Trinket used, CC, Drink), a set Forever does not ship
+        assertTrue(seeded[slot.name] == true, tostring(slot.name) .. ": a callout of a set this client seeds")
+    end)
+    assertEqual(n, 40)
+    NS.GameIds.UseClient("retail")
+end)
+
 test("surfaces: test mode's dial holds the four test groups", function()
     local NS = live()
     local plan = NS.Surfaces.TestDialPlan("d2", NS.db.profile.dials.d2)

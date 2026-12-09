@@ -121,7 +121,7 @@ Never a real realm (Silvermoon, Area 52, Argent Dawn) or a real-looking characte
 placeholders (`Bob`, `Caster1`, the kit's `Testchar-Testrealm`) stay as they are. The addon itself
 shows one made-up person, test mode's sample toast caster, and it is the library's: the first of
 `Sim.SampleCrowd`'s seeded crowd (FB2-QC-01, LibKa0s#104); test mode's pad and dial placeholders are the
-shipped callouts. `test_sample_names` holds the toast to the crowd and scans the shipped code for any
+shipped callouts of the sets the client seeds (TS-5). `test_sample_names` holds the toast to the crowd and scans the shipped code for any
 `Sample*`/`Mock*` name typed by hand.
 
 `lua tests/run.lua --list` prints the case inventory; it is committed as

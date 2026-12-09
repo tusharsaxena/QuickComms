@@ -1377,7 +1377,7 @@ Total.
 - dial layout: [autofit] automatic icon size scales with the ring and clamps
 - dial layout: [autofit] auto cap reads the automatic reach and icon size
 
-### test_surfaces.lua (36)
+### test_surfaces.lua (37)
 
 - surfaces: in a key the default pad's plan is the M+ set, baked to /p
 - surfaces: [review 5] a refused callout is a slot with its reason and no line
@@ -1388,6 +1388,7 @@ Total.
 - surfaces: a disabled seeded set leaves the plan
 - surfaces: the test plan is placeholder buttons that carry no line
 - surfaces: test mode's placeholders wear the built-in callouts' names and icons
+- surfaces: [TS-5] test mode's placeholders wear only the sets this client seeds
 - surfaces: test mode's dial holds the four test groups
 - surfaces: test mode writes nothing to the profile
 - surfaces: the first situation read builds the default pad, armed and shown
@@ -2531,7 +2532,7 @@ Total.
 | test_master.lua | 5 |
 | test_pad_layout.lua | 21 |
 | test_dial_layout.lua | 31 |
-| test_surfaces.lua | 36 |
+| test_surfaces.lua | 37 |
 | test_pad_render.lua | 28 |
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
@@ -2577,4 +2578,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2171** |
+| **Total** | **2172** |

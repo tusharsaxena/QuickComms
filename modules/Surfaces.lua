@@ -249,7 +249,9 @@ function S.BuildPlan(surfaceId, pad, snap, deps)
 end
 
 -- The shipped callouts in the seed table's order (each top-level set's own, then its children's,
--- depth first), each name once: what test mode's placeholders wear. Read only; built once.
+-- depth first), each name once: what test mode's placeholders wear. Only the sets this client seeds
+-- (BI.Seeded, TS-5): WoW Forever ships no Arena set, so its placeholders wear none of its callouts.
+-- Read only; built once.
 local samples
 local function testSamples()
     if samples then return samples end
@@ -267,7 +269,7 @@ local function testSamples()
         end
         for _, child in ipairs(g.children or {}) do walk(child) end
     end
-    for _, id in ipairs(BI.order or {}) do walk(id) end
+    for _, id in ipairs(BI.Seeded and BI.Seeded() or BI.order or {}) do walk(id) end
     return samples
 end
 
