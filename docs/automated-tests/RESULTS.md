@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-202927`](20261209-202927/) | `928828e` | clean | 1.0.0 | 0/0 | 190 | 2180/1/2181 | pass | 54279 | 6215 | 8.0 | 2.4 | 15 | 0 | **green** |
 | [`20261104-042401`](20261104-042401/) | `7455a75` | clean | 1.0.0 | 0/0 | 164 | 1729/1/1730 | pass | 44043 | 4977 | 8.0 | 2.4 | 15 | 0 | **green** |
 | [`20261102-005112`](20261102-005112/) | `e015b6d` | clean | 1.0.0 | 0/0 | 161 | 1698/1/1699 | pass | 43233 | 4880 | 8.0 | 2.4 | 15 | 0 | **green** |
 | [`20261101-210705`](20261101-210705/) | `32bf98d` | clean | 1.0.0 | 0/0 | 161 | 1710/1/1711 | pass | 43181 | 4878 | 8.0 | 2.4 | 15 | 0 | **green** |
@@ -49,18 +50,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1730 cases** — 1729 passed, 0 failed, 1 skipped. The generated inventory
-[`20261104-042401/test-cases.md`](20261104-042401/test-cases.md) is the authority on which cases existed at this run;
+**2181 cases** — 2180 passed, 0 failed, 1 skipped. The generated inventory
+[`20261209-202927/test-cases.md`](20261209-202927/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1699 → 1730** since the previous run.
+Moved **1730 → 2181** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 164 files** (`luacheck .`).
+**0 warnings / 0 errors over 190 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 7 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `docs/brainstorm/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -69,25 +70,26 @@ to whoever thinks to open `.luacheckrc`.
 
 ## Perf
 
-**6 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261104-042401/perf.json`](20261104-042401/perf.json).
+**7 scenarios** from `tests/perf.lua`; the measurements are in
+[`20261209-202927/perf.json`](20261209-202927/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `notes/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `bracketCaptureOff` | 1000 | 0.00003 | 0.00 | 0.0 |
-| `dialPointerCaptureOff` | 1000 | 0.00305 | 0.00 | 224.0 |
-| `dialPointerNoHarness` | 1000 | 0.00329 | 0.00 | 224.0 |
-| `padRebuild12` | 200 | 0.58205 | 3.00 | 68081.5 |
-| `dialOpenClose` | 200 | 0.38954 | 1.00 | 46028.1 |
-| `situationRefresh` | 500 | 0.01686 | 1.00 | 2016.0 |
+| `bracketCaptureOff` | 1000 | 0.00002 | 0.00 | 0.0 |
+| `dialPointerCaptureOff` | 1000 | 0.00323 | 0.00 | 224.0 |
+| `dialPointerNoHarness` | 1000 | 0.00382 | 0.00 | 224.0 |
+| `padRebuild12` | 200 | 0.47715 | 3.00 | 86687.8 |
+| `dialOpenClose` | 200 | 0.31779 | 1.00 | 45924.6 |
+| `dialOpenCloseRing` | 200 | 1.02845 | 1.00 | 186761.7 |
+| `situationRefresh` | 500 | 0.03537 | 1.00 | 2016.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261104-042401`](20261104-042401/) — **this run's measurement, not its diff.** Max CCN **15** across 4977
-functions, **0** of them warned on; 7 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-202927`](20261209-202927/) — **this run's measurement, not its diff.** Max CCN **15** across 6215
+functions, **0** of them warned on; 11 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -106,13 +108,17 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `locales/enUS.lua` | 1431 | Accepted: flat data, one key per player-facing string (localization-§1), no logic; it grows with the UI, not with tangle. |
-| 1000–1500 (on notice) | `modules/Library.lua` | 1342 | On notice: the registry writer holds every membership, order, id and reference write by design (architecture-§5); the import section is gone with Share (2026-10-25), so it shrank. No peel planned for v1.0.0; if it nears 1,500, peel the seeding and restore section (`seedGroup`, `seedNew`, `Lib.RestoreBuiltins`, `Lib.SeedFromOverlay`) into `modules/Library_Seed.lua`. |
-| 1000–1500 (on notice) | `tests/test_library.lua` | 1057 | Accepted: case count, not tangle; one registry-writer behavior per case. |
-| 1000–1500 (on notice) | `tests/test_pad.lua` | 1047 | Accepted: case count, not tangle; split it along its groupings if it nears 1,400. |
-| 1000–1500 (on notice) | `tests/test_page_groups.lua` | 1131 | Accepted: split on 2026-10-25 (RA-09) from 1,500 to 1,131; its nesting cases now live in `tests/test_page_groups_nesting.lua`. |
-| 1000–1500 (on notice) | `tests/test_skin_flip.lua` | 1064 | Accepted: crossed 2026-11-01; case count, not tangle; one skin behavior per case. Split at its section rules if it nears 1,400. |
-| 1000–1500 (on notice) | `tests/wow_mock.lua` | 1084 | Accepted: the addon's thin extender over the kit's mock_base, one client API per stub; it grows with the API surface the addon reads. |
+| 1000–1500 (on notice) | `core/Compat.lua` | 1026 | Newly crossed 2026-12-09. Accepted: one wrapper per version-variant or optional client read plus the secret guards (compat, events-frames-taint-§8), 91 small functions, max CCN under the gate; guarding, not tangle. If it nears 1,400, peel the role and specialization readers into `core/Compat_Role.lua`. |
+| 1000–1500 (on notice) | `modules/Library.lua` | 1458 | Peel next (2026-12-09: 1,342 → 1,458, now near the cap; the peel this entry named is owed). Was on notice: the registry writer holds every membership, order, id and reference write by design (architecture-§5); the import section is gone with Share (2026-10-25), so it shrank. No peel planned for v1.0.0; if it nears 1,500, peel the seeding and restore section (`seedGroup`, `seedNew`, `Lib.RestoreBuiltins`, `Lib.SeedFromOverlay`) into `modules/Library_Seed.lua`. |
+| 1000–1500 (on notice) | `modules/Pad_Render.lua` | 1013 | Newly crossed 2026-12-09. On notice: insecure button and header paint, grown by the header-row marks (AF-HDR-QC), the skin bands (SD-SK-QC) and the tooltip adoption (RV124A-QC). No peel now; if it nears 1,400, peel the tooltip lines (`R.TooltipLines` and its helpers) into `modules/Pad_Tooltip.lua`. |
+| 1000–1500 (on notice) | `settings/SchemaMembers.lua` | 1036 | Newly crossed 2026-12-09. Accepted: schema rows (architecture-§5), one row per member field, grown by the settings rework (SR, 2026-12-09); data, not tangle. If it nears 1,400, split the pad and dial rows from the callout and group rows. |
+| 1000–1500 (on notice) | `tests/test_autothank.lua` | 1163 | Newly crossed 2026-12-09. Accepted: case count, not tangle; one Auto-thank behavior per case. Split along `AT.Accept` / `AT.Fill` / `AT.Macro` if it nears 1,400. |
+| 1000–1500 (on notice) | `tests/test_callout_popup.lua` | 1378 | Newly crossed 2026-12-09. Peel next: case count, not tangle, but it is already at 1,378, at the 1,400 split line the other suites use; split the token list and preview-line cases (what `settings/Callouts.lua` keeps) into `tests/test_callout_popup_tokens.lua` before it grows again. |
+| 1000–1500 (on notice) | `tests/test_library.lua` | 1271 | Accepted: case count, not tangle; one registry-writer behavior per case. |
+| 1000–1500 (on notice) | `tests/test_pad.lua` | 1069 | Accepted: case count, not tangle; split it along its groupings if it nears 1,400. |
+| 1000–1500 (on notice) | `tests/test_page_groups.lua` | 1276 | Accepted: split on 2026-10-25 (RA-09) from 1,500 to 1,131; its nesting cases now live in `tests/test_page_groups_nesting.lua`. |
+| 1000–1500 (on notice) | `tests/test_skin_flip.lua` | 1071 | Accepted: crossed 2026-11-01; case count, not tangle; one skin behavior per case. Split at its section rules if it nears 1,400. |
+| 1000–1500 (on notice) | `tests/wow_mock.lua` | 1214 | Accepted: the addon's thin extender over the kit's mock_base, one client API per stub; it grows with the API surface the addon reads. |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN
