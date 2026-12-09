@@ -134,6 +134,9 @@ test("surfaces: the test plan is placeholder buttons that carry no line", functi
         for _, slot in ipairs(sec.slots) do
             assertNil(slot.line)
             assertEqual(slot.reason, "testMode")
+            -- red under: testSlots setting `concrete` (TS-2: no renderer reads it on a placeholder;
+            -- R.TooltipLines reads it only with a line, and S.RefreshLocks skips a test plan)
+            assertNil(slot.concrete)
         end
     end
 end)

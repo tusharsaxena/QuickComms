@@ -273,7 +273,8 @@ end
 
 -- Test mode's placeholder slots for group s: they carry no line and send nothing. Each wears the
 -- next shipped callout's name and icon (group 1 the first four, group 2 the next eight, and so on);
--- past the seed table's end, "Callout N" with no icon.
+-- past the seed table's end, "Callout N" with no icon. No channel (`concrete`, TS-2): a placeholder
+-- has no line, so no tooltip row or lock reads one.
 local function testSlots(surfaceId, s)
     local pool, first = testSamples(), 0
     for k = 1, s - 1 do first = first + S.TEST_COUNTS[k] end
@@ -282,7 +283,7 @@ local function testSlots(surfaceId, s)
         local c = pool[first + i]
         slots[i] = { calloutId = ("test.%d.%d"):format(s, i), surfaceId = surfaceId,
             name = c and c.name or L["Callout %d"]:format(i), icon = c and c.icon, iconColor = c and c.iconColor,
-            reason = "testMode", concrete = (i % 2 == 1) and "party" or "raid" }
+            reason = "testMode" }
         slots[i].echo = NS.Preview.TestEcho(slots[i].name)
     end
     return slots
