@@ -1573,7 +1573,7 @@ Total.
 - pad place: a down-growing pad at the top of the screen flips its strip below; a drag away flips it back
 - pad place: a position reset re-places the strip off a flipped side
 
-### test_dial.lua (41)
+### test_dial.lua (42)
 
 - dial: Apply builds QuickCommsDial<n> with a ring per page, each callout wedge armed with its baked line
 - dial: a refused callout is a dimmed, disarmed wedge; a ring wedge is disarmed
@@ -1589,7 +1589,8 @@ Total.
 - dial: [exit] the Categories two-stroke: a group wedge opens its ring, a callout wedge sends
 - dial: test mode opens dial 1 with placeholder wedges that send nothing, and takes no key
 - dial: [TS-1] test mode docks the library's TestStrip on dial 1's top edge, outside it, and the hub drops TEST MODE
-- dial: [TS-1] Preview as keeps PREVIEW on the hub and shows no strip
+- dial: [G-17] Preview as wears the amber strip naming the situation, and the hub drops PREVIEW
+- dial: [G-17] the edit preview's strip names the edited group, and test mode's line comes back after it
 - dial: [TS-1] the strip's box spans the disc and follows a radius change
 - dial: combat start ends test mode and the live dial comes back closed
 - dial: [review 6] test mode ended by a combat whose lockdown began first: no key held, closed at combat end
@@ -2546,7 +2547,7 @@ Total.
 | test_pad.lua | 47 |
 | test_pad_close.lua | 21 |
 | test_pad_place.lua | 4 |
-| test_dial.lua | 41 |
+| test_dial.lua | 42 |
 | test_dial_catcher.lua | 13 |
 | test_dial_look.lua | 16 |
 | test_tooltips.lua | 27 |
@@ -2585,4 +2586,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2179** |
+| **Total** | **2180** |

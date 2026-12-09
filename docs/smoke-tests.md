@@ -26,7 +26,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | EDIT-1..38 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it |
 | PREVIEW-1..15 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
-| DIAL-1..45 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge |
+| DIAL-1..46 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge; a preview flavor's strip |
 | LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
 | KEY-1..6 | Key bindings | A dial's key as WoW's own binding in Options → Keybindings, Character Specific Keybindings, Toggle Comms Pads; item 015: the Ka0s Quick Comms section of its own, the General → Keybindings tab in sync both ways, its capture and combat refusal |
@@ -993,10 +993,10 @@ Result: owed (the expected result changed: AD-79-QC, 2026-11-18, moved `/qc prev
 world, solo, note how the pad's buttons and the dial's wedge icons look in a live situation (or
 from a screenshot of one). Open Settings → Groups (the edit preview) on a group with party
 callouts, then Preview as → Dungeon: the dial and pad icons look exactly as in live mode, with no
-fading and no dark circle over the dial's icons; only the PREVIEW labels (the hub's, the pad
-strip's) are added. Click a button and a wedge → nothing is sent. Turn test mode on → its
+fading and no dark circle over the dial's icons; only the preview markers (the dial's amber strip,
+DIAL-46, and the pad strip's PREVIEW) are added. Click a button and a wedge → nothing is sent. Turn test mode on → its
 placeholders look the same as before.
-Result: 2026-10-23, pass (the owner's run; client build not recorded).
+Result: owed (the expected result changed: G-17, 2026-12-09, moved the dial's PREVIEW from the hub to the amber strip; it passed on 2026-10-23, the owner's run; client build not recorded).
 
 **PREVIEW-10. A click prints what it would send (2026-10-23, run item QC-07, SM-QC-10).** In the
 open world, with no target: `/qc preview`, pick In Group in the window. Click the Hello pad button →
@@ -1401,7 +1401,7 @@ above the ring title, as wide as the disc; the hub carries no TEST MODE of its o
 nothing and reaches nothing under it. Dial → Layout and animation → Position → Y to a value that puts the
 dial against the top of the screen → the strip flips under the dial; Reset position → it returns above. Dial → Layout and animation →
 Ring radius 180, then 70 → the strip stays as wide as the disc each time. `/qc test` again → the strip is gone.
-Preview as → Arathi Basin → no strip, and the hub reads PREVIEW as before. Fail: a strip over the slices or
+A preview flavor's strip is DIAL-46's. Fail: a strip over the slices or
 the ring title, a strip narrower than the disc, a TEST MODE left on the hub, or a strip that takes a click.
 Result: owed
 
@@ -1411,6 +1411,16 @@ flashes and glows, the dial stays open (QF-01), chat shows its placeholder line,
 as → any dungeon → click a callout wedge → the same, with its echo. Fail: no flash or glow, the dial
 closing, a glow on another wedge, or any line sent.
 Result: owed
+
+**DIAL-46. A preview flavor wears the amber strip on the dial (2026-12-09, GAPS G-17, preview-mode v2.129.0,
+*A preview that is not the test mode wears the test strip*).** Out of combat, test mode off: Preview as →
+Arathi Basin → dial 1 opens with the same amber strip as DIAL-44's on its top edge, reading
+`PREVIEW: BG - Arathi Basin`, and the hub carries no PREVIEW of its own. Pick Arena in the window → the strip
+reads `PREVIEW: Arena`. End preview → the strip is gone. `/qc test`, then open Settings → Groups on a group
+placed on dial 1 with Preview while editing on → the strip reads `PREVIEW: <that group's name>`; close the
+settings window → the strip reads TEST MODE again. Fail: a cyan strip, a strip reading TEST MODE under a
+preview, PREVIEW left on the hub beside the strip, or no strip while a preview draws.
+Result:
 
 ## Look
 
@@ -3350,6 +3360,8 @@ Owed from the settings rework (2026-12-09, `docs/settings-rework/2026-12-09/`): 
 Owed from the test and sim re-look (2026-12-09, `docs/test-sim/2026-12-09/`): DIAL-44 (TS-1), PAD-29 and DIAL-45 (TS-4) and FOREVER-28 (TS-5, TS-6), new, each owed; DIAL-9 and DIAL-29 (TS-1 moved test mode's marker off the hub, so each lost its pass mark).
 
 Owed from the LibKa0s v1.130.0 re-vendor (2026-12-09, `docs/revendor/2026-12-09-v1.130.0/`): COMBAT-2 (LG-07), new, owed; THANK-14 (amended for the sample line's TEST tag, G-16, still owed). The Groups band's group is now the library's (LG-06, `O.PageHeader{ layout = "Flow" }`), the same layout drawn by other code, so the band half of LAYOUT-2 and of EDIT-27 is owed again; their recorded passes predate it.
+
+Owed from the standards follow-through of the same run (2026-12-09, GAPS G-17, preview-mode v2.129.0): DIAL-46, new, owed; PREVIEW-9 (amended: the dial's preview marker is now the amber strip, so it lost its pass mark); DIAL-44's last step moved to DIAL-46, still owed.
 
 ## Help glyph (2026-11-27)
 

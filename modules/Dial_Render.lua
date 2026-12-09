@@ -12,7 +12,7 @@ local _, NS = ...
 -- whole (the Wheel tab's Highlight color) and is hovered, anywhere on the disc outside the hub's circle
 -- (R.PointerUpdate); inside it the hub is hovered (its circle brightens and its "Why is this showing?"
 -- tooltip shows, R.HoverHub), from the same update: the header takes no mouse (round hub, 2026-10-21).
--- The hub carries the stale hint, the lockdown chip and the preview label; test mode's marker is the library's TestStrip on the drawn dial's top edge (TS-1, dressStrip). The pointer is a plain (unprotected) child of the header that turns toward the
+-- The hub carries the stale hint and the lockdown chip; the marker of test mode and of each preview flavor is the library's TestStrip on the drawn dial's top edge (TS-1, dressStrip; G-17), and the hub's TEST MODE / PREVIEW label stands in only without the library. The pointer is a plain (unprotected) child of the header that turns toward the
 -- cursor, the Wheel tab's Pointer heading's glyph, size, color and offset: its OnUpdate is set when the header shows and
 -- cleared when it hides, so a closed or stood-down dial runs nothing per frame (perf bucket
 -- dialRender). Every tooltip the dial shows is a body element's (AD-92-QC, standalone-windows *Tooltip
@@ -187,8 +187,10 @@ end
 -- The test-mode strip (TS-1, preview-mode *Where the strip sits*): the library's amber TestStrip
 -- docked as a HUD display's (`dock = "hud"`) on the top edge of `qcBox`, a plain, mouse-off frame
 -- R.PlaceTips sizes to the drawn dial (the disc across, from the ring title to the page row), so it
--- sits outside the dial, flips under it near the screen's top and takes no click. Nil without the
--- library, when the hub keeps its TEST MODE label (R.PaintHub's caller decides).
+-- sits outside the dial, flips under it near the screen's top and takes no click (a HUD strip has no
+-- right-click menu, so no onEnd: test mode ends at its switch, a preview flavor at its own End
+-- preview or Off). Born with TEST MODE; R.PaintHub sets a preview flavor's line (G-17). Nil without
+-- the library, when the hub keeps its TEST MODE or PREVIEW label (R.PaintHub's caller decides).
 local function dressStrip(header)
     local box = CreateFrame("Frame", nil, header)
     box:SetPoint("CENTER", header, "CENTER", 0, 0)
@@ -445,11 +447,15 @@ function R.ShowTip(owner, title, lines, from)
 end
 
 --- The hub's labels: the lockdown chip, the stale hint, and TEST MODE or PREVIEW; and the test strip
---- (`state.strip`, TS-1), which takes TEST MODE's place while it shows (one marker per mode).
+--- (`state.strip`, TS-1), which takes their place while it shows (one marker per mode), its line
+--- `state.stripText` (TEST MODE, or a preview flavor's `PREVIEW: <name>`, preview-mode v2.129.0).
 function R.PaintHub(header, state)
     header.qcLockdown:SetShown(state.lockdown == true)
     header.qcStale:SetShown(state.stale == true)
-    if header.qcStrip then header.qcStrip:SetShown(state.strip == true) end
+    if header.qcStrip then
+        if state.stripText then header.qcStrip.text:SetText(state.stripText) end
+        header.qcStrip:SetShown(state.strip == true)
+    end
     header.qcTest:SetShown(state.testText ~= nil)
     header.qcTest:SetText(state.testText or "")
 end

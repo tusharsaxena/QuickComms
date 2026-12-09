@@ -265,13 +265,40 @@ test("dial: [TS-1] test mode docks the library's TestStrip on dial 1's top edge,
     assertFalse(strip:IsShown(), "turning test mode off hides it")
 end)
 
-test("dial: [TS-1] Preview as keeps PREVIEW on the hub and shows no strip", function()
+test("dial: [G-17] Preview as wears the amber strip naming the situation, and the hub drops PREVIEW", function()
     local NS = live({})
     NS.Preview.SetPreviewAs("bg:ab")
     local h = NS.Dial.Instance("d2").header
-    assertTrue(h.qcStrip == nil or not h.qcStrip:IsShown())
-    assertTrue(h.qcTest:IsShown())
-    assertEqual(h.qcTest:GetText(), "PREVIEW")
+    local strip = h.qcStrip
+    -- red under: keep excluding plan.preview from the strip (preview-mode v2.129.0, *A preview that is
+    -- not the test mode wears the test strip*: a word on the hub alone is not the marker)
+    assertTrue(strip:IsShown(), "a preview flavor wears the strip")
+    assertEqual(strip.kind, "test", "amber, never the simulation's cyan")
+    -- red under: leave the strip's line at TEST MODE (the line names the flavor)
+    assertEqual(strip.text:GetText(), "PREVIEW: " .. NS.Preview.Label("bg:ab"))
+    assertTrue(NS.Preview.Label("bg:ab"):find("Arathi Basin", 1, true) ~= nil)
+    -- red under: keep PREVIEW on the hub beside the strip (one marker per mode, anti-pattern #118)
+    assertFalse(h.qcTest:IsShown())
+    NS.Preview.SetPreviewAs(nil)
+    assertFalse(strip:IsShown(), "ending the preview hides it")
+end)
+
+test("dial: [G-17] the edit preview's strip names the edited group, and test mode's line comes back after it", function()
+    local NS = live()
+    local cid = NS.Library.CreateCallout({ name = "Inc", text = "Incoming", channel = "party" })
+    local gid = NS.Library.CreateGroup({ name = "Raid only", callouts = { cid }, when = { content = { raid = true } } })
+    NS.Library.AddGroupToSurface("dial", "d2", gid, 1)
+    NS.Preview.SetTestMode(true)
+    NS.Preview.SetEditPreview(gid)
+    local h = NS.Dial.Instance("d2").header
+    assertTrue(h.qcStrip:IsShown())
+    -- red under: one fixed line for every flavor
+    assertEqual(h.qcStrip.text:GetText(), "PREVIEW: Raid only")
+    assertFalse(h.qcTest:IsShown())
+    NS.Preview.SetEditPreview(nil)
+    -- red under: set the line only under a preview (test mode would keep the last flavor's name)
+    assertTrue(h.qcStrip:IsShown())
+    assertEqual(h.qcStrip.text:GetText(), "TEST MODE")
 end)
 
 test("dial: [TS-1] the strip's box spans the disc and follows a radius change", function()
@@ -322,7 +349,7 @@ test("dial: Preview as opens dial 1 on the previewed situation, and its wedges s
     m.__click(wedgeTitled(NS, NS.Dial.ShownRing("d2"), "Stables"))
     m.__click(NS.Dial.RingWedges("d2", NS.Dial.ShownRing("d2"))[1])
     assertEqual(#m.sentMacros, 0)
-    assertEqual(NS.Dial.Instance("d2").header.qcTest:GetText(), "PREVIEW")
+    assertEqual(NS.Dial.Instance("d2").header.qcStrip.text:GetText(), "PREVIEW: " .. NS.Preview.Label("bg:ab"))
 end)
 
 test("dial: [review 3] a wedge change in combat waits for combat end, behind the hub's stale hint; the key works", function()

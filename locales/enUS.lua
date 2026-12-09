@@ -532,6 +532,7 @@ L["Preview is not available in combat."] = "Preview is not available in combat."
 L["Preview ended: you entered combat."] = "Preview ended: you entered combat."
 L["Preview: %s"] = "Preview: %s"
 L["PREVIEW"] = "PREVIEW"
+L["PREVIEW: %s"] = "PREVIEW: %s"   -- the dial's amber strip under a preview flavor (modules/Dial.lua hubState)
 L["Preview: this sends nothing."] = "Preview: this sends nothing."
 L["Click to print its line."] = "Click to print its line."
 L["Channel: %s"] = "Channel: %s"
