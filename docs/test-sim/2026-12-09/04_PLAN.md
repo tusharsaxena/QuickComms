@@ -52,10 +52,30 @@ No item is dropped. TS-3 needs no code in this pass, because its gap row was alr
 
 | ID | Status | Commit |
 |---|---|---|
-| TS-1 | done | |
-| TS-2 | done | |
-| TS-3 | done (no code: standard gap row 1) | |
-| TS-4 | done | |
-| TS-5 | done | |
-| TS-6 | pending | |
-| TS-7 | pending | |
+| TS-1 | done | 46a7ace |
+| TS-2 | done | 817a352 |
+| TS-3 | done (no code: standard gap row 1) | 4bf7d70 (the plan) |
+| TS-4 | done | c4ac83a |
+| TS-5 | done | 71e860b |
+| TS-6 | done | the TS-6 and TS-7 commit |
+| TS-7 | done | the TS-6 and TS-7 commit |
+
+## Result
+
+The matrix totals, before and after. There are 48 rows in all.
+
+| | Retail before | Retail after | Forever before | Forever after |
+|---|---|---|---|---|
+| Covered by T / P | 38 | 40 | 37 | 40 |
+| K only | 4 (11, 16, 41, 47) | 2 (11, 47) | 4 | 2 |
+| Gaps (`—`) | 0 | 0 | 1 (28) | 0 |
+| `n/a` | 6 | 6 | 6 | 6 |
+
+- **Rows 16 and 41** become T for the sent flash and the After sending glow (TS-4). The guard's dim stays
+  K-only on purpose, because a preview click stamps no guard.
+- **Row 40** is now a `TestStrip` on the dial (TS-1). **Row 28** on Forever wears only the sets Forever
+  seeds (TS-5).
+- **Smoke rows owed** (Results blank, written `owed`): DIAL-44, PAD-29, DIAL-45 and FOREVER-28 are new.
+  DIAL-9 and DIAL-29 lost their pass marks because their expected results changed.
+- **The gate after the last fix:** luacheck 0/0. Under Retail and under Forever, 2172 passed, 0 failed,
+  1 skipped.

@@ -43,7 +43,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | PLOOK-1..12 | [The pad's look per skin](#the-pads-look-per-skin) | The pad in each skin: edges, buttons and shine (the owner's findings of 2026-11-01) |
 | FSKIN-1..14 | [The full skin](#the-full-skin) | Every pad and dial color, the shadow, texture and shine on the skin, Ka0s Default unmoved, the companions off, an existing profile, meaning colors, the ghost, a stored pick of the deleted Friz |
 | ROLE-1..3 | [Role and character](#role-and-character) | The Role row on General → Behavior and its Automatic phrase, the group's assigned role winning over the spec, the Character and Specialization rows of the When editor (Retail; FOREVER-18 to FOREVER-21 re-run them on Forever) |
-| FOREVER-1..27 | [WoW Forever](#wow-forever) | The core re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel and the launcher, the default skin per client, a pad's secure send in the open world, a dial's open, send and animations (the strata guard), a lifted confirm, the key bindings, profiles across a full restart, diagnostics, enable and disable; the content kinds and drawers the When editor offers, Preview as..., the sets a fresh profile seeds, the token help, Forever's place ids against the client's own names and a profile copied from Retail; Automatic role from the talent tree, the Role pick, the long character name and your own lines; `/qc probe` on both clients and `probe clear`; the Dungeon set matching dungeons alone; `/qc probe ids`, the no-travel sweep of the client's map, dungeon finder and battleground names; the combined-actions core re-run; the class picker's nine classes |
+| FOREVER-1..28 | [WoW Forever](#wow-forever) | The core re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel and the launcher, the default skin per client, a pad's secure send in the open world, a dial's open, send and animations (the strata guard), a lifted confirm, the key bindings, profiles across a full restart, diagnostics, enable and disable; the content kinds and drawers the When editor offers, Preview as..., the sets a fresh profile seeds, the token help, Forever's place ids against the client's own names and a profile copied from Retail; Automatic role from the talent tree, the Role pick, the long character name and your own lines; `/qc probe` on both clients and `probe clear`; the Dungeon set matching dungeons alone; `/qc probe ids`, the no-travel sweep of the client's map, dungeon finder and battleground names; the combined-actions core re-run; the class picker's nine classes; test mode on Forever |
 | EMOTE-1..10 | [Emotes](#emotes) | Retail, then Forever: a custom emote callout (`/e`) and its lock, a game emote callout, the emote picker's order and voice marks, preview, throttle and an unknown token, a game emote during an encounter, the Emotes set in the open world and an existing profile gaining it once, the shipped callouts that emote with their line and the two Heal me callouts, and an existing profile gaining them (step 20) |
 | ACTION-1..8 | [Combined actions](#combined-actions) | Retail, then Forever: one press that sends a line, an emote, a ping and a marker (#16), in combat, with no target, the 255-byte macro cap, Say and an emote outdoors, a boss encounter, a locked Line beside a marker, a legacy game-emote callout |
 | THANK-1..15 | [Auto-thank](#auto-thank) | Retail, then Forever: a stranger's buff toasted and thanked (#19), whether the caster reads, the whisper and the emote at a cross-realm caster, a buff mid-fight, a burst throttled, raid buffs only, where it stays quiet, combat with a toast up, a right-click, the spam guard, the mute modes, the skinned toast, `/qc test`'s sample toast and its library sample caster |
@@ -2840,6 +2840,19 @@ The class picker per client (SF-QC-01, owner ruling 2026-11-25 "split per client
   zero Lua errors, the group loads, and its Class row still shows Death Knight ticked after the nine,
   so it can be cleared. Result: passed (owner, 2026-11-25)
 
+Test mode on Forever (TS-5, TS-6, 2026-12-09, `docs/test-sim/2026-12-09/`; **code:** `modules/Surfaces.lua`
+`testSamples`, `modules/Dial_Render.lua` `dressStrip`, `modules/AutoThank_Toast.lua`).
+
+- **FOREVER-28. `/qc test` on Forever.** On WoW Forever, out of combat, `/qc test` → the pad shows four
+  numbered groups, Test group 1 to 4, holding 4, 8, 12 and 16 buttons, each with a shipped callout's name
+  and icon. None of them is an Arena callout (no Trinket used, CC, Swap, I'm in CC, Kill or Drink), and no
+  icon is blank or a question mark. The pad's strip reads `Comms Pad  TEST MODE`. Dial 1 opens with the
+  amber TEST MODE strip above it (DIAL-44), and group 4's ring pages. The sample toast shows (THANK-15).
+  A click on a placeholder sends nothing and prints its placeholder line. Pull something → test mode ends
+  with one line and the real buttons return; `/qc test` in combat → refused with one line. Fail: an Arena
+  callout on a placeholder, a blank icon, a missing strip, or a Lua error.
+  Result: owed
+
 ## Emotes
 
 **Client: Retail, then WoW Forever**, every check here (QuickComms#15, Ka0sAddonsCommonTasks
@@ -3325,7 +3338,7 @@ Owed from the 2026-12-08 collection sweep (QCS-14, review F-004: the debug lines
 
 Owed from the settings rework (2026-12-09, `docs/settings-rework/2026-12-09/`): LAYOUT-8, new, owed; LAYOUT-1 and LAYOUT-4 (rewritten for the new layout, so each lost its pass mark). DIAL-35, ANIM-2, ANIM-3, ANIM-12, ART-1, SHINE-2, PLOOK-10, ROLE-1, THANK-7, LAYOUT-6 and the skin checks that name the Dial's Text tab keep their sign-off (or stay owed) with their step paths repointed.
 
-Owed from the test and sim re-look (2026-12-09, `docs/test-sim/2026-12-09/`): DIAL-44 (TS-1), PAD-29 and DIAL-45 (TS-4), new, each owed; DIAL-9 and DIAL-29 (TS-1 moved test mode's marker off the hub, so each lost its pass mark).
+Owed from the test and sim re-look (2026-12-09, `docs/test-sim/2026-12-09/`): DIAL-44 (TS-1), PAD-29 and DIAL-45 (TS-4) and FOREVER-28 (TS-5, TS-6), new, each owed; DIAL-9 and DIAL-29 (TS-1 moved test mode's marker off the hub, so each lost its pass mark).
 
 ## Help glyph (2026-11-27)
 

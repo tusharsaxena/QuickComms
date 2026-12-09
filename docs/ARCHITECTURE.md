@@ -284,7 +284,8 @@ Each, with why: [`known-limitations.md`](known-limitations.md).
 Every `.md` under `docs/` appears in exactly one table below. Out of scope and named once each as
 directories, never row by row: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`,
 `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/`, `docs/settings-rework/<date>/` (the
-`/dev-copilot:wow-settings-rework` bundles), `docs/superpowers/` (the design spec and the implementation
+`/dev-copilot:wow-settings-rework` bundles), `docs/test-sim/<date>/` (the `/dev-copilot:wow-test-sim-mode-data`
+bundles), `docs/superpowers/` (the design spec and the implementation
 plan) and `docs/investigations/`. This addon's own frozen stores, `docs/brainstorm/` and
 `docs/seed-research/`, are registered once each, as a store, in the Tier 3 table; the documents under
 them get no row each.

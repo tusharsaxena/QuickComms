@@ -77,7 +77,8 @@ and Escape also put back the skin you had; the gear keeps your pick and opens th
 
 To check how things look somewhere else, pick a situation in Preview as… or type `/qc preview`. A
 small window lets you switch situations or end the preview. While you preview, and in test mode, a
-click sends nothing and chat shows you the line it would have sent. Editing a group on the Groups page
+click sends nothing: the button flashes and glows as a send would, and chat shows you the line it would
+have sent. Editing a group on the Groups page
 previews just that group. To see why a group is showing, hover the pad's header or the dial's middle,
 or type `/qc why`. That and the other read-outs (`/qc check` with a callout's id, `/qc probe`,
 `/qc preview list`) open the debug window and write there, with one line in chat to say so; **Copy**
