@@ -233,8 +233,8 @@ L["All battlegrounds"] = "All battlegrounds"
 L["Match in any battleground. The battlegrounds listed below are kept, unused, until you untick this."] = "Match in any battleground. The battlegrounds listed below are kept, unused, until you untick this."
 L["All arenas"] = "All arenas"
 L["Match in any arena. The arenas listed below are kept, unused, until you untick this."] = "Match in any arena. The arenas listed below are kept, unused, until you untick this."
-L["Use the parent group's When instead of this group's own. This group's own conditions are kept for when you untick it. Only a group inside another group inherits. Set the parent on the General tab."] =
-    "Use the parent group's When instead of this group's own. This group's own conditions are kept for when you untick it. Only a group inside another group inherits. Set the parent on the General tab."
+L["Use the parent group's When instead of this group's own. This group's own conditions are kept for when you untick it. Only a group inside another group inherits. Needs Parent group (Groups > General)."] =
+    "Use the parent group's When instead of this group's own. This group's own conditions are kept for when you untick it. Only a group inside another group inherits. Needs Parent group (Groups > General)."
 L["When"] = "When"
 L["The conditions under which this group is active. Every condition you set must match; a condition left as Any does not limit the group; within a condition, any value may."] = "The conditions under which this group is active. Every condition you set must match; a condition left as Any does not limit the group; within a condition, any value may."
 L["What the drag strip and the lists call this pad. Press Enter to apply."] = "What the drag strip and the lists call this pad. Press Enter to apply."
@@ -243,6 +243,8 @@ L["Groups"] = "Groups"
 L["Show groups as"] = "Show groups as"
 L["Sections under small headings, one merged list, or one group at a time (the mouse wheel over the pad switches; not in combat)."] = "Sections under small headings, one merged list, or one group at a time (the mouse wheel over the pad switches; not in combat)."
 L["Layout"] = "Layout"
+L["Layout and animation"] = "Layout and animation"
+L["Shape and size"] = "Shape and size"
 L["Orientation"] = "Orientation"
 L["One row, one column, or a grid."] = "One row, one column, or a grid."
 L["Grid columns"] = "Grid columns"
@@ -500,8 +502,8 @@ L["Pad"] = "Pad"
 L["Which Comms Pad this page edits."] = "Which Comms Pad this page edits."
 L["New pad"] = "New pad"
 L["Make a new Comms Pad holding the built-in groups, and edit it here."] = "Make a new Comms Pad holding the built-in groups, and edit it here."
-L["Put the selected pad's visibility, groups-as, layout, header, section titles, window, buttons and icons back to their defaults, and turn it on. Its name, groups and position are kept."] =
-    "Put the selected pad's visibility, groups-as, layout, header, section titles, window, buttons and icons back to their defaults, and turn it on. Its name, groups and position are kept."
+L["Put the selected pad's visibility, groups-as, layout, window, header, section titles, buttons and icons back to their defaults, and turn it on. Its name, groups and position are kept."] =
+    "Put the selected pad's visibility, groups-as, layout, window, header, section titles, buttons and icons back to their defaults, and turn it on. Its name, groups and position are kept."
 
 -- The Comms Dial's member rows (settings/SchemaMembers.lua, settings/Schema.lua)
 L["Categories"] = "Categories"
@@ -515,8 +517,8 @@ L["How many slices a ring has. Auto spreads a ring's slices evenly around it, up
     "How many slices a ring has. Auto spreads a ring's slices evenly around it, up to 12. A ring with more turns pages with the arrows under the dial. A ring that opens other rings has at most 8."
 L["Auto"] = "Auto"
 L["Ring radius"] = "Ring radius"
-L["Put the selected dial's groups-as, layout, slices, hub, paging, labels, tooltip placement, icons and animation back to their defaults, and turn it on. Its name, groups, position and key are kept."] =
-    "Put the selected dial's groups-as, layout, slices, hub, paging, labels, tooltip placement, icons and animation back to their defaults, and turn it on. Its name, groups, position and key are kept."
+L["Put the selected dial's groups-as, layout and animation, wheel, paging, text with the tooltip placement, and icons back to their defaults, and turn it on. Its name, groups, position and key are kept."] =
+    "Put the selected dial's groups-as, layout and animation, wheel, paging, text with the tooltip placement, and icons back to their defaults, and turn it on. Its name, groups, position and key are kept."
 L["How big the dial is, in pixels (120 by default). The disc grows with it, and automatic icon offset and size follow it."] =
     "How big the dial is, in pixels (120 by default). The disc grows with it, and automatic icon offset and size follow it."
 L["Open at"] = "Open at"
@@ -574,9 +576,9 @@ L["Slice labels"] = "Slice labels"
 L["Group labels"] = "Group labels"
 L["Show group labels"] = "Show group labels"
 L["Write the ring's name above the dial."] = "Write the ring's name above the dial."
+L["Wheel"] = "Wheel"
 L["Slices"] = "Slices"
 L["Slice color"] = "Slice color"
-L["Colors"] = "Colors"
 L["Slice gap"] = "Slice gap"
 L["The space between slices, in pixels. 0 draws them touching."] = "The space between slices, in pixels. 0 draws them touching."
 L["Highlight color"] = "Highlight color"
@@ -776,14 +778,13 @@ L["Hub border"] = "Hub border"
 L["Hub circle"] = "Hub circle"
 L["Icon glow"] = "Icon glow"
 L["Indicator border"] = "Indicator border"
-L["Labels"] = "Labels"
 L["Pads and dials"] = "Pads and dials"
 L["Page row"] = "Page row"
 L["Ring map"] = "Ring map"
 L["Sending"] = "Sending"
 L["Size, offset and crop"] = "Size, offset and crop"
-L["How the glow looks. Drawn at the Icons tab's default knobs."] =
-    "How the glow looks. Drawn at the Icons tab's default knobs."
+L["How the glow looks. Drawn at the default knobs on Pad > Icons."] =
+    "How the glow looks. Drawn at the default knobs on Pad > Icons."
 L["Adds back the built-in groups and callouts you deleted. Changes nothing you have."] =
     "Adds back the built-in groups and callouts you deleted. Changes nothing you have."
 L["Set this dial's key on the General page > Keybindings. A dial's key follows its place in the dial order."] =
@@ -811,7 +812,6 @@ L["Which way the dial moves as it slides into place."] =
     "Which way the dial moves as it slides into place."
 L["Which way the dial moves as it slides away."] =
     "Which way the dial moves as it slides away."
-L["Animation"] = "Animation"
 L["Open"] = "Open"
 L["Close"] = "Close"
 L["Style"] = "Style"
@@ -828,7 +828,6 @@ L["How long the close takes. A send never waits for it."] =
 -- The role and the long character names (QFE-F4: modules/Situation.lua DescribeRole, settings/SchemaRows.lua
 -- the Role row, settings/Groups_When.lua and settings/SchemaMembers.lua on WoW Forever)
 L["Your role: %s."] = "Your role: %s."
-L["Your role"] = "Your role"
 L["Automatic (%s)"] = "Automatic (%s)"
 L["Automatic now: %s."] = "Automatic now: %s."
 L["The role the Role condition matches on this character. Automatic reads it from the game."] =
@@ -872,9 +871,10 @@ L["  group finder: %d activities; shipped ids it does not list: %s; maps it list
 L["  group finder: not checked, the group finder listed no activities"] =
     "  group finder: not checked, the group finder listed no activities"
 
--- Auto-thank's rows (#19, settings/AutoThank.lua): General, Where and Filter
-L["Where"] = "Where"
+-- Auto-thank's rows (#19, settings/AutoThank.lua): General, then Filter's Where and Casters and buffs
 L["Filter"] = "Filter"
+L["Where"] = "Where"
+L["Casters and buffs"] = "Casters and buffs"
 L["Whisper"] = "Whisper"
 L["Both"] = "Both"
 L["No one"] = "No one"

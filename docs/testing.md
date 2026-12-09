@@ -121,7 +121,7 @@ Never a real realm (Silvermoon, Area 52, Argent Dawn) or a real-looking characte
 placeholders (`Bob`, `Caster1`, the kit's `Testchar-Testrealm`) stay as they are. The addon itself
 shows one made-up person, test mode's sample toast caster, and it is the library's: the first of
 `Sim.SampleCrowd`'s seeded crowd (FB2-QC-01, LibKa0s#104); test mode's pad and dial placeholders are the
-shipped callouts. `test_sample_names` holds the toast to the crowd and scans the shipped code for any
+shipped callouts of the sets the client seeds (TS-5). `test_sample_names` holds the toast to the crowd and scans the shipped code for any
 `Sample*`/`Mock*` name typed by hand.
 
 `lua tests/run.lua --list` prints the case inventory; it is committed as
@@ -174,6 +174,26 @@ before SHINE-1 and SHINE-2. It is not a suite and gates nothing (`DEPENDENCIES.m
 files in a temporary folder: `python3 -m pytest -q tools/seeds`. It is not part of the Lua suite,
 but it is part of the commit gate above (since 2026-11-25, SF-QC-01), and it is in the
 seed-validation contract's `## Gate` ([`validate-seeds.md`](validate-seeds.md)).
+
+## Test mode, previews and no simulator
+
+Test mode has three flavors, and each one draws through the live render path. `/qc test` draws placeholder
+buttons and wedges in four groups, plus the sample toast. Preview as draws the real engine's plans from
+a made-up situation. The edit preview draws the group being edited. Each builder is deterministic and
+session-only. The dial's test-mode marker is the library's TestStrip (TS-1). A click on a placeholder or
+previewed button plays the sent flash and the After sending glow (TS-4). `test_preview`,
+`test_edit_preview`, `test_surfaces`, `test_dial` and `test_autothank_testmode` cover them.
+
+Quick Comms ships **no simulator** (`LibKa0s-Sim-1.0` is not adopted). The decision is recorded as
+Deferred in [`test-sim/2026-12-09/04_PLAN.md`](test-sim/2026-12-09/04_PLAN.md), D1. A simulator could
+play the event-driven features that a static test mode cannot show: zoning into a key, a boss-pull
+lockdown and its lift, a stranger's buff, and a role change. Preview as already draws each static
+outcome of those (the lockdown chip, the padlocks, the Arena and battleground sets, Solo), and the
+toast has its sample. The only thing a simulator would add is the edge itself, watched live. That is a
+feature-sized change (a seam over `NS.Compat`, a *Sim mode* row, a launcher entry and a `sim` verb).
+This addon's live risk is in combat, and a simulator refuses in combat. The combat-only states (the pad's
+and the hub's stale hints, a toast held through combat) are covered by headless cases and smoke rows instead. The
+full coverage matrix is in [`test-sim/2026-12-09/02_COVERAGE.md`](test-sim/2026-12-09/02_COVERAGE.md).
 
 ## In game
 

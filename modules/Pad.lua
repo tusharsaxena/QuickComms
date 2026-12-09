@@ -10,8 +10,9 @@ local _, NS = ...
 -- built by SendEngine, dressed by Pad_Render, pooled per pad with NS.Pool and never destroyed. The
 -- header row (situation chip, lockdown chip, stale hint, collapse) is a plain child;
 -- the LibKa0s drag strip sits above the root, reads `<pad name>  PREVIEW` / `TEST MODE`, and shows
--- while unlocked or while it carries that marker (KickCD modules/IconGrid_Handle.lua `buildHandle`
--- / `IconGrid:ApplyLock`), and its canDrag refuses while
+-- while unlocked or while it carries that marker: a locked display MAY keep its handle shown only to
+-- carry the mode's marker word, with the drag refused (preview-mode, *Where the strip sits*, the
+-- tagged-handle bullet, v2.129.0), so the pad docks no TestStrip; its canDrag refuses while
 -- locked or in combat. canDrag guards only the start: when combat begins mid-drag, the
 -- RESTRICTION_CHANGED edge ends the drag itself (endDrags), so the strip's OnDragStop never stops
 -- the protected root in combat.
@@ -38,6 +39,8 @@ local _, NS = ...
 -- size feeds the buttons' geometry. A button the rebuild leaves unused, and every button of a released pad,
 -- loses its glow (Glow.ReleaseFree) and is disarmed (disarmFree); one the rebuild takes back keeps its
 -- armed line until arm() gives it another (F-006); a send result starts an After sending glow (Glow.Sent).
+-- A press on a placeholder or previewed button plays the same sent flash and glow on that button
+-- alone (qcPreviewSent, TS-4): insecure paint, with nothing on the bus and no guard stamp.
 
 NS.Pad = NS.Pad or {}
 local Pad = NS.Pad
@@ -135,8 +138,24 @@ function Pad.Cooldown(window)
     end, tonumber(window) or 1)
 end
 
+-- A press on a placeholder or previewed button (SendEngine's echo branch, TS-4): the sent flash and
+-- the After sending glow on this button alone, as a send result would paint them. Insecure paint;
+-- the flash timer is the stand-down's to cancel, with the others.
+local function previewSent(btn)
+    R.Flash(btn, "sent")
+    NS.Glow.Sent(btn)
+    local timers = session("padFlashTimers")
+    local handle
+    handle = NS.addon:ScheduleTimer(function()
+        timers[handle] = nil
+        R.Unflash(btn)
+    end, FLASH_SECONDS)
+    timers[handle] = true
+end
+
 local function newButton(inst)
     local btn = NS.SendEngine.NewButton(inst.root, function(_, _, window) Pad.Cooldown(window) end)
+    btn.qcPreviewSent = previewSent
     btn.qcTipGroup = inst.tipGroup
     R.Dress(btn, function() Pad.SetHover(inst.id, true) end, function() Pad.SetHover(inst.id, false) end)
     -- An insecure hook, as Dress hooks OnEnter: it never touches the secure click path.
@@ -573,7 +592,8 @@ end
 
 --- The drag strip: shown on a live pad while unlocked, and on a locked one while it draws a preview
 --- or test mode, because the strip carries the PREVIEW / TEST MODE marker (canDrag still refuses a
---- locked drag). The strip is not protected. It spans the pad (bg buttons, 2026-10-20): the place spec
+--- locked drag; preview-mode *Where the strip sits*, a locked display's tagged handle, v2.129.0).
+--- The strip is not protected. It spans the pad (bg buttons, 2026-10-20): the place spec
 --- floors its width at the root's, which Apply sizes before it calls this, so a resize carries the
 --- strip with it; a label longer than the pad still widens it, as the widget's floor allows. The strip
 --- is a child of the root, so the root's scale is already in both widths. Placed here on every Apply,

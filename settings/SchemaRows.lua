@@ -15,7 +15,8 @@ local function rebuild(...) return NS.addon.Settings.RebuildSurfaces(...) end
 
 local BEHAVIOR  = L["Behavior"]
 -- Behavior's two subjects, each under its own heading (item 020, QUI-L01; options-ui-§7): what a
--- send does, then what the pads and dials show. The rows are in that order; /qc list follows it.
+-- send does, then what the pads and dials show, Role last (an input to which groups show). The rows
+-- are in that order; /qc list follows it.
 local SENDING   = L["Sending"]
 local SURFACES  = L["Pads and dials"]
 local FALLBACKS = { "none", "self", "say" }
@@ -78,7 +79,8 @@ NS.SchemaRuntime.AddRows({
       end },
 })
 
--- ── General ▸ Behavior ▸ Your role (QFE-F4, design §4.4) ──
+-- ── General ▸ Behavior ▸ Pads and dials: Role (QFE-F4, design §4.4) ──
+-- Its own Your role heading until settings rework 2026-12-09 (P6: a one-row subsection, options-ui-§7).
 -- The role the When editor's Role row matches, per character: Automatic (LibKa0s Role.Resolve: the
 -- group's assignment, then on WoW Forever the talent tree with the most points, then the spec) or the
 -- player's own pick. Stored in db.char.role, not the profile (settings/Schema.lua CHAR binds its get
@@ -89,7 +91,7 @@ local function automaticPhrase()
 end
 local roleRow = {
     path = NS.addon.Settings.ROLE_PATH, type = "string", default = "auto", page = "general",
-    group = BEHAVIOR, subgroup = L["Your role"], label = L["Role"],
+    group = BEHAVIOR, subgroup = SURFACES, label = L["Role"],
     desc = L["The role the Role condition matches on this character. Automatic reads it from the game."],
     values = function()
         return { { value = "auto", text = L["Automatic (%s)"]:format(automaticPhrase()) },

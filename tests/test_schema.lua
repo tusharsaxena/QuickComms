@@ -108,6 +108,46 @@ test("schema: neither reset touches the minimap button (launcher-§3)", function
     assertFalse(NS.IsStoodDown(), "the reset profile's `enabled` reached the latch")
 end)
 
+test("schema: [LG-07] the panel's Reset all is refused in combat, on the press and at Yes", function()
+    local NS, _, m = T.enableAddon()
+    local Settings = NS.addon.Settings
+    -- red under: the General page's header Defaults left on a name that no longer exists
+    assertEqual(Settings.Helpers.__panelFor("general").panel.defaultsOnClick, Settings.AskResetAll,
+        "the header Defaults is the same act")
+    NS.SchemaRuntime.Set("enabled", false)
+    m.__setCombat(true)
+    local asked = #m.popupsShown
+    -- red under: Settings.AskResetAll without its O.RefuseInCombat press check
+    Settings.AskResetAll()
+    assertEqual(#m.popupsShown, asked, "no popup in combat")
+    m.__setCombat(false)
+    Settings.AskResetAll()
+    local shown = m.popupsShown[#m.popupsShown]
+    assertEqual(shown[1], "QUICKCOMMS_RESET_ALL")
+    local popup = m.StaticPopupDialogs.QUICKCOMMS_RESET_ALL or _G.StaticPopupDialogs.QUICKCOMMS_RESET_ALL
+    m.__setCombat(true)
+    -- red under: an OnAccept that resets without asking (a popup opened before the pull)
+    popup.OnAccept(nil, shown[4])
+    assertEqual(NS.addon.db.profile.enabled, false, "a Yes in combat resets nothing")
+    m.__setCombat(false)
+    popup.OnAccept(nil, shown[4])
+    assertEqual(NS.addon.db.profile.enabled, true, "the same Yes after combat resets")
+end)
+
+test("schema: [LG-07] /qc resetall's popup is not the panel's, and keeps the verb's own rule", function()
+    local NS, _, m = T.enableAddon()
+    NS.SchemaRuntime.Set("enabled", false)
+    NS.addon:OnSlashCommand("resetall")
+    local shown = m.popupsShown[#m.popupsShown]
+    local popup = m.StaticPopupDialogs.QUICKCOMMS_RESET_ALL or _G.StaticPopupDialogs.QUICKCOMMS_RESET_ALL
+    m.__setCombat(true)
+    popup.OnAccept(nil, shown[4])
+    m.__setCombat(false)
+    -- red under: an OnAccept that refuses whoever opened it (options-ui-§2: a slash verb is not the
+    -- options surface)
+    assertEqual(NS.addon.db.profile.enabled, true, "the verb's Yes resets, as before")
+end)
+
 test("schema: Reset all asks first, through the confirmation popup", function()
     local NS, _, m = T.enableAddon()
     NS.addon:OnSlashCommand("resetall")

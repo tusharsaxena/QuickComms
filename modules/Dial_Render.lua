@@ -5,18 +5,18 @@ local _, NS = ...
 -- header's snippets show and hide the rings; modules/Dial.lua sizes and places the frames, out of
 -- combat). As modules/Pad_Render.lua dresses a pad's secure buttons, this dresses the dial's secure
 -- frames: the hub (a backdrop disc and a circle mark in the Hub heading's style, R.PaintHubLook) and
--- the pointer on the header; a title (the Labels tab's Group labels font), its slices (modules/Dial_Slices.lua)
+-- the pointer on the header; a title (the Text tab's Group labels font), its slices (modules/Dial_Slices.lua)
 -- and, on a paged ring, two page arrows on each ring; and on each wedge an icon (a glyph in its color,
 -- no backdrop of its own since the dial rework, 2026-10-21), its label, a padlock, a dim veil when it
 -- sends nothing, the guard's cooling veil and a result flash. The slice the cursor points into lights
--- whole (the Slices tab's Highlight) and is hovered, anywhere on the disc outside the hub's circle
+-- whole (the Wheel tab's Highlight color) and is hovered, anywhere on the disc outside the hub's circle
 -- (R.PointerUpdate); inside it the hub is hovered (its circle brightens and its "Why is this showing?"
 -- tooltip shows, R.HoverHub), from the same update: the header takes no mouse (round hub, 2026-10-21).
--- The hub carries the stale hint, the lockdown chip and the test or preview label. The pointer is a plain (unprotected) child of the header that turns toward the
--- cursor, the Slices tab's glyph, size, color and offset: its OnUpdate is set when the header shows and
+-- The hub carries the stale hint and the lockdown chip; the marker of test mode and of each preview flavor is the library's TestStrip on the drawn dial's top edge (TS-1, dressStrip; G-17), and the hub's TEST MODE / PREVIEW label stands in only without the library. The pointer is a plain (unprotected) child of the header that turns toward the
+-- cursor, the Wheel tab's Pointer heading's glyph, size, color and offset: its OnUpdate is set when the header shows and
 -- cleared when it hides, so a closed or stood-down dial runs nothing per frame (perf bucket
 -- dialRender). Every tooltip the dial shows is a body element's (AD-92-QC, standalone-windows *Tooltip
--- placement*): beside the whole drawn dial, right then left (the Labels tab's Tooltip side: Beside, prefer
+-- placement*): beside the whole drawn dial, right then left (the Text tab's Tooltip side: Beside, prefer
 -- left tries the left first), its top level with the hovered wedge, arrow or hub, TIP_GAP and the Tooltip
 -- offset clear of the drawn dial: its labels, ring titles and page rows (R.PlaceTips, R.ShowTip). The Icons tab (B9) styles each wedge's icon through modules/IconStyle.lua and
 -- modules/Glow.lua (the glow, whose On hover trigger the tracker drives: R.HoverWedge). A wedge takes
@@ -109,7 +109,7 @@ local function track(ring, angle, dist)
 end
 
 -- The pointer's arrow toward the cursor (mx, my, in screen pixels) from the hub's center (cx, cy, in
--- the header's units): hidden inside the dead zone, or while the Slices tab turns it off.
+-- the header's units): hidden inside the dead zone, or while the Wheel tab turns it off.
 local function aim(pointer, header, cx, cy, scale, mx, my)
     local a, ox, oy = DL.Pointer(cx * scale, cy * scale, mx, my, header.qcReach)
     local arrow = pointer.qcArrow
@@ -136,7 +136,7 @@ local function hover(header, cx, cy, scale, mx, my)
 end
 
 --- While the dial is open, every frame: the pointer toward the cursor (hidden inside the dead zone,
---- or when the Slices tab turns it off); the slice the cursor points into lit and hovered (its
+--- or when the Wheel tab turns it off); the slice the cursor points into lit and hovered (its
 --- wedge's tooltip and hover glow), anywhere on the disc outside the hub's circle (Slices.Track); and
 --- inside that circle the hub hovered (R.HoverHub). A hover leaves before the next one enters, so the
 --- tooltip is the one just entered.
@@ -184,6 +184,21 @@ function R.HoverHub(header, on)
     end
 end
 
+-- The test-mode strip (TS-1, preview-mode *Where the strip sits*): the library's amber TestStrip
+-- docked as a HUD display's (`dock = "hud"`) on the top edge of `qcBox`, a plain, mouse-off frame
+-- R.PlaceTips sizes to the drawn dial (the disc across, from the ring title to the page row), so it
+-- sits outside the dial, flips under it near the screen's top and takes no click (a HUD strip has no
+-- right-click menu, so no onEnd: test mode ends at its switch, a preview flavor at its own End
+-- preview or Off). Born with TEST MODE; R.PaintHub sets a preview flavor's line (G-17). Nil without
+-- the library, when the hub keeps its TEST MODE or PREVIEW label (R.PaintHub's caller decides).
+local function dressStrip(header)
+    local box = CreateFrame("Frame", nil, header)
+    box:SetPoint("CENTER", header, "CENTER", 0, 0)
+    box:EnableMouse(false)
+    header.qcBox = box
+    header.qcStrip = NS.MakeTestStrip(header, { text = L["TEST MODE"], dock = "hud", target = box })
+end
+
 --- Build the hub's regions and the pointer, once per header. `onEnter(header)` runs on hover
 --- (R.HoverHub, from the per-frame update inside the hub's circle). The hub
 --- (its backdrop disc `qcHub`, the backdrop's rim `qcHubRim` and the hollow ring `qcHubRing`, each
@@ -215,6 +230,7 @@ function R.DressHub(header, onEnter)
     header.qcTest = front:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
     header.qcTest:SetPoint("BOTTOM", header.qcLockdown, "TOP", 0, 2)
     header.qcTest:Hide()
+    dressStrip(header)
     front.qcArrow = front:CreateTexture(nil, "OVERLAY")
     front.qcArrow:SetTexture(NS.Icon(POINTER_GLYPH) or POINTER_ICON)
     front.qcArrow:Hide()
@@ -268,7 +284,7 @@ local function asTable(t)
     return type(t) == "table" and t or {}
 end
 
--- The Labels tab's Group labels (`dial.title`, else the shipped defaults) as { show, font, line }, its
+-- The Text tab's Group labels (`dial.title`, else the shipped defaults) as { show, font, line }, its
 -- line 0 while off.
 local function titleLook(title)
     local tl = type(title) == "table" and title or NS.PadDefaults.DialTitle()
@@ -293,12 +309,12 @@ local function pagingLook(page)
         dotBorderColor = color(page, "dotBorderColor", "qc.pageDotEdge", page.useClassColorDotBorder, P.dotBorderColor) }
 end
 
---- A dial's look for one rebuild: its radius (clamped); its Labels tab's Slice labels (`dial.label`) as a font
+--- A dial's look for one rebuild: its radius (clamped); its Text tab's Slice labels (`dial.label`) as a font
 --- (Pad_Render.LabelFont), whether labels show, their line height (0 when they do not) and where
---- the tooltip goes; its Slices tab (`dial.slice`: the fill, the Slice gap in pixels, the highlight, the
---- Shine heading as `shine`, NS.Shine.Resolve, and the Hub tab's pointer) and Paging tab
+--- the tooltip goes; its Wheel tab (`dial.slice`: the fill, the Slice gap in pixels, the highlight, the
+--- Shine heading as `shine`, NS.Shine.Resolve, and the Pointer heading) and Paging tab
 --- (`dial.page`, from `dial`: the indicators' background and border included) with each color
---- resolved through its class color companion; the hub (`dial.hub`, hubLook); the Labels tab's Group labels
+--- resolved through its class color companion; the hub (`dial.hub`, hubLook); the Text tab's Group labels
 --- (`dial.title`, from `dial`) as `title = { show, font, line }`, its line 0 while off; and the Icon
 --- offset (`dial.iconOffset`).
 function R.Look(radius, label, slice, dial)
@@ -315,7 +331,7 @@ function R.Look(radius, label, slice, dial)
         pointerShow = slice.pointerShow ~= false, pointerSize = tonumber(slice.pointerSize) or D.pointerSize,
         pointerOffset = math.max(0, tonumber(slice.pointerOffset) or 0),
         pointer = color(slice, "pointerColor", "icon.arrow", slice.useClassColorPointer, D.pointerColor),
-        shine = NS.Shine.Resolve(slice, "qc.sliceShine", "qc.sliceShineTint", "qc.sliceShineStrength"),   -- the Slices tab's (Dial_Slices paints it)
+        shine = NS.Shine.Resolve(slice, "qc.sliceShine", "qc.sliceShineTint", "qc.sliceShineStrength"),   -- the Wheel tab's Shine (Dial_Slices paints it)
         iconReach = math.max(0, tonumber(dial.iconOffset) or 0), hub = hubLook(dial.hub),
         title = titleLook(dial.title), paging = pagingLook(asTable(dial.page)), chrome = NS.PadRender.Chrome() }
 end
@@ -397,7 +413,7 @@ end
 --- Where the dial's tooltips go: beside the whole drawn dial, so the group's half-width is the widest
 --- of the disc, its labels at either side (`widths.label`, the widest label the rebuild drew), half the
 --- widest ring title (`widths.title`) and half the widest page row, arrows included (`widths.row`), each
---- 0 with none; widened by the Labels tab's Tooltip offset (a player's nudge outward, default 0, kept as
+--- 0 with none; widened by the Text tab's Tooltip offset (a player's nudge outward, default 0, kept as
 --- Multi Meters keeps its offset: owner ruling of wave C, 2026-11-17; the library adds TIP_GAP), from the
 --- ring title above to the page row below. Kept on the header (`qcTipSpan`, `qcTipPrefer`) for R.ShowTip.
 function R.PlaceTips(header, look, widths)
@@ -410,6 +426,14 @@ function R.PlaceTips(header, look, widths)
     header.qcTipSpan = header.qcTipSpan or newSpan(header)
     header.qcTipSpan.qcExtent = e
     header.qcTipPrefer = look.tipSide == "left" and "left" or nil
+    -- The test strip's box (TS-1): the disc across, from the ring title's top to the page row's
+    -- bottom. A plain frame, so moving it is combat-safe; the docked strip re-places on its resize.
+    local box = header.qcBox
+    if box then
+        box:ClearAllPoints()
+        box:SetPoint("CENTER", header, "CENTER", 0, (e.up - e.down) / 2)
+        box:SetSize(g.disc, e.up + e.down)
+    end
 end
 
 --- A dial tooltip for `owner` (a wedge, an arrow or the hub: body elements), beside the drawn dial R.PlaceTips
@@ -422,15 +446,21 @@ function R.ShowTip(owner, title, lines, from)
     return NS.Tip.ShowLines(owner, title, lines, nil, span, { prefer = header.qcTipPrefer }, from)
 end
 
---- The hub's labels: the lockdown chip, the stale hint, and TEST MODE or PREVIEW.
+--- The hub's labels: the lockdown chip, the stale hint, and TEST MODE or PREVIEW; and the test strip
+--- (`state.strip`, TS-1), which takes their place while it shows (one marker per mode), its line
+--- `state.stripText` (TEST MODE, or a preview flavor's `PREVIEW: <name>`, preview-mode v2.129.0).
 function R.PaintHub(header, state)
     header.qcLockdown:SetShown(state.lockdown == true)
     header.qcStale:SetShown(state.stale == true)
+    if header.qcStrip then
+        if state.stripText then header.qcStrip.text:SetText(state.stripText) end
+        header.qcStrip:SetShown(state.strip == true)
+    end
     header.qcTest:SetShown(state.testText ~= nil)
     header.qcTest:SetText(state.testText or "")
 end
 
---- Build a ring container's title (drawn in the Labels tab's Group labels's font by R.PaintRing) and slices,
+--- Build a ring container's title (drawn in the Text tab's Group labels font by R.PaintRing) and slices,
 --- once per container.
 function R.DressRing(ring)
     if ring.qcDressed then return ring end
@@ -489,7 +519,7 @@ function R.RingTitle(spec)
 end
 
 --- Show one ring's slices (modules/Dial_Slices.lua: the fills and the page row) and its title over
---- the N wedge's label, in the dial's look (R.Look): the Labels tab's Group labels's font, or no title while
+--- the N wedge's label, in the dial's look (R.Look): the Text tab's Group labels font, or no title while
 --- Show group labels is off.
 function R.PaintRing(ring, spec, look)
     look = look or R.Look()
@@ -580,7 +610,7 @@ end
 local DEFAULT_LOOK
 
 --- Show one ring item on a wedge: its icon, its label outside the disc (its `geo.anchor` point at
---- `geo.lx, geo.ly`, so it reads away from the dial) in the Labels tab's Slice labels font, or none while labels
+--- `geo.lx, geo.ly`, so it reads away from the dial) in the Text tab's Slice labels font, or none while labels
 --- are off, a padlock when its callout is locked, and the dim veil when it sends nothing here
 --- (PadRender.Veiled: never on a preview or a test placeholder). `icfg` is the dial's Icons tab
 --- (IconStyle.Config; none is the defaults), `look` its R.Look.

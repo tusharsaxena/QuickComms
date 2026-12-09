@@ -24,6 +24,21 @@ local function pick(NS, gid) NS.addon.Settings.Editors.Select("group", gid) end
 
 local function Ed_NoIcon(NS, kind) return NS.addon.Settings.Editors.NoIcon(kind) end
 
+test("groups page: [LG-06] the band is PageHeader's own Flow group, the three widgets in it", function()
+    local NS, _, P = open()
+    local ctx = P.ctx("groups")
+    local band = ctx.qcBand
+    assertTrue(band ~= nil and band.block ~= nil, "the band was built")
+    -- red under: a host-acquired SimpleGroup parented by hand (LibKa0s OptionsHeader minor 2 hands
+    -- the builder its own, held on the page)
+    assertTrue(band.block == ctx.__headerGroup, "the block is the one O.PageHeader{ layout } made")
+    assertEqual(band.block.layout, "Flow")
+    assertEqual(#band.block.children, 3, "the picker, New group and the preview toggle")
+    assertTrue(band.block.children[1] == band.picker and band.block.children[2] == band.action
+        and band.block.children[3] == band.toggle, "in that order")
+    assertEqual(band.picker.relativeWidth, NS.addon.Settings.Groups.BAND_WIDTHS.picker, "the picker's share of the row")
+end)
+
 test("groups page: [exit] a new group with a callout and a When shows first on the pad in that situation", function()
     local NS, _, P = open(MPLUS)
     P.bannerAction(P.ctx("groups")):__fire("OnClick")
@@ -151,15 +166,14 @@ test("groups page: [band] the picker, New group and Preview while editing are on
     -- red under: place the widgets in the header frame by hand again (no block, no AddChild)
     assertBand(band, "first render")
     local header = band.block.frame.qcParent
-    -- The header's width reaches the layout: the block is a SimpleGroup laid out at 300 otherwise.
-    header:__setGeom(640, 72)
+    -- The re-flow is the library's (OptionsHeader minor 2): the group's own frame, anchored to both
+    -- corners of the header, answers OnSizeChanged by laying the block out again.
     local laid = band.block.layoutCount or 0
-    header:__fire("OnSizeChanged", 640, 72)
-    assertEqual(band.block.width, 640, "the band's width, through SetWidth")
-    assertTrue((band.block.layoutCount or 0) > laid, "and laid out again")
-    assertBand(band, "after the header's width arrived")
-    header:__fire("OnSizeChanged", 640, 80)
-    assertEqual(band.block.layoutCount, laid + 1, "a height change alone lays out nothing")
+    band.block.frame:__fire("OnSizeChanged", 640, 72)
+    -- red under: a band group with no size hook (the block stays laid out at its first width)
+    assertTrue((band.block.layoutCount or 0) > laid, "laid out again on a resize")
+    assertBand(band, "after a resize")
+    header:__setGeom(640, 72)
     -- A group switch through the picker redraws the page on the next frame.
     band.picker:__fire("OnValueChanged", second)
     P.flush()
@@ -169,12 +183,14 @@ test("groups page: [band] the picker, New group and Preview while editing are on
     assertEqual(again.picker.value, second)
     assertTrue(again.block.frame.qcParent == header, "the same header frame")
     assertEqual(again.block.width, 640, "a header that has a width passes it on at the build")
-    assertTrue(band.block.__released == true, "the last render's block went back to AceGUI")
-    -- a released block's hook is not the band's any more
-    local w = band.block.width
-    header:__fire("OnSizeChanged", 700, 72)
-    assertEqual(band.block.width, w)
-    assertEqual(again.block.width, 700)
+    -- red under: the last render's block released at once (a band callback may still be running)
+    assertFalse(band.block.__released == true, "the last render's block is held one render")
+    assertFalse(band.block.frame:IsShown(), "hidden")
+    local n = band.block.layoutCount
+    band.block.frame:__fire("OnSizeChanged", 700, 72)
+    assertEqual(band.block.layoutCount, n, "a held block's hook is not the band's any more")
+    P.redraw("groups")
+    assertTrue(band.block.__released == true, "released by the render after")
     restore()
 end)
 

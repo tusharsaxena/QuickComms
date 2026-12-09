@@ -85,3 +85,21 @@ test("master: the Test mode row reads and writes the one switch, and Reset all e
     -- red under: drop the state.testMode entry from SESSION in settings/Schema.lua
     assertFalse(NS.Preview.IsTestMode())
 end)
+
+test("master: [LG-03] the composed Test mode row carries its own default, and a reset while off is silent", function()
+    local NS, m = T.enableAddon()
+    local row
+    for _, r in ipairs(NS.addon.Settings.Schema) do
+        if r.path == "state.testMode" then row = r end
+    end
+    assertTrue(row ~= nil, "the Master controls Test mode row")
+    -- red under: a LibKa0s OptionsComposeMaster before minor 2 with no host defaults.testMode
+    assertEqual(row.default, false, "default = false, OptionsComposeMaster minor 2's")
+    assertTrue(row.sessionOnly, "and session-only, never saved")
+    assertFalse(NS.Preview.IsTestMode())
+    m.prints = {}
+    NS.addon.Settings.Helpers.RestoreAllDefaults()
+    -- red under: a bound set that toggles instead of taking the value (the reset would start the mode)
+    assertFalse(NS.Preview.IsTestMode(), "a reset while off leaves it off")
+    assertEqual(#m.prints, 0, "and says nothing")
+end)

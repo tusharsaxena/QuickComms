@@ -186,7 +186,7 @@ Total.
 - profile: [CA-M4-3] the thank defaults: on in the open world alone (R-B), an emote, no mute
 - profile: [CA-M4-3] the auto-thank constants (spec §9)
 
-### test_schema.lua (30)
+### test_schema.lua (32)
 
 - schema: every row validates against the defaults
 - schema: a stored row whose path has no default is counted, not passed vacuously
@@ -198,6 +198,8 @@ Total.
 - schema: an unknown path is refused and stores nothing
 - schema: the Minimap button row inverts onto LibDBIcon's own hide, with no shown key
 - schema: neither reset touches the minimap button (launcher-§3)
+- schema: [LG-07] the panel's Reset all is refused in combat, on the press and at Yes
+- schema: [LG-07] /qc resetall's popup is not the panel's, and keeps the verb's own rule
 - schema: Reset all asks first, through the confirmation popup
 - schema: [audit QC-04] the global reset takes every created member back to a fresh profile, and only this one
 - schema: [audit QC-01] the reset confirmation is options-ui-§12's sentence, verbatim
@@ -697,7 +699,7 @@ Total.
 - members: [inherit] the Enabled tooltip names whose When a sub-group is shown by
 - members: [arena] the CLI sets the arena row by id, name or all, and prints it back
 
-### test_editors.lua (25)
+### test_editors.lua (26)
 
 - editors: [review 2] Select keeps the selection, and nothing else; Heal keeps a member that exists
 - editors: every membership change asks for one structural repaint, on the next frame
@@ -707,6 +709,7 @@ Total.
 - editors: a profile switch clears every selection
 - editors: the stand-down cancels a pending repaint
 - editors: ConfirmDelete asks first, and only the accepted popup runs the act, once
+- editors: [LG-07] a delete is refused in combat, on the press and again at Yes
 - editors: [QC-06] the delete confirm lifts its dialog over the dial and the modals, then hands it back
 - editors: [QFE-F1] a confirm whose dialog strata reads secret is handed back in Blizzard's DIALOG
 - editors: Scalar keeps the rows the flow engine draws, and CancelReorder cancels once
@@ -837,8 +840,9 @@ Total.
 - when: [arena] Add the arena you are in reads the live snapshot, and refuses outside an arena
 - when: [CA-M4-14] ContentValues is public, and the content row offers exactly its values
 
-### test_page_groups.lua (56)
+### test_page_groups.lua (57)
 
+- groups page: [LG-06] the band is PageHeader's own Flow group, the three widgets in it
 - groups page: [exit] a new group with a callout and a When shows first on the pad in that situation
 - groups page: the picker lists every group by name, a seeded set among them, active ones dotted
 - groups page: [band] the picker, New group and Preview while editing are one SimpleGroup's, after a group switch too
@@ -954,7 +958,7 @@ Total.
 - dials page: New dial makes a second dial holding every built-in, selects it, and builds QuickCommsDial2
 - dials page: New dial takes the lowest free number, so a delete never leads to two names alike
 - dials page: General has no Preview as (it is in Master controls); Enabled off takes the dial down
-- dials page: Layout writes slices per ring and where it opens; X and Y move the dial; Reset puts it back
+- dials page: Layout and animation writes slices per ring and where it opens; X and Y move the dial; Reset puts it back
 - dials page: a refused X or Y says why and puts the box back to the stored offset
 - dials page: Defaults puts the dial's rows back as one act, and keeps its key and position
 - dials page: [dial rework] no Binding tab: the key is set in Options -> Keybindings alone
@@ -964,21 +968,21 @@ Total.
 - dials page: [final 20] at 12 slices per ring the Ring map names each wedge by its clock position
 - dials page: Delete dial asks, then the dial is gone, its header released, and the page heals
 - dials page: [final 11] the page's own plan builds are not timed as a surface's bake
-- dials page: [B9] Icons follows Labels, carries its headings once each, and writes the dial
+- dials page: [B9] Icons follows Text, carries its headings once each, and writes the dial
 - dials page: [glow knobs] a Glow style write drops the old style's knobs and brings its own (LibKa0s#67)
-- dials page: [labels] Labels shows or hides the wedges' names and styles them; off grays the font
-- dials page: [slices] Slices writes the fill and highlight, Layout the gap, Hub the pointer, each color with its class color
-- page dials: [polish] Slices tab has no Border heading; Slice gap is on Layout
-- page dials: [polish] Hub heading rows on the Hub tab
+- dials page: [labels] Text shows or hides the wedges' names and styles them; off grays the font
+- dials page: [slices] Wheel writes the fill and highlight and the pointer, Layout and animation the gap, each color with its class color
+- page dials: [polish] Wheel tab has no Border heading; Slice gap is on Layout and animation
+- page dials: [polish] Hub heading rows on the Wheel tab
 - dials page: [slices] every slice texture the dial names ships under media/textures
 - dials page: [paging] Paging sizes, spaces and colors the arrows and page indicators; the dial follows
 - page dials: [paging] the indicator's background and border rows, their headings, ranges and defaults
 - dials page: [wheel] Icon offset moves the icons in or out; 0 is the ring radius
-- page dials: [polish] a Hub tab right after Slices holds the Hub and Pointer headings
-- page dials: [polish] tabs read Slices, Hub, Paging, Labels, Icons
-- page dials: [polish] Icon offset is on the Icons tab, not Layout
+- page dials: [polish] the Wheel tab holds the slices' paint, then the Hub and Pointer headings (settings rework P1)
+- page dials: [polish] tabs read Layout and animation, Wheel, Paging, Text, Icons (settings rework)
+- page dials: [polish] Icon offset is on the Icons tab, not Layout and animation
 - page dials: [polish] the page is titled Dial
-- page dials: [shine] the Slices tab has a Shine heading
+- page dials: [shine] the Wheel tab has a Shine heading
 
 ### test_flush_notes.lua (7)
 
@@ -1154,9 +1158,10 @@ Total.
 - autothank: [CA-M4-12] a click removes its toast through SE.RunOrQueue
 - autothank: [CA-M4-12] #19: a stranger's UNIT_AURA gives exactly one toast, naming the caster and the buff
 
-### test_autothank_testmode.lua (10)
+### test_autothank_testmode.lua (11)
 
 - autothank test mode: /qc test shows one sample toast, its Thank button a placeholder
+- autothank test mode: [G-16] a real toast offered while test mode is on carries no tag
 - autothank test mode: a frame that carried a real toast hides and disarms its secure button for the sample
 - autothank test mode: test mode ended after lockdown began takes the sample down unblocked
 - autothank test mode: the sample shows whether Auto-thank is on or off
@@ -1198,7 +1203,7 @@ Total.
 - dial secure: [QF-01] a live dial (no preview, or false) closes on a pick, in and out of combat
 - dial secure: [QF-01] a reload from preview to live clears the flag
 
-### test_preview.lua (41)
+### test_preview.lua (43)
 
 - preview: test mode turns on and off, announcing each edge once
 - preview: a start in combat is refused with one line
@@ -1241,6 +1246,8 @@ Total.
 - preview: [CA-M1-12] a skipped action shows its reason, and every entry is its own print
 - preview: [CA-M2-6] a previewed combined callout prints each action, baked or skipped, in order
 - preview: [CA-M2-6] a Line beside a marker: with no target the Line's %t prints its mock, the marker its icon
+- preview: [TS-4] a click on a test placeholder plays the sent flash and the after-sending glow, and sends nothing
+- preview: [TS-4] a previewed button flashes on a click too, and a live button's flash still waits for its result
 
 ### test_edit_preview.lua (17)
 
@@ -1309,13 +1316,14 @@ Total.
 - coordinates: [CA-M2-3] a re-bake where nothing bakes keeps the old macro and meta
 - coordinates: [CA-M2-R1] a lockdown that comes on after a re-bake reaches the press
 
-### test_master.lua (5)
+### test_master.lua (6)
 
 - master: the frame defaults are spec §5.1's: always shown, scale and alpha 1; a new profile starts unlocked
 - master: /qc unlock and /qc lock write the Lock frame row's path and confirm on one line
 - master: the launcher's Locked and Test mode entries call the same handlers
 - master: /qc test toggles test mode, and in combat says why it will not
 - master: the Test mode row reads and writes the one switch, and Reset all ends it
+- master: [LG-03] the composed Test mode row carries its own default, and a reset while off is silent
 
 ### test_pad_layout.lua (21)
 
@@ -1375,7 +1383,7 @@ Total.
 - dial layout: [autofit] automatic icon size scales with the ring and clamps
 - dial layout: [autofit] auto cap reads the automatic reach and icon size
 
-### test_surfaces.lua (36)
+### test_surfaces.lua (37)
 
 - surfaces: in a key the default pad's plan is the M+ set, baked to /p
 - surfaces: [review 5] a refused callout is a slot with its reason and no line
@@ -1386,6 +1394,7 @@ Total.
 - surfaces: a disabled seeded set leaves the plan
 - surfaces: the test plan is placeholder buttons that carry no line
 - surfaces: test mode's placeholders wear the built-in callouts' names and icons
+- surfaces: [TS-5] test mode's placeholders wear only the sets this client seeds
 - surfaces: test mode's dial holds the four test groups
 - surfaces: test mode writes nothing to the profile
 - surfaces: the first situation read builds the default pad, armed and shown
@@ -1564,12 +1573,12 @@ Total.
 - pad place: a down-growing pad at the top of the screen flips its strip below; a drag away flips it back
 - pad place: a position reset re-places the strip off a flipped side
 
-### test_dial.lua (38)
+### test_dial.lua (42)
 
 - dial: Apply builds QuickCommsDial<n> with a ring per page, each callout wedge armed with its baked line
 - dial: a refused callout is a dimmed, disarmed wedge; a ring wedge is disarmed
 - dial: [audit QC-07] a wedge's padlock is a catalog mark, with the Blizzard art as the nil fallback (the hub's close retired)
-- dial: the hub shows the lockdown chip, the stale hint and TEST MODE; the pointer runs only while open
+- dial: the hub shows the lockdown chip and the stale hint, test mode its strip; the pointer runs only while open
 - dial: a press dims every wedge and button for the guard window; a drop stays red long enough to reopen and see
 - dial: Release closes, disarms and forgets a dial; HideAll also releases the keys
 - dial: Sync applies each planned dial at its place in the order, and opens dial 1 in test mode
@@ -1579,6 +1588,10 @@ Total.
 - dial: [exit] on a raid boss the dial opens and a click on a wedge sends, with nothing blocked
 - dial: [exit] the Categories two-stroke: a group wedge opens its ring, a callout wedge sends
 - dial: test mode opens dial 1 with placeholder wedges that send nothing, and takes no key
+- dial: [TS-1] test mode docks the library's TestStrip on dial 1's top edge, outside it, and the hub drops TEST MODE
+- dial: [G-17] Preview as wears the amber strip naming the situation, and the hub drops PREVIEW
+- dial: [G-17] the edit preview's strip names the edited group, and test mode's line comes back after it
+- dial: [TS-1] the strip's box spans the disc and follows a radius change
 - dial: combat start ends test mode and the live dial comes back closed
 - dial: [review 6] test mode ended by a combat whose lockdown began first: no key held, closed at combat end
 - dial: Preview as opens dial 1 on the previewed situation, and its wedges send nothing
@@ -1700,7 +1713,7 @@ Total.
 - anim: step 12 reads a stored false as kept
 - anim: step 12 runs for every stored profile, not the active one
 - anim: two dials never share their anim table
-- anim: the rows are the owner's: Open and Close on the dial's Animation tab, knobs only while they apply
+- anim: the rows are the owner's: Open and Close on the dial's Layout and animation tab, knobs only while they apply
 - anim: a close never holds a frame that is already down, and a snap off no track releases nothing
 - anim: step 12 takes a value that is no profile quietly
 - anim pose: every style is hidden at 0 and whole at 1, and rests as A.Rest
@@ -2037,9 +2050,9 @@ Total.
 - layers: [audit QC-21] a modal window is clamped, never toplevel, never raised
 - layers: [QUI-Z06] the icon link window is lifted to POPUP
 
-### test_layout.lua (31)
+### test_layout.lua (33)
 
-- layout: [general] Behavior reads Sending, then Pads and dials, with the new labels (QUI-L01, L02)
+- layout: [general] Behavior reads Sending, then Pads and dials with Role last (QUI-L01, L02; settings rework P6)
 - layout: [general] the header Defaults carries the library's Reset all settings tooltip (QUI-L-new2)
 - layout: [groups] the band is one row: picker, New group and Preview while editing (QUI-L34)
 - layout: [groups] General: Name | Enable this group, the icon, Parent group, Duplicate | Delete group, then Restore (QUI-L04, L05, L-new3)
@@ -2052,24 +2065,26 @@ Total.
 - layout: [pads] Layout names Pad scale and Button spacing (QUI-L36)
 - layout: [pads] Buttons runs Size, Font, Background, Border, Button glow, Shine (QUI-L12, L13)
 - layout: [pads] Icons folds the glow offsets under Icon glow (QUI-L13, L14)
-- layout: [pads] the Defaults tooltip names every tab it resets (QUI-L18)
+- layout: [pads] the Defaults tooltip names every tab it resets, in strip order (QUI-L18; settings rework D-8)
 - layout: the Defaults tooltips are real locale rows, not the key falling through (#13)
-- layout: [dials] the strip: Layout for Wheel, one Labels tab, and Ring map (QUI-L08, L19, L22)
+- layout: [dials] the strip: eight tabs, Layout and animation, Wheel, Text, and Ring map (settings rework P1, P2, P4)
 - layout: [dials] General: Enable this dial, then the key line (QUI-L29, L-new3)
 - layout: [dials] Groups draws Add group above the hint (QUI-L07)
-- layout: [dials] Layout: Slices per ring | Ring radius, Slice gap, then Position with Open at (QUI-L21, L35)
-- layout: [dials] Slices: one Colors heading, then Shine (QUI-L23)
-- layout: [dials] Hub: Hub, Hub border, Hub circle, Pointer, each size beside its color (QUI-L24)
+- layout: [dials] Layout and animation: Shape and size, Position with Open at, then Open and Close (QUI-L21, L35; settings rework P2, P3)
+- layout: [dials] Wheel: one Slices heading, then Shine, then the hub (QUI-L23; settings rework P1)
+- layout: [dials] Wheel's hub: Hub, Hub border, Hub circle, Pointer, each size beside its color (QUI-L24)
 - layout: [dials] Paging: Page row, Arrows, Page indicator, Indicator border, Indicator background (QUI-L25, L26)
-- layout: [dials] Labels: Slice labels, Group labels, then Tooltip (QUI-L19)
+- layout: [dials] Text: Slice labels, Group labels, then Tooltip (QUI-L19; settings rework P4)
 - layout: [dials] Icons: Size, offset and crop holds Icon size | Icon offset, then Zoom (QUI-L27)
 - layout: [position] the pad's block is typed boxes under one heading, with their tooltip and Reset
 - layout: [position] the dial's block holds Open at, then the boxes, with their tooltip and Reset
 - layout: [position] the box follows the stored point on a refresh
 - layout: [position] both blocks come from the library's composer
-- layout: [autothank] the page's tabs are General, Where and Filter, with a Defaults that keeps the position
-- layout: [autothank] Where draws one check box per content kind this client offers
+- layout: [autothank] the page's tabs are General and Filter, with a Defaults that keeps the position (settings rework P5)
+- layout: [autothank] Filter's Where draws one check box per content kind this client offers
 - layout: [autothank] Filter's raid-buffs-only toggle is hidden on a client with no raid-buff ids (FRB)
+- layout: [autothank] Filter runs Where, then Casters and buffs with Mute and Raid buffs only (settings rework P5)
+- layout: [pads] Layout: a Shape and size heading over the six shape rows, then Position (settings rework P3)
 
 ### test_skinsetup.lua (25)
 
@@ -2353,7 +2368,7 @@ Total.
 - eol: every tracked file carries the terminator .gitattributes declares for it
 - eol: .gitattributes is line-endings-§5's canonical body for this repo kind
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -2369,6 +2384,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_layout_cap.lua (13)
@@ -2479,7 +2495,7 @@ Total.
 | test_setup.lua | 28 |
 | test_database.lua | 34 |
 | test_profile.lua | 12 |
-| test_schema.lua | 30 |
+| test_schema.lua | 32 |
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
 | test_diagnostics.lua | 14 |
@@ -2498,12 +2514,12 @@ Total.
 | test_client_data.lua | 11 |
 | test_library.lua | 83 |
 | test_members.lua | 28 |
-| test_editors.lua | 25 |
+| test_editors.lua | 26 |
 | test_callout_popup.lua | 58 |
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
 | test_groups_when.lua | 22 |
-| test_page_groups.lua | 56 |
+| test_page_groups.lua | 57 |
 | test_page_groups_nesting.lua | 19 |
 | test_page_pads.lua | 28 |
 | test_page_dials.lua | 28 |
@@ -2513,25 +2529,25 @@ Total.
 | test_send_guard.lua | 13 |
 | test_sendengine.lua | 51 |
 | test_autothank.lua | 69 |
-| test_autothank_testmode.lua | 10 |
+| test_autothank_testmode.lua | 11 |
 | test_sample_names.lua | 5 |
 | test_dial_secure.lua | 20 |
-| test_preview.lua | 41 |
+| test_preview.lua | 43 |
 | test_edit_preview.lua | 17 |
 | test_preview_window.lua | 25 |
 | test_menu_selected.lua | 2 |
 | test_coordinates.lua | 11 |
-| test_master.lua | 5 |
+| test_master.lua | 6 |
 | test_pad_layout.lua | 21 |
 | test_dial_layout.lua | 31 |
-| test_surfaces.lua | 36 |
+| test_surfaces.lua | 37 |
 | test_pad_render.lua | 28 |
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
 | test_pad.lua | 47 |
 | test_pad_close.lua | 21 |
 | test_pad_place.lua | 4 |
-| test_dial.lua | 38 |
+| test_dial.lua | 42 |
 | test_dial_catcher.lua | 13 |
 | test_dial_look.lua | 16 |
 | test_tooltips.lua | 27 |
@@ -2545,7 +2561,7 @@ Total.
 | test_glow.lua | 11 |
 | test_shine.lua | 8 |
 | test_layers.lua | 14 |
-| test_layout.lua | 31 |
+| test_layout.lua | 33 |
 | test_skinsetup.lua | 25 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin_windows.lua | 27 |
@@ -2561,7 +2577,7 @@ Total.
 | test_glyphs.lua | 1 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
@@ -2570,4 +2586,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2164** |
+| **Total** | **2180** |

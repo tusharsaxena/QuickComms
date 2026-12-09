@@ -2,29 +2,34 @@ local _, NS = ...
 -- settings/Dials.lua — the Dial page (design spec §11, §13.1): one dial at a time.
 --
 --     band     [ Dial v (picker) ][ New dial ]
---     strip    [ General ][ Groups ][ Layout ][ Slices ][ Hub ][ Paging ][ Labels ][ Icons ]
---              [ Ring map ]   (item 020: Layout was Wheel, QUI-L22; Labels merges Slice labels and
---              Group labels, QUI-L19; Ring map was Preview, QUI-L08)
+--     strip    [ General ][ Groups ][ Layout and animation ][ Wheel ][ Paging ][ Text ][ Icons ]
+--              [ Ring map ]   (settings rework 2026-12-09: ten tabs to eight, under options-ui-§13's
+--              ceiling. Layout and animation is Layout with the Animation tab's Open and Close, P2;
+--              Wheel merges Slices and Hub, P1; Text was Labels, P4. Item 020: Layout was Wheel,
+--              QUI-L22; Labels merged Slice labels and Group labels, QUI-L19; Ring map was Preview,
+--              QUI-L08)
 --     General  Name, Enable this dial, a line pointing at the General page > Keybindings, then
 --              Delete dial…
 --     Groups   Show groups as (Categories or Flat), then Add group, then the dial's groups as a
 --              drag-to-reorder list with Remove (its priority order, spec §7)
---     Layout   slices per ring (Auto by default), ring radius, slice gap, then Position: open at, X
---              and Y and Reset this dial's position
---     Slices   Colors (the slices' fill and the hovered slice's), then Shine, each color with its
---              class-color companion
---     Hub      Hub (style, size, backdrop color), Hub border (size, color), Hub circle (size, line
---              width, color) and Pointer (show, size, offset, color), each color with its class-color
---              companion (on Slices until dial polish, 2026-10-21; the paths kept)
+--     Layout and animation
+--              Shape and size (slices per ring, Auto by default; ring radius; slice gap), Position
+--              (open at, X and Y and Reset this dial's position), then Open and Close (each a style,
+--              a duration and, on Slide, a direction; the Animation tab until settings rework)
+--     Wheel    the wheel's paint: Slices (the slices' fill and the hovered slice's; headed Colors on
+--              the Slices tab until settings rework), Shine, Hub (style, size, backdrop color), Hub
+--              border (size, color), Hub circle (size, line width, color) and Pointer (show, size,
+--              offset, color), each color with its class-color companion (the Slices and Hub tabs
+--              until settings rework 2026-12-09; the paths kept)
 --     Paging   a paged ring's row under the dial: Page row (its distance below the labels), Arrows
 --              (size, spacing, colors), Page indicator (dot size, current page width, spacing,
 --              colors), Indicator border and Indicator background
---     Labels   Slice labels (Show slice labels, Label offset, then the labels' Font block, grayed
+--     Text     Slice labels (Show slice labels, Label offset, then the labels' Font block, grayed
 --              out while labels are off, `dial.label.*`), Group labels (the ring's title above the
 --              dial: Show group labels, then its Font block under `dial.title.*`, grayed out while
 --              off) and Tooltip (side, offset)
 --     Icons    the slices' icons (B9, settings/SchemaIcons.lua), as the Pad page's Icons tab, Icon
---              offset beside Icon size (a Wheel row until dial polish; `dial.iconOffset` kept); a
+--              offset beside Icon size (a geometry row until dial polish; `dial.iconOffset` kept); a
 --              slice's border is a round ring and its icon size (up to 128) keeps the slice's own size
 --     Ring map each ring as the current or previewed situation builds it, slice by slice
 --
@@ -48,12 +53,11 @@ local L = NS.L
 local PAGE = "dials"
 local GENERAL = L["General"]
 local GROUPS = L["Groups"]
-local LAYOUT = L["Layout"]
-local ICONS = L["Icons"]
-local LABELS = L["Labels"]
-local SLICES = L["Slices"]
-local HUB = L["Hub"]
+local LAYOUT = L["Layout and animation"]
+local WHEEL = L["Wheel"]
 local PAGING = L["Paging"]
+local TEXT = L["Text"]
+local ICONS = L["Icons"]
 
 local DIRECTION = { N = L["N"], NE = L["NE"], E = L["E"], SE = L["SE"], S = L["S"], SW = L["SW"], W = L["W"],
     NW = L["NW"] }
@@ -220,7 +224,7 @@ local function renderGroups(ctx, rows)
     end
 end
 
--- The Slices, Hub, Paging, Labels and Icons tabs: their rows, under their own headings.
+-- The Wheel, Paging, Text and Icons tabs: their rows, under their own headings.
 local function renderStyled(ctx, rows)
     local h = H()
     if not selected() then
@@ -230,9 +234,11 @@ local function renderStyled(ctx, rows)
     h.RenderRows(ctx, Ed.Scalar(rows), nil, nil, { noHeadings = true })
 end
 
--- The Layout tab: the geometry rows, then Position, whose heading the library draws from the rows'
--- subgroup: Open at (its tooltip's "set below"), then X and Y and the reset (item 020, QUI-L21: Open at
--- sat with the geometry until then).
+-- The Layout and animation tab: Shape and size, then Position, whose heading the library draws from
+-- the rows' subgroup: Open at (its tooltip's "set below"), then X and Y and the reset (item 020,
+-- QUI-L21: Open at sat with the geometry until then), then Open and Close. X and Y are spliced in
+-- straight after the last Position row, not appended: a Position run that came back after Close
+-- would draw its heading twice (settings rework 2026-12-09), and the Reset hook fires after Y.
 local function renderLayout(ctx, rows)
     local h = H()
     local id = selected()
@@ -240,16 +246,25 @@ local function renderLayout(ctx, rows)
         h.TextRow(ctx, NONE)
         return
     end
-    local list = Ed.Scalar(rows)
     local place, reset = Ed.PositionRows({
-        page = "dials", tooltip = L["Pixels from the middle of the screen. Press Enter to apply."],
+        page = "dials", group = LAYOUT, tooltip = L["Pixels from the middle of the screen. Press Enter to apply."],
         point = function() return DD.Point(id) end,
         setOffset = function(axis, text) return DD.SetOffset(id, axis, text) end,
         resetText = L["Reset this dial's position"], resetTooltip = L["Put this dial back in the middle of the screen."],
         onReset = function() DD.ResetPoint(id) end,
     })
-    for _, row in ipairs(place) do list[#list + 1] = row end
-    h.RenderRows(ctx, list, nil, nil, { noHeadings = true, afterSubgroup = { [L["Position"]] = reset } })
+    local POSITION, list, spliced = L["Position"], {}, false
+    local own = Ed.Scalar(rows)
+    for i, row in ipairs(own) do
+        list[#list + 1] = row
+        local nextRow = own[i + 1]
+        if not spliced and row.subgroup == POSITION and not (nextRow and nextRow.subgroup == POSITION) then
+            for _, p in ipairs(place) do list[#list + 1] = p end
+            spliced = true
+        end
+    end
+    if not spliced then for _, p in ipairs(place) do list[#list + 1] = p end end
+    h.RenderRows(ctx, list, nil, nil, { noHeadings = true, afterSubgroup = { [POSITION] = reset } })
 end
 
 local function renderPreview(ctx)
@@ -288,19 +303,17 @@ local function render(ctx)
         { key = GENERAL, render = renderGeneral },
         { key = GROUPS, render = renderGroups },
         { key = LAYOUT, render = renderLayout },
-        { key = SLICES, render = renderStyled },
-        { key = HUB, render = renderStyled },
+        { key = WHEEL, render = renderStyled },
         { key = PAGING, render = renderStyled },
-        { key = LABELS, render = renderStyled },
+        { key = TEXT, render = renderStyled },
         { key = ICONS, render = renderStyled },
-        { key = L["Animation"], render = renderStyled },
         { key = "preview", label = L["Ring map"], tooltip = L["What each ring holds here, or in the preview."],
           render = renderPreview },
     })
 end
 
 Ed.RegisterPage(PAGE, L["Dial"], "DialsPanel", render, {
-    tooltip = L["Put the selected dial's groups-as, layout, slices, hub, paging, labels, tooltip placement, icons and animation back to their defaults, and turn it on. Its name, groups, position and key are kept."],
+    tooltip = L["Put the selected dial's groups-as, layout and animation, wheel, paging, text with the tooltip placement, and icons back to their defaults, and turn it on. Its name, groups, position and key are kept."],
     -- One act (Library.Batch): the dials rebuild once, not once per row.
     onClick = function(ctx) NS.Library.Batch(function() H().RestoreDefaults(PAGE, ctx) end) end,
 })

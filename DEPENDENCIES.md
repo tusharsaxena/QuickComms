@@ -39,7 +39,7 @@ marked as such rather than listed as a requirement.
 | `ka0s-bounded` | the dev-copilot plugin's | `~/.claude/dev-copilot/bin/ka0s-bounded`, the bound on a run with no kit of its own (`luacheck`, testing-§15) | installed by the dev-copilot plugin; the gate lines below and in `docs/testing.md` name it |
 | `lizard` | any recent | the `complexity` suite of `tests/_kit/run-automated-tests.sh`, which runs it over a sanitized shadow and checks function-count parity, because `lizard` alone is blind in Lua (automated-tests-§3) | `lizard --version` |
 | `git` | any recent | vendoring, the vendored-payload gate (`tests/test_vendor_sync.lua` reads the index and compares against the sibling `../LibKa0s` checkout) and the line-ending gate (`git check-attr`) | `tests/_kit/vendor_sync.lua`, `tests/_kit/test_eol.lua` |
-| POSIX shell (`bash`) | any | `tests/_kit/run-automated-tests.sh` and the commands in this file | the runner's shebang |
+| POSIX shell (`bash`) and `find` | any | `tests/_kit/run-automated-tests.sh` and the commands in this file; `find`, which three suites shell out to through `io.popen` | the runner's shebang; `tests/test_layers.lua:68`, `tests/test_sample_names.lua:78`, `tests/test_shine.lua:113` |
 | `python3` (3.8+) + `pytest` | any recent pytest | `python3 -m pytest -q tools/seeds`, the seed tool's offline tests, which the root `CLAUDE.md` gate runs before every commit (SF-QC-01); `python3 -m unittest` in that folder runs the same cases with nothing extra | `tools/seeds/test_seeds.py`; `docs/validate-seeds.md` → `## Gate` |
 
 **Lua 5.1 is a requirement, not a preference.** The harness sandboxes each source file with

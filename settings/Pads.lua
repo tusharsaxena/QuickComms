@@ -11,8 +11,9 @@ local _, NS = ...
 --     Groups   Show groups as, then Add group, then the pad's groups as a drag-to-reorder list with
 --              Remove (its priority order, spec §7); the add control above the list since item 020
 --              (QUI-L07), as the Callouts tab's
---     Layout   orientation, grid columns, growth, button style, pad scale, button spacing, then
---              Position: X and Y and Reset this pad's position
+--     Layout   Shape and size (orientation, grid columns, growth, button style, pad scale, button
+--              spacing; unheaded until settings rework 2026-12-09), then Position: X and Y and Reset
+--              this pad's position
 --     Window          the pad itself (`pad.look.*`, the Look tab's stored key): Background and Border.
 --                     Header, Section titles and this were one Window tab until 2026-10-20, then
 --                     this was Main window, with Visibility, until that moved to General (owner
@@ -292,7 +293,7 @@ local function render(ctx)
 end
 
 Ed.RegisterPage(PAGE, L["Pad"], "PadsPanel", render, {
-    tooltip = L["Put the selected pad's visibility, groups-as, layout, header, section titles, window, buttons and icons back to their defaults, and turn it on. Its name, groups and position are kept."],
+    tooltip = L["Put the selected pad's visibility, groups-as, layout, window, header, section titles, buttons and icons back to their defaults, and turn it on. Its name, groups and position are kept."],
     -- One act (Library.Batch): the pads rebuild once, not once per row.
     onClick = function(ctx) NS.Library.Batch(function() H().RestoreDefaults(PAGE, ctx) end) end,
 })

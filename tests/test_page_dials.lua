@@ -55,32 +55,32 @@ test("dials page: General has no Preview as (it is in Master controls); Enabled 
     assertNil(NS.Dial.Instance("d2"), "a disabled dial is not built")
 end)
 
-test("dials page: Layout writes slices per ring and where it opens; X and Y move the dial; Reset puts it back", function()
+test("dials page: Layout and animation writes slices per ring and where it opens; X and Y move the dial; Reset puts it back", function()
     local NS, _, P = open()
-    local w = P.tab("dials", "Layout")
+    local w = P.tab("dials", "Layout and animation")
     assertEqual(NS.db.profile.dials.d2.slices, 0, "Auto by default")
     P.find(w, "Dropdown", "Slices per ring"):__fire("OnValueChanged", 8)
-    w = P.tab("dials", "Layout")
+    w = P.tab("dials", "Layout and animation")
     P.find(w, "Slider", "Ring radius"):__fire("OnMouseUp", 140)
     assertEqual(NS.db.profile.dials.d2.radius, 140)
     assertEqual(NS.Surfaces.DialPlans().d2.radius, 140, "the dial rebuilds at its new radius")
-    w = P.tab("dials", "Layout")
+    w = P.tab("dials", "Layout and animation")
     P.find(w, "Dropdown", "Open at"):__fire("OnValueChanged", "cursor")
     assertEqual(NS.db.profile.dials.d2.slices, 8)
     assertEqual(NS.db.profile.dials.d2.openAt, "cursor")
-    w = P.tab("dials", "Layout")
+    w = P.tab("dials", "Layout and animation")
     P.find(w, "EditBox", "Y offset"):__fire("OnEnterPressed", "120")
     assertEqual(table.concat(NS.db.profile.dials.d2.point, ","), "CENTER,CENTER,0,120")
     assertEqual(select(5, NS.Dial.Instance("d2").header:GetPoint(1)), 120)
-    w = P.tab("dials", "Layout")
+    w = P.tab("dials", "Layout and animation")
     P.find(w, "Button", "Reset this dial's position"):__fire("OnClick")
     assertNil(NS.db.profile.dials.d2.point)
 end)
 
 test("dials page: a refused X or Y says why and puts the box back to the stored offset", function()
     local NS, m, P = open()
-    P.find(P.tab("dials", "Layout"), "EditBox", "X offset"):__fire("OnEnterPressed", "40")
-    local xbox = P.find(P.tab("dials", "Layout"), "EditBox", "X offset")
+    P.find(P.tab("dials", "Layout and animation"), "EditBox", "X offset"):__fire("OnEnterPressed", "40")
+    local xbox = P.find(P.tab("dials", "Layout and animation"), "EditBox", "X offset")
     m.prints = {}
     xbox:SetText("90000")   -- as the player's typing leaves it
     xbox:__fire("OnEnterPressed", "90000")
@@ -226,7 +226,7 @@ end)
 
 -- ── the Icons tab (B9) ──────────────────────────────────────────────────────────────────────
 
-test("dials page: [B9] Icons follows Labels, carries its headings once each, and writes the dial", function()
+test("dials page: [B9] Icons follows Text, carries its headings once each, and writes the dial", function()
     local NS, _, P = open()
     local w = P.tab("dials", "Icons")
     for _, heading in ipairs({ "Size, offset and crop", "Color", "Border", "Icon glow" }) do
@@ -241,7 +241,7 @@ test("dials page: [B9] Icons follows Labels, carries its headings once each, and
     for _, row in ipairs(NS.addon.Settings.RowsForPage("dials")) do
         if row.group and not seen[row.group] then seen[row.group] = true order[#order + 1] = row.group end
     end
-    assertEqual(table.concat(order, ","), "General,Groups,Layout,Slices,Hub,Paging,Labels,Icons,Animation",
+    assertEqual(table.concat(order, ","), "General,Groups,Layout and animation,Wheel,Paging,Text,Icons",
         "the rows' tabs, in order")
     P.find(w, "Slider", "Icon size (0 = automatic)"):__fire("OnMouseUp", 24)
     P.find(w, "CheckBox", "Show border"):__fire("OnValueChanged", true)
@@ -265,11 +265,11 @@ test("dials page: [glow knobs] a Glow style write drops the old style's knobs an
     assertEqual(#P.all(w, "Heading", "Icon glow"), 1, "the offsets always show, under Icon glow")
 end)
 
--- ── the Labels tab (dial rework, 2026-10-21) ────────────────────────────────────────────────
+-- ── the Text tab (dial rework, 2026-10-21; Labels until settings rework 2026-12-09) ─────────
 
-test("dials page: [labels] Labels shows or hides the wedges' names and styles them; off grays the font", function()
+test("dials page: [labels] Text shows or hides the wedges' names and styles them; off grays the font", function()
     local NS, _, P = open()
-    local w = P.tab("dials", "Labels")
+    local w = P.tab("dials", "Text")
     for _, label in ipairs({ "Show slice labels", "Use class color" }) do assertTrue(P.find(w, "CheckBox", label) ~= nil, label) end
     local wedge = NS.Dial.RingWedges("d2", 1)[1]
     assertTrue(wedge.qcLabel:IsShown())
@@ -277,30 +277,30 @@ test("dials page: [labels] Labels shows or hides the wedges' names and styles th
     assertFalse(NS.db.profile.dials.d2.label.show)
     -- red under: drop SetShown from R.PaintWedge's label
     assertFalse(NS.Dial.RingWedges("d2", 1)[1].qcLabel:IsShown(), "the dial rebuilt without names")
-    w = P.tab("dials", "Labels")
+    w = P.tab("dials", "Text")
     assertTrue(P.find(w, "Slider", "Font size").disabled, "the font block waits for labels")
     assertTrue(NS.SchemaRuntime.Set("dial.label.show", true, "d2"))
     assertTrue(NS.SchemaRuntime.Set("dial.label.fontSize", 18, "d2"))
     assertEqual(NS.Dial.RingWedges("d2", 1)[1].qcLabel.__font[2], 18)
 end)
 
-test("dials page: [slices] Slices writes the fill and highlight, Layout the gap, Hub the pointer, each color with its class color", function()
+test("dials page: [slices] Wheel writes the fill and highlight and the pointer, Layout and animation the gap, each color with its class color", function()
     local NS, _, P = open()
-    local w = P.tab("dials", "Slices")
-    for _, heading in ipairs({ "Colors" }) do
+    local w = P.tab("dials", "Wheel")
+    for _, heading in ipairs({ "Slices", "Shine", "Hub", "Hub border", "Hub circle", "Pointer" }) do
         assertEqual(#P.all(w, "Heading", heading), 1, heading .. " drawn once")
     end
-    -- red under: the Hub and Pointer rows left on Slices (the Hub tab, dial polish 2026-10-21)
-    assertEqual(#P.all(w, "CheckBox", "Use class color"), 3, "fill, highlight, then the shine's tint; the blooms are Fluid glass's")
-    P.find(P.tab("dials", "Layout"), "Slider", "Slice gap"):__fire("OnMouseUp", 3)
+    -- red under: the Hub and Pointer rows on a tab of their own (the Hub tab until settings rework P1)
+    assertEqual(#P.all(w, "CheckBox", "Use class color"), 7,
+        "fill, highlight, the shine's tint (the blooms are Fluid glass's), then hub backdrop, border, circle and pointer")
+    P.find(P.tab("dials", "Layout and animation"), "Slider", "Slice gap"):__fire("OnMouseUp", 3)
     assertEqual(NS.db.profile.dials.d2.slice.gap, 3)
-    w = P.tab("dials", "Hub")
-    assertEqual(#P.all(w, "CheckBox", "Use class color"), 4, "hub backdrop, border, circle and pointer")
+    w = P.tab("dials", "Wheel")
     P.find(w, "CheckBox", "Show pointer"):__fire("OnValueChanged", false)
-    w = P.tab("dials", "Hub")
+    w = P.tab("dials", "Wheel")
     -- red under: no disabledIf on the pointer rows
     assertTrue(P.find(w, "Slider", "Pointer size").disabled)
-    local l = P.tab("dials", "Labels")
+    local l = P.tab("dials", "Text")
     -- AD-92-QC re-pin: the sides are Beside the dial (right, the default) and Beside, prefer left.
     P.find(l, "Dropdown", "Tooltip side"):__fire("OnValueChanged", "left")
     assertEqual(NS.db.profile.dials.d2.label.tooltipSide, "left")
@@ -310,14 +310,14 @@ test("dials page: [slices] Slices writes the fill and highlight, Layout the gap,
     assertEqual(NS.db.profile.dials.d2.label.tooltipSide, "right")
 end)
 
-test("page dials: [polish] Slices tab has no Border heading; Slice gap is on Layout", function()
+test("page dials: [polish] Wheel tab has no Border heading; Slice gap is on Layout and animation", function()
     local NS, _, P = open()
-    local w = P.tab("dials", "Slices")
+    local w = P.tab("dials", "Wheel")
     -- red under: keep the Border rows in settings/SchemaMembers.lua sliceRows
     assertEqual(#P.all(w, "Heading", "Border"), 0, "the Border heading is gone")
     assertNil(P.find(w, "Slider", "Border size"), "and its size")
     -- red under: no dial.slice.gap row
-    local gap = P.find(P.tab("dials", "Layout"), "Slider", "Slice gap")
+    local gap = P.find(P.tab("dials", "Layout and animation"), "Slider", "Slice gap")
     assertTrue(gap ~= nil, "Slice gap is drawn")
     gap:__fire("OnMouseUp", 20)
     assertEqual(NS.db.profile.dials.d2.slice.gap, 20)
@@ -326,10 +326,10 @@ test("page dials: [polish] Slices tab has no Border heading; Slice gap is on Lay
     assertFalse((NS.SchemaRuntime.Set("dial.slice.borderSize", 2, "d2")), "the retired row is refused")
 end)
 
-test("page dials: [polish] Hub heading rows on the Hub tab", function()
+test("page dials: [polish] Hub heading rows on the Wheel tab", function()
     local NS, _, P = open()
-    local w = P.tab("dials", "Hub")
-    -- red under: no hubRows() in settings/SchemaMembers.lua sliceRows, or its rows left on Slices
+    local w = P.tab("dials", "Wheel")
+    -- red under: no hubRows() in settings/SchemaMembers.lua sliceRows
     assertEqual(#P.all(w, "Heading", "Hub"), 1, "the Hub heading, drawn once")
     for _, label in ipairs({ "Hub size", "Circle size", "Line width", "Hub border size" }) do
         assertTrue(P.find(w, "Slider", label) ~= nil, label)
@@ -340,15 +340,15 @@ test("page dials: [polish] Hub heading rows on the Hub tab", function()
     assertTrue(P.find(w, "Slider", "Line width").disabled, "solid: no line width")
     style:__fire("OnValueChanged", "target")
     assertEqual(NS.db.profile.dials.d2.hub.style, "target")
-    w = P.tab("dials", "Hub")
+    w = P.tab("dials", "Wheel")
     assertFalse(P.find(w, "Slider", "Line width").disabled, "target: line width")
     style = P.find(w, "Dropdown", "Hub style")
     -- red under: Line width's disabledIf naming only Solid circle (Rimmed disc draws no ring either)
     style:__fire("OnValueChanged", "rimmed")
-    w = P.tab("dials", "Hub")
+    w = P.tab("dials", "Wheel")
     assertTrue(P.find(w, "Slider", "Line width").disabled, "rimmed: no line width")
     P.find(w, "Dropdown", "Hub style"):__fire("OnValueChanged", "ring")
-    w = P.tab("dials", "Hub")
+    w = P.tab("dials", "Wheel")
     assertFalse(P.find(w, "Slider", "Line width").disabled, "ring: line width")
     P.find(w, "Slider", "Hub size"):__fire("OnMouseUp", 60)
     assertEqual(NS.db.profile.dials.d2.hub.size, 60)
@@ -446,60 +446,61 @@ test("dials page: [wheel] Icon offset moves the icons in or out; 0 is the ring r
     assertEqual(math.floor(math.sqrt(x * x + y * y) + 0.5), 70)
 end)
 
-test("page dials: [polish] a Hub tab right after Slices holds the Hub and Pointer headings", function()
+test("page dials: [polish] the Wheel tab holds the slices' paint, then the Hub and Pointer headings (settings rework P1)", function()
     local NS, _, P = open()
     local order, seen = {}, {}
     for _, row in ipairs(NS.addon.Settings.RowsForPage("dials")) do
         if row.group and not seen[row.group] then seen[row.group] = true order[#order + 1] = row.group end
     end
-    -- red under: the dial.hub.* and pointer rows left in the Slices group
+    -- red under: the dial.hub.* and pointer rows in a Hub group of their own after a Slices group
     local at
-    for i, g in ipairs(order) do if g == "Slices" then at = i end end
-    assertEqual(order[at + 1], "Hub", "Hub follows Slices")
-    local w = P.tab("dials", "Hub")
+    for i, g in ipairs(order) do if g == "Wheel" then at = i end end
+    assertTrue(at ~= nil, "a Wheel tab")
+    assertEqual(order[at - 1], "Layout and animation", "Wheel follows Layout and animation")
+    assertEqual(order[at + 1], "Paging", "and Paging follows Wheel")
+    local w = P.tab("dials", "Wheel")
     assertEqual(#P.all(w, "Heading", "Hub"), 1, "the Hub heading")
     assertEqual(#P.all(w, "Heading", "Pointer"), 1, "the Pointer heading")
     assertTrue(P.find(w, "Dropdown", "Hub style") ~= nil and P.find(w, "CheckBox", "Show pointer") ~= nil)
-    w = P.tab("dials", "Slices")
-    assertEqual(#P.all(w, "Heading", "Hub"), 0, "Slices no longer has Hub")
-    assertEqual(#P.all(w, "Heading", "Pointer"), 0, "nor Pointer")
-    assertNil(P.find(w, "Dropdown", "Hub style"))
-    assertNil(P.find(w, "CheckBox", "Show pointer"))
-    assertTrue(P.find(w, "ColorPicker", "Slice color") ~= nil, "Slices keeps its own rows")
-    w = P.tab("dials", "Hub")
+    local function index(wtype, label)
+        local target = P.find(w, wtype, label)
+        for i, x in ipairs(w) do if x == target then return i end end
+    end
+    assertTrue(index("ColorPicker", "Slice color") < index("Heading", "Shine"), "the slices' paint first")
+    assertTrue(index("Heading", "Shine") < index("Heading", "Hub") and index("Heading", "Hub") < index("Heading", "Pointer"))
     P.find(w, "Slider", "Pointer size"):__fire("OnMouseUp", 30)
     assertEqual(NS.db.profile.dials.d2.slice.pointerSize, 30, "the paths are kept")
     for id in pairs(NS.db.profile.dials) do NS.Library.DeleteSurface("dial", id) end
     P.flush()
-    -- red under: no Hub entry beside Slices in settings/Dials.lua's Ed.Tabs (renderStyled)
-    assertTrue(P.hasText(P.tab("dials", "Hub"), "No dials yet"), "no dial: Hub says so, as Slices does")
-    assertTrue(P.hasText(P.tab("dials", "Slices"), "No dials yet"))
+    -- red under: no Wheel entry in settings/Dials.lua's Ed.Tabs (renderStyled)
+    assertTrue(P.hasText(P.tab("dials", "Wheel"), "No dials yet"), "no dial: Wheel says so")
 end)
 
 -- ── labels and icons (dial polish T6) ──────────────────────────────────────────────────────
 
-test("page dials: [polish] tabs read Slices, Hub, Paging, Labels, Icons", function()
+test("page dials: [polish] tabs read Layout and animation, Wheel, Paging, Text, Icons (settings rework)", function()
     local NS, _, P = open()
     local order, seen = {}, {}
     for _, row in ipairs(NS.addon.Settings.RowsForPage("dials")) do
         if row.group and not seen[row.group] then seen[row.group] = true order[#order + 1] = row.group end
     end
-    -- red under: the Slice labels and Group labels tabs apart (item 020, QUI-L19)
-    assertEqual(table.concat(order, ","), "General,Groups,Layout,Slices,Hub,Paging,Labels,Icons,Animation")
-    local w = P.tab("dials", "Labels")
-    assertTrue(P.find(w, "CheckBox", "Show slice labels") ~= nil, "Labels keeps the dial.label rows")
+    -- red under: the Slice labels and Group labels tabs apart (item 020, QUI-L19), or the ten-tab
+    -- strip before settings rework 2026-12-09 (Layout, Slices, Hub, Paging, Labels, Icons, Animation)
+    assertEqual(table.concat(order, ","), "General,Groups,Layout and animation,Wheel,Paging,Text,Icons")
+    local w = P.tab("dials", "Text")
+    assertTrue(P.find(w, "CheckBox", "Show slice labels") ~= nil, "Text keeps the dial.label rows")
     local show = P.find(w, "CheckBox", "Show group labels")
     assertTrue(show ~= nil, "Show group labels")
     assertEqual(#P.all(w, "Heading", "Group labels"), 1, "the composed Font block under its heading, once")
     assertFalse(P.find(w, "Slider", "Font size").disabled, "on by default: the font block is live")
     show:__fire("OnValueChanged", false)
     assertFalse(NS.db.profile.dials.d2.title.show)
-    -- the Labels tab draws two Font size sliders: the slice labels' first, then the group labels'
-    w = P.tab("dials", "Labels")
+    -- the Text tab draws two Font size sliders: the slice labels' first, then the group labels'
+    w = P.tab("dials", "Text")
     -- red under: no disabledIf on the Group labels font rows
     assertTrue(P.all(w, "Slider", "Font size")[2].disabled, "off grays the font block")
     assertTrue(NS.SchemaRuntime.Set("dial.title.show", true, "d2"))
-    w = P.tab("dials", "Labels")
+    w = P.tab("dials", "Text")
     P.all(w, "Slider", "Font size")[2]:__fire("OnMouseUp", 20)
     assertEqual(NS.db.profile.dials.d2.title.fontSize, 20, "the size writes dial.title")
     assertEqual(NS.db.profile.dials.d2.label.fontSize, 12, "and leaves the slice labels alone")
@@ -508,11 +509,11 @@ test("page dials: [polish] tabs read Slices, Hub, Paging, Labels, Icons", functi
     assertEqual(NS.db.profile.dials.d2.title.fontSize, 16)
 end)
 
-test("page dials: [polish] Icon offset is on the Icons tab, not Layout", function()
+test("page dials: [polish] Icon offset is on the Icons tab, not Layout and animation", function()
     local NS, _, P = open()
-    local w = P.tab("dials", "Layout")
-    -- red under: dial.iconOffset's row left in the Layout group
-    assertNil(P.find(w, "Slider", "Icon offset (0 = automatic)"), "not on Layout")
+    local w = P.tab("dials", "Layout and animation")
+    -- red under: dial.iconOffset's row left in the Layout and animation group
+    assertNil(P.find(w, "Slider", "Icon offset (0 = automatic)"), "not on Layout and animation")
     w = P.tab("dials", "Icons")
     local row = P.find(w, "Slider", "Icon offset (0 = automatic)")
     assertTrue(row ~= nil, "on Icons")
@@ -538,7 +539,7 @@ test("page dials: [polish] the page is titled Dial", function()
     assertEqual(NS.db.profile.dials.d2.name, "Comms Dial")
 end)
 
-test("page dials: [shine] the Slices tab has a Shine heading", function()
+test("page dials: [shine] the Wheel tab has a Shine heading", function()
     local NS, _, P = open()
     local rows = {}
     for _, r in ipairs(NS.addon.Settings.RowsForPage("dials")) do rows[r.path] = r end
@@ -549,7 +550,7 @@ test("page dials: [shine] the Slices tab has a Shine heading", function()
         local r = rows[path]
         assertTrue(r ~= nil, path)
         assertEqual(r.label, want, path .. " label")
-        assertEqual(r.group, "Slices", path .. " tab")
+        assertEqual(r.group, "Wheel", path .. " tab")
         assertEqual(r.subgroup, "Shine", path .. " heading")
         assertEqual(r.instance, "dial", path .. ": a dial member row")
     end
@@ -569,7 +570,7 @@ test("page dials: [shine] the Slices tab has a Shine heading", function()
     assertEqual(slice.shineStrength, 85)
     assertTrue(NS.SchemaRuntime.Set("dial.slice.shineLook", "none", "d2"))
     assertTrue(NS.SchemaRuntime.Set("dial.slice.shineFromSkin", false, "d2"))   -- the stored look draws
-    local w = P.tab("dials", "Slices")
+    local w = P.tab("dials", "Wheel")
     assertEqual(#P.all(w, "Heading", "Shine"), 1, "Shine drawn once")
     -- red under: no disabledIf on the shine rows
     assertTrue(P.find(w, "Slider", "Shine strength").disabled, "None grays Strength")
@@ -577,13 +578,13 @@ test("page dials: [shine] the Slices tab has a Shine heading", function()
     assertNil(P.find(w, "ColorPicker", "Bloom color A"), "the blooms are not drawn at all")
     P.find(w, "Dropdown", "Shine look"):__fire("OnValueChanged", "rim")
     assertEqual(NS.db.profile.dials.d2.slice.shineLook, "rim")
-    w = P.tab("dials", "Slices")
+    w = P.tab("dials", "Wheel")
     assertFalse(P.find(w, "Slider", "Shine strength").disabled)
     assertFalse(P.find(w, "ColorPicker", "Shine tint").disabled)
     assertNil(P.find(w, "ColorPicker", "Bloom color A"), "the blooms are Fluid glass's only")
     assertNil(P.find(w, "ColorPicker", "Bloom color B"))
     NS.SchemaRuntime.Set("dial.slice.shineLook", "fluid", "d2")
-    w = P.tab("dials", "Slices")
+    w = P.tab("dials", "Wheel")
     assertFalse(P.find(w, "ColorPicker", "Bloom color A").disabled)
     assertFalse(P.find(w, "ColorPicker", "Bloom color B").disabled)
     assertFalse(NS.SchemaRuntime.Set("dial.slice.shineLook", "satin", "d2"), "Satin sheen is not a look")

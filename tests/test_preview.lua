@@ -729,3 +729,49 @@ test("preview: [CA-M2-6] a Line beside a marker: with no target the Line's %t pr
     assertEqual(m.prints[1], NS.PREFIX .. " /s Skull on " .. NS.Preview.MOCK.target)
     assertEqual(m.prints[2], NS.PREFIX .. " would mark your target " .. RT8)
 end)
+
+-- ── the send feedback on a preview click (TS-4, test-sim 2026-12-09) ───────────────────────────────
+
+test("preview: [TS-4] a click on a test placeholder plays the sent flash and the after-sending glow, and sends nothing", function()
+    local NS, m = live()
+    for kind, id in pairs({ pad = "p1", dial = "d2" }) do
+        assertTrue(NS.SchemaRuntime.Set(kind .. ".icon.glowEnabled", true, id))
+        assertTrue(NS.SchemaRuntime.Set(kind .. ".icon.glowWhen", "send", id))
+    end
+    local results = 0
+    local t = NS.Bus:NewTarget()
+    t:RegisterMessage(NS.MSG.SEND_RESULT, function() results = results + 1 end)
+    assertTrue(NS.Preview.SetTestMode(true))
+    local button = NS.Pad.ButtonsFor("p1", "test.1.1")[1]
+    local other = NS.Pad.ButtonsFor("p1", "test.1.3")[1]
+    local wedge = NS.Dial.WedgesFor("d2", "test.1.2")[1]
+    m.__click(button)
+    m.__click(wedge)
+    -- red under: the echo branch returning before the paint (modules/SendEngine.lua press)
+    assertTrue(button.qcFlash:IsShown(), "the pad button flashes")
+    assertTrue(button.qcSending == true, "and runs its After sending glow")
+    assertTrue(wedge.qcFlash:IsShown(), "the wedge flashes")
+    assertTrue(wedge.qcSending == true, "and glows")
+    assertFalse(other.qcFlash:IsShown(), "that button only")
+    assertEqual(#m.sentMacros, 0, "nothing sent")
+    assertEqual(results, 0, "no SEND_RESULT on the bus")
+    assertTrue(NS.State.lastSendAt == nil, "no guard stamp")
+    m.__fireTimers()
+    assertFalse(button.qcFlash:IsShown(), "the flash ends")
+    assertFalse(wedge.qcFlash:IsShown())
+end)
+
+test("preview: [TS-4] a previewed button flashes on a click too, and a live button's flash still waits for its result", function()
+    local NS, m = live()
+    local cid = echoGroup(NS, "Pull {target}", "party")
+    assertTrue(NS.Preview.SetPreviewAs("world"))
+    local button = NS.Pad.ButtonsFor("p1", cid)[1]
+    m.__click(button)
+    -- red under: a flash for test placeholders only (meta.echo covers every preview flavor)
+    assertTrue(button.qcFlash:IsShown())
+    NS.Preview.SetPreviewAs("off")
+    m.__fireTimers()
+    local liveButton = NS.Pad.ButtonsFor("p1", cid)[1]
+    m.__click(liveButton)
+    assertFalse(liveButton.qcFlash:IsShown(), "a live press flashes on its send result, not on the click")
+end)

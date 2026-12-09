@@ -178,6 +178,7 @@ local function newWedge(inst, ring)
         if verdict ~= "guarded" then Dial.Sent(inst, btn) end
     end))
     w.qcHeader = inst.header
+    w.qcPreviewSent = Dial.PreviewSent
     return w
 end
 
@@ -242,11 +243,19 @@ local function build(index)
     return inst
 end
 
+-- The hub's state. Test mode's marker is the library's strip on the dial's top edge (TS-1), and so is
+-- each preview flavor's, Preview as and the edit preview: the same amber strip, its line naming the
+-- flavor, `PREVIEW: <situation or group>` (preview-mode v2.129.0, *A preview that is not the test mode
+-- wears the test strip*; GAPS G-17). The hub keeps TEST MODE or PREVIEW only without the library.
 local function hubState(inst, plan)
+    local strip = plan.test == true and inst.header.qcStrip ~= nil
+    local stripText = plan.preview and L["PREVIEW: %s"]:format(NS.Preview.Label(plan.preview)) or L["TEST MODE"]
     return {
         lockdown = plan.lockdownChip == true and NS.Setting("behavior.lockdownChip") ~= false,
         stale = State.surfaceStale ~= nil and State.surfaceStale[inst.id] == true,
-        testText = (plan.preview and L["PREVIEW"]) or (plan.test and L["TEST MODE"]) or nil,
+        strip = strip,
+        stripText = strip and stripText or nil,
+        testText = (not strip and ((plan.preview and L["PREVIEW"]) or (plan.test and L["TEST MODE"]))) or nil,
     }
 end
 
@@ -609,6 +618,21 @@ local function onSendResult(_, calloutId, surfaceId, what)
     if what == "sent" and NS.Setting("behavior.sounds") then
         PlaySound(SOUNDKIT and SOUNDKIT.TELL_MESSAGE or 3081, "Master")
     end
+end
+
+--- A press on a placeholder or previewed wedge (SendEngine's echo branch, TS-4): the sent flash and the
+--- After sending glow on this wedge alone, as onSendResult paints them, with nothing on the bus.
+function Dial.PreviewSent(w)
+    R.Flash(w, "sent")
+    NS.Glow.Sent(w, Dial.DROP_SECONDS)
+    local timers = State.dialFlashTimers or {}
+    State.dialFlashTimers = timers
+    local handle
+    handle = NS.addon:ScheduleTimer(function()
+        timers[handle] = nil
+        R.Unflash(w)
+    end, FLASH_SECONDS)
+    timers[handle] = true
 end
 
 local receiver

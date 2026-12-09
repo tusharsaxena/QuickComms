@@ -317,19 +317,31 @@ test("preview: [QC-05] the edit preview and Preview as draw every button and wed
     NS.Surfaces.ApplyAll("test")
     assertTrue(NS.Pad.ButtonsFor("p1", cid)[1].qcDim:IsShown(), "live, a refused button keeps its veil")
     assertTrue(NS.Dial.WedgesFor("d2", cid)[1].qcDim:IsShown(), "and a refused wedge too")
-    for _, flavor in ipairs({ "edit", "current" }) do
+    local function flavorOn(flavor)
         if flavor == "edit" then NS.Preview.SetEditPreview(gid) else NS.Preview.SetPreviewAs("current") end
         NS.Surfaces.ApplyAll("test")
+    end
+    local function flavorOff()
+        NS.Preview.SetEditPreview(nil)
+        NS.Preview.SetPreviewAs(nil)
+    end
+    for _, flavor in ipairs({ "edit", "current" }) do
+        flavorOn(flavor)
         local pad, dial, b, w = looks(NS, cid)
         -- red under: Pad_Render.Paint and Dial_Render.PaintWedge showing qcDim for a refused preview slot
         assertEqual(pad, livePad, flavor .. ": the pad button looks as live")
         assertEqual(dial, liveDial, flavor .. ": the dial wedge looks as live")
         assertTrue(b:GetAttribute("macrotext") == nil and w:GetAttribute("macrotext") == nil, flavor .. ": disarmed")
+        flavorOff()
+    end
+    -- The clicks come after every look is compared: a preview click paints the sent flash (TS-4),
+    -- whose color stays on the pooled button's hidden flash texture.
+    for _, flavor in ipairs({ "edit", "current" }) do
+        flavorOn(flavor)
         local before = #m.sentMacros
-        m.__click(b)
+        m.__click(NS.Pad.ButtonsFor("p1", cid)[1])
         assertEqual(#m.sentMacros, before, flavor .. ": a click sends nothing")
-        NS.Preview.SetEditPreview(nil)
-        NS.Preview.SetPreviewAs(nil)
+        flavorOff()
     end
 end)
 

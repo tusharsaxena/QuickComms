@@ -185,8 +185,11 @@ with alpha-only primitives (`FadeNineSlice`, `FadeRegions`, given back under Ka0
 another Blizzard frame.
 
 The editor pages touch no frame of a pad: every write reaches a pad through `LIBRARY_CHANGED` →
-`Surfaces.Request`, so a write made in combat (a CLI `set`, a popup accepted after the pull) waits for
-combat end behind the stale hint.
+`Surfaces.Request`, so a write made in combat (a CLI `set`, `/qc resetall`'s popup accepted after the pull) waits for
+combat end behind the stale hint. The settings pages' own confirmations, a delete
+(`Ed.ConfirmDelete`) and the panel's Reset all settings (`Settings.AskResetAll`), are refused in
+combat on the press and again at Yes through the library's `O.RefuseInCombat` (options-ui-§2), so
+neither writes in combat.
 
 ## The thank toast and its Thank button (#19)
 
@@ -224,12 +227,16 @@ without either.
 A pad's section titles each carry a plain (non-secure) hit frame, a child of the pad's root made,
 placed and sized at a rebuild out of combat; its right-click reaches `QC:EditGroup`, which in combat
 opens nothing and prints the settings refusal. The PREVIEW and TEST MODE marker is the drag strip's
-label text, set at a rebuild; the strip is not protected.
+label text, set at a rebuild; the strip is not protected. The dial's test-mode marker is the library's TestStrip,
+docked `hud` on a plain, mouse-off box parented to the header (TS-1): the box is placed and sized at a
+rebuild, the strip shown and hidden there too, and neither takes a click or touches the header's geometry.
 
 A click on a previewed button or wedge, or on a test-mode placeholder (each disarmed: no `type`, so
 the secure half does nothing), is taken by the same insecure `OnClick` hook every send button already
 carries, not by an overlay (which would steal the mouse from the dial's secure catcher and need an
 insecure Show/Hide): the hook runs after the secure handler and cannot cancel or taint it, and on a
 disarmed button's echo it only prints a string baked out of combat with the plan, filling `%t` and
-`%f` with `Compat.UnitDisplayName`, a read (QC-07). It calls no send API, stamps no guard and awaits
-no echo; an armed button carries no echo, so live presses are unchanged.
+`%f` with `Compat.UnitDisplayName`, a read (QC-07), and paints the sent flash and After sending glow on
+that button (`qcPreviewSent`, TS-4: a texture shown and a glow started, as a live send result paints
+them, which the client allows in combat). It calls no send API, stamps no guard, puts no `SEND_RESULT` on
+the bus and awaits no echo; an armed button carries no echo, so live presses are unchanged.

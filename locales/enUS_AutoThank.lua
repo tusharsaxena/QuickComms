@@ -25,3 +25,5 @@ L["Locked: whispers are blocked right now."] = "Locked: whispers are blocked rig
 L["A stranger"] = "A stranger"
 L["a sample buff"] = "a sample buff"
 L["Test mode: sends nothing."] = "Test mode: sends nothing."
+-- The tag the sample's line leads with (modules/AutoThank_Toast.lua TH.TestTag; preview-mode v2.129.0)
+L["TEST"] = "TEST"

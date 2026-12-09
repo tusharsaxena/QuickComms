@@ -249,7 +249,9 @@ function S.BuildPlan(surfaceId, pad, snap, deps)
 end
 
 -- The shipped callouts in the seed table's order (each top-level set's own, then its children's,
--- depth first), each name once: what test mode's placeholders wear. Read only; built once.
+-- depth first), each name once: what test mode's placeholders wear. Only the sets this client seeds
+-- (BI.Seeded, TS-5): WoW Forever ships no Arena set, so its placeholders wear none of its callouts.
+-- Read only; built once.
 local samples
 local function testSamples()
     if samples then return samples end
@@ -267,13 +269,14 @@ local function testSamples()
         end
         for _, child in ipairs(g.children or {}) do walk(child) end
     end
-    for _, id in ipairs(BI.order or {}) do walk(id) end
+    for _, id in ipairs(BI.Seeded and BI.Seeded() or BI.order or {}) do walk(id) end
     return samples
 end
 
 -- Test mode's placeholder slots for group s: they carry no line and send nothing. Each wears the
 -- next shipped callout's name and icon (group 1 the first four, group 2 the next eight, and so on);
--- past the seed table's end, "Callout N" with no icon.
+-- past the seed table's end, "Callout N" with no icon. No channel (`concrete`, TS-2): a placeholder
+-- has no line, so no tooltip row or lock reads one.
 local function testSlots(surfaceId, s)
     local pool, first = testSamples(), 0
     for k = 1, s - 1 do first = first + S.TEST_COUNTS[k] end
@@ -282,7 +285,7 @@ local function testSlots(surfaceId, s)
         local c = pool[first + i]
         slots[i] = { calloutId = ("test.%d.%d"):format(s, i), surfaceId = surfaceId,
             name = c and c.name or L["Callout %d"]:format(i), icon = c and c.icon, iconColor = c and c.iconColor,
-            reason = "testMode", concrete = (i % 2 == 1) and "party" or "raid" }
+            reason = "testMode" }
         slots[i].echo = NS.Preview.TestEcho(slots[i].name)
     end
     return slots

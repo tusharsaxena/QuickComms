@@ -206,7 +206,7 @@ end
 
 --- The content kinds this client offers (every one but NS.GameIds.HIDDEN_CONTENT: WoW Forever offers no
 --- Mythic+, delve, scenario, arena or housing, QFE-F3), so Select all ticks only these. Public, so the
---- Auto-thank page's Where tab (settings/AutoThank.lua) offers the same kinds, labeled the same way.
+--- Auto-thank page's Filter > Where (settings/AutoThank.lua) offers the same kinds, labeled the same way.
 --- @return table { { value, text } }
 function W.ContentValues()
     local hiddenKinds, out = NS.GameIds.HIDDEN_CONTENT or {}, {}

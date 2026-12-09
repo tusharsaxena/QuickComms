@@ -209,12 +209,13 @@ local OFFSET_INDEX = { x = 3, y = 4 }
 --- the rows bind to it rather than name a path. They stay typed boxes, not the composer's sliders: a
 --- point takes any place on the screen, and the seam's refusal, printed by `spec.setOffset`, is put
 --- back by the refresh every row write runs.
---- @param spec table page; point() the point as an array; setOffset(axis, text); tooltip; resetText;
+--- @param spec table page; group (optional, the tab: L["Layout"] by default, the Dial's L["Layout and
+---   animation"]); point() the point as an array; setOffset(axis, text); tooltip; resetText;
 ---   resetTooltip; onReset
 --- @return table rows, function|nil hook key the hook by L["Position"] in RenderRows' afterSubgroup
 function Ed.PositionRows(spec)
     local rows, hook = H().PositionBlock({
-        page = spec.page, group = L["Layout"], subgroup = L["Position"],
+        page = spec.page, group = spec.group or L["Layout"], subgroup = L["Position"],
         labels = { x = L["X offset"], y = L["Y offset"] },
         tooltips = { x = spec.tooltip, y = spec.tooltip },
         bind = {
@@ -697,11 +698,15 @@ end
 
 local DELETE_POPUP = "QUICKCOMMS_DELETE_MEMBER"
 
---- Ask before deleting `name`; `onAccept` runs only when the player accepts. It is the popup's data,
---- so a popup accepted after combat started still runs it: a delete is a data write, and the pads
---- pick it up at combat end. `text` (optional, with one %s for the name) says more than the plain
---- question, as a group's delete does about its callouts; each ask sets the text afresh.
+--- Ask before deleting `name`; `onAccept` runs only when the player accepts. Every caller is a
+--- settings page, so the act is refused in combat twice (options-ui-§2, LibKa0s Options minor 41):
+--- on the press, before the popup opens, and again at Yes, since a popup opened before the pull
+--- sits at DIALOG above the page's combat cover and can be accepted in it. Both ask the library's
+--- O.RefuseInCombat, which prints its one gray notice per combat; nothing is printed here.
+--- `text` (optional, with one %s for the name) says more than the plain question, as a group's
+--- delete does about its callouts; each ask sets the text afresh.
 function Ed.ConfirmDelete(name, onAccept, text)
+    if H().RefuseInCombat("delete", name) then return end
     StaticPopupDialogs[DELETE_POPUP] = StaticPopupDialogs[DELETE_POPUP] or {
         button1      = YES or "Yes",
         button2      = NO or "No",
@@ -709,10 +714,15 @@ function Ed.ConfirmDelete(name, onAccept, text)
         whileDead    = true,
         hideOnEscape = true,
         preferredIndex = 3,
-        OnAccept     = function(_, data) if type(data) == "function" then data() end end,
+        -- The popup's data: { name, act }.
+        OnAccept     = function(_, data)
+            if type(data) ~= "table" or type(data.act) ~= "function" then return end
+            if H().RefuseInCombat("delete", data.name) then return end
+            data.act()
+        end,
     }
     -- Over the preview dial and the modals while shown (settings/ModalWindow.lua CONFIRMS, QC-06).
     Settings.ModalWindow.LiftConfirm(StaticPopupDialogs[DELETE_POPUP])
     StaticPopupDialogs[DELETE_POPUP].text = text or L["Delete '%s'? This cannot be undone."]
-    StaticPopup_Show(DELETE_POPUP, name, nil, onAccept)
+    StaticPopup_Show(DELETE_POPUP, name, nil, { name = name, act = onAccept })
 end

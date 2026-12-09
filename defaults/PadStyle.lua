@@ -96,7 +96,7 @@ function D.Button()
     }
 end
 
---- The Dial page's Labels tab (`dial.label.*`, dial rework 2026-10-21): each wedge's name outside
+--- The Dial page's Text tab (`dial.label.*`, dial rework 2026-10-21): each wedge's name outside
 --- the disc, white 12 points with its shadow, as the dial always drew it; `show` off
 --- draws none. The tooltip opens beside the dial (AD-92-QC): `tooltipSide` "right" (Beside the dial:
 --- right when it fits, else left) or "left" (Beside, prefer left), `tooltipOffset` pixels of extra room
@@ -112,7 +112,7 @@ function D.DialLabel()
     }
 end
 
---- The Dial page's Labels tab's Group labels heading (`dial.title.*`, dial polish 2026-10-21): the ring's title above
+--- The Dial page's Text tab's Group labels heading (`dial.title.*`, dial polish 2026-10-21): the ring's title above
 --- the dial ("Solo", "Comms Dial"), gold 16 points with its shadow, as the
 --- GameFontNormal title it was drawn in; `show` off draws none.
 function D.DialTitle()
@@ -124,10 +124,10 @@ function D.DialTitle()
     }
 end
 
---- The Dial page's Slices tab (`dial.slice.*`, 2026-10-21): each slice's fill (the dial's dark disc,
+--- The Dial page's Wheel tab (`dial.slice.*`, 2026-10-21): each slice's fill (the dial's dark disc,
 --- as it was), the Slice gap between neighboring slices (pixels, 0 draws them touching; dial polish
 --- 2026-10-21, which retired the Border lines), the fill a hovered slice takes, and the pointer in the
---- hub that turns toward the cursor (the Hub tab's Pointer heading since dial polish, 2026-10-21; its
+--- hub that turns toward the cursor (the Pointer heading since dial polish, 2026-10-21, on the Wheel tab since 2026-12-09; its
 --- `dial.slice.*` paths kept). The Shine heading's leaves (shine overlay, 2026-10-21) are the pad
 --- button's (D.Button), the dial's own.
 function D.DialSlice()
@@ -146,7 +146,7 @@ function D.DialSlice()
     }
 end
 
---- A dial's Animation tab (`dial.anim.*`, #13): its open and its close, each on its own. A style of
+--- A dial's Open and Close headings on Layout and animation (`dial.anim.*`, #13): its open and its close, each on its own. A style of
 --- "none" switches that one off; a dial animates by default (the owner's ruling, 2026-11-01), by
 --- Rotate and scale both ways. A direction is read only on Slide, and reads as motion: the defaults
 --- rise into place and drop away, as the mockup does.
@@ -155,7 +155,7 @@ function D.DialAnim()
         closeStyle = "rotateScale", closeDuration = 0.2, closeDirection = "down" }
 end
 
---- The Comms Dial's hub (`dial.hub.*`, the Hub tab's Hub heading; dial polish 2026-10-21, which
+--- The Comms Dial's hub (`dial.hub.*`, the Wheel tab's Hub headings; dial polish 2026-10-21, which
 --- retired the red close mark): a Backdrop disc `size` across (the hub's geometry: the pointer, the
 --- tracker and the catcher start at its edge), with a rim `borderSize` thick (0 draws none; the
 --- Rimmed disc style draws one of at least 2), and a Circle mark `circleSize` across in the style's

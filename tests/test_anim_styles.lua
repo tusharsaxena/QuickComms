@@ -195,7 +195,7 @@ test("anim style: Direction is a row per phase, shown only on Slide, each writin
     local Set = NS.SchemaRuntime.Set
     for _, key in ipairs({ "open", "close" }) do
         local r = row(NS, "dial.anim." .. key .. "Direction")
-        assertEqual(r.group, NS.L["Animation"])
+        assertEqual(r.group, NS.L["Layout and animation"])
         assertEqual(r.subgroup, NS.L[key == "open" and "Open" or "Close"])
         assertEqual(r.label, NS.L["Direction"])
         assertEqual(r.shownWhen.path, "dial.anim." .. key .. "Style", "its own style")
