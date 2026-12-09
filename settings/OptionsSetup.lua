@@ -123,6 +123,10 @@ if not lib then
     H.IconChooserStandDown   = function() end
     H.IconChooserStandUp     = function() end
     H.IconChooserIsStoodDown = function() return false end
+    -- The combat refusal a host's own confirmation asks (LibKa0s v1.130.0, Options minor 41,
+    -- options-ui-§2). Without the library there is no panel and no combat cover to refuse past, so
+    -- nothing is refused: false, silent, as the live one answers out of combat.
+    H.RefuseInCombat         = function() return false end
     H.CreateOptionsPanel   = function() sayAtLoad() end
     H.OpenOptionsPanel     = function() sayOnConfig() end
     return
