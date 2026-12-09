@@ -52,7 +52,7 @@ No item is dropped. TS-3 needs no code in this pass, because its gap row was alr
 
 | ID | Status | Commit |
 |---|---|---|
-| TS-1 | pending | |
+| TS-1 | done | |
 | TS-2 | pending | |
 | TS-3 | done (no code: standard gap row 1) | |
 | TS-4 | pending | |

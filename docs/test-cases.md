@@ -1564,12 +1564,12 @@ Total.
 - pad place: a down-growing pad at the top of the screen flips its strip below; a drag away flips it back
 - pad place: a position reset re-places the strip off a flipped side
 
-### test_dial.lua (38)
+### test_dial.lua (41)
 
 - dial: Apply builds QuickCommsDial<n> with a ring per page, each callout wedge armed with its baked line
 - dial: a refused callout is a dimmed, disarmed wedge; a ring wedge is disarmed
 - dial: [audit QC-07] a wedge's padlock is a catalog mark, with the Blizzard art as the nil fallback (the hub's close retired)
-- dial: the hub shows the lockdown chip, the stale hint and TEST MODE; the pointer runs only while open
+- dial: the hub shows the lockdown chip and the stale hint, test mode its strip; the pointer runs only while open
 - dial: a press dims every wedge and button for the guard window; a drop stays red long enough to reopen and see
 - dial: Release closes, disarms and forgets a dial; HideAll also releases the keys
 - dial: Sync applies each planned dial at its place in the order, and opens dial 1 in test mode
@@ -1579,6 +1579,9 @@ Total.
 - dial: [exit] on a raid boss the dial opens and a click on a wedge sends, with nothing blocked
 - dial: [exit] the Categories two-stroke: a group wedge opens its ring, a callout wedge sends
 - dial: test mode opens dial 1 with placeholder wedges that send nothing, and takes no key
+- dial: [TS-1] test mode docks the library's TestStrip on dial 1's top edge, outside it, and the hub drops TEST MODE
+- dial: [TS-1] Preview as keeps PREVIEW on the hub and shows no strip
+- dial: [TS-1] the strip's box spans the disc and follows a radius change
 - dial: combat start ends test mode and the live dial comes back closed
 - dial: [review 6] test mode ended by a combat whose lockdown began first: no key held, closed at combat end
 - dial: Preview as opens dial 1 on the previewed situation, and its wedges send nothing
@@ -2533,7 +2536,7 @@ Total.
 | test_pad.lua | 47 |
 | test_pad_close.lua | 21 |
 | test_pad_place.lua | 4 |
-| test_dial.lua | 38 |
+| test_dial.lua | 41 |
 | test_dial_catcher.lua | 13 |
 | test_dial_look.lua | 16 |
 | test_tooltips.lua | 27 |
@@ -2572,4 +2575,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2166** |
+| **Total** | **2169** |

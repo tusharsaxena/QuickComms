@@ -224,7 +224,9 @@ without either.
 A pad's section titles each carry a plain (non-secure) hit frame, a child of the pad's root made,
 placed and sized at a rebuild out of combat; its right-click reaches `QC:EditGroup`, which in combat
 opens nothing and prints the settings refusal. The PREVIEW and TEST MODE marker is the drag strip's
-label text, set at a rebuild; the strip is not protected.
+label text, set at a rebuild; the strip is not protected. The dial's test-mode marker is the library's TestStrip,
+docked `hud` on a plain, mouse-off box parented to the header (TS-1): the box is placed and sized at a
+rebuild, the strip shown and hidden there too, and neither takes a click or touches the header's geometry.
 
 A click on a previewed button or wedge, or on a test-mode placeholder (each disarmed: no `type`, so
 the secure half does nothing), is taken by the same insecure `OnClick` hook every send button already

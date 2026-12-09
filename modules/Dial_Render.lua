@@ -12,7 +12,7 @@ local _, NS = ...
 -- whole (the Wheel tab's Highlight color) and is hovered, anywhere on the disc outside the hub's circle
 -- (R.PointerUpdate); inside it the hub is hovered (its circle brightens and its "Why is this showing?"
 -- tooltip shows, R.HoverHub), from the same update: the header takes no mouse (round hub, 2026-10-21).
--- The hub carries the stale hint, the lockdown chip and the test or preview label. The pointer is a plain (unprotected) child of the header that turns toward the
+-- The hub carries the stale hint, the lockdown chip and the preview label; test mode's marker is the library's TestStrip on the drawn dial's top edge (TS-1, dressStrip). The pointer is a plain (unprotected) child of the header that turns toward the
 -- cursor, the Wheel tab's Pointer heading's glyph, size, color and offset: its OnUpdate is set when the header shows and
 -- cleared when it hides, so a closed or stood-down dial runs nothing per frame (perf bucket
 -- dialRender). Every tooltip the dial shows is a body element's (AD-92-QC, standalone-windows *Tooltip
@@ -184,6 +184,19 @@ function R.HoverHub(header, on)
     end
 end
 
+-- The test-mode strip (TS-1, preview-mode *Where the strip sits*): the library's amber TestStrip
+-- docked as a HUD display's (`dock = "hud"`) on the top edge of `qcBox`, a plain, mouse-off frame
+-- R.PlaceTips sizes to the drawn dial (the disc across, from the ring title to the page row), so it
+-- sits outside the dial, flips under it near the screen's top and takes no click. Nil without the
+-- library, when the hub keeps its TEST MODE label (R.PaintHub's caller decides).
+local function dressStrip(header)
+    local box = CreateFrame("Frame", nil, header)
+    box:SetPoint("CENTER", header, "CENTER", 0, 0)
+    box:EnableMouse(false)
+    header.qcBox = box
+    header.qcStrip = NS.MakeTestStrip(header, { text = L["TEST MODE"], dock = "hud", target = box })
+end
+
 --- Build the hub's regions and the pointer, once per header. `onEnter(header)` runs on hover
 --- (R.HoverHub, from the per-frame update inside the hub's circle). The hub
 --- (its backdrop disc `qcHub`, the backdrop's rim `qcHubRim` and the hollow ring `qcHubRing`, each
@@ -215,6 +228,7 @@ function R.DressHub(header, onEnter)
     header.qcTest = front:CreateFontString(nil, "OVERLAY", "GameFontGreenSmall")
     header.qcTest:SetPoint("BOTTOM", header.qcLockdown, "TOP", 0, 2)
     header.qcTest:Hide()
+    dressStrip(header)
     front.qcArrow = front:CreateTexture(nil, "OVERLAY")
     front.qcArrow:SetTexture(NS.Icon(POINTER_GLYPH) or POINTER_ICON)
     front.qcArrow:Hide()
@@ -410,6 +424,14 @@ function R.PlaceTips(header, look, widths)
     header.qcTipSpan = header.qcTipSpan or newSpan(header)
     header.qcTipSpan.qcExtent = e
     header.qcTipPrefer = look.tipSide == "left" and "left" or nil
+    -- The test strip's box (TS-1): the disc across, from the ring title's top to the page row's
+    -- bottom. A plain frame, so moving it is combat-safe; the docked strip re-places on its resize.
+    local box = header.qcBox
+    if box then
+        box:ClearAllPoints()
+        box:SetPoint("CENTER", header, "CENTER", 0, (e.up - e.down) / 2)
+        box:SetSize(g.disc, e.up + e.down)
+    end
 end
 
 --- A dial tooltip for `owner` (a wedge, an arrow or the hub: body elements), beside the drawn dial R.PlaceTips
@@ -422,10 +444,12 @@ function R.ShowTip(owner, title, lines, from)
     return NS.Tip.ShowLines(owner, title, lines, nil, span, { prefer = header.qcTipPrefer }, from)
 end
 
---- The hub's labels: the lockdown chip, the stale hint, and TEST MODE or PREVIEW.
+--- The hub's labels: the lockdown chip, the stale hint, and TEST MODE or PREVIEW; and the test strip
+--- (`state.strip`, TS-1), which takes TEST MODE's place while it shows (one marker per mode).
 function R.PaintHub(header, state)
     header.qcLockdown:SetShown(state.lockdown == true)
     header.qcStale:SetShown(state.stale == true)
+    if header.qcStrip then header.qcStrip:SetShown(state.strip == true) end
     header.qcTest:SetShown(state.testText ~= nil)
     header.qcTest:SetText(state.testText or "")
 end

@@ -242,11 +242,15 @@ local function build(index)
     return inst
 end
 
+-- The hub's state. Test mode's marker is the library's strip on the dial's top edge (TS-1); the hub
+-- keeps TEST MODE only without the library, and PREVIEW for the preview flavors.
 local function hubState(inst, plan)
+    local strip = plan.test == true and not plan.preview and inst.header.qcStrip ~= nil
     return {
         lockdown = plan.lockdownChip == true and NS.Setting("behavior.lockdownChip") ~= false,
         stale = State.surfaceStale ~= nil and State.surfaceStale[inst.id] == true,
-        testText = (plan.preview and L["PREVIEW"]) or (plan.test and L["TEST MODE"]) or nil,
+        strip = strip,
+        testText = (plan.preview and L["PREVIEW"]) or (plan.test and not strip and L["TEST MODE"]) or nil,
     }
 end
 

@@ -2,7 +2,8 @@ local addonName, NS = ...
 -- core/WidgetsSetup.lua — every LibKa0s-Widgets-1.0 widget the addon draws: NS.MakeDragHandle (the
 -- Comms Pad's drag strip), NS.HeaderButtons and NS.HEADER (every own window's title-bar marks,
 -- LibKa0s#86), NS.MakeCopyWindow (the icon browser's Wowhead link window), NS.MakeDropdown (the
--- Preview as window's situation list), NS.OpenContextMenu and NS.CloseMenu (the callout popup's
+-- Preview as window's situation list), NS.MakeTestStrip (the Comms Dial's test-mode strip, TS-1),
+-- NS.OpenContextMenu and NS.CloseMenu (the callout popup's
 -- emote menu, the library's one shared menu) and NS.MakeReorderList (an editor page's
 -- drag-to-reorder rows). NS.HasWidget says whether the library offers one.
 --
@@ -11,7 +12,8 @@ local addonName, NS = ...
 -- (core/MediaSetup.lua), because a vendored library cannot know its folder. The strip is born
 -- hidden; modules/Pad.lua shows it while the pads are unlocked (KickCD modules/IconGrid_Handle.lua
 -- `IconGrid:ApplyLock`). DEGRADED (the library absent): NS.MakeDragHandle answers nil and a pad
--- stays where its saved point puts it; NS.MakeCopyWindow, NS.MakeDropdown, NS.OpenContextMenu and
+-- stays where its saved point puts it; NS.MakeCopyWindow, NS.MakeDropdown, NS.MakeTestStrip (the dial
+-- keeps its hub label then), NS.OpenContextMenu and
 -- NS.MakeReorderList answer nil too and NS.CloseMenu does nothing (the settings panel, and with it the
 -- icon browser and the callout popup, is unavailable then anyway; the Preview as window stays unbuilt).
 -- Each widget is looked up on the major at call time, never cached, so a test's wrapper is the one met.
@@ -72,6 +74,16 @@ function NS.MakeDropdown(parent, width, opts)
     opts = opts or {}
     opts.owner = addonName
     return W.Dropdown(parent, width, opts)
+end
+
+--- The library's test-mode strip on `parent` (W.TestStrip, preview-mode *Where the strip sits*),
+--- wearing this addon's skin, or nil when absent. Born hidden; the host shows and hides it.
+--- @param opts table TestStrip opts: text, dock, target, gap, clear, ...
+--- @return table|nil
+function NS.MakeTestStrip(parent, opts)
+    if not (W and W.TestStrip) then return nil end
+    opts.owner = addonName
+    return W.TestStrip(parent, opts)
 end
 
 --- Open the library's cascading menu of `rows` under `anchor` (a second call closes it), or nil.

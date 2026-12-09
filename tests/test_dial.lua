@@ -65,12 +65,13 @@ test("dial: [audit QC-07] a wedge's padlock is a catalog mark, with the Blizzard
     assertEqual(wedge.qcLock.__texture, "Interface\\PetBattles\\PetBattle-LockIcon")
 end)
 
-test("dial: the hub shows the lockdown chip, the stale hint and TEST MODE; the pointer runs only while open", function()
+test("dial: the hub shows the lockdown chip and the stale hint, test mode its strip; the pointer runs only while open", function()
     local NS, m = live()
     NS.Dial.Apply(1, "d2", planOf(NS, { lockdown = true, test = true }))
     local h = NS.Dial.Instance("d2").header
     assertTrue(h.qcLockdown:IsShown())
-    assertTrue(h.qcTest:IsShown())
+    assertTrue(h.qcStrip:IsShown(), "test mode's marker is the strip (TS-1)")
+    assertFalse(h.qcTest:IsShown())
     NS.Dial.SetStale("d2", true)
     assertTrue(h.qcStale:IsShown())
     local pointer = h.qcPointer
@@ -234,7 +235,7 @@ test("dial: test mode opens dial 1 with placeholder wedges that send nothing, an
     local NS, m = live()
     NS.Preview.SetTestMode(true)
     assertTrue(NS.Dial.IsOpen("d2"))
-    assertTrue(NS.Dial.Instance("d2").header.qcTest:IsShown())
+    assertTrue(NS.Dial.Instance("d2").header.qcStrip:IsShown())
     -- red under: open test mode's dial with DS's key-taking open (qc-open) instead of qc-display
     assertNil(next(m.restrictedBindings), "Escape stays the settings window's, 1-8 the action bar's")
     m.__click(NS.Dial.RingWedges("d2", 1)[1])
@@ -243,13 +244,55 @@ test("dial: test mode opens dial 1 with placeholder wedges that send nothing, an
     assertEqual(NS.SendEngine.EchoState().pending, 0)
 end)
 
+test("dial: [TS-1] test mode docks the library's TestStrip on dial 1's top edge, outside it, and the hub drops TEST MODE", function()
+    local NS = live()
+    NS.Preview.SetTestMode(true)
+    local h = NS.Dial.Instance("d2").header
+    local strip = h.qcStrip
+    -- red under: no strip built on the dial (the hub's TEST MODE the only marker, preview-mode)
+    assertTrue(strip ~= nil, "the dial builds the library's strip")
+    assertTrue(strip:IsShown())
+    assertEqual(strip.kind, "test", "amber: the test kind")
+    assertEqual(strip.text:GetText(), "TEST MODE")
+    -- docked on the drawn dial's box (R.PlaceTips sizes it), outside it, spanning the disc
+    local point, rel, relPoint = strip:GetPoint(1)
+    assertEqual(point, "BOTTOMLEFT")
+    assertEqual(rel, h.qcBox)
+    assertEqual(relPoint, "TOPLEFT")
+    -- red under: keep TEST MODE on the hub while the strip shows (one marker per mode, anti-pattern #118)
+    assertFalse(h.qcTest:IsShown())
+    NS.Preview.SetTestMode(false)
+    assertFalse(strip:IsShown(), "turning test mode off hides it")
+end)
+
+test("dial: [TS-1] Preview as keeps PREVIEW on the hub and shows no strip", function()
+    local NS = live({})
+    NS.Preview.SetPreviewAs("bg:ab")
+    local h = NS.Dial.Instance("d2").header
+    assertTrue(h.qcStrip == nil or not h.qcStrip:IsShown())
+    assertTrue(h.qcTest:IsShown())
+    assertEqual(h.qcTest:GetText(), "PREVIEW")
+end)
+
+test("dial: [TS-1] the strip's box spans the disc and follows a radius change", function()
+    local NS = live()
+    NS.Preview.SetTestMode(true)
+    local h = NS.Dial.Instance("d2").header
+    -- red under: no box (the strip would span the hub, the header's size, not the disc)
+    local w1 = h.qcBox:GetWidth()
+    assertTrue(w1 > h:GetWidth(), "wider than the hub")
+    assertTrue(NS.SchemaRuntime.Set("dial.radius", 160, "d2"))
+    -- red under: size the box once at build instead of on every rebuild (R.PlaceTips)
+    assertTrue(h.qcBox:GetWidth() > w1)
+end)
+
 test("dial: combat start ends test mode and the live dial comes back closed", function()
     local NS, m = live()
     NS.Preview.SetTestMode(true)
     combat(m, true)
     assertFalse(NS.Preview.IsTestMode())
     assertFalse(NS.Dial.IsOpen("d2"))
-    assertFalse(NS.Dial.Instance("d2").header.qcTest:IsShown())
+    assertFalse(NS.Dial.Instance("d2").header.qcStrip:IsShown())
     assertEqual(#m.blocked, 0)
 end)
 
@@ -264,7 +307,7 @@ test("dial: [review 6] test mode ended by a combat whose lockdown began first: n
     assertNil(next(m.restrictedBindings), "and the placeholder dial holds no key meanwhile")
     combat(m, false)
     assertFalse(NS.Dial.IsOpen("d2"))
-    assertFalse(NS.Dial.Instance("d2").header.qcTest:IsShown())
+    assertFalse(NS.Dial.Instance("d2").header.qcStrip:IsShown())
     assertNil(next(m.restrictedBindings))
     assertEqual(#m.blocked, 0)
 end)
