@@ -179,7 +179,7 @@ open and pull a training dummy, then press **Yes** → nothing is deleted, the g
 locked during combat shows once, and no other line. Leave combat and press Delete again, then Yes → the group
 goes. In combat press **Delete pad…** on Pads → no confirmation opens. Do the same with General → Master controls →
 **Reset all settings**: a Yes in combat resets nothing; after combat it resets. `/qc resetall` typed out of combat
-and accepted in combat still resets (the verb keeps its own rule). Result:
+and accepted in combat still resets (the verb keeps its own rule). Result: pass (owner-marked 2026-12-10).
 
 ## Diagnostics
 
@@ -537,7 +537,7 @@ off, Preview as → any dungeon → click a callout button → the same flash an
 `[QC] /p ...` echo, and nothing sent. Click again at once → it flashes again (no guard).
 Fail: no flash, a glow on another button, a guard dim, or any
 line sent.
-Result: owed
+Result: pass (owner-marked 2026-12-10).
 
 ## Editors
 
@@ -852,7 +852,7 @@ live pads). On Groups, untick Preview while
 editing → the live pads at once; tick it → the group again. Enter combat with the page open → the
 pads go live with one "Preview ended" line; leave combat with the page still open → the edited
 group's preview comes back.
-Result: 2026-10-23, pass (the owner's run; client build not recorded).
+Result: pass (owner-marked 2026-12-10), the band half re-checked after LG-06; earlier 2026-10-23, pass (the owner's run; client build not recorded).
 
 **EDIT-28. Right-click a group title.** Out of combat, in a battleground (or with Preview as →
 Arathi Basin): hover a section title on the pad → the tooltip names the group and says Right-click
@@ -996,7 +996,7 @@ callouts, then Preview as → Dungeon: the dial and pad icons look exactly as in
 fading and no dark circle over the dial's icons; only the preview markers (the dial's amber strip,
 DIAL-46, and the pad strip's PREVIEW) are added. Click a button and a wedge → nothing is sent. Turn test mode on → its
 placeholders look the same as before.
-Result: owed (the expected result changed: G-17, 2026-12-09, moved the dial's PREVIEW from the hub to the amber strip; it passed on 2026-10-23, the owner's run; client build not recorded).
+Result: pass (owner-marked 2026-12-10); it passed on 2026-10-23 before G-17 changed the expected result (the owner's run; client build not recorded).
 
 **PREVIEW-10. A click prints what it would send (2026-10-23, run item QC-07, SM-QC-10).** In the
 open world, with no target: `/qc preview`, pick In Group in the window. Click the Hello pad button →
@@ -1150,7 +1150,7 @@ sends; Escape ends the preview through the preview window (the dial closes, the 
 stays open), and a second Escape closes the settings window.
 Turn test mode on, then pull a target dummy → test mode ends; the dial closes at once or, if combat
 won the race, at combat end, and in between 1–8 and Escape still do what they always do.
-Result: owed (the expected result changed: TS-1, 2026-12-09, moved test mode's marker from the hub to the strip; it passed on 2026-10-23, the owner's run)
+Result: pass (owner-marked 2026-12-10); it passed on 2026-10-23 before TS-1 changed the expected result (the owner's run).
 
 **DIAL-10. The hub and the drop flash.** Hover the hub → "Why is this showing?" lists the groups and their matched rows;
 with a Say callout on the dial during an encounter, LOCKDOWN shows above the hub; Behavior → Explain
@@ -1297,7 +1297,7 @@ the slices and the pointer starting at its edge in every direction, and a click 
 circle, on a diagonal too, lands on a slice (DIAL-28); Circle size 40 → a bigger circle. Backdrop color, Hub border size 3 with a red Hub border
 color, Circle color green, each Use class color → as set. Hover the hub → the circle brightens; move
 off → it dims. The stale hint, LOCKDOWN and PREVIEW labels sit where they did (test mode's marker is the strip above the dial since TS-1, DIAL-44). Defaults → the gold
-solid circle on the 40-pixel hub. Result: owed (the expected result changed: TS-1, 2026-12-09, took TEST MODE off the hub; it passed on 2026-10-21, the owner's run).
+solid circle on the 40-pixel hub. Result: pass (owner-marked 2026-12-10); it passed on 2026-10-21 before TS-1 changed the expected result (the owner's run).
 
 **DIAL-30. The Group labels tab (dial polish, 2026-10-21).** Dial → Group labels: Show group labels
 ticked, then a Font block. Font size 18, a different face, Thick outline, color white → the ring's
@@ -1403,14 +1403,14 @@ dial against the top of the screen → the strip flips under the dial; Reset pos
 Ring radius 180, then 70 → the strip stays as wide as the disc each time. `/qc test` again → the strip is gone.
 A preview flavor's strip is DIAL-46's. Fail: a strip over the slices or
 the ring title, a strip narrower than the disc, a TEST MODE left on the hub, or a strip that takes a click.
-Result: owed
+Result: pass (owner-marked 2026-12-10).
 
 **DIAL-45. A preview click on a wedge shows the send feedback (2026-12-09, TS-4).** Dial → Icons → Glow on,
 When: After sending. `/qc test` → dial 1 opens → open a test group, click a placeholder wedge → that wedge
 flashes and glows, the dial stays open (QF-01), chat shows its placeholder line, and nothing is sent. Preview
 as → any dungeon → click a callout wedge → the same, with its echo. Fail: no flash or glow, the dial
 closing, a glow on another wedge, or any line sent.
-Result: owed
+Result: pass (owner-marked 2026-12-10).
 
 **DIAL-46. A preview flavor wears the amber strip on the dial (2026-12-09, GAPS G-17, preview-mode v2.129.0,
 *A preview that is not the test mode wears the test strip*).** Out of combat, test mode off: Preview as →
@@ -1420,7 +1420,7 @@ reads `PREVIEW: Arena`. End preview → the strip is gone. `/qc test`, then open
 placed on dial 1 with Preview while editing on → the strip reads `PREVIEW: <that group's name>`; close the
 settings window → the strip reads TEST MODE again. Fail: a cyan strip, a strip reading TEST MODE under a
 preview, PREVIEW left on the hub beside the strip, or no strip while a preview draws.
-Result:
+Result: pass (owner-marked 2026-12-10).
 
 ## Look
 
@@ -1583,7 +1583,7 @@ groups first | Show the LOCKDOWN tag, then Explain why groups show (tooltips) | 
 heading. Each still writes what it did (tick Show the LOCKDOWN tag off → no LOCKDOWN on a pad; Role
 still reads this character's pick, as ROLE-1). Hover the header's Defaults → the same text as Master
 controls' Reset all settings tooltip, ending "Key bindings are not changed." (Rewritten by the settings
-rework; the 2026-10-24 pass covered the three-heading layout.) Result:
+rework; the 2026-10-24 pass covered the three-heading layout.) Result: pass (owner-marked 2026-12-10).
 
 **LAYOUT-2 (SM-QC-LY). Groups (QUI-L03 to L08, L34, L-new3).** Groups → the band is one row: the
 Group picker, New group, then Preview while editing, all level, and the strip starts at the same
@@ -1593,7 +1593,7 @@ nothing you have.", then Restore built-in groups; no Inherit box here. When → 
 under the active-now line, grayed out for a group with no parent; on a child, untick it there → its
 own drawers come live, tick it → "Uses <parent>'s conditions. Untick Inherit when conditions above
 …". The fourth tab reads What it sends; the callout popup's heading reads What it sends. Hover
-Defaults → it names the icon and the parent as kept. Result: 2026-10-24, pass (the owner's run; client build not recorded).
+Defaults → it names the icon and the parent as kept. Result: pass (owner-marked 2026-12-10), the band half re-checked after LG-06; earlier 2026-10-24, pass (the owner's run; client build not recorded).
 
 **LAYOUT-3 (SM-QC-LY). Pad (QUI-L07, L09 to L15, L18, L36, L-new1, L-new3).** Pad → the strip reads
 General, Groups, Layout, Window, Header, Section titles, Buttons, Icons, and fits as before. General →
@@ -1617,7 +1617,7 @@ Show slice labels → only the slice labels' font grays. Icons → Size, offset 
 offset, then Zoom. Ring map lists the rings. Hover Defaults → "…groups-as, layout and animation, wheel,
 paging, text with the tooltip placement, and icons…"; click it → every one of those tabs resets, the
 dial's name, groups, position and key kept. (Rewritten by the settings rework; the 2026-10-24 pass
-covered the ten-tab strip.) Result:
+covered the ten-tab strip.) Result: pass (owner-marked 2026-12-10).
 
 **LAYOUT-5 (SM-QC-LY). Nothing lost, nothing changed.** Before updating, note a few values you set
 (a pad's Faded alpha, Section header height, a dial's slice gap, Tooltip side, Dot border, a group's
@@ -1653,7 +1653,7 @@ When → hover Inherit when conditions → its tooltip ends "Needs Parent group 
 Buttons → hover Glow style → "How the glow looks. Drawn at the default knobs on Pad > Icons." Check on
 Retail and on WoW Forever (Forever's Filter shows World, Dungeon, Raid and Battleground under Where).
 `/qc get thank.mute`, `/qc get dial.anim.openStyle` and `/qc get role` read what they did before the
-update. Result:
+update. Result: pass (owner-marked 2026-12-10).
 
 ## Frame layering
 
@@ -2869,7 +2869,7 @@ Test mode on Forever (TS-5, TS-6, 2026-12-09, `docs/test-sim/2026-12-09/`; **cod
   A click on a placeholder sends nothing and prints its placeholder line. Pull something → test mode ends
   with one line and the real buttons return; `/qc test` in combat → refused with one line. Fail: an Arena
   callout on a placeholder, a blank icon, a missing strip, or a Lua error.
-  Result: owed
+  Result: pass (owner-marked 2026-12-10).
 
 ## Emotes
 
@@ -3149,7 +3149,7 @@ character or a stranger who can cast a long buff on you.
   with an armed Thank button and no TEST tag. Fail: no toast in test mode, a sample line without TEST or one where TEST is cut off, TEST on the real
   stranger's toast, a note that wraps to a second line, a Thank click that sends, a sample left up after
   test mode ends, or a blocked-action warning at the pull.
-  Result:
+  Result: pass (owner-marked 2026-12-10).
 - **THANK-15. The sample toast names a library sample person (2026-11-24, FB2-QC-01, LibKa0s#104,
   LibKa0s v1.113.0 Sim minor 5).** Out of combat, `/qc test` on **Retail** → the sample toast reads
   "Samplefrost buffed you with a sample buff": a name from the library's sample crowd, with no realm (a
@@ -3362,6 +3362,8 @@ Owed from the test and sim re-look (2026-12-09, `docs/test-sim/2026-12-09/`): DI
 Owed from the LibKa0s v1.130.0 re-vendor (2026-12-09, `docs/revendor/2026-12-09-v1.130.0/`): COMBAT-2 (LG-07), new, owed; THANK-14 (amended for the sample line's TEST tag, G-16, still owed). The Groups band's group is now the library's (LG-06, `O.PageHeader{ layout = "Flow" }`), the same layout drawn by other code, so the band half of LAYOUT-2 and of EDIT-27 is owed again; their recorded passes predate it.
 
 Owed from the standards follow-through of the same run (2026-12-09, GAPS G-17, preview-mode v2.129.0): DIAL-46, new, owed; PREVIEW-9 (amended: the dial's preview marker is now the amber strip, so it lost its pass mark); DIAL-44's last step moved to DIAL-46, still owed.
+
+On 2026-12-10 the owner reported that these passed (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SMOKE.md`), recorded on each `Result:` line as `pass (owner-marked 2026-12-10)`: LAYOUT-1, LAYOUT-4, LAYOUT-8 (Retail and WoW Forever), DIAL-44, DIAL-45, DIAL-46, PAD-29, FOREVER-28, COMBAT-2, THANK-14, DIAL-9, DIAL-29, PREVIEW-9, and the Groups band half of LAYOUT-2 and EDIT-27.
 
 ## Help glyph (2026-11-27)
 
