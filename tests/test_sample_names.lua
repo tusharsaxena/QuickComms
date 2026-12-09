@@ -44,7 +44,7 @@ test("sample names: the sample toast's line names the crowd person", function()
     local f = TH.toast:FrameFor(m.LibStub("LibKa0s-Toast-1.0").PREVIEW)
     assertTrue(f ~= nil, "the sample toast is up")
     local want = crowdName(m, NS.Compat.ClientKey(), TH.SAMPLE_SEED)
-    assertEqual(f.qcText:GetText(), NS.L["%s buffed you with %s"]:format(want, NS.L["a sample buff"]))
+    assertEqual(f.qcText:GetText(), TH.TestTag() .. "  " .. NS.L["%s buffed you with %s"]:format(want, NS.L["a sample buff"]))
 end)
 
 test("sample names: with no LibKa0s-Sim-1.0 the toast falls back to the plain label", function()

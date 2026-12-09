@@ -3128,7 +3128,7 @@ character or a stranger who can cast a long buff on you.
   Result: passed (owner, 2026-11-24)
 - **THANK-14. `/qc test` shows a sample toast (2026-11-24, FB-QC-02, the owner's feedback "Toast does not
   show in /qc test").** Out of combat, `/qc test` → besides the placeholder pads and dial, one toast shows
-  at the toast's spot: a question-mark icon, "<the sample caster> buffed you with a sample buff" (the library's sample name, THANK-15; "A stranger" before FB2-QC-01), the note "Test
+  at the toast's spot: a question-mark icon, "**TEST**  <the sample caster> buffed you with a sample buff" (TEST in the pads' green mark color, leading the line, LibKa0s v1.130.0 re-vendor, G-16; the library's sample name, THANK-15; "A stranger" before FB2-QC-01), the note "Test
   mode: sends nothing." on one line and a **Thank** button in the skin's push-button look. It does
   not fade while test mode is on, and it can be dragged to place the toast (the spot is kept). Click
   **Thank** → chat prints "Thank (test-mode placeholder: nothing sent)" and nothing is said or emoted.
@@ -3136,7 +3136,8 @@ character or a stranger who can cast a long buff on you.
   test mode off (`/qc test`, the checkbox or the launcher) → the sample goes; switch to **Preview as...**
   → no sample. With test mode on, pull a target dummy → test mode ends and the sample goes, with no Lua
   error or blocked-action warning. A real stranger's buff during test mode still toasts beside the sample,
-  with an armed Thank button. Fail: no toast in test mode, a note that wraps to a second line, a Thank click that sends, a sample left up after
+  with an armed Thank button and no TEST tag. Fail: no toast in test mode, a sample line without TEST or one where TEST is cut off, TEST on the real
+  stranger's toast, a note that wraps to a second line, a Thank click that sends, a sample left up after
   test mode ends, or a blocked-action warning at the pull.
   Result:
 - **THANK-15. The sample toast names a library sample person (2026-11-24, FB2-QC-01, LibKa0s#104,
@@ -3348,7 +3349,7 @@ Owed from the settings rework (2026-12-09, `docs/settings-rework/2026-12-09/`): 
 
 Owed from the test and sim re-look (2026-12-09, `docs/test-sim/2026-12-09/`): DIAL-44 (TS-1), PAD-29 and DIAL-45 (TS-4) and FOREVER-28 (TS-5, TS-6), new, each owed; DIAL-9 and DIAL-29 (TS-1 moved test mode's marker off the hub, so each lost its pass mark).
 
-Owed from the LibKa0s v1.130.0 re-vendor (2026-12-09, `docs/revendor/2026-12-09-v1.130.0/`): COMBAT-2 (LG-07), new, owed.
+Owed from the LibKa0s v1.130.0 re-vendor (2026-12-09, `docs/revendor/2026-12-09-v1.130.0/`): COMBAT-2 (LG-07), new, owed; THANK-14 (amended for the sample line's TEST tag, G-16, still owed).
 
 ## Help glyph (2026-11-27)
 

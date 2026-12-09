@@ -30,7 +30,11 @@ test("autothank test mode: /qc test shows one sample toast, its Thank button a p
     -- red under: nothing in test mode raises a toast (the owner's report)
     assertTrue(f ~= nil, "the sample toast is on screen")
     assertEqual(TH.toast:Stats().visible, 1)
-    assertEqual(f.qcText:GetText(), NS.L["%s buffed you with %s"]:format(TH.SampleName(), NS.L["a sample buff"]))
+    -- red under: a sample line that names no mode (preview-mode v2.129.0: a test toast carries the
+    -- mode's tag in its own text, the label line; LibKa0s Toast version 5's note, G-16)
+    assertEqual(f.qcText:GetText(), TH.TestTag() .. "  "
+        .. NS.L["%s buffed you with %s"]:format(TH.SampleName(), NS.L["a sample buff"]))
+    assertTrue(TH.TestTag():find(NS.L["TEST"], 1, true) ~= nil, "the tag is the localized TEST")
     -- short enough for one line on the toast (the owner's feedback, 2026-11-24)
     assertEqual(f.qcNote:GetText(), "Test mode: sends nothing.")
     local b = f.qcSample
@@ -42,6 +46,19 @@ test("autothank test mode: /qc test shows one sample toast, its Thank button a p
     assertEqual(#m.sentMacros, 0, "a click sends nothing")
     local said = m.prints[#m.prints] or ""
     assertTrue(said:find(NS.Preview.TestEcho(NS.L["Thank"]), 1, true) ~= nil, "it says so: " .. said)
+end)
+
+test("autothank test mode: [G-16] a real toast offered while test mode is on carries no tag", function()
+    local NS, m, TH = live()
+    NS.Preview.SetTestMode(true)
+    local guid = "Player-2-00000103"
+    m.players[guid] = { name = "Caster3", realm = "Mock Realm" }
+    local a = m.addAura{ casterGUID = guid, spellId = 1459 }
+    NS.AutoThank.OnAura("player", m.auraUpdate{ addedAuras = { a } })
+    local f = TH.toast:FrameFor(guid .. ":1459")
+    assertTrue(f ~= nil, "the real toast is up beside the sample")
+    -- red under: a tag drawn on every toast while test mode is on (only test data is tagged)
+    assertEqual(f.qcText:GetText(), NS.L["%s buffed you with %s"]:format("Caster3", "Arcane Intellect"))
 end)
 
 test("autothank test mode: a frame that carried a real toast hides and disarms its secure button for the sample", function()

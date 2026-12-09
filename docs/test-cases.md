@@ -1157,9 +1157,10 @@ Total.
 - autothank: [CA-M4-12] a click removes its toast through SE.RunOrQueue
 - autothank: [CA-M4-12] #19: a stranger's UNIT_AURA gives exactly one toast, naming the caster and the buff
 
-### test_autothank_testmode.lua (10)
+### test_autothank_testmode.lua (11)
 
 - autothank test mode: /qc test shows one sample toast, its Thank button a placeholder
+- autothank test mode: [G-16] a real toast offered while test mode is on carries no tag
 - autothank test mode: a frame that carried a real toast hides and disarms its secure button for the sample
 - autothank test mode: test mode ended after lockdown began takes the sample down unblocked
 - autothank test mode: the sample shows whether Auto-thank is on or off
@@ -2526,7 +2527,7 @@ Total.
 | test_send_guard.lua | 13 |
 | test_sendengine.lua | 51 |
 | test_autothank.lua | 69 |
-| test_autothank_testmode.lua | 10 |
+| test_autothank_testmode.lua | 11 |
 | test_sample_names.lua | 5 |
 | test_dial_secure.lua | 20 |
 | test_preview.lua | 43 |
@@ -2583,4 +2584,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2177** |
+| **Total** | **2178** |

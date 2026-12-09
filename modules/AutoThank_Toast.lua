@@ -206,16 +206,28 @@ local function startFade(frame, sticky)
     frame:SetAlpha(1)
 end
 
+--- The test-mode tag the sample's line leads with: the localized TEST in the preview color the pads'
+--- TEST MODE mark wears (modules/Pad_Render.lua R.StripLabel). A toast is neither a window nor a HUD
+--- display, so it carries no TestStrip; preview-mode (v2.129.0, G-16) has a test toast say the mode in
+--- its own label line instead, and LibKa0s Toast version 5's note leaves that to the host's build.
+--- The short word, not TEST MODE: the label shares its width with the icon and the Thank button.
+--- @return string
+function TH.TestTag()
+    return (NS.SkinEscape("qc.preview") or "") .. L["TEST"] .. "|r"
+end
+
 --- Draw `payload` ({ key, caster, name, buff, icon }) on the toast's `frame`: the aura's icon,
---- L["%s buffed you with %s"] and the Thank button armed for the caster, at full alpha with its
---- fade's clock started. Runs only from the library's present, so only out of combat. Keeps the
---- library's size.
+--- L["%s buffed you with %s"] (led by TH.TestTag on the test-mode sample, `payload.test`, and on
+--- nothing else) and the Thank button armed for the caster, at full alpha with its fade's clock
+--- started. Runs only from the library's present, so only out of combat. Keeps the library's size.
 function TH.Build(frame, payload)
     regions(frame)
     startFade(frame, payload.test)
     armThank(frame, payload)
     frame.qcIcon:SetTexture(payload.icon)
-    frame.qcText:SetText(L["%s buffed you with %s"]:format(payload.name or "", payload.buff or ""))
+    local line = L["%s buffed you with %s"]:format(payload.name or "", payload.buff or "")
+    if payload.test then line = TH.TestTag() .. "  " .. line end
+    frame.qcText:SetText(line)
     return nil, nil
 end
 
