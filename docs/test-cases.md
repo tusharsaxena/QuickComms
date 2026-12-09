@@ -186,7 +186,7 @@ Total.
 - profile: [CA-M4-3] the thank defaults: on in the open world alone (R-B), an emote, no mute
 - profile: [CA-M4-3] the auto-thank constants (spec §9)
 
-### test_schema.lua (30)
+### test_schema.lua (32)
 
 - schema: every row validates against the defaults
 - schema: a stored row whose path has no default is counted, not passed vacuously
@@ -198,6 +198,8 @@ Total.
 - schema: an unknown path is refused and stores nothing
 - schema: the Minimap button row inverts onto LibDBIcon's own hide, with no shown key
 - schema: neither reset touches the minimap button (launcher-§3)
+- schema: [LG-07] the panel's Reset all is refused in combat, on the press and at Yes
+- schema: [LG-07] /qc resetall's popup is not the panel's, and keeps the verb's own rule
 - schema: Reset all asks first, through the confirmation popup
 - schema: [audit QC-04] the global reset takes every created member back to a fresh profile, and only this one
 - schema: [audit QC-01] the reset confirmation is options-ui-§12's sentence, verbatim
@@ -697,7 +699,7 @@ Total.
 - members: [inherit] the Enabled tooltip names whose When a sub-group is shown by
 - members: [arena] the CLI sets the arena row by id, name or all, and prints it back
 
-### test_editors.lua (25)
+### test_editors.lua (26)
 
 - editors: [review 2] Select keeps the selection, and nothing else; Heal keeps a member that exists
 - editors: every membership change asks for one structural repaint, on the next frame
@@ -707,6 +709,7 @@ Total.
 - editors: a profile switch clears every selection
 - editors: the stand-down cancels a pending repaint
 - editors: ConfirmDelete asks first, and only the accepted popup runs the act, once
+- editors: [LG-07] a delete is refused in combat, on the press and again at Yes
 - editors: [QC-06] the delete confirm lifts its dialog over the dial and the modals, then hands it back
 - editors: [QFE-F1] a confirm whose dialog strata reads secret is handed back in Blizzard's DIALOG
 - editors: Scalar keeps the rows the flow engine draws, and CancelReorder cancels once
@@ -2488,7 +2491,7 @@ Total.
 | test_setup.lua | 28 |
 | test_database.lua | 34 |
 | test_profile.lua | 12 |
-| test_schema.lua | 30 |
+| test_schema.lua | 32 |
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
 | test_diagnostics.lua | 14 |
@@ -2507,7 +2510,7 @@ Total.
 | test_client_data.lua | 11 |
 | test_library.lua | 83 |
 | test_members.lua | 28 |
-| test_editors.lua | 25 |
+| test_editors.lua | 26 |
 | test_callout_popup.lua | 58 |
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
@@ -2579,4 +2582,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2173** |
+| **Total** | **2176** |

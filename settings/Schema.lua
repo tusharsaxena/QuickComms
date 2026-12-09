@@ -350,6 +350,10 @@ function Helpers.RefreshAll()
 end
 
 Settings.RESET_POPUP = "QUICKCOMMS_RESET_ALL"
+-- The popup's data when the settings panel's Reset all settings opened it (Settings.AskResetAll,
+-- settings/Panel.lua). Only that Yes is refused in combat (options-ui-§2, O.RefuseInCombat): the
+-- `/qc resetall` verb opens the same popup with no data and keeps the verb's own rule.
+Settings.RESET_FROM_PANEL = "panel"
 
 function Settings.EnsureResetPopup()
     if Settings._resetPopupRegistered then return end
@@ -362,7 +366,8 @@ function Settings.EnsureResetPopup()
         whileDead    = true,
         hideOnEscape = true,
         preferredIndex = 3,   -- clear of the slots Blizzard's own popups take first
-        OnAccept     = function()
+        OnAccept     = function(_, data)
+            if data == Settings.RESET_FROM_PANEL and Settings.Helpers.RefuseInCombat("reset", "all") then return end
             Helpers.RestoreAllDefaults()
             pout(L["all settings reset to defaults"])
         end,

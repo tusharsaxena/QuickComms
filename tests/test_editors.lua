@@ -131,6 +131,29 @@ test("editors: ConfirmDelete asks first, and only the accepted popup runs the ac
     assertTrue(m.StaticPopupDialogs[shown[1]].text:find("%s", 1, true) ~= nil, "names what is deleted")
 end)
 
+test("editors: [LG-07] a delete is refused in combat, on the press and again at Yes", function()
+    local _, m, Ed = enabled()
+    local ran = 0
+    local function act() ran = ran + 1 end
+    m.__setCombat(true)
+    m.prints = {}
+    local asked = #m.popupsShown
+    Ed.ConfirmDelete("Lust", act)
+    -- red under: ConfirmDelete without its O.RefuseInCombat press check (the popup opens mid-pull)
+    assertEqual(#m.popupsShown, asked, "no popup in combat")
+    assertEqual(#m.prints, 1, "the library's one notice, and no sentence of the addon's own")
+    m.__setCombat(false)
+    Ed.ConfirmDelete("Lust", act)
+    local shown = m.popupsShown[#m.popupsShown]
+    m.__setCombat(true)
+    -- red under: an OnAccept that runs its data without asking (a popup opened before the pull)
+    m.StaticPopupDialogs[shown[1]].OnAccept(nil, shown[4])
+    assertEqual(ran, 0, "a Yes in combat writes nothing")
+    m.__setCombat(false)
+    m.StaticPopupDialogs[shown[1]].OnAccept(nil, shown[4])
+    assertEqual(ran, 1, "the same Yes after combat deletes, once")
+end)
+
 -- A dialog frame as the client hands it to the definition's OnShow / OnHide: DIALOG, Blizzard's.
 local function dialogFrame()
     return { strata = "DIALOG",

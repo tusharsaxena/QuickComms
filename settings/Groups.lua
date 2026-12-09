@@ -702,8 +702,7 @@ G.BAND_H = 44
 G.BAND_WIDTHS = { picker = 0.4, action = 0.25, toggle = 0.35 }
 
 local function refused(kind, subject)
-    local check = H().__combatRefused
-    return check ~= nil and check(kind, subject) == true
+    return H().RefuseInCombat(kind, subject) == true
 end
 
 -- A host callback, pcall'd as O.PageBanner's are: a raise inside AceGUI's own dispatch would take

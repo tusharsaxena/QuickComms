@@ -37,9 +37,13 @@ function Helpers.BuildMainContent(ctx)
     })
 end
 
-local function showResetPopup()
+--- The Master controls' Reset all settings: refused in combat on the press (options-ui-§2, LibKa0s
+--- Options minor 41; the library's button refuses it too, and one notice per combat is printed),
+--- then the confirmation, marked as the panel's so its Yes asks again (settings/Schema.lua).
+function Settings.AskResetAll()
+    if Settings.Helpers.RefuseInCombat("reset", "all") then return end
     Settings.EnsureResetPopup()
-    StaticPopup_Show(Settings.RESET_POPUP)
+    StaticPopup_Show(Settings.RESET_POPUP, nil, nil, Settings.RESET_FROM_PANEL)
 end
 
 local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
@@ -67,7 +71,7 @@ local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     },
     -- Reset position resets every pad and dial anchor (spec §10.4).
     onResetPosition  = function() if NS.Surfaces and NS.Surfaces.ResetPositions then NS.Surfaces.ResetPositions() end end,
-    onResetAll       = showResetPopup,
+    onResetAll       = Settings.AskResetAll,
 }
 
 -- Each composed row reacts the way every other surface's write to the same path does.
@@ -118,7 +122,7 @@ local function renderGeneral(c)
     })
 end
 
--- The header Defaults is the global reset (showResetPopup), so it carries the library's Reset all
+-- The header Defaults is the global reset (Settings.AskResetAll), so it carries the library's Reset all
 -- settings tooltip, read from the same descriptor Master controls' button uses, then the key-binding
 -- sentence (item 020, QUI-L-new2; options-ui-§12, §20): one act, described one way.
 local function buildGeneralPage(parentCategory)
@@ -127,7 +131,7 @@ local function buildGeneralPage(parentCategory)
         defaultsButton  = true,
         defaultsTooltip = Helpers.ResetAllTooltip(Helpers.KEYBINDS_UNCHANGED),
     })
-    ctx.panel.defaultsOnClick = showResetPopup
+    ctx.panel.defaultsOnClick = Settings.AskResetAll
     Helpers.SetRenderer(ctx, renderGeneral)
     return _G.Settings.RegisterCanvasLayoutSubcategory(parentCategory, ctx.panel, L["General"])
 end

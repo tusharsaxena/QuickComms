@@ -17,7 +17,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | PANEL-1..4 | Settings panel | Landing page, General → Master controls, the Defaults button, no Sim mode row |
 | PROFILE-1..2 | Profiles | The Profiles page and the `profile` verb |
 | STATE-1..7 | State | Enable/disable, the launcher menu, `/qc toggle`, the pads' hidden state across /reload, a new profile's prebuilts, the owner's Solo / In Group / Dungeon / Raid defaults |
-| COMBAT-1 | Combat | The settings panel in combat |
+| COMBAT-1..2 | Combat | The settings panel in combat; a delete or Reset all confirmation accepted in combat (LibKa0s v1.130.0) |
 | DIAG-1..4 | Diagnostics | The debug console, the report, perf, the report verbs (`why`, `check`, `probe`, `preview list`) in the console with one chat line, the press and Thank debug lines with logging on |
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
 | SEND-1..7 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key |
@@ -172,6 +172,14 @@ test profile. Repeat on WoW Forever (Dungeon shows in a dungeon, not a key). Res
 **COMBAT-1. The panel in combat.** Pull a training dummy and type `/qc` → a gray notice that the
 panel can't open in combat, and no Lua error; with the panel already open on General, enter combat →
 the page is covered and its controls refuse until combat ends. Result: 2026-10-21, pass (the owner's run; client build not recorded).
+
+**COMBAT-2. A confirmation refuses a Yes in combat (2026-12-09, LG-07, LibKa0s v1.130.0 `O.RefuseInCombat`).**
+Out of combat, on Groups pick a group of your own and press **Delete group…** → the confirmation opens; leave it
+open and pull a training dummy, then press **Yes** → nothing is deleted, the gray notice that settings are
+locked during combat shows once, and no other line. Leave combat and press Delete again, then Yes → the group
+goes. In combat press **Delete pad…** on Pads → no confirmation opens. Do the same with General → Master controls →
+**Reset all settings**: a Yes in combat resets nothing; after combat it resets. `/qc resetall` typed out of combat
+and accepted in combat still resets (the verb keeps its own rule). Result:
 
 ## Diagnostics
 
@@ -3339,6 +3347,8 @@ Owed from the 2026-12-08 collection sweep (QCS-14, review F-004: the debug lines
 Owed from the settings rework (2026-12-09, `docs/settings-rework/2026-12-09/`): LAYOUT-8, new, owed; LAYOUT-1 and LAYOUT-4 (rewritten for the new layout, so each lost its pass mark). DIAL-35, ANIM-2, ANIM-3, ANIM-12, ART-1, SHINE-2, PLOOK-10, ROLE-1, THANK-7, LAYOUT-6 and the skin checks that name the Dial's Text tab keep their sign-off (or stay owed) with their step paths repointed.
 
 Owed from the test and sim re-look (2026-12-09, `docs/test-sim/2026-12-09/`): DIAL-44 (TS-1), PAD-29 and DIAL-45 (TS-4) and FOREVER-28 (TS-5, TS-6), new, each owed; DIAL-9 and DIAL-29 (TS-1 moved test mode's marker off the hub, so each lost its pass mark).
+
+Owed from the LibKa0s v1.130.0 re-vendor (2026-12-09, `docs/revendor/2026-12-09-v1.130.0/`): COMBAT-2 (LG-07), new, owed.
 
 ## Help glyph (2026-11-27)
 
