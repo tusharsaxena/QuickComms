@@ -680,22 +680,12 @@ end
 -- G.BAND_WIDTHS, and the band as tall as the Pad and Dial pages' (O.BANNER_H), so the three editor
 -- pages start their strips at one height.
 --
--- ONE AceGUI SimpleGroup holds the three, as PanelMaster's band does (settings/PanelEditor.lua
--- drawPageHeader). They were once placed by hand, each widget frame SetParent'ed into the header
--- frame, anchored there and shown (the old place() helper ended with frame:Show()), and in the
--- client the band then showed only the picker's "Group" label: the control, New group and the
--- checkbox were not drawn, though the picker's list still opened where it should have been. WHY
--- is unconfirmed. Not a missing Show, and not only a missing SetWidth: AceGUI's Button has no
--- OnWidthSet, and both it and the checkbox were anchored on both sides with a height, their text a
--- font string on their own frame. Frame level, strata, the pool and the release order are all
--- still open. So the band takes the shape that is known to draw, PanelMaster's: a SimpleGroup
--- parented by hand, anchored to both corners and shown, its children added through AddChild and
--- placed by its Flow layout (which shows and sizes each child). The in-game band check (smoke
--- tests) is the verification, not this comment.
---
--- The block is parented to the handed frame by hand, so it is shown here: AceGUI's pool hands a
--- SimpleGroup back hidden, and only a parent container's layout would show it (PanelMaster's
--- comment: its band kept its height and divider and lost what was inside it).
+-- ONE AceGUI SimpleGroup holds the three, placed by its Flow layout (which shows and sizes each
+-- child). It is the library's: O.PageHeader{ layout = "Flow" } (LibKa0s OptionsHeader minor 2, LG-06,
+-- G-36) parents it to the band frame, shows it (AceGUI's pool hands one back hidden), sizes it,
+-- re-flows it on OnSizeChanged and releases it one render late, and hands it to the builder third.
+-- Until v1.130.0 this file built that bridge by hand, as PanelMaster's band did: widgets parented
+-- straight into the header frame had not drawn in the client, for a reason never confirmed.
 -- O.BANNER_H's value, the floor PageBanner draws the Pad and Dial bands at; a literal, since this
 -- file reads no library table at load (tests/test_layout.lua pins the two equal).
 G.BAND_H = 44
@@ -763,38 +753,10 @@ local function bandToggle(AceGUI, row)
     return cb
 end
 
--- The Flow layout reads the block's content width, which a SimpleGroup's OnAcquire sets to 300
--- and only SetWidth changes; the two anchors size the frame and leave it alone. So the band's
--- width is passed on here, at the build when the header already has one, and from the header's
--- OnSizeChanged after (PanelMaster's reason: the first page opened is drawn before the canvas has
--- laid itself out). Hooked on the header frame, not ctx.chrome, whose OnSizeChanged is the
--- strip's; guarded on a change in width, since a height change fires it too.
-local function fitBand(ctx, block, frame)
-    local function fit(width)
-        if type(width) ~= "number" or width <= 0 or block.qcLaidOutAt == width then return end
-        block.qcLaidOutAt = width
-        block:SetWidth(width)
-        block:DoLayout()
-    end
-    fit(frame.GetWidth and frame:GetWidth())
-    if frame.SetScript then
-        frame:SetScript("OnSizeChanged", function(_, width)
-            -- A released block is no longer the band's: the next render's hook replaces this one.
-            if ctx.qcBand and ctx.qcBand.block == block then fit(width) end
-        end)
-    end
-end
-
-local function buildBand(ctx, frame, list, order, selected)
+-- The three widgets into the library's band group (nil without AceGUI: nothing is drawn).
+local function buildBand(ctx, block, list, order, selected)
     local AceGUI = H().AceGUI
-    local block = AceGUI and AceGUI:Create("SimpleGroup")
-    if not (block and block.frame) then return end
-    block:SetLayout("Flow")
-    block.frame:SetParent(frame)
-    block.frame:ClearAllPoints()
-    block.frame:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
-    block.frame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
-    block.frame:Show()
+    if not (AceGUI and block) then return end
     local band = { block = block, picker = bandPicker(AceGUI, list, order, selected), action = bandAction(AceGUI) }
     block:AddChild(band.picker)
     block:AddChild(band.action)
@@ -804,24 +766,17 @@ local function buildBand(ctx, frame, list, order, selected)
         block:AddChild(band.toggle)
     end
     ctx.qcBand = band
-    fitBand(ctx, block, frame)
 end
 
--- THE RELEASE ORDER. The last render's block goes back to AceGUI only once this render's is built,
--- and with it its three widgets (a container's Release releases its children). Released first, it
--- would be in AceGUI's pool in time for this render's Create calls to hand its widgets straight
--- back out, re-initialized, while one of them may still be on the stack. And no widget is released
--- under its own running callback: the band's callbacks never redraw the page themselves. A pick
--- and New group ask Ed.RequestRefresh, which redraws on the next frame; the checkbox's write
--- repaints the pads, not this page. So the callback has returned before its widget is released.
+-- THE RELEASE ORDER is the library's: the last render's group, and with it its three widgets (a
+-- container's Release releases its children), is hidden by this render's PageHeader and released
+-- by the next one's, so no widget goes back to AceGUI's pool under its own running callback or in
+-- time for this render's Create calls to hand it straight back out.
 local function drawBand(ctx, list, order, selected)
-    local old = ctx.qcBand
     ctx.qcBand = nil
-    H().PageHeader(ctx, { height = G.BAND_H, build = function(_, frame)
-        buildBand(ctx, frame, list, order, selected)
+    H().PageHeader(ctx, { height = G.BAND_H, layout = "Flow", build = function(_, _, block)
+        buildBand(ctx, block, list, order, selected)
     end })
-    local AceGUI = H().AceGUI
-    if old and old.block and AceGUI then AceGUI:Release(old.block) end
 end
 
 local function render(ctx)

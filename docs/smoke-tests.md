@@ -3349,7 +3349,7 @@ Owed from the settings rework (2026-12-09, `docs/settings-rework/2026-12-09/`): 
 
 Owed from the test and sim re-look (2026-12-09, `docs/test-sim/2026-12-09/`): DIAL-44 (TS-1), PAD-29 and DIAL-45 (TS-4) and FOREVER-28 (TS-5, TS-6), new, each owed; DIAL-9 and DIAL-29 (TS-1 moved test mode's marker off the hub, so each lost its pass mark).
 
-Owed from the LibKa0s v1.130.0 re-vendor (2026-12-09, `docs/revendor/2026-12-09-v1.130.0/`): COMBAT-2 (LG-07), new, owed; THANK-14 (amended for the sample line's TEST tag, G-16, still owed).
+Owed from the LibKa0s v1.130.0 re-vendor (2026-12-09, `docs/revendor/2026-12-09-v1.130.0/`): COMBAT-2 (LG-07), new, owed; THANK-14 (amended for the sample line's TEST tag, G-16, still owed). The Groups band's group is now the library's (LG-06, `O.PageHeader{ layout = "Flow" }`), the same layout drawn by other code, so the band half of LAYOUT-2 and of EDIT-27 is owed again; their recorded passes predate it.
 
 ## Help glyph (2026-11-27)
 

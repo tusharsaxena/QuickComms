@@ -246,7 +246,7 @@ up, titled with the group, its dropdown on the group's own situation (`Preview.E
 the whole window grayed out with its controls off and a tooltip naming this page (QF-07, owner
 2026-10-23); its Escape ends the preview for the session with the box left ticked): drawn through `O.PageHeader`, the band a picker with another page-wide control
 takes (options-ui-§14), with New group level with the picker's control as PageBanner places it.
-The three are one AceGUI SimpleGroup's children, laid out by Flow on ONE row (options-ui-§14, "The
+The three are the children of one AceGUI SimpleGroup, the one `O.PageHeader{ layout = "Flow" }` hands the builder (LibKa0s v1.130.0, OptionsHeader minor 2: the library parents, shows, sizes, re-flows and releases it), laid out by Flow on ONE row (options-ui-§14, "The
 band is ONE ROW"; item 020, QUI-L34: two rows until then): the picker 0.4 of the band, New group 0.25
 and the checkbox the remaining 0.35 (`G.BAND_WIDTHS`), the band 44 pixels tall (`G.BAND_H`, the
 library's `O.BANNER_H`, as the Pad and Dial bands), so the three editor pages start their strips at
