@@ -185,8 +185,11 @@ with alpha-only primitives (`FadeNineSlice`, `FadeRegions`, given back under Ka0
 another Blizzard frame.
 
 The editor pages touch no frame of a pad: every write reaches a pad through `LIBRARY_CHANGED` →
-`Surfaces.Request`, so a write made in combat (a CLI `set`, a popup accepted after the pull) waits for
-combat end behind the stale hint.
+`Surfaces.Request`, so a write made in combat (a CLI `set`, `/qc resetall`'s popup accepted after the pull) waits for
+combat end behind the stale hint. The settings pages' own confirmations, a delete
+(`Ed.ConfirmDelete`) and the panel's Reset all settings (`Settings.AskResetAll`), are refused in
+combat on the press and again at Yes through the library's `O.RefuseInCombat` (options-ui-§2), so
+neither writes in combat.
 
 ## The thank toast and its Thank button (#19)
 
