@@ -1314,13 +1314,14 @@ Total.
 - coordinates: [CA-M2-3] a re-bake where nothing bakes keeps the old macro and meta
 - coordinates: [CA-M2-R1] a lockdown that comes on after a re-bake reaches the press
 
-### test_master.lua (5)
+### test_master.lua (6)
 
 - master: the frame defaults are spec §5.1's: always shown, scale and alpha 1; a new profile starts unlocked
 - master: /qc unlock and /qc lock write the Lock frame row's path and confirm on one line
 - master: the launcher's Locked and Test mode entries call the same handlers
 - master: /qc test toggles test mode, and in combat says why it will not
 - master: the Test mode row reads and writes the one switch, and Reset all ends it
+- master: [LG-03] the composed Test mode row carries its own default, and a reset while off is silent
 
 ### test_pad_layout.lua (21)
 
@@ -2533,7 +2534,7 @@ Total.
 | test_preview_window.lua | 25 |
 | test_menu_selected.lua | 2 |
 | test_coordinates.lua | 11 |
-| test_master.lua | 5 |
+| test_master.lua | 6 |
 | test_pad_layout.lua | 21 |
 | test_dial_layout.lua | 31 |
 | test_surfaces.lua | 37 |
@@ -2582,4 +2583,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2176** |
+| **Total** | **2177** |

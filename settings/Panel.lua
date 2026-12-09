@@ -55,8 +55,11 @@ local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     testModePath     = "state.testMode",
     defaults         = {
         enabled = C.PROFILE.enabled, visibility = C.PROFILE.visibility, scale = C.PROFILE.scale,
-        alpha = C.PROFILE.alpha, locked = C.PROFILE.locked, debugConsole = false, testMode = false,
+        alpha = C.PROFILE.alpha, locked = C.PROFILE.locked, debugConsole = false,
     },
+    -- No testMode default: the composed Test mode row declares default = false itself (LibKa0s
+    -- OptionsComposeMaster minor 2, LG-03), so Reset all settings ends test mode (options-ui-§15)
+    -- through the row's set, which takes a value (settings/Schema.lua SESSION).
     -- Preview as… (spec §13.3) is the block's one extra: a page-wide session row (never saved, read
     -- and written through modules/Preview.lua via settings/Schema.lua SESSION), placed after the
     -- canonical set and before the button pair. options-ui-§15 as amended in v2.84.0 sanctions host
