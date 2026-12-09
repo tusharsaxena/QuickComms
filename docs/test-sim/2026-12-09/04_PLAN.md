@@ -55,7 +55,7 @@ No item is dropped. TS-3 needs no code in this pass, because its gap row was alr
 | TS-1 | done | |
 | TS-2 | done | |
 | TS-3 | done (no code: standard gap row 1) | |
-| TS-4 | pending | |
+| TS-4 | done | |
 | TS-5 | pending | |
 | TS-6 | pending | |
 | TS-7 | pending | |

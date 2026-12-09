@@ -38,6 +38,8 @@ local _, NS = ...
 -- size feeds the buttons' geometry. A button the rebuild leaves unused, and every button of a released pad,
 -- loses its glow (Glow.ReleaseFree) and is disarmed (disarmFree); one the rebuild takes back keeps its
 -- armed line until arm() gives it another (F-006); a send result starts an After sending glow (Glow.Sent).
+-- A press on a placeholder or previewed button plays the same sent flash and glow on that button
+-- alone (qcPreviewSent, TS-4): insecure paint, with nothing on the bus and no guard stamp.
 
 NS.Pad = NS.Pad or {}
 local Pad = NS.Pad
@@ -135,8 +137,24 @@ function Pad.Cooldown(window)
     end, tonumber(window) or 1)
 end
 
+-- A press on a placeholder or previewed button (SendEngine's echo branch, TS-4): the sent flash and
+-- the After sending glow on this button alone, as a send result would paint them. Insecure paint;
+-- the flash timer is the stand-down's to cancel, with the others.
+local function previewSent(btn)
+    R.Flash(btn, "sent")
+    NS.Glow.Sent(btn)
+    local timers = session("padFlashTimers")
+    local handle
+    handle = NS.addon:ScheduleTimer(function()
+        timers[handle] = nil
+        R.Unflash(btn)
+    end, FLASH_SECONDS)
+    timers[handle] = true
+end
+
 local function newButton(inst)
     local btn = NS.SendEngine.NewButton(inst.root, function(_, _, window) Pad.Cooldown(window) end)
+    btn.qcPreviewSent = previewSent
     btn.qcTipGroup = inst.tipGroup
     R.Dress(btn, function() Pad.SetHover(inst.id, true) end, function() Pad.SetHover(inst.id, false) end)
     -- An insecure hook, as Dress hooks OnEnter: it never touches the secure click path.

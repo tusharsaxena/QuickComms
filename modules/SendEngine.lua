@@ -592,11 +592,14 @@ local function press(b)
     end
     -- A previewed button or wedge (disarmed, spec §13.3) or a test placeholder: the line it would have
     -- sent, its tokens filled at the click (NS.Preview.FillEcho, QC-07), or why it would send
-    -- nothing, printed locally and nothing more. No attribute is read or written, no guard stamped
+    -- nothing, printed locally, with the sent flash and glow painted (TS-4). No attribute is read or written, no guard stamped
     -- and no echo awaited, so a press in combat stays safe. It comes before the self line, so a
     -- previewed press prints what every action would do and never acts.
     if meta.echo then
         printEcho(meta.echo)
+        -- The send feedback a player tunes (TS-4): the surface's sent flash and After sending glow on
+        -- this button alone. Insecure paint; no SEND_RESULT, no guard stamp.
+        if b.qcPreviewSent then b.qcPreviewSent(b) end
         return
     end
     -- The solo self line (the Line's "self" fallback): printed, and the press goes on only for the

@@ -178,6 +178,7 @@ local function newWedge(inst, ring)
         if verdict ~= "guarded" then Dial.Sent(inst, btn) end
     end))
     w.qcHeader = inst.header
+    w.qcPreviewSent = Dial.PreviewSent
     return w
 end
 
@@ -613,6 +614,21 @@ local function onSendResult(_, calloutId, surfaceId, what)
     if what == "sent" and NS.Setting("behavior.sounds") then
         PlaySound(SOUNDKIT and SOUNDKIT.TELL_MESSAGE or 3081, "Master")
     end
+end
+
+--- A press on a placeholder or previewed wedge (SendEngine's echo branch, TS-4): the sent flash and the
+--- After sending glow on this wedge alone, as onSendResult paints them, with nothing on the bus.
+function Dial.PreviewSent(w)
+    R.Flash(w, "sent")
+    NS.Glow.Sent(w, Dial.DROP_SECONDS)
+    local timers = State.dialFlashTimers or {}
+    State.dialFlashTimers = timers
+    local handle
+    handle = NS.addon:ScheduleTimer(function()
+        timers[handle] = nil
+        R.Unflash(w)
+    end, FLASH_SECONDS)
+    timers[handle] = true
 end
 
 local receiver

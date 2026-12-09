@@ -22,11 +22,11 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
 | SEND-1..7 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key |
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
-| PAD-1..28 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge |
+| PAD-1..29 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback |
 | EDIT-1..38 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it |
 | PREVIEW-1..15 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
-| DIAL-1..44 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge |
+| DIAL-1..45 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge |
 | LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
 | KEY-1..6 | Key bindings | A dial's key as WoW's own binding in Options → Keybindings, Character Specific Keybindings, Toggle Comms Pads; item 015: the Ka0s Quick Comms section of its own, the General → Keybindings tab in sync both ways, its capture and combat refusal |
@@ -519,6 +519,16 @@ same with an upward-growing pad against the bottom of the screen → its strip f
 profile and back, and click Reset position, each with the pad at the top → the strip is always on the side
 that fits on the screen. Fail: a strip drawn off the screen, a strip that flips while the pad is mid-screen,
 or a pad whose saved position moves because the strip flipped.
+Result: owed
+
+**PAD-29. A preview click shows the send feedback (2026-12-09, TS-4).** Icons → Glow on, When: After sending.
+`/qc test` → click a placeholder button → it flashes the sent color for a moment and glows for about a
+second and a half; no other button flashes or glows, chat shows its `(test-mode placeholder: nothing sent)`
+line, and nothing is sent (no chat line from you, no spam-guard dim on the other buttons). Turn test mode
+off, Preview as → any dungeon → click a callout button → the same flash and glow on that button, with its
+`[QC] /p ...` echo, and nothing sent. Click again at once → it flashes again (no guard).
+Fail: no flash, a glow on another button, a guard dim, or any
+line sent.
 Result: owed
 
 ## Editors
@@ -1385,6 +1395,13 @@ dial against the top of the screen → the strip flips under the dial; Reset pos
 Ring radius 180, then 70 → the strip stays as wide as the disc each time. `/qc test` again → the strip is gone.
 Preview as → Arathi Basin → no strip, and the hub reads PREVIEW as before. Fail: a strip over the slices or
 the ring title, a strip narrower than the disc, a TEST MODE left on the hub, or a strip that takes a click.
+Result: owed
+
+**DIAL-45. A preview click on a wedge shows the send feedback (2026-12-09, TS-4).** Dial → Icons → Glow on,
+When: After sending. `/qc test` → dial 1 opens → open a test group, click a placeholder wedge → that wedge
+flashes and glows, the dial stays open (QF-01), chat shows its placeholder line, and nothing is sent. Preview
+as → any dungeon → click a callout wedge → the same, with its echo. Fail: no flash or glow, the dial
+closing, a glow on another wedge, or any line sent.
 Result: owed
 
 ## Look
@@ -3308,7 +3325,7 @@ Owed from the 2026-12-08 collection sweep (QCS-14, review F-004: the debug lines
 
 Owed from the settings rework (2026-12-09, `docs/settings-rework/2026-12-09/`): LAYOUT-8, new, owed; LAYOUT-1 and LAYOUT-4 (rewritten for the new layout, so each lost its pass mark). DIAL-35, ANIM-2, ANIM-3, ANIM-12, ART-1, SHINE-2, PLOOK-10, ROLE-1, THANK-7, LAYOUT-6 and the skin checks that name the Dial's Text tab keep their sign-off (or stay owed) with their step paths repointed.
 
-Owed from the test and sim re-look (2026-12-09, `docs/test-sim/2026-12-09/`): DIAL-44 (TS-1), new, owed; DIAL-9 and DIAL-29 (TS-1 moved test mode's marker off the hub, so each lost its pass mark).
+Owed from the test and sim re-look (2026-12-09, `docs/test-sim/2026-12-09/`): DIAL-44 (TS-1), PAD-29 and DIAL-45 (TS-4), new, each owed; DIAL-9 and DIAL-29 (TS-1 moved test mode's marker off the hub, so each lost its pass mark).
 
 ## Help glyph (2026-11-27)
 

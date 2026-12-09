@@ -1198,7 +1198,7 @@ Total.
 - dial secure: [QF-01] a live dial (no preview, or false) closes on a pick, in and out of combat
 - dial secure: [QF-01] a reload from preview to live clears the flag
 
-### test_preview.lua (41)
+### test_preview.lua (43)
 
 - preview: test mode turns on and off, announcing each edge once
 - preview: a start in combat is refused with one line
@@ -1241,6 +1241,8 @@ Total.
 - preview: [CA-M1-12] a skipped action shows its reason, and every entry is its own print
 - preview: [CA-M2-6] a previewed combined callout prints each action, baked or skipped, in order
 - preview: [CA-M2-6] a Line beside a marker: with no target the Line's %t prints its mock, the marker its icon
+- preview: [TS-4] a click on a test placeholder plays the sent flash and the after-sending glow, and sends nothing
+- preview: [TS-4] a previewed button flashes on a click too, and a live button's flash still waits for its result
 
 ### test_edit_preview.lua (17)
 
@@ -2521,7 +2523,7 @@ Total.
 | test_autothank_testmode.lua | 10 |
 | test_sample_names.lua | 5 |
 | test_dial_secure.lua | 20 |
-| test_preview.lua | 41 |
+| test_preview.lua | 43 |
 | test_edit_preview.lua | 17 |
 | test_preview_window.lua | 25 |
 | test_menu_selected.lua | 2 |
@@ -2575,4 +2577,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2169** |
+| **Total** | **2171** |

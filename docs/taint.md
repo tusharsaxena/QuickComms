@@ -233,5 +233,7 @@ the secure half does nothing), is taken by the same insecure `OnClick` hook ever
 carries, not by an overlay (which would steal the mouse from the dial's secure catcher and need an
 insecure Show/Hide): the hook runs after the secure handler and cannot cancel or taint it, and on a
 disarmed button's echo it only prints a string baked out of combat with the plan, filling `%t` and
-`%f` with `Compat.UnitDisplayName`, a read (QC-07). It calls no send API, stamps no guard and awaits
-no echo; an armed button carries no echo, so live presses are unchanged.
+`%f` with `Compat.UnitDisplayName`, a read (QC-07), and paints the sent flash and After sending glow on
+that button (`qcPreviewSent`, TS-4: a texture shown and a glow started, as a live send result paints
+them, which the client allows in combat). It calls no send API, stamps no guard, puts no `SEND_RESULT` on
+the bus and awaits no echo; an armed button carries no echo, so live presses are unchanged.
