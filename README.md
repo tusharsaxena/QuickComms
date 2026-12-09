@@ -16,7 +16,8 @@ Midnight still lets an addon send chat in keys and on bosses.
 It comes with callouts for all of those, including a group for every battleground objective, colored
 Alliance blue or Horde red where a location belongs to one side. On WoW Forever you get the dungeon,
 raid, open-world and emote groups, plus Warsong Gulch, Arathi Basin and Alterac Valley. Change any of
-them, or write your own.
+them, or write your own. One press can also perform an emote, ping your target and mark it, and when
+a stranger buffs you, a small toast offers to thank them.
 
 ## Screenshots
 
@@ -43,44 +44,49 @@ them, or write your own.
 ## Usage
 
 Step into a dungeon, a key, a raid, an arena or a battleground and the Comms Pad shows the callouts for it.
-Click one to send it. To move the pad, type `/qc unlock`, drag it, then `/qc lock`; `/qc test` fills it
-with placeholder buttons first if you want to place it before your next run. `/qc toggle`, or the
-Toggle Comms Pads key, hides every pad until you bring them back. The X on a pad's header or its drag
-strip hides that one pad and keeps its settings; `/qc show`, Show window on the minimap menu, or Show
-this pad on the pad's settings page brings it back.
+Click one to send it. To move the pad, type `/qc unlock`, drag the strip on its edge, then `/qc lock`.
+The pad's header row carries a lock, a gear for its settings and an X; the drag strip has the gear
+and the X too, plus a `?`, and a right-click on the strip also opens the pad's settings. The X hides
+that one pad and keeps its settings, and `/qc show`, Show window on the minimap menu, or Show this pad
+on the pad's settings page brings it back. `/qc toggle`, or the Toggle Comms Pads key, hides every
+pad until you bring them back.
 
 The Comms Dial opens on a key you bind under Options → Keybindings → Ka0s Quick Comms, or on the
 Keybindings tab of this addon's General page. With one group active it opens straight on that
 group's callouts; with several it shows the groups first. Click a slice, or press 1 to 8, to send it
 or open it. A right click goes back a ring, and when a ring holds more than fits, the arrows under the
-dial or the mouse wheel turn the page. Escape, the key again or a click outside closes it, and the
-next press opens it where you left off.
+dial, the Left and Right arrow keys or the mouse wheel turn the page. Escape, the key again or a click
+outside closes it, and the next press opens it where you left off. How it animates as it opens and
+closes is yours to pick, on the Dial page's Layout and animation tab.
 
 Your own callouts live on the Groups page. Add callout opens a small editor for the name, the text,
-the channel and an icon, and the text can carry tokens such as `{target}` or `{coordinates}` (the
-"i" beside it lists them all). A group's When tab says where it shows. Its Role condition follows
-the role you play, read from the game (on WoW Forever, from the talent tree you spent most in); pick
-your own on General → Behavior → Role, saved per character. The built-in groups are
-ordinary groups too, so change or delete whatever you like; Restore built-in groups puts back
-anything you deleted. How the pad and the dial look is up to you, on the Pad and Dial pages.
+the channel, an emote, a ping, a raid marker and an icon, and the text can carry tokens such as
+`{target}` or `{coordinates}` (the "i" beside it lists them all). A group's When tab says where it
+shows. Its Role condition follows the role you play, read from the game (on WoW Forever, from the
+talent tree you spent most in); pick your own on General → Behavior → Role, saved per character. The
+built-in groups are ordinary groups too, so change or delete whatever you like; Restore built-in
+groups puts back anything you deleted. How the pad and the dial look is up to you, on the Pad and
+Dial pages.
 
-The whole addon wears a skin: Ka0s Default, or one of eight others, picked on General → Skin (a small
-picker asks once, the first time you log in, and `/qc skin` brings it back). The skin sets the windows' colors and the pads' and
-dials' fonts and border styles; the colors you give a pad or a dial stay yours. Untick *Use the skin's
-font* or *Use the skin's border* on a tab to use your own. Font outline, on the same Skin tab, says
-which text gets an outline.
+The whole addon wears a skin: Ka0s Default, or one of eight others. A small picker asks once, the
+first time you log in, and `/qc skin` or Open skin selector on the minimap menu brings it back. Pick
+a skin from its list to preview it on the windows and pads, and Apply keeps it. The eye turns test
+mode on or off so the pads show their placeholder buttons while you choose, and however the picker
+closes, test mode goes back the way it was. Its close button and Escape also put back the skin you
+had. The gear keeps your pick and opens General → Skin, where the same choice sits beside Font
+outline and the font and texture pickers. The skin sets the windows' colors and the pads' and dials'
+fonts and border styles, but the colors you give a pad or a dial stay yours, and unticking *Use the
+skin's font* or *Use the skin's border* on one of their tabs keeps your own.
 
-`/qc skin` opens the skin picker. Pick a skin from its list to preview it on the windows and pads,
-and Apply keeps it. The eye turns test mode on or off, so the pads show their placeholder buttons
-while you choose. However the picker closes, test mode goes back the way it was. Its close button
-and Escape also put back the skin you had; the gear keeps your pick and opens the Skin tab.
-
-To check how things look somewhere else, pick a situation in Preview as… or type `/qc preview`. A
-small window lets you switch situations or end the preview. While you preview, and in test mode, a
-click sends nothing: the button flashes and glows as a send would, and chat shows you the line it would
-have sent. Editing a group on the Groups page
-previews just that group. To see why a group is showing, hover the pad's header or the dial's middle,
-or type `/qc why`. That and the other read-outs (`/qc check` with a callout's id, `/qc probe`,
+`/qc test`, or Test mode on General → Master controls, fills every pad with four numbered groups of
+placeholder buttons, opens dial 1 under an amber TEST MODE strip and shows a sample thank toast
+marked TEST, so you can place everything before your next run. Combat ends it. To check how things
+look somewhere else, pick a situation in **Preview as** on the same tab, or type `/qc preview`. A
+small window lets you switch situations or end the preview, and the dial's strip names the situation.
+While you preview, and in test mode, a click sends nothing: the button flashes and glows as a send
+would, and chat shows you the line it would have sent. Editing a group on the Groups page previews
+just that group. To see why a group is showing, hover the pad's header or the dial's middle, or type
+`/qc why`. That and the other read-outs (`/qc check` with a callout's id, `/qc probe`,
 `/qc preview list`) open the debug window and write there, with one line in chat to say so; **Copy**
 in that window lets you share what they found.
 
@@ -132,15 +138,17 @@ When a stranger buffs you in the open world, a small toast names them and the bu
 button. Click it to `/thank` them, whisper them a thank-you ("Thanks for the {buff}, {name}!" unless you
 change it), or both; leave it and it fades away. Nothing is sent unless you click.
 
-- It is on by default in the open world only. The **Auto-thank** settings page turns it off, picks where
-  it runs (dungeons, raids, battlegrounds and so on), what Thank sends, and whose buffs to ignore
-  (strangers, or your friends and guild).
+- It is on by default in the open world only. The **Auto-thank** settings page has two tabs. General
+  turns it on or off, sets what Thank sends and holds the whisper text. Filter picks where it runs
+  (dungeons, raids, battlegrounds and so on), whose buffs to mute (strangers, or your friends and
+  guild) and **Raid buffs only**.
 - A buff counts when another player outside your group casts it on you and it lasts a minute or more.
   **Raid buffs only** narrows that to Arcane Intellect, Power Word: Fortitude and Mark of the Wild.
 - No toast shows in combat. Buffs you get during a fight are toasted after it, and a toast that is up
   when a fight starts comes back afterwards.
 - At most three toasts show at once, and the same player's same buff is not toasted again for ten
-  minutes. Drag a toast to move them; right-click one to dismiss it.
+  minutes. Drag a toast to move them; right-click one to dismiss it. Test mode shows a sample toast
+  that sends nothing.
 
 ## FAQ
 
@@ -149,7 +157,7 @@ change it), or both; leave it and it fades away. Nothing is sent unless you clic
 | Does it send anything on its own? | No. A callout is only ever sent when you press its button or its key. |
 | Why secure buttons? | In Midnight an addon can't send chat by itself during a boss, a Mythic+ key or a PvP match. A button you press can, so that's the one way Quick Comms sends anything. |
 | Does it work with EllesmereUI? | Yes. With EllesmereUI's third-party skinning on and Quick Comms on in its Third-Party Addons list, pick **EllesmereUI** as the skin source on General → Skin, and Quick Comms takes EllesmereUI's look. Switching back to a Ka0s skin asks for a reload. |
-| Why do my pads look different after updating? | Their fonts and border styles now follow the skin, once, for everyone: Ka0s Default draws Prototype. Your colors and sizes are kept, and so are your old picks: untick *Use the skin's font* or *Use the skin's border* on the Pad and Dial tabs to get them back. |
+| Why do my pads look different after updating? | Their fonts and border styles now follow the skin, once, for everyone: Ka0s Default draws Prototype. Your colors and sizes are kept, and so are your old picks: untick *Use the skin's font* or *Use the skin's border* on the Pad and Dial pages' tabs to get them back. |
 
 ## Troubleshooting
 
@@ -161,7 +169,8 @@ change it), or both; leave it and it fades away. Nothing is sent unless you clic
 | The dial's key does nothing | Check Open Comms Dial in WoW's Options → Keybindings → Ka0s Quick Comms, or on General → Keybindings in this addon's settings. The dial opens only where at least one of its groups is active. |
 | A message didn't arrive and chat says it may have been dropped | The game drops messages sent too close together on a boss. Wait for the buttons to brighten before pressing again. |
 | On WoW Forever, a dungeon, raid or battleground shows the wrong callouts | While you're inside it, type `/qc probe`, then follow [Reporting a bug](#reporting-a-bug) below. What the probe finds lands in the same debug window, so the copy carries it. |
-| On WoW Forever, a dungeon or raid is missing from Preview as… or has the wrong name | Type `/qc probe ids` anywhere out of combat, then follow [Reporting a bug](#reporting-a-bug) below. |
+| On WoW Forever, a dungeon or raid is missing from **Preview as** or has the wrong name | Type `/qc probe ids` anywhere out of combat, then follow [Reporting a bug](#reporting-a-bug) below. |
+| Delete or Reset all settings does nothing during a fight | Both are refused in combat and change nothing. Try again once the fight ends. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
 ## Reporting a bug
@@ -182,6 +191,7 @@ than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---|---|---|
+| Unreleased | Unreleased | - Runs on WoW Forever as well as Retail, from the same download. There it knows dungeons, raids, battlegrounds and the open world, and ships the dungeon, raid, open-world and emote groups plus Warsong Gulch, Arathi Basin and Alterac Valley<br>- One press can do up to four things: send the line, perform one of the game's emotes, ping your target and mark it. Set them in the callout editor; Channel None skips the line<br>- Emotes: an emote channel for your own `/e` lines, a dropdown of the game's emotes, and a built-in Emotes group of twenty for the open world. Thirteen built-in callouts now perform a fitting emote, and Dungeon and Raid gain a Heal me callout<br>- A new profile starts with fuller Solo, In Group, Dungeon and Raid sets, with boss calls, cooldown calls and a Kick Target callout that pings and skull-marks your target<br>- Auto-thank: when a stranger buffs you in the open world, a toast offers a **Thank** button that `/thank`s them, whispers them or both. Set it up on the new Auto-thank page<br>- A group's Role condition follows the role you play; pick your own on General → Behavior → Role, saved per character<br>- Skins: nine looks for the windows, pads and dials. A picker asks the first time you log in, and `/qc skin`, Open skin selector on the minimap menu or the new General → Skin tab change it any time. Untick *Use the skin's font* or *Use the skin's border* to keep your own, and the tab can follow EllesmereUI's look<br>- The dial animates as it opens and closes, in the style and time you pick on the Dial page's Layout and animation tab<br>- Each pad's header row carries a lock, a settings gear and an X, and its drag strip a `?`, the gear and the X. The X hides that pad until `/qc show`, Show window on the minimap menu or Show this pad brings it back, and a right-click on the strip opens the pad's settings<br>- The Dial page has fewer tabs: Slices and Hub are one Wheel tab, Layout is now Layout and animation, and Labels is now Text<br>- Test mode opens dial 1 under an amber TEST MODE strip and shows a sample thank toast, and under **Preview as** the dial's strip names the situation. A click in either flashes and glows the button as a send would<br>- `/qc why`, `/qc check`, `/qc probe` and `/qc preview list` write to the debug window, where **Copy** lets you share what they found. On WoW Forever, `/qc probe` and `/qc probe ids` gather what a bug report needs when a place shows the wrong callouts<br>- The pads and the dial now draw over other addons' windows<br>- Deleting a pad, a dial, a group or a callout, and Reset all settings, are refused during a fight, so nothing changes by accident |
 | 1.0.0 | 2026-10-26 | - First release: the Comms Pad and the Comms Dial, which send through secure buttons so they work in keys and on bosses<br>- Built-in callouts for Mythic+, raids, arenas, the open world and every battleground<br>- Your own callouts and groups, with conditions for when each group shows<br>- Preview as… and test mode, so you can check a setup before a run<br>- Styling, keybindings and a `/qc` command for pads and dials |
 
 ## Credits
