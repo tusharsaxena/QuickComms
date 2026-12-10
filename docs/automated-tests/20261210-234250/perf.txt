@@ -1,0 +1,13 @@
+Ka0s Quick Comms — offline perf  (v1.0.0, label 'offline')
+
+scenario                    iters     ms/iter notes/iter  bytes/iter
+bracketCaptureOff            1000     0.00002       0.00         0.0
+dialPointerCaptureOff        1000     0.00430       0.00       224.0
+dialPointerNoHarness         1000     0.00534       0.00       224.0
+padRebuild12                  200     0.81411       3.00     86687.8
+dialOpenClose                 200     0.43379       1.00     45924.6
+dialOpenCloseRing             200     1.72388       1.00    186761.7
+situationRefresh              500     0.06583       1.00      2016.0
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20261210-234250/perf.json

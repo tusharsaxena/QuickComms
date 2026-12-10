@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261210-234250`](20261210-234250/) | `6e46b04` | clean | 1.0.0 → 2.0.0 | 0/0 | 190 | 2182/1/2183 | pass | 54318 | 6219 | 8.0 | 2.4 | 15 | 0 | **green** |
 | [`20261209-202927`](20261209-202927/) | `928828e` | clean | 1.0.0 | 0/0 | 190 | 2180/1/2181 | pass | 54279 | 6215 | 8.0 | 2.4 | 15 | 0 | **green** |
 | [`20261104-042401`](20261104-042401/) | `7455a75` | clean | 1.0.0 | 0/0 | 164 | 1729/1/1730 | pass | 44043 | 4977 | 8.0 | 2.4 | 15 | 0 | **green** |
 | [`20261102-005112`](20261102-005112/) | `e015b6d` | clean | 1.0.0 | 0/0 | 161 | 1698/1/1699 | pass | 43233 | 4880 | 8.0 | 2.4 | 15 | 0 | **green** |
@@ -50,11 +51,11 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**2181 cases** — 2180 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-202927/test-cases.md`](20261209-202927/test-cases.md) is the authority on which cases existed at this run;
+**2183 cases** — 2182 passed, 0 failed, 1 skipped. The generated inventory
+[`20261210-234250/test-cases.md`](20261210-234250/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1730 → 2181** since the previous run.
+Moved **2181 → 2183** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -71,24 +72,24 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **7 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261209-202927/perf.json`](20261209-202927/perf.json).
+[`20261210-234250/perf.json`](20261210-234250/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `notes/iter` | `bytes/iter` |
 |---|---|---|---|---|
 | `bracketCaptureOff` | 1000 | 0.00002 | 0.00 | 0.0 |
-| `dialPointerCaptureOff` | 1000 | 0.00323 | 0.00 | 224.0 |
-| `dialPointerNoHarness` | 1000 | 0.00382 | 0.00 | 224.0 |
-| `padRebuild12` | 200 | 0.47715 | 3.00 | 86687.8 |
-| `dialOpenClose` | 200 | 0.31779 | 1.00 | 45924.6 |
-| `dialOpenCloseRing` | 200 | 1.02845 | 1.00 | 186761.7 |
-| `situationRefresh` | 500 | 0.03537 | 1.00 | 2016.0 |
+| `dialPointerCaptureOff` | 1000 | 0.00430 | 0.00 | 224.0 |
+| `dialPointerNoHarness` | 1000 | 0.00534 | 0.00 | 224.0 |
+| `padRebuild12` | 200 | 0.81411 | 3.00 | 86687.8 |
+| `dialOpenClose` | 200 | 0.43379 | 1.00 | 45924.6 |
+| `dialOpenCloseRing` | 200 | 1.72388 | 1.00 | 186761.7 |
+| `situationRefresh` | 500 | 0.06583 | 1.00 | 2016.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261209-202927`](20261209-202927/) — **this run's measurement, not its diff.** Max CCN **15** across 6215
+Current as of [`20261210-234250`](20261210-234250/) — **this run's measurement, not its diff.** Max CCN **15** across 6219
 functions, **0** of them warned on; 11 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -112,7 +113,7 @@ None.
 | 1000–1500 (on notice) | `modules/Library.lua` | 1458 | Peel next (2026-12-09: 1,342 → 1,458, now near the cap; the peel this entry named is owed). Was on notice: the registry writer holds every membership, order, id and reference write by design (architecture-§5); the import section is gone with Share (2026-10-25), so it shrank. No peel planned for v1.0.0; if it nears 1,500, peel the seeding and restore section (`seedGroup`, `seedNew`, `Lib.RestoreBuiltins`, `Lib.SeedFromOverlay`) into `modules/Library_Seed.lua`. |
 | 1000–1500 (on notice) | `modules/Pad_Render.lua` | 1013 | Newly crossed 2026-12-09. On notice: insecure button and header paint, grown by the header-row marks (AF-HDR-QC), the skin bands (SD-SK-QC) and the tooltip adoption (RV124A-QC). No peel now; if it nears 1,400, peel the tooltip lines (`R.TooltipLines` and its helpers) into `modules/Pad_Tooltip.lua`. |
 | 1000–1500 (on notice) | `settings/SchemaMembers.lua` | 1036 | Newly crossed 2026-12-09. Accepted: schema rows (architecture-§5), one row per member field, grown by the settings rework (SR, 2026-12-09); data, not tangle. If it nears 1,400, split the pad and dial rows from the callout and group rows. |
-| 1000–1500 (on notice) | `tests/test_autothank.lua` | 1163 | Newly crossed 2026-12-09. Accepted: case count, not tangle; one Auto-thank behavior per case. Split along `AT.Accept` / `AT.Fill` / `AT.Macro` if it nears 1,400. |
+| 1000–1500 (on notice) | `tests/test_autothank.lua` | 1185 | Newly crossed 2026-12-09. Accepted: case count, not tangle; one Auto-thank behavior per case. Split along `AT.Accept` / `AT.Fill` / `AT.Macro` if it nears 1,400. |
 | 1000–1500 (on notice) | `tests/test_callout_popup.lua` | 1378 | Newly crossed 2026-12-09. Peel next: case count, not tangle, but it is already at 1,378, at the 1,400 split line the other suites use; split the token list and preview-line cases (what `settings/Callouts.lua` keeps) into `tests/test_callout_popup_tokens.lua` before it grows again. |
 | 1000–1500 (on notice) | `tests/test_library.lua` | 1271 | Accepted: case count, not tangle; one registry-writer behavior per case. |
 | 1000–1500 (on notice) | `tests/test_pad.lua` | 1069 | Accepted: case count, not tangle; split it along its groupings if it nears 1,400. |
