@@ -2254,7 +2254,7 @@ Total.
 - skin fix: the active dot's mark is drawn in sem.good
 - skin fix: the degraded facade answers Ka0s Default for gtip.line and icon.arrow
 
-### test_skin_picker.lua (31)
+### test_skin_picker.lua (32)
 
 - skin picker: the spec names this owner, its seams, General's Skin tab and the eye
 - skin picker: the preview hook goes through test mode's own seam and reads the launcher's state
@@ -2283,6 +2283,7 @@ Total.
 - skin picker: the stand-down takes the picker down, unseen
 - skin picker: a pick previews, unsaved; Apply saves it and marks the picker seen
 - skin picker: the close control puts the old skin back, saves nothing, and marks it seen
+- skin picker: a new profile's picker just closed leaves the client's default skin (PF-RV-QC)
 - skin picker: a profile switch with a pick pending wears the new profile's skin
 - skin picker: the gear saves the pick and opens General on its Skin tab
 - skin picker: the window shows no line under its title, before and after a switch (R4-SEP)
@@ -2568,7 +2569,7 @@ Total.
 | test_title_bars.lua | 15 |
 | test_skin_hud.lua | 21 |
 | test_skin_flip.lua | 61 |
-| test_skin_picker.lua | 31 |
+| test_skin_picker.lua | 32 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 7 |
 | test_skin_fonts.lua | 12 |
@@ -2586,4 +2587,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2180** |
+| **Total** | **2181** |
