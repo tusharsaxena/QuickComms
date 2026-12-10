@@ -69,7 +69,7 @@ test("toc: the fixed field order, the Retail and WoW Forever Interface line, the
     assertEqual(table.concat(order, ","), "Interface,Title,Notes,Author,Version,IconTexture,"
         .. "SavedVariables,OptionalDeps,DefaultState,Category-enUS,X-License,X-Standard,X-Curse-Project-ID")
     -- Retail first, WoW Forever second (toc-file-§3, QFE-F2): one codebase serves both clients.
-    assertEqual(field(fields, "Interface"), "120105, 16001")
+    assertEqual(field(fields, "Interface"), "120107, 16001")
     assertEqual(field(fields, "Title"), "Ka0s Quick Comms")
     assertEqual(field(fields, "X-Standard"), "https://github.com/tusharsaxena/WowAddonStandards")
     assertEqual(field(fields, "SavedVariables"), "QuickCommsDB, QuickCommsPerfDB")

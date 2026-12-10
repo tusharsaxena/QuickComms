@@ -111,7 +111,7 @@ files build the panel pages, the callout popup and the icon browser.
 
 The per-client feature table (clients-§4), every difference between Retail and WoW Forever and where
 it is gated, is in [`module-map.md` → Per-client features](module-map.md#per-client-features). In short:
-one codebase serves both clients (`## Interface: 120105, 16001`, the roster's Clients value
+one codebase serves both clients (`## Interface: 120107, 16001`, the roster's Clients value
 `Retail · Forever`); every difference goes through `LibKa0s-Compat-1.0`'s `IsForever()` / `ClientKey()`
 and per-client seed lists, never an interface number; and the suite runs under both kit profiles.
 
@@ -265,7 +265,7 @@ Every strata and frame level the addon sets is named once, in `core/Constants.lu
 
 ## Known Limitations
 
-The addon serves Retail and WoW Forever (Interface 120105, 16001), one codebase and no Classic
+The addon serves Retail and WoW Forever (Interface 120107, 16001), one codebase and no Classic
 flavor ([`module-map.md` → Per-client features](module-map.md#per-client-features)). The spam guard is soft and an echo can be masked; a rebuild waits for combat, so a button keeps the
 line it last held; General is sent only when the client confirms channel 1 is General, else Say; a
 lockdown that clears late can keep its padlock until the next event; the dial is Relaxed only and its
