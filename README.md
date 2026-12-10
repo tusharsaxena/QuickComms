@@ -1,4 +1,4 @@
-# Quick Comms
+# Quick Comms (Retail and Forever)
 
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![CurseForge Version](https://img.shields.io/curseforge/v/1765410)
@@ -6,7 +6,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2180%2F2180_passing-green)
 
-Supports Retail and WoW Forever. Quick Comms puts your group callouts one click or one keypress away. "Kick on me", "Lust now",
+Quick Comms puts your group callouts one click or one keypress away. "Kick on me", "Lust now",
 "INC Lumber Mill": they sit on a Comms Pad, or open from a ping-wheel style Comms Dial. It knows where
 you are (a dungeon or Mythic+ key, a raid, an arena, a battleground or the open world) and shows the
 callouts that fit. Mythic+ and arenas are Retail only; on WoW Forever it knows dungeons, raids,
@@ -18,6 +18,8 @@ Alliance blue or Horde red where a location belongs to one side. On WoW Forever 
 raid, open-world and emote groups, plus Warsong Gulch, Arathi Basin and Alterac Valley. Change any of
 them, or write your own. One press can also perform an emote, ping your target and mark it, and when
 a stranger buffs you, a small toast offers to thank them.
+
+Supports Retail and WoW Forever.
 
 ## Screenshots
 
@@ -198,9 +200,9 @@ than in comments, so nothing gets lost.
 
 The glyphs in the icon browser come from three icon sets, each shipped with its license beside its art:
 
-- **Open Iconic**, by Waybury, MIT license (<https://github.com/iconic/open-iconic>).
-- **Phosphor** (the Fill weight), by Phosphor Icons, MIT license (<https://phosphoricons.com>).
-- **Game-icons.net**, CC BY 3.0 (<https://game-icons.net>), by Andy Meneely, Aussiesim, Carl Olsen,
+- [Open Iconic](https://github.com/iconic/open-iconic), by Waybury, MIT license.
+- [Phosphor](https://phosphoricons.com) (the Fill weight), by Phosphor Icons, MIT license.
+- [Game-icons.net](https://game-icons.net), CC BY 3.0, by Andy Meneely, Aussiesim, Carl Olsen,
   Caro Asercion, Cathelineau, Catsu, DarkZaitzev, Delapouite, Faithtoken, Felbrigg, GeneralAce135,
   Guard13007, HeavenlyDog, Irongamer, John Colburn, John Redman, Kier Heyl, Lorc, Lord Berandas,
   Lucas, Pepijn Poolman, Pierre Leducq, PriorBlue, Quoting, Rihlsul, Sbed, SeregaCthtuf, Skoll,
