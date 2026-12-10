@@ -495,6 +495,25 @@ test("skin picker: the close control puts the old skin back, saves nothing, and 
     assertEqual(seen(NS), true, "a close by the player still counts as seen")
 end))
 
+test("skin picker: a new profile's picker just closed leaves the client's default skin (PF-RV-QC)", function()
+    -- The owner's 2026-12-10 ruling (LibKa0s v1.131.0, OptionsSkinPicker 13 / OptionsSkinPickerQueue 3):
+    -- closing the first-run picker with no choice leaves WoW Forever on Forever, Ka0s Default on
+    -- Retail. The library settles only a store whose get answers no skin; this addon's get
+    -- (NS.SkinChoice) answers the profile default, Skin:DefaultSkin(), so the close leaves it worn
+    -- and stored without the settle. red under: a profile default or a get that answers no skin.
+    local client = dofile("tests/_kit/mock_client.lua").current() == "forever" and "forever" or "ka0s"
+    local NS, _, m = T.enableAddon({ clientSkin = true })
+    local Skin = m.LibStub("LibKa0s-Skin-1.0")
+    assertEqual(stored(NS), client, "a new profile stores the client's default skin")
+    local f = NS.MaybeShowSkinPicker()
+    assertTrue(f ~= nil and f:IsShown(), "a new profile shows the picker")
+    f.close:__fire("OnClick")
+    assertTrue(not f:IsShown(), "the close control closes the window")
+    assertEqual(worn(Skin), client, "the client's default skin is worn")
+    assertEqual(stored(NS), client, "and stored")
+    assertEqual(seen(NS), true, "the close counts as seen")
+end)
+
 test("skin picker: a profile switch with a pick pending wears the new profile's skin", onWindow(function(f, NS, _, _, Skin, kids)
     -- reloadProfile takes the picker down BEFORE it applies the new profile's skin, so the
     -- library's put-back cannot land over it. red under: HideSkinPicker after NS.ApplySkinChoice.

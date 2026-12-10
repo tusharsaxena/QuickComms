@@ -173,8 +173,9 @@ end)
 
 test("perf: [audit QC-12] every bucket key is lowerCamelCase, named for the path it times (naming-cheatsheet)", function()
     local NS = T.enableAddon()
-    -- design spec §16's seven, the Icons tab's glowStart and the {coordinates} re-bake (QF-03)
-    assertTrue(#NS.Perf.BUCKET_ORDER == 9)
+    -- design spec §16's seven, the Icons tab's glowStart, the {coordinates} re-bake (QF-03) and
+    -- auto-thank's UNIT_AURA (PF-QC-01)
+    assertTrue(#NS.Perf.BUCKET_ORDER == 10)
     for _, key in ipairs(NS.Perf.BUCKET_ORDER) do
         -- red under: a dotted key such as "bakeSurface" in core/PerfSetup.lua
         assertTrue(key:match("^%l[%w]*$") ~= nil, key .. " is not lowerCamelCase")

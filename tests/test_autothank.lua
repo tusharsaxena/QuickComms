@@ -396,6 +396,28 @@ test("autothank: [CA-M4-6] in combat, or on the combat edge, it only marks dirty
     assertEqual(#got, 1, "after the fight's edge it detects again")
 end)
 
+test("autothank: [PF-QC-01] each UNIT_AURA notes thankAura once, in combat and out, only while capture is on", function()
+    local NS, m = detecting()
+    local notes = {}
+    local real = NS.Perf.Note
+    NS.Perf.Note = function(key, ms, parent)
+        notes[#notes + 1] = key .. (parent ~= nil and ("<" .. tostring(parent)) or "")
+        return real(key, ms, parent)
+    end
+    NS.AutoThank.OnAura("player", m.auraUpdate{ addedAuras = { buff(m) } })
+    assertEqual(table.concat(notes, ","), "", "capture off: the gated form notes nothing")
+    NS.Perf.on = true
+    NS.AutoThank.OnAura("player", m.auraUpdate{ addedAuras = { buff(m) } })
+    m.inCombat = true
+    NS.AutoThank.OnAura("player", m.auraUpdate{ addedAuras = { buff(m) } })
+    m.inCombat = false
+    NS.Perf.on = false
+    NS.Perf.Note = real
+    -- red under: no Perf.Note("thankAura") in AT.OnAura (modules/AutoThank.lua), or none on the
+    -- in-combat dirty-mark path, the one the 2026-12-10 capture could not see
+    assertEqual(table.concat(notes, ","), "thankAura,thankAura")
+end)
+
 test("autothank: [CA-M4-6] stood down, or the content kind off, gives nothing", function()
     local NS, m, got = detecting()
     NS.db.profile.thank.content.openWorld = false
