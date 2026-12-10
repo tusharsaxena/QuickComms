@@ -20,7 +20,7 @@ exemption will never apply.
 
 ## The buckets
 
-Nine are declared, the design's seven, the Icons tab's `glowStart` and the `{coordinates}` re-bake's `coordsRebake`, in `core/PerfSetup.lua`, in report order, each with the file that brackets it:
+Ten are declared, the design's seven, the Icons tab's `glowStart`, the `{coordinates}` re-bake's `coordsRebake` and auto-thank's `thankAura`, in `core/PerfSetup.lua`, in report order, each with the file that brackets it:
 
 | Bucket | Bracketed in | Measures |
 |---|---|---|
@@ -33,8 +33,9 @@ Nine are declared, the design's seven, the Icons tab's `glowStart` and the `{coo
 | `dialRender` | `modules/Dial_Render.lua` | the pointer's `OnUpdate` while a dial is open: one cursor read, one angle, one texture move |
 | `glowStart` | `modules/Glow.lua` | one icon glow's start (the Icons tab, B9): an effect started or restarted on a button's or a wedge's icon; an unchanged rebuild starts none. The pixel and auto cast styles then run LibCustomGlow-1.0's own `OnUpdate` on every glowing icon while it shows, which this addon does not bracket; smoke step ICONS-2 watches the frame rate with a full pad glowing |
 | `coordsRebake` | `modules/SendEngine.lua` | a `{coordinates}` button's press-time re-bake in its `PreClick` hook, and each one at the combat edge (QF-03): one position read, one bake, at most one re-arm; only buttons whose text uses the token, and never in combat |
+| `thankAura` | `modules/AutoThank.lua` | one `UNIT_AURA` on the player, every path of the handler: in combat a flag and at most one queued diff, out of combat the payload's added and removed auras (and any toast offered). Bracketed after the 2026-12-10 Forever capture (`20261210-121720`, Action 3) found it the one combat-time event path with no bucket |
 
-Auto-thank (#19) declares no bucket. Its one event, `UNIT_AURA`, is registered for one unit, the
+Auto-thank (#19) has the one bucket, `thankAura`. Its one event, `UNIT_AURA`, is registered for one unit, the
 player, on its own frame (the client filters the unit), and only while auto-thank is on for the current
 content kind: by default the open world alone, so in an instance it costs nothing. Out of combat each
 event walks the payload's added auras and drops the removed ids; in combat it sets a flag and queues one

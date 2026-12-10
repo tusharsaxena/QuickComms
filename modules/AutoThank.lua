@@ -9,6 +9,7 @@ local _, NS = ...
 NS.AutoThank = NS.AutoThank or {}
 local AT = NS.AutoThank
 local State = NS.State
+local Perf = NS.Perf -- a load-time upvalue: core/PerfSetup.lua loads first (QuickComms.toc)
 local L = NS.L
 
 --- Why a whisper was not built (AT.Macro's reason), as the toast says it.
@@ -279,7 +280,7 @@ local function diffAfterCombat() AT.OnCombatEnd() end
 --- before lockdown reads true, it only marks the set dirty and files the diff on SE's combat-end
 --- queue, once a fight: the player's auras change often in combat, so a later change makes nothing
 --- and files nothing. Nothing is indexed before the secret test.
-function AT.OnAura(unit, info) -- luacheck: ignore 212
+local function onAura(info)
     if not wanted() then return end
     if fighting() then
         State.thankDirty = true
@@ -300,6 +301,14 @@ function AT.OnAura(unit, info) -- luacheck: ignore 212
     end
     removeIds(info.removedAuraInstanceIDs)
     addAuras(info.addedAuras, thankSettings())
+end
+
+-- Bracketed whole as thankAura (performance-§2's gated form), every return path of onAura inside it:
+-- the in-combat dirty-mark is the one combat-time event path a capture would otherwise not see.
+function AT.OnAura(unit, info) -- luacheck: ignore 212
+    local t0 = Perf.on and debugprofilestop()
+    onAura(info)
+    if t0 then Perf.Note("thankAura", debugprofilestop() - t0) end
 end
 
 AT.frame = AT.frame or CreateFrame("Frame")

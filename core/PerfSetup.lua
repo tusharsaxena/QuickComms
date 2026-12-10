@@ -30,6 +30,7 @@ local BUCKETS = {
     { key = "dialRender" },  -- modules/Dial_Render.lua: the pointer's OnUpdate while a dial is open
     { key = "glowStart" },   -- modules/Glow.lua: one icon glow's start (the Icons tab, B9)
     { key = "coordsRebake" }, -- modules/SendEngine.lua: a {coordinates} button's press-time re-bake (QF-03)
+    { key = "thankAura" },   -- modules/AutoThank.lua: one UNIT_AURA on the player (in combat, a dirty-mark)
 }
 
 if not (lib and NS.Lifecycle) then
