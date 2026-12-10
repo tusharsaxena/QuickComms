@@ -194,7 +194,7 @@ files they add are listed in design spec §4.2.
 ## Per-client features
 
 The addon serves Retail and WoW Forever from one codebase (clients-§1; the roster's Clients value is
-`Retail · Forever`; `## Interface: 120105, 16001`). Every difference is gated through
+`Retail · Forever`; `## Interface: 120107, 16001`). Every difference is gated through
 `LibKa0s-Compat-1.0`'s `IsForever()` / `ClientKey()` and per-client seed lists (clients-§5), never an interface number.
 The headless suite runs under both kit profiles (clients-§6), and the kit's missing-globals suite checks
 the tracked source against both clients' API sets.
