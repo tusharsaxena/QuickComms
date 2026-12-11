@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Quick Comms",
+    "tagline": "Group callouts one click or one key away",
+    "accent": "#3a8dde"
+  },
+  "shots": [
+    {
+      "id": "01-hero",
+      "file": "01-hero.png",
+      "skin": "ka0s",
+      "setup": [
+        "Take it on Retail (Mythic+ is Retail only)",
+        "Bind the Comms Dial key: General page, Keybindings tab",
+        "/qc preview list, then /qc preview with a Mythic+ entry from that list (or Preview as on General > Master controls)",
+        "Press the dial key so the dial opens on the dungeon groups",
+        "Keep the chat frame out of the crop: a preview click echoes the line it would send there"
+      ],
+      "shows": "The Comms Pad with the Mythic+ callouts and the Comms Dial open beside it, the preview window naming the situation"
+    },
+    {
+      "id": "02-pad-bg",
+      "file": "02-pad-bg.png",
+      "skin": "ka0s",
+      "setup": [
+        "/qc preview list, then /qc preview bg:ab (Arathi Basin; also on WoW Forever)",
+        "Hover the pad's header so its tooltip says why the groups show",
+        "Keep the chat frame out of the crop: a preview click echoes the line it would send there"
+      ],
+      "shows": "The Comms Pad with the Arathi Basin objective callouts in Alliance blue and Horde red, its header row (lock, gear, X) and the drag strip"
+    },
+    {
+      "id": "03-dial",
+      "file": "03-dial.png",
+      "skin": "ka0s",
+      "setup": [
+        "Keep the Mythic+ preview from 01",
+        "Press the dial key, then open a group so its callout slices show"
+      ],
+      "shows": "The Comms Dial on one group's callouts: numbered slices, the middle, the page arrows if the ring holds more, and the situation strip"
+    },
+    {
+      "id": "04-callout-editor",
+      "file": "04-callout-editor.png",
+      "skin": "ka0s",
+      "setup": [
+        "/qc config, Groups page",
+        "Pick the Dungeon group, Callouts tab",
+        "Open Kick Target in the callout editor (or Add callout)",
+        "Crop to the editor and the Groups page; leave the AddOns list on the left out"
+      ],
+      "shows": "The callout editor: Name, Text with its token list, Channel, Emote, Ping, Raid marker and Icon"
+    },
+    {
+      "id": "05-when",
+      "file": "05-when.png",
+      "skin": "ka0s",
+      "setup": [
+        "Same group, When tab",
+        "Expand Content and Role; leave Character collapsed (it can list your character names)"
+      ],
+      "shows": "The When tab with its conditions, the Not active now line, Content and Role expanded"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-hero",
+      "crop": "auto",
+      "kicker": "GROUP CALLOUTS",
+      "headline": [
+        "Callouts that work",
+        "in keys and on bosses"
+      ],
+      "body": "Your callouts on a Comms Pad or a ping-wheel style Comms Dial,\nchosen by where you are, and sent through secure buttons\nso they still go out in combat."
+    },
+    {
+      "id": "02-pad",
+      "layout": "callouts",
+      "shot": "02-pad-bg",
+      "crop": "auto",
+      "kicker": "COMMS PAD",
+      "headline": [
+        "The right callouts",
+        "for where you are"
+      ],
+      "body": "Dungeons, keys, raids, arenas, battlegrounds and the open world\neach get their own groups. Click a button to send it.",
+      "callouts": [
+        {
+          "title": "Situation groups",
+          "text": "Shown when their conditions match",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Faction colors",
+          "text": "Alliance blue and Horde red objectives",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Header row",
+          "text": "Lock, settings and close",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Why this shows",
+          "text": "Hover the header, or /qc why",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-dial",
+      "layout": "callouts",
+      "shot": "03-dial",
+      "crop": "auto",
+      "kicker": "COMMS DIAL",
+      "headline": [
+        "One key,",
+        "every callout"
+      ],
+      "body": "Bind a key to open the dial. Click a slice or\npress 1 to 8 to send it, right-click to go back a ring.",
+      "callouts": [
+        {
+          "title": "Numbered slices",
+          "text": "Click one or press its number",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Back a ring",
+          "text": "Right-click returns to the groups",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "More pages",
+          "text": "Arrows, arrow keys or the mouse wheel",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-callout-editor",
+      "layout": "callouts",
+      "shot": "04-callout-editor",
+      "crop": "auto",
+      "kicker": "CALLOUT EDITOR",
+      "headline": [
+        "One press,",
+        "four actions"
+      ],
+      "body": "A callout can send a line, perform an emote, ping your target\nand mark it, all from the same button.",
+      "callouts": [
+        {
+          "title": "Text and tokens",
+          "text": "{target}, {coordinates} and more",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Channel",
+          "text": "Say, party, instance, raid and others",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Emote",
+          "text": "Any of the game's emotes",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Ping and marker",
+          "text": "Attack, Warning, skull, star",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Icon",
+          "text": "Shown on the pad and the dial",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-when",
+      "layout": "callouts",
+      "shot": "05-when",
+      "crop": "auto",
+      "kicker": "CONDITIONS",
+      "headline": [
+        "You decide",
+        "when a group shows"
+      ],
+      "body": "Every group carries conditions: content, instance, difficulty, key level,\ngroup, role and more. The built-in groups are yours to change too.",
+      "callouts": [
+        {
+          "title": "Active or not",
+          "text": "Says why the group shows here",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Content",
+          "text": "Dungeon, key, raid, arena, world",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Role",
+          "text": "Follows the role you play",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Any means any",
+          "text": "An unset condition never limits",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "The skin sets the windows' colors and the pads' and dial's fonts and\nborders. Preview each one with /qc skin before you apply it."
+    }
+  ],
+  "skins": {
+    "surface": "test mode (/qc test): the Comms Pads with placeholder buttons, dial 1 under its TEST MODE strip and the sample thank toast; skin picked with /qc skin",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    }
+  }
+}
