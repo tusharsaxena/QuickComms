@@ -47,52 +47,47 @@ Supports Retail and WoW Forever.
 
 ## Usage
 
-Step into a dungeon, a key, a raid, an arena or a battleground and the Comms Pad shows the callouts for it.
-Click one to send it. To move the pad, type `/qc unlock`, drag the strip on its edge, then `/qc lock`.
-The pad's header row carries a lock, a gear for its settings and an X; the drag strip has the gear
-and the X too, plus a `?`, and a right-click on the strip also opens the pad's settings. The X hides
-that one pad and keeps its settings, and `/qc show`, Show window on the minimap menu, or Show this pad
-on the pad's settings page brings it back. `/qc toggle`, or the Toggle Comms Pads key, hides every
-pad until you bring them back.
+Step into a dungeon, a key, a raid, an arena or a battleground and the Comms Pad shows the callouts for
+it. Click one to send it. To move the pad, type `/qc unlock`, drag the strip on its edge, then
+`/qc lock`. The pad's header carries a lock, a gear for its settings and an X; the drag strip has the
+gear, the X and a `?`, and right-clicking the strip also opens the settings. The X hides that one pad;
+`/qc show`, Show window on the minimap menu, or Show this pad on its settings page brings it back.
+`/qc toggle`, or the Toggle Comms Pads key, hides every pad until you bring them back.
 
 The Comms Dial opens on a key you bind under Options → Keybindings → Ka0s Quick Comms, or on the
-Keybindings tab of this addon's General page. With one group active it opens straight on that
-group's callouts; with several it shows the groups first. Click a slice, or press 1 to 8, to send it
-or open it. A right click goes back a ring, and when a ring holds more than fits, the arrows under the
-dial, the Left and Right arrow keys or the mouse wheel turn the page. Escape, the key again or a click
-outside closes it, and the next press opens it where you left off. How it animates as it opens and
-closes is yours to pick, on the Dial page's Layout and animation tab.
+Keybindings tab of the addon's General page. With one group active it opens on that group's callouts;
+with several it shows the groups first. Click a slice, or press 1 to 8, to send it or open it. A right
+click goes back a ring. When a ring holds more than fits, the arrows under the dial, the Left and Right
+arrow keys or the mouse wheel turn the page. Escape, the key again or a click outside closes it, and
+the next press opens where you left off. Its open and close animation is on the Dial page's Layout and
+animation tab.
 
-Your own callouts live on the Groups page. Add callout opens a small editor for the name, the text,
-the channel, an emote, a ping, a raid marker and an icon, and the text can carry tokens such as
-`{target}` or `{coordinates}` (the "i" beside it lists them all). A group's When tab says where it
-shows. Its Role condition follows the role you play, read from the game (on WoW Forever, from the
-talent tree you spent most in); pick your own on General → Behavior → Role, saved per character. The
-built-in groups are ordinary groups too, so change or delete whatever you like; Restore built-in
-groups puts back anything you deleted. How the pad and the dial look is up to you, on the Pad and
-Dial pages.
+Your own callouts live on the Groups page. Add callout opens an editor for the name, the text, the
+channel, an emote, a ping, a raid marker and an icon; the text can carry tokens such as `{target}` or
+`{coordinates}` (the "i" beside it lists them all). A group's When tab says where it shows. Its Role
+condition follows the role you play, read from the game (on WoW Forever, from the talent tree you spent
+most in), or one you pick on General → Behavior → Role, saved per character. The built-in groups are
+ordinary groups, so change or delete what you like; Restore built-in groups puts back what you deleted.
+The Pad and Dial pages set how each one looks.
 
-The whole addon wears a skin: Ka0s Default, or one of eight others. A small picker asks once, the
-first time you log in, and `/qc skin` or Open skin selector on the minimap menu brings it back. Pick
-a skin from its list to preview it on the windows and pads, and Apply keeps it. The eye turns test
-mode on or off so the pads show their placeholder buttons while you choose, and however the picker
-closes, test mode goes back the way it was. Its close button and Escape also put back the skin you
-had. The gear keeps your pick and opens General → Skin, where the same choice sits beside Font
-outline and the font and texture pickers. The skin sets the windows' colors and the pads' and dials'
-fonts and border styles, but the colors you give a pad or a dial stay yours, and unticking *Use the
-skin's font* or *Use the skin's border* on one of their tabs keeps your own.
+The whole addon wears a skin: Ka0s Default (WoW Forever on that client) or one of eight others. A
+picker asks the first time you log in, and `/qc skin` or Open skin selector on the minimap menu brings
+it back. Picking a skin previews it on the windows and pads, and Apply keeps it; its close button and
+Escape put back the skin you had. The eye turns test mode on or off so the pads show placeholder
+buttons while you choose, and test mode goes back the way it was when the picker closes. The gear keeps
+your pick and opens General → Skin, which also holds Font outline and the font and texture pickers. The
+skin sets the windows' colors and the pads' and dials' fonts and borders. Colors you give a pad or a
+dial stay yours, and unticking *Use the skin's font* or *Use the skin's border* keeps your own.
 
-`/qc test`, or Test mode on General → Master controls, fills every pad with four numbered groups of
-placeholder buttons, opens dial 1 under an amber TEST MODE strip and shows a sample thank toast
-marked TEST, so you can place everything before your next run. Combat ends it. To check how things
-look somewhere else, pick a situation in **Preview as** on the same tab, or type `/qc preview`. A
-small window lets you switch situations or end the preview, and the dial's strip names the situation.
-While you preview, and in test mode, a click sends nothing: the button flashes and glows as a send
-would, and chat shows you the line it would have sent. Editing a group on the Groups page previews
-just that group. To see why a group is showing, hover the pad's header or the dial's middle, or type
-`/qc why`. That and the other read-outs (`/qc check` with a callout's id, `/qc probe`,
-`/qc preview list`) open the debug window and write there, with one line in chat to say so; **Copy**
-in that window lets you share what they found.
+`/qc test`, or Test mode on General → Master controls, fills every pad with placeholder buttons, opens
+dial 1 under an amber TEST MODE strip and shows a sample thank toast, so you can place everything before
+a run. Combat ends it. To see how things look somewhere else, pick a situation in **Preview as** on the
+same tab, or type `/qc preview`; a small window switches situations or ends the preview. In test mode
+and preview a click sends nothing: the button flashes and chat shows the line it would have sent.
+Editing a group on the Groups page previews just that group. To see why a group is showing, hover the
+pad's header or the dial's middle, or type `/qc why`. That and the other read-outs (`/qc check` with a
+callout's id, `/qc probe`, `/qc preview list`) write to the debug window, where **Copy** lets you share
+them.
 
 Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc help` (or
 `/quickcomms help`) lists the commands.
@@ -112,18 +107,16 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
   `/point`, an Attack ping and a skull all go from one button. A callout can also skip the line
   (Channel None) and only emote, ping or mark. The whole press has to fit in 255 bytes; a line too
   long to fit beside the rest is left out, and the other actions still go.
-- You pick the emote from a dropdown in the callout editor, where the game's emotes are sorted by
-  letter, and voice emotes play their sound.
-  The built-in Emotes group, shown in the open world whatever your group, carries twenty of them: the
-  voice calls first (`/incoming`, `/oom`, `/healme`...), then the social ones (`/wave`, `/thank`,
+- You pick the emote from an A-to-Z dropdown in the callout editor; voice emotes play their sound.
+  The built-in Emotes group, shown in the open world whatever your group, carries twenty: the voice
+  calls first (`/incoming`, `/oom`, `/healme`...), then the social ones (`/wave`, `/thank`,
   `/dance`...).
-- Thirteen of the built-in callouts perform a fitting emote with their line: Hello waves, Ready readies,
-  GLHF cheers, the three thanks callouts `/thank`, ggnt says bye, Rare spotted points at the rare,
-  Elite help asks for help, Pulling charges, Need mana says you are out of mana, and Wipe, in Dungeon
-  and in Raid, flees. Raid's
-  Heal me ("Need heals on me!") plays the `/healme` voice emote. An existing profile gets the emote
-  only on the callouts you left as shipped, and Dungeon and Raid gain a Heal me callout once; arena and
-  battleground callouts gain none, since the game locks emotes in a PvP match.
+- Thirteen built-in callouts perform a fitting emote with their line: Hello waves, Ready readies,
+  GLHF cheers, the three thanks callouts `/thank`, ggnt says bye, Rare spotted points, Elite help asks
+  for help, Pulling charges, Need mana says you are out of mana, and Wipe (Dungeon and Raid) flees.
+  Raid's Heal me plays the `/healme` voice emote. An existing profile gets an emote only on callouts
+  you left as shipped, and Dungeon and Raid gain a Heal me callout once. Arena and battleground
+  callouts get none, since the game locks emotes in a PvP match.
 - A new profile's Dungeon and Raid sets carry the boss calls (Soak, Spread, Stack), cooldown calls
   (Offensive, Defensive) and a Kick Target callout that names your target, pings it Warning and marks
   it with a skull, all on one press; Dungeon's Brez pings your target Assist.
@@ -133,8 +126,7 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
   tells you why; in a raid, marking needs leader or assist.
 - After a press every button dims for about a second. On a boss the game quietly drops lines sent
   faster than that, so if one never arrives you get a note in chat.
-- Text that starts with a slash command is refused. A callout's text is only ever chat; its ping and
-  marker are the game's own `/ping` and `/tm`.
+- Text that starts with a slash command is refused: a callout's text is only ever chat.
 
 ## Auto-thank
 
