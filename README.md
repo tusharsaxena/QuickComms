@@ -8,7 +8,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2180%2F2180_passing-green)
 
-![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/843/quickcomms-showcase-gif.gif)
+![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif)
 
 Quick Comms puts your group callouts one click or one keypress away. "Kick on me", "Lust now",
 "INC Lumber Mill": they sit on a Comms Pad, or open from a ping-wheel style Comms Dial. It knows where
@@ -57,7 +57,7 @@ Supports Retail and WoW Forever.
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2387/851/quickcomms-showcase-08-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2387/907/quickcomms-showcase-08-jpg.jpg)
 
 ## Usage
 
