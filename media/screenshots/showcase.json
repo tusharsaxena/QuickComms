@@ -445,10 +445,10 @@
         447
       ],
       "glass": [
-        524,
-        494,
-        504,
-        448
+        525,
+        495,
+        502,
+        446
       ],
       "contrast": [
         524,
@@ -475,15 +475,15 @@
         450
       ],
       "wow": [
-        525,
-        496,
-        502,
-        450
+        526,
+        497,
+        500,
+        448
       ]
     }
   },
   "capture": {
-    "commit": "7794ae13a793c716df22b2ff97c8d239c6577edc",
+    "commit": "350bc603782eb51e2430587b8298de4d4690c1c2",
     "date": "2026-12-13"
   },
   "published": {
@@ -492,10 +492,10 @@
       "date": "2026-12-13",
       "images": [
         {
-          "id": 2387843,
+          "id": 2387906,
           "file": "showcase.gif",
           "title": "Quick Comms: Group callouts one click or one key away",
-          "url": "https://media.forgecdn.net/attachments/2387/843/quickcomms-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif"
         },
         {
           "id": 2387844,
@@ -540,10 +540,10 @@
           "url": "https://media.forgecdn.net/attachments/2387/850/quickcomms-showcase-07-jpg.jpg"
         },
         {
-          "id": 2387851,
+          "id": 2387907,
           "file": "08-skins.jpg",
           "title": "Nine skins, one click",
-          "url": "https://media.forgecdn.net/attachments/2387/851/quickcomms-showcase-08-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2387/907/quickcomms-showcase-08-jpg.jpg"
         }
       ]
     }
