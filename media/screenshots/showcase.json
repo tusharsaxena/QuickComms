@@ -485,5 +485,67 @@
   "capture": {
     "commit": "7794ae13a793c716df22b2ff97c8d239c6577edc",
     "date": "2026-12-13"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1765410,
+      "date": "2026-12-13",
+      "images": [
+        {
+          "id": 2387843,
+          "file": "showcase.gif",
+          "title": "Quick Comms: Group callouts one click or one key away",
+          "url": "https://media.forgecdn.net/attachments/2387/843/quickcomms-showcase-gif.gif"
+        },
+        {
+          "id": 2387844,
+          "file": "01-hero.jpg",
+          "title": "Your callouts, one click away",
+          "url": "https://media.forgecdn.net/attachments/2387/844/quickcomms-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2387845,
+          "file": "02-pad.jpg",
+          "title": "Right callouts, right place",
+          "url": "https://media.forgecdn.net/attachments/2387/845/quickcomms-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2387846,
+          "file": "03-dial.jpg",
+          "title": "One key, every callout",
+          "url": "https://media.forgecdn.net/attachments/2387/846/quickcomms-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2387847,
+          "file": "04-group-editor.jpg",
+          "title": "Every group, yours to shape",
+          "url": "https://media.forgecdn.net/attachments/2387/847/quickcomms-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2387848,
+          "file": "05-callout-editor.jpg",
+          "title": "One press, four actions",
+          "url": "https://media.forgecdn.net/attachments/2387/848/quickcomms-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2387849,
+          "file": "06-when.jpg",
+          "title": "You decide when it shows",
+          "url": "https://media.forgecdn.net/attachments/2387/849/quickcomms-showcase-06-jpg.jpg"
+        },
+        {
+          "id": 2387850,
+          "file": "07-thank-toast.jpg",
+          "title": "Got a buff? Say thanks",
+          "url": "https://media.forgecdn.net/attachments/2387/850/quickcomms-showcase-07-jpg.jpg"
+        },
+        {
+          "id": 2387851,
+          "file": "08-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2387/851/quickcomms-showcase-08-jpg.jpg"
+        }
+      ]
+    }
   }
 }

@@ -8,6 +8,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2180%2F2180_passing-green)
 
+![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/843/quickcomms-showcase-gif.gif)
+
 Quick Comms puts your group callouts one click or one keypress away. "Kick on me", "Lust now",
 "INC Lumber Mill": they sit on a Comms Pad, or open from a ping-wheel style Comms Dial. It knows where
 you are (a dungeon or Mythic+ key, a raid, an arena, a battleground or the open world) and shows the
@@ -25,25 +27,37 @@ Supports Retail and WoW Forever.
 
 ## Screenshots
 
-**_Comms Pad_**
+**_Your callouts, one click away_**
 
-![Comms pad](https://media.forgecdn.net/attachments/2107/1/quickcomms-screenshot-01-png.png)
+![Your callouts, one click away](https://media.forgecdn.net/attachments/2387/844/quickcomms-showcase-01-jpg.jpg)
 
-**_Comms Dial_**
+**_Right callouts, right place_**
 
-![Comms dial](https://media.forgecdn.net/attachments/2107/2/quickcomms-screenshot-02-png.png)
+![Right callouts, right place](https://media.forgecdn.net/attachments/2387/845/quickcomms-showcase-02-jpg.jpg)
 
-**_Group editor_**
+**_One key, every callout_**
 
-![Group editor](https://media.forgecdn.net/attachments/2107/3/quickcomms-screenshot-03-png.png)
+![One key, every callout](https://media.forgecdn.net/attachments/2387/846/quickcomms-showcase-03-jpg.jpg)
 
-**_Group situations_**
+**_Every group, yours to shape_**
 
-![Group situations](https://media.forgecdn.net/attachments/2107/4/quickcomms-screenshot-04-png.png)
+![Every group, yours to shape](https://media.forgecdn.net/attachments/2387/847/quickcomms-showcase-04-jpg.jpg)
 
-**_Callout editor_**
+**_One press, four actions_**
 
-![Callout editor](https://media.forgecdn.net/attachments/2107/5/quickcomms-screenshot-05-png.png)
+![One press, four actions](https://media.forgecdn.net/attachments/2387/848/quickcomms-showcase-05-jpg.jpg)
+
+**_You decide when it shows_**
+
+![You decide when it shows](https://media.forgecdn.net/attachments/2387/849/quickcomms-showcase-06-jpg.jpg)
+
+**_Got a buff? Say thanks_**
+
+![Got a buff? Say thanks](https://media.forgecdn.net/attachments/2387/850/quickcomms-showcase-07-jpg.jpg)
+
+**_Nine skins, one click_**
+
+![Nine skins, one click](https://media.forgecdn.net/attachments/2387/851/quickcomms-showcase-08-jpg.jpg)
 
 ## Usage
 
