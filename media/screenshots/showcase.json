@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Quick Comms",
+    "tagline": "Group callouts one click or one key away",
+    "accent": "#3a8dde"
+  },
+  "shots": [
+    {
+      "id": "01-hero",
+      "file": "01-hero.png",
+      "skin": "ka0s",
+      "setup": [
+        "Bind the Comms Dial key: General page, Keybindings tab",
+        "/qc preview list, then /qc preview with a dungeon entry from that list (a Mythic+ entry on Retail), or Preview on General > Master controls",
+        "Press the dial key so the dial opens on the dungeon groups"
+      ],
+      "shows": "The Comms Pad with the dungeon callouts and the Comms Dial open beside it, the preview window naming the situation"
+    },
+    {
+      "id": "02-pad-bg",
+      "file": "02-pad-bg.png",
+      "skin": "ka0s",
+      "setup": [
+        "/qc preview list, then /qc preview bg:ab (Arathi Basin; also on WoW Forever)",
+        "Hover the pad's header so its tooltip says why the groups show"
+      ],
+      "shows": "The Comms Pad with the Arathi Basin objective callouts in Alliance blue and Horde red, its header row (lock, gear, X) and the drag strip"
+    },
+    {
+      "id": "03-dial",
+      "file": "03-dial.png",
+      "skin": "ka0s",
+      "setup": [
+        "Keep the dungeon preview from 01",
+        "Press the dial key, then open a group so its callout slices show"
+      ],
+      "shows": "The Comms Dial on one group's callouts: numbered slices, the middle, the page arrows if the ring holds more, and the situation strip"
+    },
+    {
+      "id": "04-group-editor",
+      "file": "04-group-editor.png",
+      "skin": "ka0s",
+      "setup": [
+        "/qc config, Groups page",
+        "Pick the Dungeon group, Callouts tab"
+      ],
+      "shows": "The Groups page on the Callouts tab: the group picker, the tabs, and the group's callout list with its edit and delete buttons"
+    },
+    {
+      "id": "05-callout-editor",
+      "file": "05-callout-editor.png",
+      "skin": "ka0s",
+      "setup": [
+        "Same group, Callouts tab",
+        "Open a callout in the callout editor"
+      ],
+      "shows": "The callout editor: Name, Text with its token list, Channel, Emote, Ping, Raid marker and Icon"
+    },
+    {
+      "id": "06-when",
+      "file": "06-when.png",
+      "skin": "ka0s",
+      "setup": [
+        "Same group, When tab",
+        "Expand Content and Role; leave Character collapsed (it can list your character names)"
+      ],
+      "shows": "The When tab with its conditions, the Not active now line, Content and Role expanded"
+    },
+    {
+      "id": "07-thank-toast",
+      "file": "07-thank-toast.png",
+      "skin": "ka0s",
+      "setup": [
+        "/qc test, so the sample thank toast shows"
+      ],
+      "shows": "The auto-thank toast offering to thank a player who buffed you"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-hero",
+      "crop": [
+        890,
+        480,
+        1115,
+        465
+      ],
+      "kicker": "GROUP CALLOUTS",
+      "headline": [
+        "Your callouts,",
+        "one click away"
+      ],
+      "body": "Your callouts on a Comms Pad or a ping-wheel style Comms Dial,\nchosen by where you are, and sent through secure buttons\nso they still go out in combat."
+    },
+    {
+      "id": "02-pad",
+      "layout": "callouts",
+      "shot": "02-pad-bg",
+      "crop": [
+        901,
+        262,
+        504,
+        748
+      ],
+      "kicker": "COMMS PAD",
+      "headline": [
+        "Right callouts,",
+        "right place"
+      ],
+      "body": "Dungeons, keys, raids, arenas, battlegrounds and the open world\neach get their own groups. Click a button to send it.",
+      "callouts": [
+        {
+          "title": "Why this shows",
+          "text": "Hover the header, or /qc why",
+          "target": [
+            0.595,
+            0.059
+          ]
+        },
+        {
+          "title": "Header row",
+          "text": "Lock, settings and close",
+          "target": [
+            0.984,
+            0.229
+          ]
+        },
+        {
+          "title": "Situation groups",
+          "text": "Arathi Basin shows only there",
+          "target": [
+            0.19,
+            0.267
+          ]
+        },
+        {
+          "title": "Every base",
+          "text": "Attack, defend, INC and clear",
+          "target": [
+            0.183,
+            0.59
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-dial",
+      "layout": "callouts",
+      "shot": "03-dial",
+      "crop": [
+        1430,
+        480,
+        800,
+        470
+      ],
+      "kicker": "COMMS DIAL",
+      "headline": [
+        "One key,",
+        "every callout"
+      ],
+      "body": "Bind a key to open the dial. Click a slice or\npress 1 to 8 to send it, right-click to go back a ring.",
+      "callouts": [
+        {
+          "title": "Slices",
+          "text": "Click one or press 1 to 8",
+          "target": [
+            0.59,
+            0.211
+          ]
+        },
+        {
+          "title": "What it sends",
+          "text": "Hover a slice to see its line",
+          "target": [
+            0.99,
+            0.298
+          ]
+        },
+        {
+          "title": "Group ring",
+          "text": "Right-click goes back to the groups",
+          "target": [
+            0.421,
+            0.023
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-group-editor",
+      "layout": "callouts",
+      "shot": "04-group-editor",
+      "crop": [
+        1062,
+        144,
+        1104,
+        869
+      ],
+      "kicker": "GROUP EDITOR",
+      "headline": [
+        "Every group,",
+        "yours to shape"
+      ],
+      "body": "Pick a group, then add, reuse, reorder or remove its callouts.\nThe built-in groups are yours to change too.",
+      "callouts": [
+        {
+          "title": "Group picker",
+          "text": "Built-in groups and your own",
+          "target": [
+            0.304,
+            0.208
+          ]
+        },
+        {
+          "title": "Four tabs",
+          "text": "General, Callouts, When, What it sends",
+          "target": [
+            0.649,
+            0.305
+          ]
+        },
+        {
+          "title": "Add or reuse",
+          "text": "A new callout, or one from another group",
+          "target": [
+            0.923,
+            0.394
+          ]
+        },
+        {
+          "title": "Drag to reorder",
+          "text": "The order the pad and dial use",
+          "target": [
+            0.282,
+            0.765
+          ]
+        },
+        {
+          "title": "Edit or delete",
+          "text": "Each callout on its own row",
+          "target": [
+            0.894,
+            0.418
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-callout-editor",
+      "layout": "callouts",
+      "shot": "05-callout-editor",
+      "crop": [
+        1384,
+        382,
+        672,
+        676
+      ],
+      "kicker": "CALLOUT EDITOR",
+      "headline": [
+        "One press,",
+        "four actions"
+      ],
+      "body": "A callout can send a line, perform an emote, ping your target\nand mark it, all from the same button.",
+      "callouts": [
+        {
+          "title": "Text and tokens",
+          "text": "{target}, {coordinates} and more",
+          "target": [
+            0.119,
+            0.312
+          ]
+        },
+        {
+          "title": "Channel",
+          "text": "Say, party, instance, raid and others",
+          "target": [
+            0.984,
+            0.24
+          ]
+        },
+        {
+          "title": "Emote",
+          "text": "Any of the game's emotes",
+          "target": [
+            0.984,
+            0.439
+          ]
+        },
+        {
+          "title": "Ping and marker",
+          "text": "Attack, Warning, skull, star",
+          "target": [
+            0.984,
+            0.528
+          ]
+        },
+        {
+          "title": "Icon",
+          "text": "Shown on the pad and the dial",
+          "target": [
+            0.667,
+            0.649
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-when",
+      "layout": "callouts",
+      "shot": "06-when",
+      "crop": [
+        1062,
+        144,
+        1104,
+        869
+      ],
+      "kicker": "CONDITIONS",
+      "headline": [
+        "You decide",
+        "when it shows"
+      ],
+      "body": "Every group carries conditions: content, instance, difficulty, key level,\ngroup, role and more. The built-in groups are yours to change too.",
+      "callouts": [
+        {
+          "title": "Active or not",
+          "text": "Says why the group shows here",
+          "target": [
+            0.493,
+            0.339
+          ]
+        },
+        {
+          "title": "Inherit",
+          "text": "Callouts follow the group's conditions",
+          "target": [
+            0.441,
+            0.376
+          ]
+        },
+        {
+          "title": "Any means any",
+          "text": "An unset condition never limits",
+          "target": [
+            0.726,
+            0.411
+          ]
+        },
+        {
+          "title": "Content",
+          "text": "Dungeon, key, raid, arena, world",
+          "target": [
+            0.917,
+            0.446
+          ]
+        }
+      ]
+    },
+    {
+      "id": "07-thank-toast",
+      "layout": "callouts",
+      "shot": "07-thank-toast",
+      "crop": [
+        1528,
+        216,
+        384,
+        77
+      ],
+      "kicker": "AUTO-THANK",
+      "headline": [
+        "Got a buff?",
+        "Say thanks"
+      ],
+      "body": "When someone outside your group buffs you, a small toast\noffers to thank them with one click.",
+      "callouts": [
+        {
+          "title": "Dismiss",
+          "text": "Close it, or let it fade",
+          "target": [
+            0.917,
+            0.156
+          ]
+        },
+        {
+          "title": "Who and what",
+          "text": "The player and the buff they cast",
+          "target": [
+            0.747,
+            0.377
+          ]
+        },
+        {
+          "title": "Thank",
+          "text": "One click sends your thanks",
+          "target": [
+            0.867,
+            0.883
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "The skin sets the windows' colors and the pads' and dial's fonts and\nborders. Preview each one with /qc skin before you apply it."
+    }
+  ],
+  "skins": {
+    "surface": "The Comms Pad alone in test mode (/qc test), cropped to the pad window (no drag strip, dial or toast), one capture per skin picked in /qc skin",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        524,
+        494,
+        504,
+        454
+      ],
+      "obsidian": [
+        524,
+        494,
+        504,
+        457
+      ],
+      "azeroth": [
+        524,
+        494,
+        504,
+        447
+      ],
+      "glass": [
+        524,
+        494,
+        504,
+        448
+      ],
+      "contrast": [
+        524,
+        494,
+        504,
+        444
+      ],
+      "ember": [
+        524,
+        494,
+        504,
+        448
+      ],
+      "midnight": [
+        524,
+        494,
+        504,
+        449
+      ],
+      "forever": [
+        524,
+        494,
+        504,
+        450
+      ],
+      "wow": [
+        525,
+        496,
+        502,
+        450
+      ]
+    }
+  },
+  "capture": {
+    "commit": "7794ae13a793c716df22b2ff97c8d239c6577edc",
+    "date": "2026-12-13"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1765410,
+      "date": "2026-12-13",
+      "images": [
+        {
+          "id": 2387843,
+          "file": "showcase.gif",
+          "title": "Quick Comms: Group callouts one click or one key away",
+          "url": "https://media.forgecdn.net/attachments/2387/843/quickcomms-showcase-gif.gif"
+        },
+        {
+          "id": 2387844,
+          "file": "01-hero.jpg",
+          "title": "Your callouts, one click away",
+          "url": "https://media.forgecdn.net/attachments/2387/844/quickcomms-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2387845,
+          "file": "02-pad.jpg",
+          "title": "Right callouts, right place",
+          "url": "https://media.forgecdn.net/attachments/2387/845/quickcomms-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2387846,
+          "file": "03-dial.jpg",
+          "title": "One key, every callout",
+          "url": "https://media.forgecdn.net/attachments/2387/846/quickcomms-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2387847,
+          "file": "04-group-editor.jpg",
+          "title": "Every group, yours to shape",
+          "url": "https://media.forgecdn.net/attachments/2387/847/quickcomms-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2387848,
+          "file": "05-callout-editor.jpg",
+          "title": "One press, four actions",
+          "url": "https://media.forgecdn.net/attachments/2387/848/quickcomms-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2387849,
+          "file": "06-when.jpg",
+          "title": "You decide when it shows",
+          "url": "https://media.forgecdn.net/attachments/2387/849/quickcomms-showcase-06-jpg.jpg"
+        },
+        {
+          "id": 2387850,
+          "file": "07-thank-toast.jpg",
+          "title": "Got a buff? Say thanks",
+          "url": "https://media.forgecdn.net/attachments/2387/850/quickcomms-showcase-07-jpg.jpg"
+        },
+        {
+          "id": 2387851,
+          "file": "08-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2387/851/quickcomms-showcase-08-jpg.jpg"
+        }
+      ]
+    }
+  }
+}
