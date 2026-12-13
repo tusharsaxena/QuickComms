@@ -340,6 +340,7 @@ them get no row each.
 | `skins.md` | How the addon wears a `LibKa0s-Skin-1.0` skin: the seam and its owner tokens, what each surface takes from the skin, the first-run picker, EllesmereUI, and the degraded facade |
 | `tooltip-placement.md` | Where every tooltip the addon places itself opens, through `core/TooltipSetup.lua` onto `LibKa0s-Tooltip-1.0`, and what the rule does not bind |
 | `animations.md` | The dial's open and close animations (#13): the insecure ghost, the state machine and the styles |
+| `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 ## Documented deviations
 
