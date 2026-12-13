@@ -599,7 +599,7 @@ local function build()
     -- label keeps its anchors (AceGUI's: TOPLEFT and TOPRIGHT of the widget, 2 down).
     -- AceGUI's MultiLineEditBox (the callout popup's Text box, QC-1) labels itself the same way.
     -- Its label sits 4 down, not 2 (AceGUI-3.0 MultiLineEditBox: TOPLEFT of the widget, 0, -4).
-    local function labelledBox(wtype, labelY)
+    local function labeledBox(wtype, labelY)
         local w = M.__makeAceGUIWidget(wtype)
         local label = anchored(region("FontString"), {
             { "TOPLEFT", w.frame, "TOPLEFT", 0, labelY }, { "TOPRIGHT", w.frame, "TOPRIGHT", 0, labelY } })
@@ -614,9 +614,9 @@ local function build()
         end
         return w
     end
-    M.__libs["AceGUI-3.0"]:RegisterWidgetType("EditBox", function() return labelledBox("EditBox", -2) end)
+    M.__libs["AceGUI-3.0"]:RegisterWidgetType("EditBox", function() return labeledBox("EditBox", -2) end)
     M.__libs["AceGUI-3.0"]:RegisterWidgetType("MultiLineEditBox", function()
-        local w = labelledBox("MultiLineEditBox", -4)
+        local w = labeledBox("MultiLineEditBox", -4)
         function w:SetNumLines(n) self.numLines = n; return self end
         return w
     end)
