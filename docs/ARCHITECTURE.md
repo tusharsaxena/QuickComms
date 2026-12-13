@@ -48,7 +48,7 @@ Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBO
 LibSharedMedia, LibDataBroker, LibDBIcon
 and LibCustomGlow-1.0 (the Icons tab's glows, resolved at call time by LibKa0s-Glow-1.0 and optional; versions and
 licenses in `DEPENDENCIES.md`) are vendored under `libs/`, and so is the whole
-LibKa0s v1.131.0 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
+LibKa0s v1.131.1 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
 lists the toolchain):
 
 | Major | Setup file | Gives |
@@ -373,9 +373,9 @@ at 418. `tests/test_dial.lua` was split the same way at 1471 lines (2026-10-31):
 `locales/enUS_Settings.lua`, so `enUS.lua` was 693 lines then, beside `enUS_Settings.lua` at 826, and
 `tests/test_locale.lua` holds the union gates and the placement both ways; auto-thank added a third
 topic file, `locales/enUS_AutoThank.lua`, the strings only `modules/AutoThank*.lua` reads. Today
-`enUS.lua` is 744 lines, `enUS_Settings.lua` 905 and `enUS_AutoThank.lua` 27. Eleven files sit in the
-1000-1500 band (`modules/Library.lua` 1458, `core/Compat.lua` 1022, `settings/SchemaMembers.lua` 1026,
-`modules/Pad_Render.lua` 1013, `tests/test_callout_popup.lua` 1369, `tests/test_library.lua` 1271,
-`tests/wow_mock.lua` 1214, `tests/test_page_groups.lua` 1260, `tests/test_autothank.lua` 1124,
-`tests/test_pad.lua` 1069, `tests/test_skin_flip.lua` 1071; recounted 2026-12-02); `modules/Library.lua` is the nearest the cap, and the
+`enUS.lua` is 745 lines, `enUS_Settings.lua` 905 and `enUS_AutoThank.lua` 29. Eleven files sit in the
+1000-1500 band (`modules/Library.lua` 1458, `core/Compat.lua` 1026, `settings/SchemaMembers.lua` 1036,
+`modules/Pad_Render.lua` 1013, `tests/test_callout_popup.lua` 1378, `tests/test_library.lua` 1271,
+`tests/wow_mock.lua` 1214, `tests/test_page_groups.lua` 1276, `tests/test_autothank.lua` 1185,
+`tests/test_pad.lua` 1069, `tests/test_skin_flip.lua` 1071; recounted 2026-12-13); `modules/Library.lua` is the nearest the cap, and the
 automated-test record's watch list gives each its disposition.
