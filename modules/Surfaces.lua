@@ -499,6 +499,9 @@ local function rebuildContext()
     if edit and not NS.Library.Group(edit) then edit = nil end
     local snap = (edit and NS.Preview.EditSnapshot()) or preview or NS.Situation.Current()
     local deps = S.Deps(snap)
+    -- A preview's plan is drawn, never sent: its {me} is the sample "you" (Preview.PreviewContext,
+    -- LibKa0s#138). Plain test mode bakes nothing, and a live plan keeps the real name.
+    if edit or preview then deps.ctx = NS.Preview.PreviewContext(snap) end
     deps.only = edit
     return { preview = preview, edit = edit, snap = snap, deps = deps, n = 0,
         test = not edit and preview == nil and NS.Preview.IsTestMode() }

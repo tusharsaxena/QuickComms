@@ -394,7 +394,8 @@ test("preview: [echo] a previewed button prints [QC] /<slash> <resolved text>, a
     m.__click(button)
     -- red under: drop `echo = preview and slot.line` from Pad's arm (modules/Pad.lua)
     assertEqual(#m.prints, 1)
-    assertEqual(m.prints[1], NS.PREFIX .. " /y Go " .. NS.Compat.PlayerName())
+    -- {me} draws the sample "you" in a preview, never your name (LibKa0s#138, RV-QC)
+    assertEqual(m.prints[1], NS.PREFIX .. " /y Go " .. NS.Preview.SampleMe())
     assertEqual(#m.sentMacros, before, "nothing reaches chat")
     assertEqual(results, 0, "nothing reported")
     assertTrue(button:GetAttribute("macrotext") == nil, "still disarmed")
@@ -406,7 +407,7 @@ test("preview: [QFE-E1] a previewed emote button prints [QC] /e <resolved text>"
     assertTrue(NS.Preview.SetPreviewAs("world"))
     m.prints = {}
     m.__click(NS.Pad.ButtonsFor("p1", cid)[1])
-    assertEqual(m.prints[1], NS.PREFIX .. " /e waves at " .. NS.Compat.PlayerName())
+    assertEqual(m.prints[1], NS.PREFIX .. " /e waves at " .. NS.Preview.SampleMe())
 end)
 
 test("preview: [echo] the slash follows the channel the previewed situation resolves", function()
@@ -509,7 +510,7 @@ test("preview: [click] tokens with a value right now print it: the target, the m
     m.prints = {}
     m.__click(NS.Pad.ButtonsFor("p1", cid)[1])
     local key = NS.Preview.PreviewSnapshot().keyLevel
-    assertEqual(m.prints[1], NS.PREFIX .. " /i " .. RT8 .. " on Bossman, Testchar at +" .. tostring(key))
+    assertEqual(m.prints[1], NS.PREFIX .. " /i " .. RT8 .. " on Bossman, " .. NS.Preview.SampleMe() .. " at +" .. tostring(key))
 end)
 
 test("preview: [click] a group token reads as its mock outside a raid", function()

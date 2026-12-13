@@ -24,7 +24,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
 | PAD-1..29 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback |
 | EDIT-1..38 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it |
-| PREVIEW-1..15 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row |
+| PREVIEW-1..16 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row; {me} drawn as the sample "you" |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
 | DIAL-1..46 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge; a preview flavor's strip |
 | LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
@@ -1072,6 +1072,17 @@ from Azeroth's parchment rows; to **Obsidian** → Arena is gold too, apart from
 Forever, under its default **WoW Forever** skin → Arena is gold, not the skin's tan accent. Pick **Solo** →
 the next open marks Solo the same way and Arena is plain again. Fail: a selected row that reads like the
 rest, or a selected row in a skin's own accent rather than gold, in any skin, or two rows marked.
+Result:
+
+**PREVIEW-16. A preview draws {me} as the sample "you", never your name (2026-12-13, RV-QC, LibKa0s#138,
+LibKa0s v1.132.0 Sim minor 9).** Settings → Callouts: make a callout whose text is `Go {me}`, add it to a
+group on a pad, and note what Settings shows under it (your own character name: that readout is a live
+send and stays real). `/qc preview world` (Preview as) → hover the callout's button → the tooltip's line
+reads **Go Sampleself**, not your character's name; click it → chat prints `[QC] ... Go Sampleself` and
+nothing is sent. Repeat from the Groups page's edit preview → the same. On WoW Forever both read **Go
+Sampleself Mockmirror**. End the preview and click the live button → the line it sends names your own
+character. Fail: your character's name or realm in a previewed tooltip or echo, or a live press that
+sends the sample name.
 Result:
 
 ## Dial
@@ -3364,6 +3375,8 @@ Owed from the LibKa0s v1.130.0 re-vendor (2026-12-09, `docs/revendor/2026-12-09-
 Owed from the standards follow-through of the same run (2026-12-09, GAPS G-17, preview-mode v2.129.0): DIAL-46, new, owed; PREVIEW-9 (amended: the dial's preview marker is now the amber strip, so it lost its pass mark); DIAL-44's last step moved to DIAL-46, still owed.
 
 On 2026-12-10 the owner reported that these passed (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SMOKE.md`), recorded on each `Result:` line as `pass (owner-marked 2026-12-10)`: LAYOUT-1, LAYOUT-4, LAYOUT-8 (Retail and WoW Forever), DIAL-44, DIAL-45, DIAL-46, PAD-29, FOREVER-28, COMBAT-2, THANK-14, DIAL-9, DIAL-29, PREVIEW-9, and the Groups band half of LAYOUT-2 and EDIT-27.
+
+Owed from the LibKa0s v1.132.0 re-vendor (2026-12-13, RV-QC, `docs/revendor/2026-12-13-v1.132.0/`, LibKa0s#138): PREVIEW-16, new, owed.
 
 ## Help glyph (2026-11-27)
 

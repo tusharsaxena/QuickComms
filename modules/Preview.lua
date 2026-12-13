@@ -465,6 +465,33 @@ P.MOCK = {
     coordinates = L["<coordinates>"],
 }
 
+-- The sample "you" (LibKa0s#138, RV-QC): every preview flavor draws {me} as LibKa0s-Sim-1.0's
+-- SampleYou, never the player's own name, so a capture of a previewed tooltip or a click's echo shows
+-- no real character. Only the drawn text moves: a live (armed) button still bakes the real name, and
+-- no "is this me" check reads this. It reads as {me} bakes (Compat.PlayerName): the bare name on
+-- Retail, "First Surname" where names are regional. Only the name is drawn, so the row's class and
+-- spec are not asked for. Without the library's Sim major (a degraded install) {me} is its mock.
+
+--- The name {me} draws in a preview: the library's sample "you" on this client, else MOCK.me.
+--- @return string
+function P.SampleMe()
+    local Sim = LibStub and LibStub("LibKa0s-Sim-1.0", true)
+    if not (Sim and Sim.SampleYou) then return P.MOCK.me end
+    local client = NS.Compat.ClientKey()
+    local ok, row = pcall(Sim.SampleYou, client)
+    if not (ok and type(row) == "table") then return P.MOCK.me end
+    return (client == "forever" and row.fullName or row.name) or P.MOCK.me
+end
+
+--- Surfaces.BakeContext(snap) for a preview: a copy, its {me} the sample "you" (P.SampleMe).
+--- @return table
+function P.PreviewContext(snap)
+    local ctx = {}
+    for k, v in pairs(NS.Surfaces.BakeContext(snap)) do ctx[k] = v end
+    ctx.me = P.SampleMe()
+    return ctx
+end
+
 -- {coordinates} in an echo of where you are (QF-03): kept as this literal through the bake, then
 -- filled at the click by FillEcho, so the echo prints where you are when you click, not where the plan
 -- was built. The bake's text cleaning leaves braces alone.
@@ -481,8 +508,7 @@ end
 -- Surfaces.BakeContext knows it) keeps the literal for the click; a synthetic preset, which is not
 -- where you are, its mock.
 local function lineEcho(callout, snap, baked)
-    local ctx = {}
-    for k, v in pairs(NS.Surfaces.BakeContext(snap)) do ctx[k] = v end
+    local ctx = P.PreviewContext(snap)
     ctx.coordinates = nil
     local here = snap ~= nil and snap == NS.Situation.Current()
     local function mock(name)

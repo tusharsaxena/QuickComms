@@ -1173,13 +1173,17 @@ Total.
 - autothank test mode: a reused pool frame is armed again for a real offer after the sample
 - autothank test mode: test mode refused in combat shows no sample
 
-### test_sample_names.lua (5)
+### test_sample_names.lua (9)
 
 - sample names: the test-mode toast's caster is the library crowd's first person, seeded
 - sample names: the sample toast's line names the crowd person
 - sample names: with no LibKa0s-Sim-1.0 the toast falls back to the plain label
 - sample names: no Sample*/Mock* name literal lives in the shipped code
 - sample names: the guard is falsifiable, a planted name is flagged and an identifier is not
+- sample names: [LibKa0s#138] Preview as draws {me} as the sample you, in the tooltip and the echo
+- sample names: [LibKa0s#138] the edit preview draws {me} as the sample you too
+- sample names: [LibKa0s#138] a live button still sends your own name
+- sample names: [LibKa0s#138] with no LibKa0s-Sim-1.0 a preview's {me} is its mock
 
 ### test_dial_secure.lua (20)
 
@@ -2532,7 +2536,7 @@ Total.
 | test_sendengine.lua | 51 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
-| test_sample_names.lua | 5 |
+| test_sample_names.lua | 9 |
 | test_dial_secure.lua | 20 |
 | test_preview.lua | 43 |
 | test_edit_preview.lua | 17 |
@@ -2588,4 +2592,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2182** |
+| **Total** | **2186** |
