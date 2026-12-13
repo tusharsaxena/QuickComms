@@ -1086,7 +1086,7 @@ Total.
 - send: [QCS-14] a press with logging off never joins its chat types for the debug line
 - send: [QCS-14] a Thank click with logging off reads no attribute for the debug trail
 
-### test_autothank.lua (69)
+### test_autothank.lua (70)
 
 - autothank: [CA-M4-4] Accept takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)
 - autothank: [CA-M4-4] Accept rejects a harmful aura, an NPC's, no caster, and anything not plainly true
@@ -1113,6 +1113,7 @@ Total.
 - autothank: [CA-M4-6] removed ids leave the known set
 - autothank: [CA-M4-6] a secret or non-table payload sets dirty and indexes nothing
 - autothank: [CA-M4-6] in combat, or on the combat edge, it only marks dirty
+- autothank: [PF-QC-01] each UNIT_AURA notes thankAura once, in combat and out, only while capture is on
 - autothank: [CA-M4-6] stood down, or the content kind off, gives nothing
 - autothank: [CA-M4-6] registering the frame snapshots the player's helpful auras silently
 - autothank: [CA-M4-7] a buff in the edge window is not diffed at the edge, and is thanked after the fight
@@ -2529,7 +2530,7 @@ Total.
 | test_reports.lua | 7 |
 | test_send_guard.lua | 13 |
 | test_sendengine.lua | 51 |
-| test_autothank.lua | 69 |
+| test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
 | test_sample_names.lua | 5 |
 | test_dial_secure.lua | 20 |
@@ -2587,4 +2588,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2181** |
+| **Total** | **2182** |
