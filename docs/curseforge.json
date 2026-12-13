@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "main": "Chat & Communication",
+    "additional": [
+      "Boss Encounters",
+      "PvP",
+      "PvP > Arena",
+      "PvP > Battleground"
+    ]
+  },
+  "flags": {
+    "allowComments": true,
+    "unlisted": false,
+    "projectPages": true,
+    "thirdPartyDistribution": true,
+    "automaticPackaging": true
+  },
+  "wiki": "",
+  "donation": null,
+  "socials": [],
+  "relations": [
+    {
+      "project": "EllesmereUI",
+      "type": "Optional Dependency"
+    }
+  ],
+  "logo": {
+    "sha256": "3af0756f101e68c7c0c1ae14db1a489ff6fd4cfa09de77d38ea22c4484aae079",
+    "date": "2026-12-13"
+  }
+}
