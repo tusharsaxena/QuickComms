@@ -53,13 +53,19 @@ local function lineNotes(out, lock, missing, unknown)
     if unknown and #unknown > 0 then out[#out + 1] = L["  unknown tokens: %s"]:format(braced(unknown)) end
 end
 
+-- A baked Macro action (QC-8): its bytes, then each of its lines, drawn literally.
+local function macroLines(out, a)
+    out[#out + 1] = L["  %s: %d lines, %d of 255 bytes"]:format(a.kind, #NS.PadRender.MacroLines(a.line), a.length)
+    for _, l in ipairs(NS.PadRender.MacroLines(a.line)) do out[#out + 1] = "    " .. l end
+end
+
 -- One action of a combined callout (combined actions §7): "<kind>: <line>, N of 255 bytes", the
 -- Line's channel and notes under it; or why it does not bake.
 local function actionLines(out, a)
     if not a.line then
         if a.kind == "line" and a.reason == "solo" and a.selfPrint then
             out[#out + 1] = L["  %s: would print locally, not sent (solo fallback: self)"]:format(a.kind)
-        elseif a.kind == "line" and a.reason == "tooLong" and a.budget then
+        elseif a.budget and (a.kind == "line" and a.reason == "tooLong" or a.reason == "macroTooLong") then
             -- held by the macro's budget (D13): its bytes against the share it had (CA-M2-R2)
             out[#out + 1] = L["  %s: not sent here (%s), %d of %d bytes"]:format(a.kind, a.reason, a.length, a.budget)
         else
@@ -67,6 +73,7 @@ local function actionLines(out, a)
         end
         return
     end
+    if a.kind == "macro" then return macroLines(out, a) end
     out[#out + 1] = L["  %s: %s, %d of 255 bytes"]:format(a.kind, a.line, a.length)
     if a.kind == "line" then
         out[#out + 1] = L["  channel: %s"]:format(tostring(a.concrete))
@@ -90,6 +97,8 @@ local function checkBody(id, callout, snap, soloFallback)
     if #actions.actions > 1 then return combinedLines(id, actions) end
     local first = actions.actions[1]
     if first and (first.kind == "ping" or first.kind == "marker") then return targetActionLines(id, first) end
+    -- a macro alone (QC-8): the combined shape, one row with its lines under it
+    if first and first.kind == "macro" then return combinedLines(id, actions) end
     local line, reason, info = NS.Bake.Bake(callout, snap, { soloFallback = soloFallback })
     if not line then
         if reason == "solo" and info.selfPrint then

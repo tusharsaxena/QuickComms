@@ -529,9 +529,11 @@ end
 P.PING_NAME = { attack = L["Attack"], warning = L["Warning"], onmyway = L["On my way"], assist = L["Assist"] }
 
 -- What one action would do: the Line re-baked, a game emote (QFE-E2) its command, a ping its name, a
--- marker its {rtN} (FillEcho draws the icon) or that it clears the mark (QC-23), or a skipped action's reason.
+-- marker its {rtN} (FillEcho draws the icon) or that it clears the mark (QC-23), a macro (QC-8) that it
+-- would run, or a skipped action's reason. The macro's own lines follow it as entries of their own (SlotEcho).
 local function actionEcho(a, callout, snap)
     if not a.line then return nothingSent(a.reason) end
+    if a.kind == "macro" then return L["would run your macro:"] end
     if a.kind == "line" then return lineEcho(callout, snap, a.line) end
     if a.kind == "emote" then return L["would emote %s"]:format(a.line) end
     if a.kind == "ping" then return L["would ping %s on your target"]:format(P.PING_NAME[a.value] or tostring(a.value)) end
@@ -539,10 +541,10 @@ local function actionEcho(a, callout, snap)
     return L["would mark your target %s"]:format("{rt" .. tostring(a.value) .. "}")
 end
 
-local KIND_ORDER = { line = 1, emote = 2, ping = 3, marker = 4 }
+local KIND_ORDER = { line = 1, emote = 2, ping = 3, marker = 4, macro = 5 }
 
 --- What a click on previewed `slot` prints (out of combat, with the plan), as a list with one entry
---- per action, baked or skipped, in the fixed order line, emote, ping, marker (combined actions §4
+--- per action, baked or skipped, in the fixed order line, emote, ping, marker, macro (combined actions §4
 --- step 9): the Line re-baked with MOCK for the values missing here, "would emote /point", "would
 --- ping Attack on your target", "would mark your target {rt8}", or "(nothing sent: <reason>)" in the
 --- words the Groups page and the Callouts preview use (PadRender.REASON_TEXT). The press prints each
@@ -556,7 +558,13 @@ function P.SlotEcho(slot, callout, snap)
     for _, a in ipairs(slot.skipped or {}) do list[#list + 1] = a end
     table.sort(list, function(x, y) return (KIND_ORDER[x.kind] or 9) < (KIND_ORDER[y.kind] or 9) end)
     local out = {}
-    for i, a in ipairs(list) do out[i] = actionEcho(a, callout, snap) end
+    for _, a in ipairs(list) do
+        out[#out + 1] = actionEcho(a, callout, snap)
+        -- A baked macro (QC-8): each of its lines, indented and drawn literally (no token is filled in).
+        if a.kind == "macro" and a.line then
+            for _, l in ipairs(NS.PadRender.MacroLines(a.line)) do out[#out + 1] = "  " .. l end
+        end
+    end
     if not out[1] then out[1] = nothingSent(slot.reason) end
     return out
 end

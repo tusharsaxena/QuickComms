@@ -149,6 +149,7 @@ R.REASON_TEXT = {
     noAction = L["This callout has no action."],
     noPing = L["Pings are not on this client."],
     noMarker = L["Raid markers are not on this client."],
+    macroTooLong = L["Too long: the whole macro holds 255 bytes."],
 }
 
 -- Why a locked button may not reach anyone (Channels.LockState, spec §8.4).
@@ -194,10 +195,20 @@ end
 -- A skipped action's row, by its kind, with why (the tooltip's, and the editor's preview's).
 R.SKIPPED_TEXT = {
     line = L["No line: %s"], emote = L["No emote: %s"], ping = L["No ping: %s"], marker = L["No mark: %s"],
+    macro = L["No macro: %s"],
 }
 
--- The fixed order of a callout's actions (D1): the Line, the emote, the ping, the marker.
-local ACTION_ORDER = { line = 1, emote = 2, ping = 3, marker = 4 }
+-- The fixed order of a callout's actions (D1): the Line, the emote, the ping, the marker, the macro (QC-8).
+local ACTION_ORDER = { line = 1, emote = 2, ping = 3, marker = 4, macro = 5 }
+
+--- The Macro action's lines (QC-8) as text a tooltip or chat draws literally: one entry per line, each
+--- "|" doubled, so a typed escape sequence is shown, never run by the font string.
+--- @return string[]
+function R.MacroLines(text)
+    local out = {}
+    for line in tostring(text or ""):gmatch("[^\n]+") do out[#out + 1] = (line:gsub("|", "||")) end
+    return out
+end
 
 -- Every set action of a slot, baked (slot.actions) or not (slot.skipped), in the fixed order.
 local function slotActions(slot)
@@ -211,7 +222,10 @@ end
 -- One action's rows: a baked one its line (the Line's channel under it), solo with "self" that it
 -- prints to you, a skipped one why.
 local function actionRows(lines, a)
-    if a.line then
+    if a.line and a.kind == "macro" then
+        lines[#lines + 1] = L["Macro:"]
+        for _, l in ipairs(R.MacroLines(a.line)) do lines[#lines + 1] = "  " .. l end
+    elseif a.line then
         lines[#lines + 1] = a.line
         if a.kind == "line" then lines[#lines + 1] = channelLine(a.concrete) end
     elseif a.kind == "line" and a.reason == "solo" and a.selfPrint then

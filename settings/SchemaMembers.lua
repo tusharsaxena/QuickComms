@@ -33,6 +33,8 @@ local WHY = {
     badEmote  = L["An emote is the game's emote token, such as POINT, or empty for none."],
     badPing   = L["A ping is attack, warning, onmyway or assist, or none."],
     badMarker = L["A marker is a number from 1 (star) to 8 (skull), 0 to clear the mark, or -1 for none."],
+    badMacro  = L["A macro is text: one or more macro lines."],
+    macroTooLong = L["Too long: the whole macro holds 255 bytes."],
     badCooldown = L["A cooldown is a whole number of seconds from 0 to 60, or -1 for the profile's default."],
     badIcon   = L["An icon is a texture id or a texture path."],
     badIconColor = L["An icon color is six hex digits (rrggbb), or empty for none."],
@@ -113,6 +115,13 @@ local function pingValue(v)
     local trimmed = v:match("^%s*(.-)%s*$")
     if trimmed == "" or trimmed:lower() == "none" then return false end
     return trimmed
+end
+
+-- A Macro action typed on the command line or in the popup's box (QC-8): its lines as Bake cleans them,
+-- or nothing (no line) for none (false, a value the seam stores).
+local function macroValue(v)
+    if type(v) ~= "string" then return v end
+    return NS.Bake.CleanMacro(v) or false
 end
 
 -- A raid target marker (spec §6): 1 (star) to 8 (skull), 0 to clear the mark (QC-23, /tm's own 0),
@@ -264,6 +273,14 @@ local ROWS = {
       normalize = markerValue,
       validate = check(keepsAction("marker", function(v) return Lib.ValidMarker(markerValue(v)), "badMarker" end,
           markerValue)) },
+    -- The Macro action (QC-8, QuickComms#8, owner ruling 2026-12-13): the player's own macro lines, baked
+    -- last and raw (no tokens) into what the other actions leave of the 255 bytes. Its default is false,
+    -- none. The popup draws it as a multi-line box; on the command line it is one line.
+    { path = "callout.macro", instance = "callout", type = "string", default = false,
+      page = "callouts", group = GENERAL, label = L["Macro"],
+      desc = L["Macro lines this callout runs after its other actions, as a macro of yours would: /cast, /use, /target and the rest. Nothing in braces is filled in. With the other actions the whole macro holds 255 bytes. A shared or imported callout never brings its macro."],
+      normalize = macroValue,
+      validate = check(keepsAction("macro", function(v) return NS.Bake.ValidMacro(macroValue(v)) end, macroValue)) },
     -- The callout's cooldown (QC-3, QuickComms#3): no action, so no keepsAction. Its default is false,
     -- the profile's behavior.calloutCooldown; the Profile default choice is -1, read as false.
     { path = "callout.cooldown", instance = "callout", type = "number", default = false, values = COOLDOWNS,

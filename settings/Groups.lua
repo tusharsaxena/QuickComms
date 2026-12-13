@@ -252,13 +252,13 @@ local function summaryHead(c)
     local cmd = NS.Emotes.Command(c.emote)
     if cmd then return cmd end
     if c.emote then return L["%s (not on this client)"]:format(tostring(c.emote)) end
-    if c.ping or c.marker then return "" end
+    if c.ping or c.marker or NS.Bake.HasMacro(c) then return "" end
     return L["(no emote)"]
 end
 
 -- The callout's other actions (combined actions §7), each "+ " and its part, a space apart: the emote's
 -- command beside a Line, "ping" and the ping's name (QC-24: "ping Attack", so the Pings set's ping-only
--- rows read apart), and "Mark" with the marker, or "Clear mark" with none (QC-23). `paint`, when given, colors one part by
+-- rows read apart), "Mark" with the marker, or "Clear mark" with none (QC-23), and "macro" (QC-8). `paint`, when given, colors one part by
 -- its kind and draws the marker; without it the parts are plain, the marker as its {rtN} token.
 local function summaryParts(c, paint)
     paint = paint or function(_, s) return s end
@@ -274,6 +274,7 @@ local function summaryParts(c, paint)
     elseif c.marker then
         parts[#parts + 1] = paint("marker", L["Mark"], c.marker)
     end
+    if NS.Bake.HasMacro(c) then parts[#parts + 1] = paint("macro", L["macro"]) end
     return parts
 end
 
@@ -311,7 +312,7 @@ end
 -- owner token (qc.mark).
 local function paintPart(kind, s, marker)
     if kind == "emote" then return ("|cff%s%s|r"):format(hex(NS.PadRender.ChannelColor("EMOTE")), s) end
-    if kind == "ping" then return NS.SkinMarkup("sem.info", s) end
+    if kind == "ping" or kind == "macro" then return NS.SkinMarkup("sem.info", s) end
     if not marker then return NS.SkinMarkup("qc.mark", s) end
     return NS.SkinMarkup("qc.mark", s) .. " " .. markerIcon(marker)
 end

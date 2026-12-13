@@ -15,6 +15,7 @@
 -- CA-M4-13 (auto-thank, #19) adds the thank.* rows, a content kind's row on both clients.
 -- QC-3 (the callout cooldown, #3) adds behavior.calloutCooldown and callout.cooldown.
 -- QC-23 (the Raid marks set, #23) moves callout.marker's none choice from 0 to -1 and adds 0, Clear mark.
+-- QC-8 (macro text, #8) adds callout.macro, a callout's fifth action.
 local CLIENT_SKIN = dofile("tests/_kit/mock_client.lua").current() == "forever" and "forever" or "ka0s"
 return {
     ["enabled"] = "bool|true|nil|nil|nil|nil|false",
@@ -54,6 +55,7 @@ return {
     ["callout.emote"] = "string|false|nil|nil|nil|nil|false",
     ["callout.ping"] = "string|false|nil|nil|nil|[\"none\",\"attack\",\"warning\",\"onmyway\",\"assist\"]|false",
     ["callout.marker"] = "number|false|nil|nil|nil|[-1,0,1,2,3,4,5,6,7,8]|false",
+    ["callout.macro"] = "string|false|nil|nil|nil|nil|false",
     ["callout.cooldown"] = "number|false|nil|nil|nil|[-1,0,1,2,3,5,10,15,20,30,45,60]|false",
     ["callout.icon"] = "string|false|nil|nil|nil|nil|false",
     ["callout.iconColor"] = "string|false|nil|nil|nil|nil|false",

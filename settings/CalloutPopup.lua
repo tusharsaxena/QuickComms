@@ -9,7 +9,8 @@ local addonName, NS = ...
 --              line, QC-1), with an info glyph beside the Text label
 --              whose tooltip lists the tokens; then the emote picker across both columns, then
 --              Ping and Raid marker side by side (combined actions §7, CA-M2-7: a callout's
---              four action slots); then Cooldown in the left column (QC-3: the callout's own
+--              four action slots); then Macro across both columns (QC-8: the fifth action, a
+--              multi-line box of macro lines); then Cooldown in the left column (QC-3: the callout's own
 --              cooldown, or Profile default); then the icon under its "Icon" label (the icon as
 --              drawn, Choose icon…, which opens the icon browser over the popup, and a glyph's color
 --              swatch: there is no Icon text box), What it sends (the baked line), then Save and Cancel, and under them the
@@ -23,7 +24,10 @@ local addonName, NS = ...
 -- runs, then ranges, at most 10 rows a level and 15 emotes a leaf; owner, 2026-11-13), a voice emote
 -- marked. A pick sets the draft's `emote`, None clears it; a name that is empty or still the last
 -- pick's command takes the new command. Ping and Raid marker are the member rows' own
--- dropdowns, None first.
+-- dropdowns, None first. The Macro box (QC-8, owner ruling 2026-12-13) holds the player's own macro
+-- lines, raw: what is typed reaches the draft as it is typed, as the Text box's does, and Save stores
+-- it cleaned (Bake.CleanMacro: blank lines and stray spaces dropped). It bakes last, into what the
+-- other actions leave of the 255 bytes, and nothing in it is filled in.
 --
 -- THE WORDINGS (QC-1, owner ruling 2026-12-13; modules/Variants.lua): the Text box is one multi-line
 -- box, one wording per line. Its first line is the draft's `text` and every further line one of its
@@ -69,13 +73,14 @@ local Pop = Settings.CalloutPopup
 
 -- The member rows the popup draws, in order, and every field the draft carries (the icon and its
 -- color are drawn by the icon chooser, not as rows: the callout.icon row stays, for /qc).
-local FIELDS = { "name", "channel", "text", "ping", "marker", "cooldown" }
+local FIELDS = { "name", "channel", "text", "ping", "marker", "macro", "cooldown" }
 Pop.FIELDS = FIELDS
-local DRAFT = { "name", "text", "channel", "emote", "ping", "marker", "cooldown", "icon", "iconColor" }
+local DRAFT = { "name", "text", "channel", "emote", "ping", "marker", "macro", "cooldown", "icon", "iconColor" }
 Pop.DRAFT = DRAFT
 -- The draft fields whose none is nil in the draft and false in the profile (a cooldown's none is the
 -- profile's default, QC-3; its 0 is a cooldown of none and stays 0).
-local NONE_NIL = { icon = true, iconColor = true, emote = true, ping = true, marker = true, cooldown = true }
+local NONE_NIL = { icon = true, iconColor = true, emote = true, ping = true, marker = true, macro = true,
+    cooldown = true }
 local WIDTH, HEIGHT = 560, 640   -- HEIGHT until the first fit
 -- The page's body starts this far under the panel's top: the library's header (HEADER_HEIGHT, 54)
 -- plus its 8 (Options.lua, CreatePanel). The laid-out body sits CHROME_GAP under that, as a page's
@@ -149,6 +154,12 @@ local function put(field, value, row)
     -- The Text box holds every wording, one per line (THE WORDINGS).
     if field == "text" then
         draft.text, draft.variants = NS.Variants.Split(value)
+        return
+    end
+    -- The Macro box (QC-8): kept as typed (a trailing newline too), cleaned by the seam at Save; a box
+    -- with no line in it is no macro.
+    if field == "macro" then
+        draft.macro = NS.Bake.HasMacro({ macro = value }) and value or nil
         return
     end
     if row and type(row.normalize) == "function" then value = row.normalize(value) end
@@ -265,6 +276,7 @@ local function checkChoice(field)
     end
 end
 local checkPing, checkMarker, checkCooldown = checkChoice("ping"), checkChoice("marker"), checkChoice("cooldown")
+local checkMacro = checkChoice("macro")
 
 local function checkActions(d)
     if not NS.Library.HasAction(d) then return "noAction", nil, NS.Library.ACTION_WHY.noAction end
@@ -296,8 +308,8 @@ local function checkIcon(d)
     return nil
 end
 
-local CHECKS = { checkName, checkLine, checkEmote, checkPing, checkMarker, checkCooldown, checkActions, checkChannel,
-    checkIcon }
+local CHECKS = { checkName, checkLine, checkEmote, checkPing, checkMarker, checkMacro, checkCooldown, checkActions,
+    checkChannel, checkIcon }
 
 -- Check the draft. Answers the field that failed, its label and why, or nil.
 local function check(d)
@@ -466,6 +478,38 @@ end
 -- The Text box's height, in lines (THE WORDINGS).
 local TEXT_LINES = 4
 
+-- The Macro box's height, in lines (QC-8).
+local MACRO_LINES = 4
+
+-- The Macro box (QC-8): AceGUI's MultiLineEditBox under the Macro row's label, its Accept button
+-- hidden (Enter starts a new line), bound to the draft's `macro` as typed. As the Text box, what is
+-- typed redraws only What it sends, and the refresher puts the draft back only when it differs.
+local function macroBox(h, row, lineWidget)
+    local box = h.AceGUI:Create("MultiLineEditBox")
+    box:SetLabel(row.label)
+    box:SetFullWidth(true)
+    if box.SetNumLines then box:SetNumLines(MACRO_LINES) end
+    if box.DisableButton then box:DisableButton(true) end
+    box:SetText(draft and draft.macro or "")
+    local function take(_, _, text)
+        if not draft then return end
+        text = text or box:GetText() or ""
+        if box:GetText() ~= text then box:SetText(text) end
+        put("macro", text)
+        refreshLive()
+    end
+    box:SetCallback("OnTextChanged", take)
+    box:SetCallback("OnEnterPressed", take)
+    h.AttachTooltip(box, row.label, row.desc)
+    lineWidget:AddChild(box)
+    ctx.refreshers[#ctx.refreshers + 1] = function()
+        local want = draft and draft.macro or ""
+        local have = box:GetText() or ""
+        if have ~= want and (NS.Bake.HasMacro({ macro = have }) or want ~= "") then box:SetText(want) end
+    end
+    return box
+end
+
 -- The Text box (THE WORDINGS): AceGUI's MultiLineEditBox under the Text row's label, its Accept
 -- button hidden (Enter starts a new line), bound to the draft through `row` (draftRows). What is
 -- typed reaches the draft as it is typed and redraws only What it sends; the box's refresher puts
@@ -526,6 +570,11 @@ local function renderFields(h, rows)
     out.marker = h.RenderField(ctx, rows.marker, fourth, h.BUTTON_PAIR_REL)
     if out.ping and out.marker then split(fourth, out.marker) end
     ctx.scroll:AddChild(fourth)
+    h.AddSpacer(ctx.scroll, h.ROW_VSPACER)
+    -- The Macro action (QC-8), across both columns.
+    local macroLine = line(h)
+    out.macro = macroBox(h, rows.macro, macroLine)
+    ctx.scroll:AddChild(macroLine)
     h.AddSpacer(ctx.scroll, h.ROW_VSPACER)
     -- The callout's cooldown (QC-3), alone in the left column.
     local fifth = line(h)

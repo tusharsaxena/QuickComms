@@ -77,7 +77,7 @@ the next press opens where you left off. Its open and close animation is on the 
 animation tab.
 
 Your own callouts live on the Groups page. Add callout opens an editor for the name, the text, the
-channel, an emote, a ping, a raid marker and an icon; the text can carry tokens such as `{target}` or
+channel, an emote, a ping, a raid marker, a macro and an icon; the text can carry tokens such as `{target}` or
 `{coordinates}` (the "i" beside it lists them all). A group's When tab says where it shows. Its Role
 condition follows the role you play, read from the game (on WoW Forever, from the talent tree you spent
 most in), or one you pick on General → Behavior → Role, saved per character. The built-in groups are
@@ -129,6 +129,11 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
   `/point`, an Attack ping and a skull all go from one button. A callout can also skip the line
   (Channel None) and only emote, ping or mark. The whole press has to fit in 255 bytes; a line too
   long to fit beside the rest is left out, and the other actions still go.
+- A callout can also run a macro of your own, after everything else: type its lines into the editor's
+  Macro box (`/cast [@focus] Kick`, `/use 13`, `/target`...), exactly as you would in the game's macro
+  window. Nothing in braces is filled in. The macro gets whatever room the callout's other actions
+  leave of the 255 bytes; if it does not fit, it is left out and the rest still goes. A callout that
+  reaches you from someone else, through a shared or imported string, never brings its macro.
 - You pick the emote from an A-to-Z dropdown in the callout editor; voice emotes play their sound.
   The built-in Emotes group, shown in the open world whatever your group, carries twenty: the voice
   calls first (`/incoming`, `/oom`, `/healme`...), then the social ones (`/wave`, `/thank`,
@@ -156,7 +161,8 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
   tells you why; in a raid, marking needs leader or assist.
 - After a press every button dims for about a second. On a boss the game quietly drops lines sent
   faster than that, so if one never arrives you get a note in chat.
-- Text that starts with a slash command is refused: a callout's text is only ever chat.
+- Text that starts with a slash command is refused: a callout's text is only ever chat. Slash commands
+  go in the Macro box.
 
 ## Auto-thank
 

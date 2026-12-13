@@ -11,7 +11,9 @@ from a `Secure*` template, calls `SetAttribute` or registers a state driver; `te
 greps every other shipped file for `Secure*Template`, `SecureHandler`, `SetAttribute` (called or named
 as a string), the state-driver and override-binding calls, and for `SendChatMessage` (D12: the secure
 button is the one send path). `Bake` refuses a leading `/` at every bake, so no callout text is ever
-run as a command.
+run as a command. The Macro action (QC-8) is the one place a command is meant: the player's own macro
+lines, kept apart from the text in `callout.macro`, baked last and raw, and stripped from any callout
+that comes from outside the profile (`Library.ForImport`).
 
 ## Send buttons and the pad
 
@@ -19,9 +21,12 @@ Send buttons are `SecureActionButtonTemplate`, named `QuickCommsSend<n>`, regist
 `AnyDown`, armed with `type=macro` and one baked `macrotext`, and only out of combat
 (`InCombatLockdown()`, events-frames-taint-§2). The macrotext holds one line per set action of the
 callout (the Line, an emote, a ping, a marker, in that fixed order; combined actions §3), joined with
-`"\n"` by `Bake.BakeActions` alone: the Line's text is flattened by `B.CleanText`, the other lines
-come from fixed tables, so no data byte follows a newline, and the whole macro is held to
-`B.MAX_MACRO` (255 bytes). The one secure click runs every line, so a combined press is still one
+`"\n"` by `Bake.BakeActions` alone: the Line's text is flattened by `B.CleanText`, the emote, ping
+and marker lines come from fixed tables, so no Line byte follows a newline, and the whole macro is held
+to `B.MAX_MACRO` (255 bytes). A Macro action (QC-8) comes last: the player's own lines
+(`B.CleanMacro`: trimmed, blank lines dropped, nothing filled in or escaped), held to what the other
+lines leave of the 255 bytes (`holdMacro`, else `macroTooLong` and the others still bake). Like every
+macro line it is fixed at the arm and cannot change in combat. The one secure click runs every line, so a combined press is still one
 hardware event and one write. A pad's root becomes protected in combat because its
 buttons are secure: its visibility is a `visibility` state driver, and its geometry is set only out of
 combat, through `RunOrQueue` (rebuilds, which also re-anchor it from the active profile, the end of a

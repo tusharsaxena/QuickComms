@@ -927,3 +927,13 @@ L["Profile default"] = "Profile default"
 L["%d s"] = "%d s"
 L["A cooldown is a whole number of seconds from 0 to 60, or -1 for the profile's default."] =
     "A cooldown is a whole number of seconds from 0 to 60, or -1 for the profile's default."
+
+-- QC-8: the Macro action (QuickComms#8).
+L["Macro"] = "Macro"
+L["Macro lines this callout runs after its other actions, as a macro of yours would: /cast, /use, /target and the rest. Nothing in braces is filled in. With the other actions the whole macro holds 255 bytes. A shared or imported callout never brings its macro."] =
+    "Macro lines this callout runs after its other actions, as a macro of yours would: /cast, /use, /target and the rest. Nothing in braces is filled in. With the other actions the whole macro holds 255 bytes. A shared or imported callout never brings its macro."
+L["A macro is text: one or more macro lines."] = "A macro is text: one or more macro lines."
+L["a macro of %d lines"] = "a macro of %d lines"
+L["Runs this macro:"] = "Runs this macro:"
+L["macro"] = "macro"
+L["  %s: %d lines, %d of 255 bytes"] = "  %s: %d lines, %d of 255 bytes"

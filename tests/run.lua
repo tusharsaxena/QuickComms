@@ -290,6 +290,7 @@ Kit.run{
         "test_send_guard",
         "test_sendengine",
         "test_cooldown",
+        "test_macro",
         "test_autothank",
         "test_autothank_testmode",
         "test_sample_names",

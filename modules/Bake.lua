@@ -3,10 +3,14 @@ local _, NS = ...
 -- action (spec §8.3; combined actions §3). PURE. B.Bake bakes the Line action (prefix included), a
 -- game emote (QFE-E2) is the client's own command (BakeEmote), and a ping or a marker is the
 -- client's own command on the target. B.BakeActions bakes every set action and joins the lines.
--- Anti-pattern #20: callout text is chat text, never a command. The sanitizer flattens control
--- characters (so data never makes a second macro line; only code joins lines), refuses a leading "/", and escapes "|"
+-- Anti-pattern #20: callout TEXT is chat text, never a command. The sanitizer flattens control
+-- characters (so the Line's data never makes a second macro line), refuses a leading "/", and escapes "|"
 -- before tokens expand, and Tokens does the same to every baked value ({me}, {spec}, ...), so only
--- game-made spell links carry escape sequences.
+-- game-made spell links carry escape sequences. The one exception is the Macro action (QC-8, owner
+-- ruling 2026-12-13): text the player typed as macro lines, baked last and raw (no token, no escape),
+-- in what the other actions leave of the 255 bytes. It is the player's own macro, run by the
+-- client on the player's click (docs/ARCHITECTURE.md, Documented deviations: anti-pattern #20), and
+-- a shared or imported callout never carries it (Library.ForImport).
 
 NS.Bake = NS.Bake or {}
 local B = NS.Bake
@@ -118,7 +122,40 @@ function B.Bake(callout, s, opts)
     return prefix .. " " .. text, nil, info
 end
 
--- ── The four actions (combined actions §3): line, emote, ping, marker, in that fixed order (D1) ──
+-- ── The Macro action (QC-8): the player's own macro lines, raw ───────────────────────────────
+
+--- The Macro action's text as it bakes (QC-8): "\r\n" and "\r" read as "\n", every other control
+--- character flattened to a space, each line trimmed, blank lines dropped. Nothing else changes: no
+--- token expands, no "|" is escaped, and a line may start with "/" (it is a macro). Nil for no lines.
+--- @return string|nil
+function B.CleanMacro(text)
+    if type(text) ~= "string" then return nil end
+    local lines = {}
+    for raw in (text:gsub("\r\n?", "\n") .. "\n"):gmatch("([^\n]*)\n") do
+        local s = raw:gsub("%c", " "):gsub("^%s+", ""):gsub("%s+$", "")
+        if s ~= "" then lines[#lines + 1] = s end
+    end
+    if #lines == 0 then return nil end
+    return table.concat(lines, "\n")
+end
+
+--- Whether callout fields `f` carry a Macro action: macro text with at least one line.
+function B.HasMacro(f)
+    return type(f) == "table" and B.CleanMacro(f.macro) ~= nil
+end
+
+--- Whether `v` is a macro as stored: none (nil, false or text with no line), or text whose cleaned
+--- lines fit the whole macro's MAX_MACRO bytes on their own.
+--- @return boolean ok, string|nil reason ("badMacro" | "macroTooLong")
+function B.ValidMacro(v)
+    if v == nil or v == false then return true end
+    if type(v) ~= "string" then return false, "badMacro" end
+    local clean = B.CleanMacro(v)
+    if clean and #clean > B.MAX_MACRO then return false, "macroTooLong" end
+    return true
+end
+
+-- ── The five actions (combined actions §3): line, emote, ping, marker, macro, in that fixed order (D1) ──
 
 -- The ping's numeric keyword: the same in every locale (D12, pingNameToTypeTable).
 local PING_NUM = { attack = "1", warning = "2", onmyway = "3", assist = "4" }
@@ -166,24 +203,45 @@ function B.HasLine(f)
     return f.text:find("[^%s%c]") ~= nil
 end
 
--- Hold the Line to what the macro has left (D13): the other actions bake first, and the Line gets
--- min(MAX_BYTES, MAX_MACRO - their lengths - the one newline each puts between it and them). A Line
--- over it alone fails "tooLong"; the others still bake.
+-- The Macro action (QC-8): its cleaned lines, as they are; set only when there are some.
+local function macroEntry(callout)
+    local text = B.CleanMacro(callout.macro)
+    return { kind = "macro", line = text, length = #text, value = text }
+end
+
+-- Hold the Line to what the macro has left (D13): the emote, ping and marker bake first, and the Line
+-- gets min(MAX_BYTES, MAX_MACRO - their lengths - the one newline each puts between it and them). A
+-- Line over it alone fails "tooLong"; the others still bake. The Macro action (QC-8) is not counted:
+-- it takes what the rest leave (holdMacro).
 local function holdLine(list)
     local line = list[1]
     if not (line and line.kind == "line" and line.line) then return end
     local others = 0
     for i = 2, #list do
-        if list[i].line then others = others + list[i].length + 1 end
+        if list[i].line and list[i].kind ~= "macro" then others = others + list[i].length + 1 end
     end
     line.budget = math.min(B.MAX_BYTES, B.MAX_MACRO - others)
     if line.length > line.budget then line.line, line.reason = nil, "tooLong" end
 end
 
+-- Hold the Macro action (QC-8) to what every other baked action leaves of MAX_MACRO: their lengths and
+-- the one newline each puts before it. Over that it fails "macroTooLong" (its `budget` says how much
+-- it had); the others still bake.
+local function holdMacro(list)
+    local macro = list[#list]
+    if not (macro and macro.kind == "macro" and macro.line) then return end
+    local others = 0
+    for i = 1, #list - 1 do
+        if list[i].line then others = others + list[i].length + 1 end
+    end
+    macro.budget = B.MAX_MACRO - others
+    if macro.length > macro.budget then macro.line, macro.reason = nil, "macroTooLong" end
+end
+
 --- Bake every set action of one callout (combined actions §3).
 --- info.actions lists every set action, baked or not, as { kind, line, reason, concrete, chatType,
---- lock, length, unknown, missing, selfPrint } (the Line's also carries `budget`, its share of
---- MAX_MACRO); info.baked only those that baked (line ~= nil), in the same order; info.total the
+--- lock, length, unknown, missing, selfPrint } (the Line's and the Macro's also carry `budget`, their share
+--- of MAX_MACRO; the Macro's `value` is its cleaned text, QC-8); info.baked only those that baked (line ~= nil), in the same order; info.total the
 --- macro's budgeted length (each baked length plus one per "\n", at most MAX_MACRO). `reason` is set
 --- only when nothing baked (D14): the Line's if there was one, else the first action's, else
 --- "noAction". Solo with the "self" fallback the Line bakes no line (its reason is "solo") and the
@@ -205,7 +263,9 @@ function B.BakeActions(callout, s, opts)
         list[#list + 1] = targetEntry("marker", NS.Compat.MarkerCommand(), markerArg(callout.marker), "noMarker",
             callout.marker)
     end
+    if B.HasMacro(callout) then list[#list + 1] = macroEntry(callout) end
     holdLine(list)
+    holdMacro(list)
     local baked = info.baked
     for _, a in ipairs(list) do
         if a.line then

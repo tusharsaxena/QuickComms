@@ -28,6 +28,11 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   in combat the button keeps the wording armed at the pull (or at its last press before it), so the
   same wording repeats until combat ends. A solo callout that prints to you keeps the wording picked
   when the pad was built. Smoke check EDIT-40.
+- A callout's Macro action (QC-8, #8) is baked into the secure macro out of combat, so an edit made in
+  combat reaches the buttons only when combat ends. It shares the 255 bytes with the callout's other
+  actions and takes only what they leave: a macro that does not fit is left out of the press (What it
+  sends and `/qc check` say so), and the rest still goes. On the command line `/qc set callout.macro`
+  takes one line; several lines are typed in the editor's Macro box. Smoke checks MACRO-1 to MACRO-5.
 - The callout cooldown (QC-3, #3) is refused in combat by a restricted snippet that needs the
   restricted environment's `GetTime`. On a client whose restricted environment has none
   (`restrictedClock=false` in the report's `Cooldown` line), a press in combat during the sweep still

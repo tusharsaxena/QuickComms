@@ -486,8 +486,8 @@ L["Quick Comms: %s"] = "Quick Comms: %s"
 -- Library (modules/Library.lua)
 L[" (copy)"] = " (copy)"
 -- the action rule (spec §2): a callout sets at least one action, and up to four (#16)
-L["Set at least one action: a line, an emote, a ping or a marker."] =
-    "Set at least one action: a line, an emote, a ping or a marker."
+L["Set at least one action: a line, an emote, a ping, a marker or a macro."] =
+    "Set at least one action: a line, an emote, a ping, a marker or a macro."
 
 -- Member rows (settings/SchemaMembers.lua, settings/Schema.lua)
 L["Party"] = "Party"
@@ -759,3 +759,9 @@ L["%s, the last role read on this character"] = "%s, the last role read on this 
 L["%s, the role your group gave you"] = "%s, the role your group gave you"
 L["%s, your choice on the General page"] = "%s, your choice on the General page"
 L["not known yet"] = "not known yet"
+
+-- QC-8: the Macro action (QuickComms#8), the player's own macro lines.
+L["Too long: the whole macro holds 255 bytes."] = "Too long: the whole macro holds 255 bytes."
+L["No macro: %s"] = "No macro: %s"
+L["Macro:"] = "Macro:"
+L["would run your macro:"] = "would run your macro:"

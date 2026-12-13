@@ -94,8 +94,11 @@ local function markerName(n)
 end
 local function pingName(v) return NS.Preview.PING_NAME[v] or tostring(v) end
 
+-- How many lines a baked macro (QC-8) runs.
+local function macroCount(a) return #NS.PadRender.MacroLines(a.line) end
+
 -- One baked action, as the summary line says it: the Line quoted with its channel, an emote its
--- command, a ping and a marker by name.
+-- command, a ping and a marker by name, a macro (QC-8) by its line count.
 local function short(a, callout)
     if a.kind == "line" then
         -- pipes doubled (Bake.Sanitize), so a stored "|" is drawn literal, never as a UI escape
@@ -103,12 +106,15 @@ local function short(a, callout)
     end
     if a.kind == "emote" then return a.line end
     if a.kind == "ping" then return L["ping %s"]:format(pingName(a.value)) end
+    if a.kind == "macro" then return L["a macro of %d lines"]:format(macroCount(a)) end
     if a.value == 0 then return L["clear the mark"] end
     return L["mark %s"]:format(markerName(a.value))
 end
 
--- A baked action's own row, as "Sends: /p Kick", "Emotes: /point", "Pings: Attack", "Marks: Skull".
+-- A baked action's own row, as "Sends: /p Kick", "Emotes: /point", "Pings: Attack", "Marks: Skull",
+-- "Runs this macro:" (QC-8; its lines follow, bakedRows).
 local function head(a)
+    if a.kind == "macro" then return L["Runs this macro:"] end
     if a.kind == "line" then return L["Sends: %s"]:format(a.line) end
     if a.kind == "emote" then return L["Emotes: %s"]:format(a.line) end
     if a.kind == "ping" then return L["Pings: %s"]:format(pingName(a.value)) end
@@ -119,9 +125,11 @@ local function why(reason)
     return NS.PadRender.REASON_TEXT[reason] or tostring(reason)
 end
 
--- A Line that fit the line cap but not what the macro left it (D13): it carries that share, `budget`.
+-- A Line that fit the line cap but not what the macro left it (D13), or a Macro action (QC-8) over what
+-- the other actions left it: it carries that share, `budget`.
 local function heldByMacro(a)
-    return a.kind == "line" and a.reason == "tooLong" and a.budget ~= nil
+    return (a.kind == "line" and a.reason == "tooLong" or a.kind == "macro" and a.reason == "macroTooLong" and (a.budget or 0) < NS.Bake.MAX_MACRO)
+        and a.budget ~= nil
 end
 
 -- The rows of one action: baked, its row, a voice emote's note and its bytes (an emote alone, none); solo with "self", that
@@ -129,6 +137,10 @@ end
 -- emote's token. Then its lock.
 local function bakedRows(out, a, alone)
     out[#out + 1] = head(a)
+    -- a macro's own lines, drawn literally: nothing in them is filled in (QC-8)
+    if a.kind == "macro" then
+        for _, l in ipairs(NS.PadRender.MacroLines(a.line)) do out[#out + 1] = "  " .. l end
+    end
     if a.kind == "emote" and NS.Emotes.IsVoice(a.value) then out[#out + 1] = L["A voice emote: it also plays its sound."] end
     -- an emote alone keeps today's rows: its command is its whole macro
     if a.kind ~= "emote" or not alone then out[#out + 1] = L["%d of 255 bytes"]:format(a.length) end

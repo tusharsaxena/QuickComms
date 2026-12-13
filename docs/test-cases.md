@@ -1136,6 +1136,25 @@ Total.
 - cooldown: the popup's Cooldown shows Profile default, and Save writes a pick and the default back
 - cooldown: Add saves the cooldown picked, None as 0
 
+### test_macro.lua (16)
+
+- macro: CleanMacro keeps the lines as typed, a leading / too, and drops blank lines and stray spaces
+- macro: ValidMacro takes none and text whose lines fit 255 bytes on their own
+- macro: a macro-only callout bakes its lines raw: no token filled in, no pipe escaped, no chat type
+- macro: the Macro bakes last, after line, emote, ping and marker
+- macro: the Macro gets what the other actions leave of 255; over it, only the Macro drops
+- macro: a macro alone over 255 bytes bakes nothing and says why
+- macro: a created callout keeps its macro cleaned, a macro-only callout passes the action rule
+- macro: ForImport strips the macro, so a shared or imported callout never brings one
+- macro: /qc set callout.macro stores the cleaned lines; clearing the last action is refused
+- macro: the popup's Macro box sits after Ping and Raid marker; typing writes the draft, Save stores it
+- macro: Add saves a macro-only callout; a macro past 255 bytes is refused by name
+- macro: What it sends lists the macro's lines, its bytes, and a macro the others crowd out
+- macro: a pad button arms the macro and its tooltip lists the lines
+- macro: a previewed press prints that it would run the macro, one print per line
+- macro: /qc check lists the macro's lines and bytes
+- macro: a callout row's summary names the macro
+
 ### test_autothank.lua (70)
 
 - autothank: [CA-M4-4] Accept takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)
@@ -2587,6 +2606,7 @@ Total.
 | test_send_guard.lua | 13 |
 | test_sendengine.lua | 51 |
 | test_cooldown.lua | 16 |
+| test_macro.lua | 16 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
 | test_sample_names.lua | 9 |
@@ -2645,4 +2665,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2231** |
+| **Total** | **2247** |

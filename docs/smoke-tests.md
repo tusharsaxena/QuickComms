@@ -3224,6 +3224,56 @@ marker** dropdown lists None, Clear mark, then the eight marker icons; a callout
 without its mark, or a Lua error.
 Result:
 
+## Macro action
+
+A callout's fifth action (QC-8, QuickComms#8; owner ruling 2026-12-13): the player's own macro lines,
+baked last and raw into the secure macro, in what the other actions leave of its 255 bytes. **Client:
+Retail, then WoW Forever**, every check here.
+
+**MACRO-1. The Macro box: type, save, reopen (2026-12-14, QC-8).** Edit a callout in a group on your
+pad → under Ping | Raid marker sits a **Macro** box across both columns, four lines tall; its tooltip
+says nothing in braces is filled in and a shared or imported callout never brings its macro. Type
+`/cast <a spell you know>` and, on a second line, `/say {target} macro ok` → What it sends reads
+*Runs this macro:* with both lines under it, `{target}` unchanged. Save, reopen → the box shows the two
+lines (any blank lines and trailing spaces gone). The Groups row reads `... + macro`. Empty the box,
+Save → the macro is gone and the row loses `+ macro`. Fail: no box, the lines lost or changed, or a Lua
+error.
+Result:
+
+**MACRO-2. A macro runs on the press, out of combat and in combat (2026-12-14, QC-8).** Give a callout
+with a party line the macro `/cast <an instant spell or ability you know>` on one line and
+`/say macro ran` on a second. In a party, out of combat, target an enemy dummy and press it → the party
+line is sent, then the spell is cast, then "macro ran" is said, all on one press. Repeat in combat →
+the same, with no "interface action blocked" error. Hover the button → its tooltip lists *Macro:* and
+the two lines. Fail: the macro does not run, runs before the line, a blocked-action error, or a Lua
+error.
+Result:
+
+**MACRO-3. A macro-only callout (2026-12-14, QC-8).** Add a callout with Channel None, no emote, ping
+or marker, and the macro `/cast [@focus] <an interrupt>` → Save is accepted (no "Set at least one
+action" note). Set a focus, press it → the interrupt goes at the focus. `/qc check <id>` lists
+`macro: 1 lines, N of 255 bytes` with the line under it. With **Preview as... → World** on, clicking it
+prints `[QC] would run your macro:` and the line, and casts nothing. Fail: Save refused, the spell not
+cast, a preview press that casts, or a Lua error.
+Result:
+
+**MACRO-4. The 255-byte budget: the macro is left out, the rest still goes (2026-12-14, QC-8).** Give
+a party callout a long line (about 200 characters) and a macro of about 60 characters (`/say ` and
+filler) → What it sends reads *No macro: Too long to send with its other actions.* and its bytes against
+what is left (e.g. `66 of 51 bytes`). Save is accepted. Press it in a party → the line is sent and
+nothing from the macro is said. Paste a macro longer than 255 characters on its own → Save is refused
+and names the Macro field. Fail: a macro that runs past 255 bytes, a line dropped in its place, or a Lua
+error.
+Result:
+
+**MACRO-5. Lua and pipes in a macro (2026-12-14, QC-8).** Give a callout the macro
+`/run print("QC macro " .. 1 + 1)` → pressing it prints `QC macro 2` in chat, as the same line in the
+game's own macro window would. The tooltip and What it sends show any `|` typed in a macro literally
+(doubled on screen, never as a color code). Fail: the line does not run, a `|` drawn as an escape, or a
+Lua error. (Owner call: QuickComms records the Macro action as a documented deviation from
+anti-pattern #20; confirm you want `/run` allowed, per the ruling "any macro text".)
+Result:
+
 ## Auto-thank
 
 **Client: Retail, then WoW Forever**, every check here (QuickComms#19, the combined-actions design §9 and
@@ -3521,6 +3571,8 @@ Owed from the 2026-12-13 issue batch (QC-3, QuickComms#3, the callout cooldown):
 Owed from the 2026-12-13 issue batch (QC-23, QuickComms#23, the Raid marks set): MARK-8 to MARK-11, new, each owed.
 
 Owed from the 2026-12-13 issue batch (QC-24, QuickComms#24, the Pings set): PING-6 to PING-9, new, each owed.
+
+Owed from the 2026-12-13 issue batch (QC-8, QuickComms#8, the Macro action): MACRO-1 to MACRO-5, new, each owed.
 
 ## Help glyph (2026-11-27)
 

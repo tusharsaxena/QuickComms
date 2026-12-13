@@ -434,6 +434,8 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
          [Emote (optional)              v ]   the emote dropdown (a cascading menu), across both
                                               columns, always shown
          [Ping          ] [Raid marker   ]   the callout.ping and callout.marker rows
+         [Macro                           ]   the callout.macro row (QC-8), a multi-line box
+                                              across both columns
          [Cooldown      ]                    the callout.cooldown row (QC-3), left column
          Icon                                 the chooser's label
          [icon] [Choose icon…] [x] Icon color the icon as drawn, the button, the color swatch
@@ -444,6 +446,13 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
          the line that names a field Save refused
 ```
 
+- **Macro (QC-8, #8).** The fifth action: a multi-line box (AceGUI's `MultiLineEditBox`, four lines
+  tall, its Accept button hidden) under Ping and Raid marker, across both columns, bound to the draft's
+  `macro` as typed (Enter starts a new line; a box with no line in it is no macro). Save stores it
+  cleaned through the seam (`Bake.CleanMacro`: blank lines and stray spaces dropped) and refuses a
+  macro whose lines alone pass 255 bytes, naming the Macro field. What it sends lists its lines under
+  *Runs this macro:*, or why it is left out (*No macro: Too long to send with its other actions.*,
+  with its bytes against what the other actions leave). Nothing in it is filled in.
 - **Cooldown (QC-3, #3).** The `callout.cooldown` member row's dropdown, alone in the left column
   under Ping and Raid marker: *Profile default* (`-1`, stored as `false`: the General page's Callout
   cooldown), *None* (`0`) and 1, 2, 3, 5, 10, 15, 20, 30, 45 and 60 seconds. Bound to the draft like
