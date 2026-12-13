@@ -138,6 +138,8 @@ end
 --- One button's slot: the baked macro (every set action that baked, one line each), or the reason
 --- there is none. slot.actions holds only the baked actions, slot.skipped the rest (combined
 --- actions §3), so the arm gate and the press never wait on an action that is not in the macro.
+--- A callout with several wordings (QC-1, modules/Variants.lua) bakes one picked at random:
+--- slot.wording is that wording and slot.wordings how many there are.
 function S.Slot(calloutId, callout, snap, opts)
     local slot = { calloutId = calloutId }
     if type(callout) ~= "table" then
@@ -145,25 +147,31 @@ function S.Slot(calloutId, callout, snap, opts)
         return slot
     end
     slot.name, slot.icon, slot.iconColor = callout.name, callout.icon, callout.iconColor
-    local macro, reason, info = NS.Bake.BakeActions(callout, snap, opts)
+    local baked, pick, wordings = NS.Variants.Choose(calloutId, callout)
+    if pick then slot.wording, slot.wordings = baked.text, wordings end
+    local macro, reason, info = NS.Bake.BakeActions(baked, snap, opts)
     slot.line, slot.reason = macro, reason
     S.ApplyActions(slot, info)
     local first = info.actions[1]
     if first and first.kind == "line" and first.reason == "solo" and first.selfPrint then
-        slot.selfText = NS.Bake.Sanitize(callout.text)
+        slot.selfText = NS.Bake.Sanitize(baked.text)
     end
     -- {coordinates} moves while the plan does not (QF-03): the slot's macro, re-baked with the position
     -- as it is now, for SendEngine's press-time re-bake, which takes BakeActions' macro, reason, info
     -- and refreshes the press meta from info (S.ApplyActions). Pad's arm hands it on only for an
-    -- armed live slot. Nil when nothing bakes: the button keeps what it holds.
-    if macro and NS.Tokens.UsesCoordinates(callout.text) then
+    -- armed live slot. Nil when nothing bakes: the button keeps what it holds. A callout with several
+    -- wordings re-bakes the same way (QC-1): each re-bake picks again, never the wording just armed,
+    -- so out of combat every press sends a fresh pick, and only this one button is re-armed.
+    local coords = NS.Variants.Any(callout, NS.Tokens.UsesCoordinates)
+    if macro and (coords or pick) then
         opts = type(opts) == "table" and opts or {}
         local base = type(opts.ctx) == "table" and opts.ctx or {}
         slot.rebake = function()
             local ctx = {}
             for k, v in pairs(base) do ctx[k] = v end
-            ctx.coordinates = NS.Compat.Coordinates()
-            return NS.Bake.BakeActions(callout, snap, { soloFallback = opts.soloFallback, ctx = ctx })
+            if coords then ctx.coordinates = NS.Compat.Coordinates() end
+            local now = pick and NS.Variants.Choose(calloutId, callout) or callout
+            return NS.Bake.BakeActions(now, snap, { soloFallback = opts.soloFallback, ctx = ctx })
         end
     end
     return slot
@@ -332,12 +340,15 @@ end
 --- A "Preview as…" plan (spec §13.3): drawn like test mode (always shown, the header says so) but from
 --- the groups the previewed snapshot resolves to. Every slot keeps its line for the tooltip and is
 --- disarmed by the pad, so a previewed button sends nothing; its click prints its `echo` (QC-07,
---- NS.Preview.SlotEcho: the line with missing tokens mocked, or why it sends nothing).
+--- NS.Preview.SlotEcho: the line with missing tokens mocked, or why it sends nothing). A slot that
+--- picked one of several wordings (QC-1) echoes that wording, the one it baked.
 function S.MarkPreview(plan, key)
     plan.test, plan.preview = true, key
     S.EachSlot(plan, function(slot)
         slot.preview = true
-        slot.echo = NS.Preview.SlotEcho(slot, NS.Library.Callout(slot.calloutId), plan.snapshot)
+        local callout = NS.Library.Callout(slot.calloutId)
+        if callout and slot.wording then callout = NS.Variants.With(callout, slot.wording) end
+        slot.echo = NS.Preview.SlotEcho(slot, callout, plan.snapshot)
     end)
     return plan
 end

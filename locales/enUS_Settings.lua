@@ -903,3 +903,23 @@ L["Auto-thank guesses at a buff: one of a minute or more that another player cas
 L["Auto-thank"] = "Auto-thank"
 L["Put auto-thank's settings back to their defaults. The toast's position is kept."] =
     "Put auto-thank's settings back to their defaults. The toast's position is kept."
+
+-- A callout's wordings (QC-1, QuickComms#1): the popup's Text box, What it sends and /qc check
+L["%d wordings, one picked at random on each send:"] =
+    "%d wordings, one picked at random on each send:"
+L["%d. %s (%d of 255 bytes)"] =
+    "%d. %s (%d of 255 bytes)"
+L["%d. Sends nothing here: %s"] =
+    "%d. Sends nothing here: %s"
+L["  %d wordings, one picked at random on each send:"] =
+    "  %d wordings, one picked at random on each send:"
+L["  wording %d: %s, %d of 255 bytes"] =
+    "  wording %d: %s, %d of 255 bytes"
+L["  wording %d: not sent here (%s)"] =
+    "  wording %d: not sent here (%s)"
+L["At most %d wordings, one per line."] =
+    "At most %d wordings, one per line."
+L["%s, line %d"] =
+    "%s, line %d"
+L["What is sent, one wording per line. With two or more, each send picks one at random, never the same one twice in a row. Each line is at most 255 bytes."] =
+    "What is sent, one wording per line. With two or more, each send picks one at random, never the same one twice in a row. Each line is at most 255 bytes."

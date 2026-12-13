@@ -500,6 +500,24 @@ Total.
 - bake: [CA-M2-2] nothing bakes: the Line's reason when it had one, else the first action's
 - bake: [CA-M2-2] solo with the self fallback: the Line gives no macro line and the other actions arm
 
+### test_variants.lua (15)
+
+- variants: List is the text then each variant; no Line, no wordings
+- variants: Pick is uniform and never repeats the last pick
+- variants: Split and Join round-trip one wording per line; blank lines drop
+- variants: Valid takes nil or a plain list of short non-empty strings
+- variants: a callout is created, copied and checked with its variants
+- variants: Set writes and announces, checked as stored
+- variants: a pad button arms one wording and re-picks at each press, never twice in a row
+- variants: in combat the wording armed at the pull holds and nothing is written
+- variants: a preview echoes the wording the slot picked
+- variants: the preview lines keep the first wording's row, then list every wording
+- variants: /qc check lists every wording
+- variants: the popup's Text box holds every wording and Save writes text and variants
+- variants: Add saves every wording; a wording over the cap is named by its line
+- variants: the What it sends line follows the box as it is typed
+- variants: a seeded callout given variants is no longer unedited (step 20 leaves it alone)
+
 ### test_resolver.lua (13)
 
 - resolver: an empty When always matches
@@ -2514,6 +2532,7 @@ Total.
 | test_channels.lua | 18 |
 | test_emotes.lua | 21 |
 | test_bake.lua | 26 |
+| test_variants.lua | 15 |
 | test_resolver.lua | 13 |
 | test_builtins.lua | 40 |
 | test_gameids.lua | 6 |
@@ -2592,4 +2611,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2186** |
+| **Total** | **2201** |

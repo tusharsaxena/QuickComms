@@ -259,6 +259,7 @@ Kit.run{
         "test_channels",
         "test_emotes",
         "test_bake",
+        "test_variants",
         "test_resolver",
         "test_builtins",
         "test_gameids",

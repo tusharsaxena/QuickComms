@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2182%2F2182_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2201%2F2201_passing-green)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif)
 
@@ -110,6 +110,9 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
 
 - Each callout is a short line of text that lives in a group. Reusing it in a second group makes a
   copy you can change on its own.
+- A callout can hold several wordings, one per line of its Text box. Each press picks one at random
+  and never sends the same one twice in a row, so a "gg" pressed after every key does not read like a
+  bot. In combat the button keeps the wording it had at the pull until the fight ends.
 - Each group has conditions for when it applies, such as "in a Mythic+ key" or "I'm the tank". Quick
   Comms checks them against where you are and shows the groups that match, in the order you set.
 - The text is prepared out of combat and loaded onto secure buttons, so a press sends it to the right

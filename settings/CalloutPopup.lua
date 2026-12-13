@@ -5,7 +5,8 @@ local addonName, NS = ...
 --     window   Blizzard's settings window (title "Ka0s Quick Comms")             (its close X)
 --     header   New callout / Edit callout, the gold rule under it
 --     body     Name and Channel side by side, then Text across both columns (the member rows'
---              labels, read and written on the draft), with an info glyph beside the Text label
+--              labels, read and written on the draft; Text is a multi-line box, one wording per
+--              line, QC-1), with an info glyph beside the Text label
 --              whose tooltip lists the tokens; then the emote picker across both columns, then
 --              Ping and Raid marker side by side (combined actions §7, CA-M2-7: a callout's
 --              four action slots); then the icon under its "Icon" label (the icon as
@@ -22,6 +23,14 @@ local addonName, NS = ...
 -- marked. A pick sets the draft's `emote`, None clears it; a name that is empty or still the last
 -- pick's command takes the new command. Ping and Raid marker are the member rows' own
 -- dropdowns, None first.
+--
+-- THE WORDINGS (QC-1, owner ruling 2026-12-13; modules/Variants.lua): the Text box is one multi-line
+-- box, one wording per line. Its first line is the draft's `text` and every further line one of its
+-- `variants` (Variants.Split; Variants.Join fills the box), and each send picks one wording at
+-- random. Enter starts a new line, so what is typed reaches the draft as it is typed and redraws
+-- only What it sends, never the box under the caret. Each wording is checked as the text is, against
+-- the 255-byte cap on its own. `variants` is no member row: Save writes it with Variants.Set (an
+-- edit) or Library.CreateCalloutIn (Add), inside the same act.
 --
 -- THE DRAFT is a plain copy of the callout's fields (its emote, ping and marker among them) and its icon's glyph color (blank for Add:
 -- an empty name and text, Smart group, no icon, no color), and every control writes it, never the
@@ -114,7 +123,18 @@ local function copyFields(c)
         out[f] = c[f]
         if NONE_NIL[f] and out[f] == false then out[f] = nil end
     end
+    out.variants = NS.Variants.Copy(c.variants)
     return out
+end
+
+-- Whether two variants lists hold the same wordings (nil and empty alike).
+local function sameVariants(a, b)
+    a, b = NS.Variants.Copy(a) or {}, NS.Variants.Copy(b) or {}
+    if #a ~= #b then return false end
+    for i = 1, #a do
+        if a[i] ~= b[i] then return false end
+    end
+    return true
 end
 
 -- Put every control and line the popup draws back to the draft (a draft write is no seam write, so
@@ -124,6 +144,11 @@ local function refresh()
 end
 
 local function put(field, value, row)
+    -- The Text box holds every wording, one per line (THE WORDINGS).
+    if field == "text" then
+        draft.text, draft.variants = NS.Variants.Split(value)
+        return
+    end
     if row and type(row.normalize) == "function" then value = row.normalize(value) end
     if NONE_NIL[field] and value == false then value = nil end
     draft[field] = value
@@ -169,6 +194,11 @@ local function draftRows()
         for k, v in pairs(row) do copy[k] = v end
         copy.path, copy.validate, copy.onChange = nil, nil, nil
         copy.get = function()
+            -- Text shows every wording, one per line (THE WORDINGS).
+            if field == "text" then
+                shown.text = draft and NS.Variants.Join(draft) or ""
+                return shown.text
+            end
             shown[field] = draft and draft[field]
             -- A dropdown's none (nil in the draft) is its first choice: Ping's "none", Marker's 0.
             if shown[field] == nil and copy.values then return copy.values[1].value end
@@ -188,14 +218,28 @@ end
 -- bake counts it (Bake.DraftLength: the channel's prefix and each live token's nominal bytes too, so
 -- a saved Line can bake; the caps are bytes, the box's maxLetters counts letters). An empty Line is
 -- no Line, which the action rule judges, so a ping-only callout on a chat channel still saves.
+-- Each further wording (QC-1) is held to the same check, and named by its line in the box.
+local function checkWording(row, value, channel)
+    local ok, why = row.validate(value)
+    if ok and NS.Bake.DraftLength(value, channel) > NS.Bake.MAX_BYTES then
+        ok, why = false, L["Too long: with its channel and tokens, a line is at most %d bytes."]:format(NS.Bake.MAX_BYTES)
+    end
+    return ok, why
+end
+
 local function checkLine(d)
     if isGameEmote(d) then return nil end
     local text = Ed.Row("callout.text")
-    local ok, why = text.validate(d.text)
-    if ok and NS.Bake.DraftLength(d.text, d.channel) > NS.Bake.MAX_BYTES then
-        ok, why = false, L["Too long: with its channel and tokens, a line is at most %d bytes."]:format(NS.Bake.MAX_BYTES)
-    end
+    local ok, why = checkWording(text, d.text, d.channel)
     if not ok then return "text", text.label, why end
+    local variants = d.variants or {}
+    if #variants + 1 > NS.Variants.MAX then
+        return "text", text.label, L["At most %d wordings, one per line."]:format(NS.Variants.MAX)
+    end
+    for i, v in ipairs(variants) do
+        ok, why = checkWording(text, v, d.channel)
+        if not ok then return "text", L["%s, line %d"]:format(text.label, i + 1), why end
+    end
     return nil
 end
 
@@ -408,8 +452,52 @@ local function split(lineWidget, b)
     lineWidget:AddChild(Ed.Gap(gutter()), b)
 end
 
+-- What it sends again, and the window fitted to it (a typed wording, a situation change).
+local function refreshLive()
+    if not (draft and ctx) then return end
+    for _, fn in ipairs(ctx.qcLive or {}) do pcall(fn) end
+    fit()
+end
+
+-- The Text box's height, in lines (THE WORDINGS).
+local TEXT_LINES = 4
+
+-- The Text box (THE WORDINGS): AceGUI's MultiLineEditBox under the Text row's label, its Accept
+-- button hidden (Enter starts a new line), bound to the draft through `row` (draftRows). What is
+-- typed reaches the draft as it is typed and redraws only What it sends; the box's refresher puts
+-- the draft back only when it holds other wordings than the box (a pick or a seam write never
+-- re-fills it under the caret).
+local function textBox(h, row, lineWidget)
+    local box = h.AceGUI:Create("MultiLineEditBox")
+    box:SetLabel(row.label)
+    box:SetFullWidth(true)
+    if box.SetNumLines then box:SetNumLines(TEXT_LINES) end
+    if box.DisableButton then box:DisableButton(true) end
+    box:SetText(row.get() or "")
+    local function take(_, _, text)
+        if not draft then return end
+        text = text or box:GetText() or ""
+        if box:GetText() ~= text then box:SetText(text) end
+        put("text", text)
+        shown.text = text
+        refreshLive()
+    end
+    box:SetCallback("OnTextChanged", take)
+    -- A client whose box still shows Accept commits through it, as Enter commits a one-line box.
+    box:SetCallback("OnEnterPressed", take)
+    h.AttachTooltip(box, row.label, L["What is sent, one wording per line. With two or more, each send picks one at random, never the same one twice in a row. Each line is at most 255 bytes."])
+    lineWidget:AddChild(box)
+    ctx.refreshers[#ctx.refreshers + 1] = function()
+        local want = row.get()
+        local text, variants = NS.Variants.Split(box:GetText() or "")
+        if NS.Variants.Join({ text = text, variants = variants }) ~= want then box:SetText(want) end
+    end
+    return box
+end
+
 -- Name and Channel side by side, then Text across both columns: the member rows drawn by the
--- library's own field maker, into lines of the popup's columns. Answers the widgets by field.
+-- library's own field maker (Text by textBox, one wording per line), into lines of the popup's
+-- columns. Answers the widgets by field.
 local function renderFields(h, rows)
     local out = {}
     local first = line(h)
@@ -421,7 +509,7 @@ local function renderFields(h, rows)
     -- Channel None is no Line: no Text box.
     if not isGameEmote(draft) then
         local second = line(h)
-        out.text = h.RenderField(ctx, rows.text, second)
+        out.text = textBox(h, rows.text, second)
         ctx.scroll:AddChild(second)
         h.AddSpacer(ctx.scroll, h.ROW_VSPACER)
     end
@@ -764,7 +852,7 @@ function Pop.Save()
     flush()
     -- Channel None is no Line: the Text box is not drawn, and a hidden box keeps nothing. Every
     -- other action the draft carries is kept beside it (#16).
-    if isGameEmote(draft) then draft.text = "" end
+    if isGameEmote(draft) then draft.text, draft.variants = "", nil end
     local field, label, why = check(draft)
     if field then
         showError(label and L["%s: %s"]:format(label, tostring(why)) or tostring(why))
@@ -778,6 +866,7 @@ function Pop.Save()
         local final = {}
         for k, v in pairs(p.callouts[id]) do final[k] = v end
         for _, f in ipairs(DRAFT) do final[f] = d[f] end
+        final.variants = d.variants
         ok, reason = NS.Library.WriteActions(id, final, function() return NS.Library.Batch(function()
             -- DRAFT's order: the icon lands before its color, which the color row checks against.
             for _, f in ipairs(DRAFT) do
@@ -786,6 +875,8 @@ function Pop.Save()
                     if not done then return false, tostring(w or err) end
                 end
             end
+            -- The further wordings (THE WORDINGS): no member row, so Variants writes them.
+            if not sameVariants(d.variants, base.variants) then return NS.Variants.Set(id, d.variants) end
             return true
         end) end)
     else
@@ -820,12 +911,6 @@ local function onLibraryChanged()
     if not draft then return end
     local p = NS.db.profile
     if not p.groups[gid] or (cid and not p.callouts[cid]) then Pop.Cancel() end
-end
-
-local function refreshLive()
-    if not (draft and ctx) then return end
-    for _, fn in ipairs(ctx.qcLive or {}) do pcall(fn) end
-    fit()
 end
 
 local HANDLERS = {

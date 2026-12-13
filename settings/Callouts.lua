@@ -185,14 +185,36 @@ end
 --- @return string[]
 function C.PreviewLines(callout)
     local snap = Ed.Snapshot()
-    local _, reason, info = NS.Bake.BakeActions(callout, snap,
-        { soloFallback = NS.Setting("behavior.soloFallback"), ctx = NS.Surfaces.BakeContext(snap) })
+    local opts = { soloFallback = NS.Setting("behavior.soloFallback"), ctx = NS.Surfaces.BakeContext(snap) }
+    local _, reason, info = NS.Bake.BakeActions(callout, snap, opts)
     local out = {}
     local several = #info.actions > 1
     if several then out[1] = summary(info, reason, callout) end
     if #info.actions == 0 then out[1] = L["Sends nothing here: %s"]:format(why(reason)) end
     for _, a in ipairs(info.actions) do actionRows(out, a, not several) end
     if #info.baked > 1 then out[#out + 1] = L["Macro: %d of 255 bytes"]:format(info.total) end
+    C.WordingRows(out, callout, snap, opts)
     notes(out, info)
+    return out
+end
+
+--- A callout with several wordings (QC-1, modules/Variants.lua): how many, then each wording's Line
+--- as it bakes here with the callout's other actions, and its bytes, or why it sends nothing. One
+--- is picked at random on each send, so the preview lists every one. Nothing for one wording.
+function C.WordingRows(out, callout, snap, opts)
+    local list = NS.Variants.List(callout)
+    if #list < 2 then return out end
+    out[#out + 1] = L["%d wordings, one picked at random on each send:"]:format(#list)
+    for i, text in ipairs(list) do
+        local _, reason, info = NS.Bake.BakeActions(NS.Variants.With(callout, text), snap, opts)
+        local a = info.actions[1]
+        if a and a.kind == "line" and a.line then
+            out[#out + 1] = L["%d. %s (%d of 255 bytes)"]:format(i, a.line, a.length)
+        else
+            local held = a and heldByMacro(a)
+            out[#out + 1] = L["%d. Sends nothing here: %s"]:format(i,
+                held and L["Too long to send with its other actions."] or why(a and a.reason or reason))
+        end
+    end
     return out
 end

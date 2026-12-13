@@ -277,7 +277,8 @@ the shipped In Group emotes are padlocked in arenas and battlegrounds (`pvpMatch
 battleground callout ships one, and an existing profile gains a shipped emote only on callouts left as
 shipped; auto-thank's buff filter is a guess (a buff of a minute or more from another player outside
 your group), its raid-buffs-only list holds three buffs, a buff gained and lost inside one fight is
-never seen, and a pad placed over the toast covers it; and another Ka0s addon carrying a newer LibKa0s
+never seen, and a pad placed over the toast covers it; a callout with several wordings repeats the
+wording armed at the pull until combat ends; and another Ka0s addon carrying a newer LibKa0s
 runs its newer modules inside this one.
 Each, with why: [`known-limitations.md`](known-limitations.md).
 

@@ -23,6 +23,11 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   with no restriction or combat event after it, keeps the padlock and the lockdown chip until the next
   restriction event, combat edge or stand-up. A press still sends, but prints the
   may-not-have-been-sent line. The in-client check is smoke check SEND-7.
+- A callout with several wordings (QC-1, #1) picks one at bake time, because the secure macro is
+  written before the press: out of combat each press re-picks and re-arms that one button first, but
+  in combat the button keeps the wording armed at the pull (or at its last press before it), so the
+  same wording repeats until combat ends. A solo callout that prints to you keeps the wording picked
+  when the pad was built. Smoke check EDIT-40.
 - In combat a rebuild waits for combat to end: buttons keep the lines baked at the last rebuild out of
   combat (a stale `/p` after leaving a group, spec §18).
 - Disabled in combat, a pad stays on screen, and its buttons still send, until combat ends and the

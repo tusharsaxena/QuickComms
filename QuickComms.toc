@@ -137,6 +137,8 @@ modules\Channels.lua
 modules\Emotes.lua
 # Conventional: pure; calls Tokens, Channels and Emotes at call time
 modules\Bake.lua
+# Conventional: pure apart from the session's last pick per callout; calls Bake at call time (QC-1)
+modules\Variants.lua
 # Conventional: pure
 modules\Resolver.lua
 # Conventional: the registry writer (architecture-§5); Prepare is called from the entry after migrations

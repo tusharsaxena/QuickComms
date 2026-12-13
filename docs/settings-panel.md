@@ -442,6 +442,13 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
          the line that names a field Save refused
 ```
 
+- **The Text box (QC-1, #1).** One multi-line box (AceGUI's `MultiLineEditBox`, four lines tall, its
+  Accept button hidden), one wording per line: the first line is the callout's `text`, each further
+  line one of its `variants`, and blank lines are dropped (`Variants.Split` / `Join`). Enter starts a
+  new line, so what is typed reaches the draft as it is typed and redraws What it sends alone. Save
+  checks each wording as the text is, against the 255-byte cap on its own (a refusal names
+  `Text, line N`), at most ten wordings, and writes `variants` with `Variants.Set` in the same act.
+  What it sends lists every wording when there are two or more.
 - **The layout.** Two columns, each the library's button-pair width (`Helpers.BUTTON_PAIR_REL` of
   the body, the width `InlineButtonPair` gives Save and Cancel, options-ui-§8), with the whole pixels
   the pair leaves (8 px) as the gutter between them: Name and Channel, the icon with Choose icon…

@@ -41,7 +41,8 @@ local _, NS = ...
 --
 -- The press-time re-bake (QF-03): every button also carries one insecure PreClick HOOK. A position
 -- moves while the plan does not, so for a button whose meta carries `rebake` (Pad's arm: an armed
--- live slot whose text uses {coordinates}) it re-bakes the line, OUT OF COMBAT ONLY, and re-arms
+-- live slot whose text uses {coordinates}, or whose callout has several wordings, QC-1, so each press
+-- sends a fresh pick) it re-bakes the line, OUT OF COMBAT ONLY, and re-arms
 -- through Arm when the line changed; the secure handler that runs next sends the fresh line. In
 -- combat it returns at once and writes nothing, so the button sends what it last held. The
 -- RESTRICTION_CHANGED edge into combat (still writable at PLAYER_REGEN_DISABLED) re-arms every such

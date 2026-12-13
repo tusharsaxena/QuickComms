@@ -242,7 +242,8 @@ end
 -- previewed raid or M+ button would nearly always carry one. Baked out of combat, so a press in
 -- combat only prints a string and writes no attribute. An armed live slot whose text uses
 -- {coordinates} carries `rebake` (Surfaces.Slot), which SendEngine's PreClick hook calls out of combat
--- to re-arm the line with where you are at the press (QF-03); no other button carries one.
+-- to re-arm the line with where you are at the press (QF-03), and so does one whose callout has
+-- several wordings, to re-arm it with a fresh pick (QC-1); no other button carries one.
 -- A slot arms when at least one of its actions baked (combined actions §3): a ping-only or a
 -- marker-only callout has no chat type and still arms. The meta carries the baked actions, their
 -- chat types and locks, and the skipped ones.

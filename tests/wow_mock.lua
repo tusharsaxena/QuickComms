@@ -597,10 +597,12 @@ local function build()
     -- width of 6 per letter (GetStringWidth), and frames made on the box's frame are dressed, so a
     -- glyph anchored beside the label (settings/CalloutPopup.lua) records its points and size. The
     -- label keeps its anchors (AceGUI's: TOPLEFT and TOPRIGHT of the widget, 2 down).
-    M.__libs["AceGUI-3.0"]:RegisterWidgetType("EditBox", function()
-        local w = M.__makeAceGUIWidget("EditBox")
+    -- AceGUI's MultiLineEditBox (the callout popup's Text box, QC-1) labels itself the same way.
+    -- Its label sits 4 down, not 2 (AceGUI-3.0 MultiLineEditBox: TOPLEFT of the widget, 0, -4).
+    local function labelledBox(wtype, labelY)
+        local w = M.__makeAceGUIWidget(wtype)
         local label = anchored(region("FontString"), {
-            { "TOPLEFT", w.frame, "TOPLEFT", 0, -2 }, { "TOPRIGHT", w.frame, "TOPRIGHT", 0, -2 } })
+            { "TOPLEFT", w.frame, "TOPLEFT", 0, labelY }, { "TOPRIGHT", w.frame, "TOPRIGHT", 0, labelY } })
         function label.GetFont() return "Fonts\\FRIZQT__.TTF", 10, "" end
         function label.GetStringWidth(r) return 6 * #(r.__text or "") end
         w.label = label
@@ -610,6 +612,12 @@ local function build()
             label:SetText(v)
             return self
         end
+        return w
+    end
+    M.__libs["AceGUI-3.0"]:RegisterWidgetType("EditBox", function() return labelledBox("EditBox", -2) end)
+    M.__libs["AceGUI-3.0"]:RegisterWidgetType("MultiLineEditBox", function()
+        local w = labelledBox("MultiLineEditBox", -4)
+        function w:SetNumLines(n) self.numLines = n; return self end
         return w
     end)
 

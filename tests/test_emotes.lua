@@ -330,11 +330,11 @@ test("emotes: [QFE-E2] channel None hides the Text box beside the emote picker; 
     local NS, _, _, P, Pop = popup()
     local gid = NS.Library.CreateGroup({ name = "Mine" })
     local w = P.during(function() Pop.Open(gid) end)
-    assertTrue(P.find(w, "EditBox", "Text") ~= nil)
+    assertTrue(P.find(w, "MultiLineEditBox", "Text") ~= nil)
     assertTrue(P.find(w, "Dropdown", "Emote (optional)") ~= nil, "the emote picker beside a Line (CA-M2-7)")
     w = P.during(function() P.find(w, "Dropdown", "Channel"):__fire("OnValueChanged", "gameEmote") end)
     -- red under: the body is not drawn again for None
-    assertNil(P.find(w, "EditBox", "Text"), "no text box")
+    assertNil(P.find(w, "MultiLineEditBox", "Text"), "no text box")
     assertTrue(P.find(w, "Dropdown", "Emote (optional)") ~= nil, "the emote picker")
     -- The menu: None, a rule, then the browse tree; a leaf row is the command, a voice emote marked,
     -- and its click is the pick. The kit's Dropdown has no button, so the menu opening is smoke EMOTE-4.
@@ -386,7 +386,7 @@ test("emotes: [QFE-E2] a user name is kept, and leaving None keeps the emote bes
     Pop.PickEmote("WAVE")
     assertEqual(Pop.Draft().name, "Look", "a name the player gave stays")
     w = P.during(function() P.find(w, "Dropdown", "Channel"):__fire("OnValueChanged", "say") end)
-    P.find(w, "EditBox", "Text"):__fire("OnEnterPressed", "hello")
+    P.find(w, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "hello")
     assertTrue(Pop.Save())
     local c = NS.db.profile.callouts[cid]
     assertEqual(c.channel, "say")

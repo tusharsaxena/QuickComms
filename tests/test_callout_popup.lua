@@ -114,7 +114,7 @@ test("popup: typing changes the draft only, and the preview follows", function()
     local before = count(NS.db.profile.callouts)
     local w = P.during(function() Pop.Open(gid) end)
     P.find(w, "EditBox", "Name"):__fire("OnEnterPressed", "Pull")
-    P.find(w, "EditBox", "Text"):__fire("OnEnterPressed", "Pulling {rt8}")
+    P.find(w, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "Pulling {rt8}")
     P.find(w, "Dropdown", "Channel"):__fire("OnValueChanged", "party")
     local d = Pop.Draft()
     assertEqual(d.name, "Pull")
@@ -124,7 +124,7 @@ test("popup: typing changes the draft only, and the preview follows", function()
     -- red under: draw the preview once without refreshing it on each draft write
     assertTrue(labelWith(P, w, "Sends: /p Pulling {rt8}") ~= nil, "the preview bakes the draft")
     assertTrue(labelWith(P, w, "of 255 bytes") ~= nil)
-    P.find(w, "EditBox", "Text"):__fire("OnEnterPressed", "/run x")
+    P.find(w, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "/run x")
     assertTrue(labelWith(P, w, "Sends nothing here: Callout text cannot start with /.") ~= nil)
 end)
 
@@ -133,7 +133,7 @@ test("popup: Save on Add creates the callout at the end of the group, one LIBRAR
     local gid, first = withKick(NS)
     local w = P.during(function() Pop.Open(gid) end)
     P.find(w, "EditBox", "Name"):__fire("OnEnterPressed", "Lust")
-    P.find(w, "EditBox", "Text"):__fire("OnEnterPressed", "Lust now")
+    P.find(w, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "Lust now")
     local seen = libraryChanges(NS)
     P.find(w, "Button", "Save"):__fire("OnClick")
     -- red under: write the create and the insert apart (two acts, two rebuilds)
@@ -170,7 +170,7 @@ test("popup: Save on edit writes only the changed fields through the seam", func
     local NS, _, P, Pop = open()
     local gid, cid = withKick(NS)
     local w = P.during(function() Pop.Open(gid, cid) end)
-    P.find(w, "EditBox", "Text"):__fire("OnEnterPressed", "Kick {target}")
+    P.find(w, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "Kick {target}")
     P.find(w, "EditBox", "Name"):__fire("OnEnterPressed", "Kick")   -- typed back to what it was
     local writes = seamWrites(NS)
     local seen = libraryChanges(NS)
@@ -190,7 +190,7 @@ test("popup: Cancel on edit writes nothing", function()
     local gid, cid = withKick(NS)
     local w = P.during(function() Pop.Open(gid, cid) end)
     local writes = seamWrites(NS)
-    P.find(w, "EditBox", "Text"):__fire("OnEnterPressed", "Kick {target}")
+    P.find(w, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "Kick {target}")
     P.find(w, "Dropdown", "Channel"):__fire("OnValueChanged", "say")
     Pop.Cancel()
     -- red under: write each field through the seam as it is typed
@@ -206,7 +206,7 @@ test("popup: Save with an empty name stays open and writes nothing", function()
     local p = NS.db.profile
     local nextId, before = p.nextId, count(p.callouts)
     local w = P.during(function() Pop.Open(gid) end)
-    P.find(w, "EditBox", "Text"):__fire("OnEnterPressed", "Lust now")
+    P.find(w, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "Lust now")
     local ok, why = Pop.Save()
     assertFalse(ok)
     assertEqual(why, "name")
@@ -230,7 +230,7 @@ test("popup: Save takes the text typed into a box without Enter", function()
     local gid, first = withKick(NS)
     local w = P.during(function() Pop.Open(gid) end)
     P.find(w, "EditBox", "Name"):SetText("Lust")
-    P.find(w, "EditBox", "Text"):SetText("Lust now")
+    P.find(w, "MultiLineEditBox", "Text"):SetText("Lust now")
     P.find(w, "Button", "Save"):__fire("OnClick")
     -- red under: Save reads the draft alone (a name the box shows is refused as empty)
     assertFalse(Pop.IsOpen(), "Save is the commit gesture")
@@ -258,7 +258,7 @@ test("popup: a pick or a seam write keeps the text typed without Enter", functio
     local NS, _, P, Pop = open()
     local gid, cid = withKick(NS)
     local w = P.during(function() Pop.Open(gid, cid) end)
-    local name, text = P.find(w, "EditBox", "Name"), P.find(w, "EditBox", "Text")
+    local name, text = P.find(w, "EditBox", "Name"), P.find(w, "MultiLineEditBox", "Text")
     name:SetText("Interrupt")
     text:SetText("Kick {focus}")
     P.find(w, "Dropdown", "Channel"):__fire("OnValueChanged", "smartGroup")
@@ -282,7 +282,7 @@ test("popup: the callout deleted under an open popup closes it; a late Save writ
     local NS, _, P, Pop = open()
     local gid, cid = withKick(NS)
     local w = P.during(function() Pop.Open(gid, cid) end)
-    P.find(w, "EditBox", "Text"):__fire("OnEnterPressed", "Kick {target}")
+    P.find(w, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "Kick {target}")
     NS.addon:OnSlashCommand("set callout.text " .. cid .. " Slashed")   -- a write to it is not a delete
     assertTrue(Pop.IsOpen())
     NS.Library.RemoveFromGroup(gid, 1)   -- as the list's remove, or an import, would
@@ -357,7 +357,7 @@ test("popup: there is no token dropdown; an info glyph sits right of the Text la
     local w = P.during(function() Pop.Open(gid, cid) end)
     -- red under: keep the Insert a token dropdown
     assertNil(P.find(w, "Dropdown", "Insert a token"))
-    local text = P.find(w, "EditBox", "Text")
+    local text = P.find(w, "MultiLineEditBox", "Text")
     local glyph = Pop.tokenGlyph
     assertTrue(glyph ~= nil, "the glyph is drawn")
     assertTrue(glyph.__parent == text.frame, "on the Text box's own frame")
@@ -376,7 +376,7 @@ test("popup: there is no token dropdown; an info glyph sits right of the Text la
     assertEqual(glyph.__h, 10)
     -- a render again re-anchors the same glyph, once
     w = P.during(function() Pop.Open(gid, cid) end)
-    local again = P.find(w, "EditBox", "Text")
+    local again = P.find(w, "MultiLineEditBox", "Text")
     assertTrue(Pop.tokenGlyph.__parent == again.frame)
     assertEqual(#Pop.tokenGlyph.__points, 1, "one anchor, set afresh")
     -- released with its box: hidden, so a frame reused by another EditBox does not show it
@@ -742,7 +742,7 @@ test("popup: no scrollbar; the window's height follows the laid-out body", funct
     rawset(Pop.frame, "SetHeight", function(_, v) heights[#heights + 1] = v end)
     body.frame:__setGeom(520, 300)
     local laid = body.layoutCount or 0
-    P.find(w, "EditBox", "Text"):__fire("OnEnterPressed", "Pull")
+    P.find(w, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "Pull")
     assertTrue((body.layoutCount or 0) > laid, "laid out again before it is measured")
     local first = heights[#heights]
     -- The window: the title band's bottom edge (31: Shell's band at a 1 px inset and title.height 30
@@ -864,7 +864,7 @@ test("popup: [icons] Add saves a glyph with its color; a malformed color stays o
     assertNil(Pop.Draft().iconColor)
     P.find(w, "EditBox", "Name"):__fire("OnEnterPressed", "Mark")
     -- a callout sets at least one action (CA-M1-3): its Line
-    P.find(w, "EditBox", "Text"):__fire("OnEnterPressed", "Marked")
+    P.find(w, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "Marked")
     Pop.Draft().icon, Pop.Draft().iconColor = NS.Icon("star"), "zz"
     local before = count(p.callouts)
     local ok, why = Pop.Save()
@@ -900,7 +900,7 @@ test("popup: Name and Channel share a line, Text spans both, the icon has no box
     local body = P.find(w, "SimpleGroup")
     local first, second = body.children[1], body.children[3]
     local name, channel = P.find(w, "EditBox", "Name"), P.find(w, "Dropdown", "Channel")
-    local text = P.find(w, "EditBox", "Text")
+    local text = P.find(w, "MultiLineEditBox", "Text")
     -- red under: draw Text into the first line, beside Name (the old order: name, text, channel)
     assertEqual(#first.children, 3, "Name, the gutter, Channel")
     assertTrue(first.children[1] == name and first.children[3] == channel)
@@ -973,7 +973,7 @@ test("popup: every field's label and control share a left edge; Preview's rule a
     local NS, _, P, Pop = open()
     local gid, cid = withKick(NS)
     local w = P.during(function() Pop.Open(gid, cid) end)
-    local name, text = P.find(w, "EditBox", "Name"), P.find(w, "EditBox", "Text")
+    local name, text = P.find(w, "EditBox", "Name"), P.find(w, "MultiLineEditBox", "Text")
     local channel = P.find(w, "Dropdown", "Channel")
     -- red under: drop alignField in settings/CalloutPopup.lua
     for _, box in ipairs({ name, text, channel }) do
@@ -981,7 +981,7 @@ test("popup: every field's label and control share a left edge; Preview's rule a
         assertEqual(point, "TOPLEFT")
         assertTrue(rel == box.frame)
         assertEqual(x, 2, box.labelText .. "'s label sits over its box's art, 2 in")
-        assertEqual(y, box.type == "EditBox" and -2 or 0, "and keeps its height")
+        assertEqual(y, ({ EditBox = -2, MultiLineEditBox = -4 })[box.type] or 0, "and keeps its height")
     end
     local point, _, _, x, y = channel.dropdown:GetPoint(1)
     assertEqual(point, "TOPLEFT")
@@ -1144,7 +1144,7 @@ test("popup: [CA-M2-7] four slots: Name | Channel, Text, the emote, Ping | Marke
     local ping, marker = P.find(w, "Dropdown", L["Ping"]), P.find(w, "Dropdown", L["Raid marker"])
     -- red under: the emote picker drawn only for the None channel
     assertTrue(emote ~= nil, "the emote picker is always drawn")
-    assertTrue(body[2].children[1] == P.find(w, "EditBox", "Text"), "line 2: Text")
+    assertTrue(body[2].children[1] == P.find(w, "MultiLineEditBox", "Text"), "line 2: Text")
     assertTrue(body[3].children[1] == emote, "line 3: the emote picker")
     assertEqual(#body[3].children, 1, "alone on its line")
     assertTrue(emote.fullWidth, "across both columns")
@@ -1198,7 +1198,7 @@ test("popup: [CA-M2-7] channel None hides Text, keeps the emote and the slots, a
     local L = NS.L
     w = P.during(function() P.find(w, "Dropdown", "Channel"):__fire("OnValueChanged", "gameEmote") end)
     -- red under: the Text box drawn whatever the channel
-    assertNil(P.find(w, "EditBox", "Text"), "no Line, no Text box")
+    assertNil(P.find(w, "MultiLineEditBox", "Text"), "no Line, no Text box")
     assertTrue(P.find(w, "Dropdown", L["Emote (optional)"]) ~= nil)
     assertTrue(P.find(w, "Dropdown", L["Ping"]) ~= nil and P.find(w, "Dropdown", L["Raid marker"]) ~= nil)
     P.find(w, "Dropdown", L["Raid marker"]):__fire("OnValueChanged", 8)

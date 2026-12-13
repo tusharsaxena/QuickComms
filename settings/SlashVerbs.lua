@@ -84,19 +84,8 @@ local function combinedLines(id, info)
     return out
 end
 
---- The lines `/qc check <id>` prints: the baked line under the current situation, the channel,
---- any lock, and the tokens the line leaves out (a ping or a marker: its line and bytes; a callout
---- with several actions: one row per action, then the macro's bytes). Pure formatting, never sends
---- (spec P8, D12). No ctx is passed, so the baked tokens ({me}, {spec}, {role}, {key}, {dungeon},
---- {spell:ID}) are listed as filled at send time rather than guessed here.
---- @param id string
---- @return string[]
-function V.CheckLines(id)
-    id = (id or ""):match("^%s*(%S+)") or ""
-    local callout = NS.Library.Callout(id)
-    if not callout then return { L["No callout with id %s."]:format(id) } end
-    local snap = NS.Situation.Current()
-    local soloFallback = NS.Setting("behavior.soloFallback")
+-- The report for one wording (the callout's text), in the shapes above.
+local function checkBody(id, callout, snap, soloFallback)
     local _, _, actions = NS.Bake.BakeActions(callout, snap, { soloFallback = soloFallback })
     if #actions.actions > 1 then return combinedLines(id, actions) end
     local first = actions.actions[1]
@@ -112,6 +101,41 @@ function V.CheckLines(id)
         L["  channel: %s, %d of 255 bytes"]:format(tostring(info.concrete), info.length) }
     lineNotes(out, info.lock, info.missing, info.unknown)
     return out
+end
+
+-- `/qc check` for a callout with several wordings (QC-1): after its report, each wording as it bakes
+-- here (one is picked at random on each send), or why it sends nothing.
+local function wordingLines(out, callout, snap, soloFallback)
+    local list = NS.Variants.List(callout)
+    if #list < 2 then return out end
+    out[#out + 1] = L["  %d wordings, one picked at random on each send:"]:format(#list)
+    for i, text in ipairs(list) do
+        local _, reason, info = NS.Bake.BakeActions(NS.Variants.With(callout, text), snap, { soloFallback = soloFallback })
+        local a = info.actions[1]
+        if a and a.kind == "line" and a.line then
+            out[#out + 1] = L["  wording %d: %s, %d of 255 bytes"]:format(i, a.line, a.length)
+        else
+            out[#out + 1] = L["  wording %d: not sent here (%s)"]:format(i, tostring(a and a.reason or reason))
+        end
+    end
+    return out
+end
+
+--- The lines `/qc check <id>` prints: the baked line under the current situation, the channel,
+--- any lock, and the tokens the line leaves out (a ping or a marker: its line and bytes; a callout
+--- with several actions: one row per action, then the macro's bytes; a callout with several wordings,
+--- QC-1: then each wording). Pure formatting, never sends
+--- (spec P8, D12). No ctx is passed, so the baked tokens ({me}, {spec}, {role}, {key}, {dungeon},
+--- {spell:ID}) are listed as filled at send time rather than guessed here.
+--- @param id string
+--- @return string[]
+function V.CheckLines(id)
+    id = (id or ""):match("^%s*(%S+)") or ""
+    local callout = NS.Library.Callout(id)
+    if not callout then return { L["No callout with id %s."]:format(id) } end
+    local snap = NS.Situation.Current()
+    local soloFallback = NS.Setting("behavior.soloFallback")
+    return wordingLines(checkBody(id, callout, snap, soloFallback), callout, snap, soloFallback)
 end
 
 --- `/qc check <id>`: a report (the line, its channel and notes), or one line in chat (a gone id, or

@@ -527,6 +527,7 @@ local function validCallout(f)
     if type(f) ~= "table" then return false, "badCallout" end
     if not Lib.ValidName(f.name) then return false, "badName" end
     if type(f.text) ~= "string" then return false, "badText" end
+    if not NS.Variants.Valid(f.variants) then return false, "badVariants" end
     if not NS.Channels.IsKind(f.channel) then return false, "badChannel" end
     if not Lib.ValidEmote(f.emote) then return false, "badEmote" end
     if not Lib.ValidPing(f.ping) then return false, "badPing" end
@@ -536,8 +537,8 @@ local function validCallout(f)
     return true
 end
 
---- Whether callout fields `f` pass the check every created callout passes (its name, text, channel,
---- emote, ping, marker, icon and color), and the reason when not. Seeded data skips it, so the
+--- Whether callout fields `f` pass the check every created callout passes (its name, text, variants
+--- (QC-1), channel, emote, ping, marker, icon and color), and the reason when not. Seeded data skips it, so the
 --- shipped sets' integrity test (tests/test_builtins.lua) reads it here.
 --- @return boolean ok, string|nil reason
 Lib.ValidCallout = validCallout
@@ -571,7 +572,7 @@ function Lib.CreateCallout(fields)
     local id = Lib.NewId("c")
     P().callouts[id] = { name = fields.name, text = fields.text, channel = fields.channel, icon = fields.icon,
         iconColor = glyphColor(fields.icon, fields.iconColor), emote = fields.emote or nil,
-        ping = fields.ping or nil, marker = fields.marker or nil }
+        ping = fields.ping or nil, marker = fields.marker or nil, variants = NS.Variants.Copy(fields.variants) }
     announce("callout", id)
     return id
 end
@@ -582,7 +583,7 @@ end
 -- lives in another group, or the player renames it), checked as any new callout is.
 local function copyCallout(src)
     return Lib.CreateCallout({ name = src.name, text = src.text, channel = src.channel, icon = src.icon,
-        iconColor = src.iconColor, emote = src.emote, ping = src.ping, marker = src.marker })
+        iconColor = src.iconColor, emote = src.emote, ping = src.ping, marker = src.marker, variants = src.variants })
 end
 
 -- Whether a new group's fields pass: its name, When, glyph color and parent.

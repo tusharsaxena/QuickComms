@@ -940,6 +940,31 @@ the browser. Open Blizzard's color picker from another addon's swatch, then open
 after its browser closed, or another addon's picker closed by the browser.
 Result:
 
+**EDIT-39. A callout holds several wordings, one per line (2026-12-14, QC-1, QuickComms#1).** Settings →
+Groups → a group of yours → Callouts → Add callout. The Text box is several lines tall; Enter starts a
+new line. Name it `GG`, Channel Say, and type three lines: `gg`, `Thanks all`, `ty!` (leave a blank line
+between two of them). As you type, What it sends updates without Enter: its first row is `Sends: /s gg`,
+then `3 wordings, one picked at random on each send:` and one numbered row per wording with its bytes.
+Save, then open the callout again → the box shows the three lines with the blank line gone. Make one
+line longer than 255 characters and Save → the popup stays open and names `Text, line N: Too long`.
+Remove every line but `gg` and Save → `/qc check <id>` (its id from `/qc list callouts`) shows one line
+and no wordings list. Fail: a one-line box, Enter saving or closing the popup, a blank line saved as a
+wording, a long wording saved, or a wordings list for a callout with one wording.
+Result:
+
+**EDIT-40. Each press sends one wording at random, never the same twice in a row (2026-12-14, QC-1).**
+Give the `GG` callout of EDIT-39 its three wordings again and put its group on a pad. Out of combat,
+press the button about ten times (wait out the second-long dim between presses) → Say shows a mix of
+`gg`, `Thanks all` and `ty!`, never the same line twice in a row, and all three appear. `/qc check <id>`
+lists `3 wordings` and each `wording N: /s ...` line. Hover the button → its tooltip names one of the
+wordings (the one baked with the pad; the press picks again).
+Pull a target dummy and press it several times in combat → the same wording each time (the one armed
+at the pull: a documented limit), with no error; leave combat and press again → the wordings vary
+again. Repeat once from the Comms Dial. `/qc preview world` → click the button → chat prints one of
+the wordings and nothing is sent. Fail: the same wording twice in a row out of combat, a wording that
+never comes up, a change of wording in combat, a Lua error, or a preview that sends.
+Result:
+
 ## Preview window
 
 The "Preview as…" selector window (`modules/PreviewWindow.lua`, 2026-10-23): a small window titled
@@ -3377,6 +3402,8 @@ Owed from the standards follow-through of the same run (2026-12-09, GAPS G-17, p
 On 2026-12-10 the owner reported that these passed (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SMOKE.md`), recorded on each `Result:` line as `pass (owner-marked 2026-12-10)`: LAYOUT-1, LAYOUT-4, LAYOUT-8 (Retail and WoW Forever), DIAL-44, DIAL-45, DIAL-46, PAD-29, FOREVER-28, COMBAT-2, THANK-14, DIAL-9, DIAL-29, PREVIEW-9, and the Groups band half of LAYOUT-2 and EDIT-27.
 
 Owed from the LibKa0s v1.132.0 re-vendor (2026-12-13, RV-QC, `docs/revendor/2026-12-13-v1.132.0/`, LibKa0s#138): PREVIEW-16, new, owed.
+
+Owed from the 2026-12-13 issue batch (QC-1, QuickComms#1, callout wordings; Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): EDIT-39 and EDIT-40, new, each owed.
 
 ## Help glyph (2026-11-27)
 

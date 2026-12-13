@@ -533,11 +533,12 @@ local function comboReady(profile)
         and type(profile.callouts) == "table" and type(profile.nextId) == "number"
 end
 
--- Unedited: the shipped channel and (localized) text, and no emote, ping or marker set. Name, icon and
+-- Unedited: the shipped channel and (localized) text, and no emote, ping, marker or variants (QC-1) set. Name, icon and
 -- icon color are not compared, since they do not change what the callout sends (F4a). Text seeded
 -- under another client language reads as edited, the safe side.
 local function unedited(c, r)
     return c.channel == r[2] and c.text == r[3] and not c.emote and not c.ping and not c.marker
+        and not c.variants
 end
 
 -- Part 1: every stored callout whose origin names a COMBO_EMOTES row, still unedited, gains that
