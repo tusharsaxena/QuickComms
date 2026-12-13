@@ -257,7 +257,8 @@ local function summaryHead(c)
 end
 
 -- The callout's other actions (combined actions §7), each "+ " and its part, a space apart: the emote's
--- command beside a Line, "ping", and "Mark" with the marker, or "Clear mark" with none (QC-23). `paint`, when given, colors one part by
+-- command beside a Line, "ping" and the ping's name (QC-24: "ping Attack", so the Pings set's ping-only
+-- rows read apart), and "Mark" with the marker, or "Clear mark" with none (QC-23). `paint`, when given, colors one part by
 -- its kind and draws the marker; without it the parts are plain, the marker as its {rtN} token.
 local function summaryParts(c, paint)
     paint = paint or function(_, s) return s end
@@ -265,7 +266,9 @@ local function summaryParts(c, paint)
     if c.emote and not NS.Channels.IsGameEmote(c.channel) then
         parts[#parts + 1] = paint("emote", literal(NS.Emotes.Command(c.emote) or tostring(c.emote)))
     end
-    if c.ping then parts[#parts + 1] = paint("ping", L["ping"]) end
+    if c.ping then
+        parts[#parts + 1] = paint("ping", L["ping %s"]:format(NS.Preview.PING_NAME[c.ping] or tostring(c.ping)))
+    end
     if c.marker == 0 then
         parts[#parts + 1] = paint("marker", L["Clear mark"])
     elseif c.marker then
@@ -293,7 +296,7 @@ local function plainPart(kind, s, marker)
 end
 
 --- What a callout row previews: its text (or with no Line its emote's command), then its other
---- actions, each "+ " and its part ("Kick + /point + ping + Mark {rt8}").
+--- actions, each "+ " and its part ("Kick + /point + ping Attack + Mark {rt8}").
 function G.CalloutSummary(c)
     return joined(summaryHead(c), suffix(summaryParts(c, plainPart)))
 end

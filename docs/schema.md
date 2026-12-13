@@ -249,10 +249,11 @@ moves from `global.probes`, the name it shipped under, to `global.probe`, the na
 and debug-logging-§15 give it, still keyed by client. A client whose list is already under
 `global.probe` keeps it; every other client's list moves; `global.probes` goes either way, a damaged
 one too. A second run changes nothing.
-Step 23 (QC-23, QuickComms#23, `perProfile`, `Library.MigrateLibrarySets`, which is
-`Library.MigrateNewSets`): the Raid marks set (`bi.marks`) comes to every stored profile that Prepare has
-run on and that was never given it, seeded into the library only: as the owner ruled for #23 and #24, no
-pad or dial gains it. A profile given it already, or whose player deleted it, gains nothing. Idempotent.
+Step 23 (QC-23 + QC-24, QuickComms#23 and #24, `perProfile`, `Library.MigrateLibrarySets`, which is
+`Library.MigrateNewSets`): the Raid marks set (`bi.marks`) and the Pings set (`bi.pings`) come to every
+stored profile that Prepare has run on and that was never given them, seeded into the library only: as the
+owner ruled for #23 and #24, no pad or dial gains them. A profile given one already, or whose player deleted
+it, gains nothing of that set. Idempotent.
 `NS.SCHEMA_VERSION` is 23.
 No schema step for the bg buttons (2026-10-20, owner ruling: the addon is unreleased, so a profile is
 reset rather than migrated): In Group and Silvershard Mines' and Temple of Kotmogu's groups reach a
@@ -341,7 +342,7 @@ seeded groups and callouts (`Library.SeedNewSets`), placed on each pad and dial 
 copy, or at the end where a surface does not list it. A profile given it already, or whose player deleted
 it, gains nothing, and nothing stored is changed. Idempotent. Its function is `Library.MigrateNewSets`
 (`MigrateEmotesSet` is its old name): since QC-23 it puts a library set (`BuiltIns.Placed`, the Raid marks
-set) on no pad or dial, so a replay from before 19 seeds Raid marks there too, into the library only.
+and Pings sets) on no pad or dial, so a replay from before 19 seeds them there too, into the library only.
 
 
 Step 20 (combined actions §8, QuickComms#20, `perProfile`, `Library.MigrateComboCallouts`): on a

@@ -35,12 +35,14 @@ test("builtins: the expected top-level sets exist in order", function()
     assertEqual(BI.order[6], "bi.bg.ab")
     -- the generic battleground set after every battleground's own, and In Group after it (bg
     -- buttons): in a battleground the map's own set is the first active group (D9)
-    assertEqual(BI.order[#BI.order - 2], "bi.bg")
-    assertEqual(BI.order[#BI.order - 1], "bi.group")
+    assertEqual(BI.order[#BI.order - 3], "bi.bg")
+    assertEqual(BI.order[#BI.order - 2], "bi.group")
     -- red under: no defaults/BuiltIns_Marks.lua after BuiltIns_Group.lua in the TOC (QC-23): a library
-    -- set, last, so it moves no seeded set's place
-    assertEqual(BI.order[#BI.order], "bi.marks")
-    for i = 6, #BI.order - 3 do assertTrue(BI.order[i]:match("^bi%.bg%.") ~= nil, BI.order[i]) end
+    -- set, after the placed sets, so it moves no seeded set's place
+    assertEqual(BI.order[#BI.order - 1], "bi.marks")
+    -- red under: no defaults/BuiltIns_Pings.lua after BuiltIns_Marks.lua in the TOC (QC-24), likewise
+    assertEqual(BI.order[#BI.order], "bi.pings")
+    for i = 6, #BI.order - 4 do assertTrue(BI.order[i]:match("^bi%.bg%.") ~= nil, BI.order[i]) end
     assertTrue(#BI.order >= 20, "generic sets plus one per battleground")
 end)
 
@@ -908,4 +910,96 @@ test("builtins: [QC-23] Raid marks with a line added sends the line and marks on
     c.channel, c.text = "smartGroup", "Kill {skull} first"
     local macro = NS.Bake.BakeActions(c, BI.SNAPSHOTS["bi.marks"], { ctx = {} })
     assertEqual(macro, "/p Kill {rt8} first\n/tm [@target,exists] !8")
+end)
+
+-- ── QC-24: the Pings set, a library set (owner ruling for #23 and #24) ─────────────────────────
+
+test("builtins: [QC-24] Pings is Attack, Warning, On my way, Assist, ping-only, always available, a library set", function()
+    local NS, BI = bi()
+    local g = BI.groups["bi.pings"]
+    -- red under: no defaults/BuiltIns_Pings.lua (or no TOC line for it)
+    assertTrue(g ~= nil, "the set")
+    assertEqual(g.name, "Pings")
+    assertEqual(g.glyph, "ph:map-pin")
+    assertNil(next(g.when), "an empty When: no group or content gate")
+    assertTrue(g.placed == false and not BI.Placed("bi.pings"), "a library set")
+    local want = { attack = { "Attack", "ff4040" }, warning = { "Warning", "ff9933" },
+        onmyway = { "On my way", "40d8e0" }, assist = { "Assist", "40d040" } }
+    local order = { "attack", "warning", "onmyway", "assist" }
+    assertEqual(#g.callouts, #order, "the four types /ping takes, nothing else")
+    for i, ping in ipairs(order) do
+        local cid = g.callouts[i]
+        local c = BI.callouts[cid]
+        assertEqual(cid, "bi.pings." .. ping)
+        assertEqual(c.ping, ping, cid)
+        assertEqual(c.name, want[ping][1], cid)
+        assertEqual(c.iconColor, want[ping][2], cid .. " tinted by meaning")
+        assertEqual(c.channel, "gameEmote", cid .. " sends no chat line")
+        assertEqual(c.text, "", cid)
+        assertNil(c.emote) assertNil(c.marker)
+        assertTrue(not NS.Bake.HasLine(c), cid .. " has no Line")
+        assertTrue(NS.Library.ValidPing(c.ping), cid)
+    end
+end)
+
+test("builtins: [QC-24] each Pings callout bakes one /ping on the target, keyword 1 to 4", function()
+    local NS, BI = bi()
+    local snap = BI.SNAPSHOTS["bi.pings"]
+    for n, cid in ipairs(BI.groups["bi.pings"].callouts) do
+        local macro, reason, info = NS.Bake.BakeActions(BI.callouts[cid], snap)
+        -- red under: a Pings row without its `extra = { ping = ... }`
+        assertEqual(macro, "/ping [@target,exists] " .. n, cid .. ": " .. tostring(reason))
+        assertEqual(#info.actions, 1, cid .. " one action, no chat line")
+    end
+end)
+
+test("builtins: [QC-24] a fresh profile has Pings in its library, on no pad or dial; Restore keeps it off them", function()
+    local NS = T.enableAddon()
+    local p, Lib = NS.db.profile, NS.Library
+    local id = T.seeded(NS, "bi.pings")
+    -- red under: the set not seeded
+    assertTrue(id ~= nil, "seeded")
+    assertTrue(not Lib.IsChild(id), "a top-level group")
+    assertEqual(#p.groups[id].callouts, 4)
+    local function listed(list)
+        for _, gid in ipairs(list) do if gid == id then return true end end
+        return false
+    end
+    assertTrue(not listed(p.pads[p.padOrder[1]].groups), "not on the pad")
+    assertTrue(not listed(p.dials[p.dialOrder[1]].groups), "not on the dial")
+    local dial = Lib.CreateSurface("dial", "Two")
+    assertTrue(not listed(p.dials[dial].groups), "not on a new dial")
+    assertTrue(Lib.DeleteGroup(id))
+    Lib.Prepare()
+    assertNil(T.seeded(NS, "bi.pings"), "deleted stays deleted")
+    local n = Lib.RestoreBuiltins()
+    assertEqual(n.groups, 1, "the one set back")
+    id = T.seeded(NS, "bi.pings")
+    assertTrue(id ~= nil, "back")
+    assertEqual(#p.groups[id].callouts, 4, "with every callout")
+    assertTrue(not listed(p.pads[p.padOrder[1]].groups) and not listed(p.dials[p.dialOrder[1]].groups),
+        "still on no surface")
+end)
+
+test("builtins: [QC-24] Pings with a line added sends the line and pings on one press", function()
+    local NS, BI = bi()
+    local c = {}
+    for k, v in pairs(BI.callouts["bi.pings.attack"]) do c[k] = v end
+    c.channel, c.text = "smartGroup", "Attack {target}"
+    local macro = NS.Bake.BakeActions(c, BI.SNAPSHOTS["bi.pings"], { ctx = {} })
+    assertEqual(macro, "/p Attack %t\n/ping [@target,exists] 1")
+end)
+
+test("builtins: [QC-24] a Pings callout in a party pings the target on a press, with no chat line", function()
+    local NS, _, m = T.enableAddon()
+    NS.Situation.ReadInputs = function() return { inGroup = true } end
+    NS.Situation.RefreshNow("test")
+    local id = T.seeded(NS, "bi.pings")
+    assertTrue(NS.Library.AddGroupToSurface("pad", "p1", id, 1))
+    local b = NS.Pad.ButtonsFor("p1", T.seeded(NS, "bi.pings.warning"))[1]
+    assertTrue(b ~= nil, "on the pad once the player adds it")
+    m.__click(b)
+    local lines = m.sentLines()
+    assertEqual(#lines, 1)
+    assertEqual(lines[1], "/ping [@target,exists] 2")
 end)

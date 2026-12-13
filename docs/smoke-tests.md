@@ -47,7 +47,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | EMOTE-1..10 | [Emotes](#emotes) | Retail, then Forever: a custom emote callout (`/e`) and its lock, a game emote callout, the emote picker's order and voice marks, preview, throttle and an unknown token, a game emote during an encounter, the Emotes set in the open world and an existing profile gaining it once, the shipped callouts that emote with their line and the two Heal me callouts, and an existing profile gaining them (step 20) |
 | ACTION-1..8 | [Combined actions](#combined-actions) | Retail, then Forever: one press that sends a line, an emote, a ping and a marker (#16), in combat, with no target, the 255-byte macro cap, Say and an emote outdoors, a boss encounter, a locked Line beside a marker, a legacy game-emote callout |
 | THANK-1..15 | [Auto-thank](#auto-thank) | Retail, then Forever: a stranger's buff toasted and thanked (#19), whether the caster reads, the whisper and the emote at a cross-realm caster, a buff mid-fight, a burst throttled, raid buffs only, where it stays quiet, combat with a toast up, a right-click, the spam guard, the mute modes, the skinned toast, `/qc test`'s sample toast and its library sample caster |
-| PING-1..5 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown |
+| PING-1..9 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown; the built-in Pings set (QC-24): in the library only, each ping with no chat line, text optional |
 | MARK-1..11 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter; the built-in Raid marks set (QC-23): in the library only, Clear mark, text optional |
 | SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 
@@ -3112,6 +3112,44 @@ command. `/qc check <id>` → `<id> -> /ping [@target,exists] 1` and `action: pi
   whether the client prints an error of its own on a refused ping (if it prints nothing,
   `PING_SYSTEM_ERROR` is a follow-up). Result: passed (owner, 2026-11-13)
 
+**PING-6. A fresh profile's Pings set, in the library only (2026-12-14, QC-24, QuickComms#24).**
+Retail, then WoW Forever. Profiles → create `SmokePings` and switch to it. Settings → Groups lists
+**Pings** (a sky-blue map pin) as a top-level group with four callouts: Attack (a red sword), Warning (an
+orange warning sign), On my way (a cyan runner) and Assist (a green heart in a hand). Each row reads
+`+ ping Attack`, `+ ping Warning` and so on. Its When is empty (always available). The Comms Pad and the
+Comms Dial do **not** show it, and neither does a New pad or New dial (the owner's ruling: never put on a
+surface by itself). Add it to the Comms Pad (Pads → Groups) → solo in the open world it shows, with the
+four buttons and their glyphs. Fail: the set missing, on a surface without being added, a blank face, or
+a Lua error.
+Result:
+
+**PING-7. An existing profile gains Pings once, its pads and dials untouched (2026-12-14, QC-24).**
+Retail, then WoW Forever. On a profile from before this build, log in → Groups lists Pings (and Raid
+marks, MARK-9); every pad and dial lists exactly the groups it did before. Delete Pings, `/reload` → it
+stays gone. Groups → General → **Restore built-in groups** → it comes back with all four callouts, and
+still on no pad or dial. Fail: a pad or dial that gained it, a deleted set that came back on its own, or a
+Lua error.
+Result:
+
+**PING-8. Each Pings callout pings the target, no chat line, in combat too (2026-12-14, QC-24).**
+Retail, then WoW Forever, with Pings added to a pad and to a dial. In a party, target an enemy and press
+each of Attack, Warning, On my way and Assist a few seconds apart → each places its own ping on the target,
+a party member sees it, and nothing is said in chat. Repeat in combat, and during a boss encounter → each
+lands with no "interface action blocked" error. `/qc check <Attack's id>` reads
+`/ping [@target,exists] 1`. With no target → `[QC] Attack: no target to ping.` and nothing is pinged.
+With **Preview as... → World** on, clicking Warning prints `[QC] would ping Warning on your target` and
+pings nothing. Fail: a chat line, a ping that does not land or is the wrong type, a blocked-action error,
+or a Lua error.
+Result:
+
+**PING-9. Text is optional: a line added to a Pings callout sends with the ping (2026-12-14, QC-24).**
+Retail, then WoW Forever. Open Pings → Attack in the callout popup: Channel reads None (no chat line), and
+Save with no text and no emote is accepted (no "Set at least one action" note). Set Channel to Party and
+Text to `Attack {target}`, Save → the Groups row reads the line, then `+ ping Attack`. In a party, press it
+with a target → the line is sent to party naming the target and the Attack ping lands, on one press. Fail:
+a missing-action or missing-text error on a ping-only callout, a line without its ping, or a Lua error.
+Result:
+
 ## Raid markers
 
 **Client: Retail, then WoW Forever**, every check here (QuickComms#18, the combined-actions design §6).
@@ -3481,6 +3519,8 @@ Owed from the 2026-12-13 issue batch (QC-1, QuickComms#1, callout wordings; Ka0s
 Owed from the 2026-12-13 issue batch (QC-3, QuickComms#3, the callout cooldown): SEND-8, SEND-9 and SEND-10, new, each owed. SEND-10 also records which clients' restricted environment keeps time (`restrictedClock` in the report's `Cooldown` line).
 
 Owed from the 2026-12-13 issue batch (QC-23, QuickComms#23, the Raid marks set): MARK-8 to MARK-11, new, each owed.
+
+Owed from the 2026-12-13 issue batch (QC-24, QuickComms#24, the Pings set): PING-6 to PING-9, new, each owed.
 
 ## Help glyph (2026-11-27)
 

@@ -537,7 +537,7 @@ Total.
 - resolver: [all] All battlegrounds and All dungeons and raids match the whole kind, the listed ids aside
 - resolver: [arena] the arena row matches only in an arena: its listed ids, or all of them
 
-### test_builtins.lua (44)
+### test_builtins.lua (49)
 
 - builtins: the expected top-level sets exist in order
 - builtins: ids are unique, referenced and well formed
@@ -583,6 +583,11 @@ Total.
 - builtins: [QC-23] each Raid marks callout bakes one /tm on the target: !N for a marker, 0 to clear
 - builtins: [QC-23] a fresh profile has Raid marks in its library, on no pad or dial; Restore keeps it off them
 - builtins: [QC-23] Raid marks with a line added sends the line and marks on one press
+- builtins: [QC-24] Pings is Attack, Warning, On my way, Assist, ping-only, always available, a library set
+- builtins: [QC-24] each Pings callout bakes one /ping on the target, keyword 1 to 4
+- builtins: [QC-24] a fresh profile has Pings in its library, on no pad or dial; Restore keeps it off them
+- builtins: [QC-24] Pings with a line added sends the line and pings on one press
+- builtins: [QC-24] a Pings callout in a party pings the target on a press, with no chat line
 
 ### test_gameids.lua (6)
 
@@ -921,7 +926,7 @@ Total.
 - groups page: [rows] a callout row cuts its text at 40 characters, escapes |, and shows the fallback icon
 - groups page: [rows] a callout row's text cut counts UTF-8 characters, not bytes
 - groups page: [icons] the swatch writes on a drag tick (OnValueChanged) with no confirm, as OK leaves it
-- groups page: [CA-M2-9] a callout row names its other actions: + /point + ping + Mark {rtN}
+- groups page: [CA-M2-9] a callout row names its other actions: + /point + ping Attack + Mark {rtN}
 - groups page: a callout row colors each action and draws its marker as the raid target icon
 - groups page: [CA-M2-9] the edit glyph's tooltip says it edits the callout's actions
 - groups page: [CA-M2-9] What it sends reads each callout's one-line summary
@@ -2562,7 +2567,7 @@ Total.
 | test_bake.lua | 27 |
 | test_variants.lua | 15 |
 | test_resolver.lua | 13 |
-| test_builtins.lua | 44 |
+| test_builtins.lua | 49 |
 | test_gameids.lua | 6 |
 | test_client_data.lua | 11 |
 | test_library.lua | 83 |
@@ -2640,4 +2645,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2226** |
+| **Total** | **2231** |

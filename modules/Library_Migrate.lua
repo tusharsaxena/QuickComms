@@ -510,8 +510,9 @@ function Lib.MigrateNewSets(profile)
 end
 Lib.MigrateEmotesSet = Lib.MigrateNewSets
 
---- Step 23 (QC-23, QuickComms#23, the owner's ruling for #23 and #24): the Raid marks set comes to
---- every stored profile once, in the library only (a library set: no pad or dial gains it). Step 19's
+--- Step 23 (QC-23 + QC-24, QuickComms#23 and #24, the owner's ruling for both): the Raid marks and
+--- Pings sets come to every stored profile once, in the library only (library sets: no pad or dial
+--- gains them). Step 19's
 --- seeding (Lib.MigrateNewSets): a profile given it already, or whose player deleted it, gains nothing.
 Lib.MigrateLibrarySets = Lib.MigrateNewSets
 

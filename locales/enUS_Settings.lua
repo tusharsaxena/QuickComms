@@ -162,7 +162,6 @@ L["An emote is the game's emote token, such as POINT, or empty for none."] = "An
 L["The game emote this callout performs, by its token (POINT) or command (/point), after its chat line if it has one. It acts on your target, as the game's own emote does."] = "The game emote this callout performs, by its token (POINT) or command (/point), after its chat line if it has one. It acts on your target, as the game's own emote does."
 L["(no emote)"] = "(no emote)"
 L["%s (not on this client)"] = "%s (not on this client)"
-L["ping"] = "ping"
 L["Mark"] = "Mark"
 L["Emote token: %s"] = "Emote token: %s"
 L["Emotes: %s"] = "Emotes: %s"

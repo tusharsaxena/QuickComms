@@ -716,6 +716,8 @@ L["Summon please!"] = "Summon please!"
 -- defaults/BuiltIns_Marks.lua: the Raid marks set (QC-23); the raid markers' names, which settings/Callouts.lua
 -- also reads (the token help and the tooltip's "Marks: Skull")
 L["Raid marks"] = "Raid marks"
+-- defaults/BuiltIns_Pings.lua: the Pings set (QC-24); its callouts take the ping names above
+L["Pings"] = "Pings"
 L["Clear mark"] = "Clear mark"
 L["Star"] = "Star"
 L["Circle"] = "Circle"
