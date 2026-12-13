@@ -200,6 +200,9 @@ test("emotes: [QFE-E2] the channel row offers None (no chat line, D10); a Groups
     assertEqual(G.CalloutSummary({ channel = "gameEmote", emote = "POINT", text = "" }), "/point")
     assertEqual(G.CalloutSummary({ channel = "gameEmote", emote = "NOPE", text = "" }), "NOPE (not on this client)")
     assertEqual(G.CalloutSummary({ channel = "say", text = "hi" }), "hi")
+    -- QC-23: a marker-only callout reads its mark; Clear mark reads as itself, with no {rt0}
+    assertEqual(G.CalloutSummary({ channel = "gameEmote", text = "", marker = 8 }), "+ Mark {rt8}")
+    assertEqual(G.CalloutSummary({ channel = "gameEmote", text = "", marker = 0 }), "+ Clear mark")
 end)
 
 -- ── the send, the echo and the preview ───────────────────────────────────────────────────────

@@ -36,7 +36,7 @@ test("library: Prepare seeds every shipped set as a group, on one pad and one di
     assertEqual(#p.dialOrder, 1)
     assertEqual(p.padOrder[1] .. p.dialOrder[1], "p1d2", "made before the sets: the first ids")
     local pad = p.pads[p.padOrder[1]]
-    assertEqual(#pad.groups, #NS.BuiltIns.order)
+    assertEqual(#pad.groups, T.placedSets(NS))
     for i, gid in ipairs(pad.groups) do
         -- red under: seed the pad with NS.BuiltIns.order (the shipped ids) as before
         assertTrue(gid:match("^g%d+$") ~= nil, "a user group: " .. gid)
@@ -315,7 +315,7 @@ test("library: [final minor 3] Prepare repairs corrupt top-level registry keys",
     for _, key in ipairs({ "callouts", "groups", "seededSets", "pads", "dials", "padOrder", "dialOrder" }) do
         assertEqual(type(p[key]), "table", key)
     end
-    assertEqual(result.repaired, 5 + #NS.BuiltIns.order, "five top-level keys, and the dial's references to the lost groups")
+    assertEqual(result.repaired, 5 + T.placedSets(NS), "five top-level keys, and the dial's references to the lost groups")
     assertTrue(T.seeded(NS, "bi.mplus") ~= nil, "with seededSets lost, the sets are seeded again")
 end)
 
@@ -954,7 +954,7 @@ test("library: [restore] a deleted set comes back once, as fresh groups at the e
     local again = Lib.RestoreBuiltins()
     -- red under: RestoreBuiltins re-seeding every set, present or not
     assertEqual(again.groups + again.callouts, 0, "a second run adds nothing")
-    assertEqual(#p.pads.p1.groups, #NS.BuiltIns.order)
+    assertEqual(#p.pads.p1.groups, T.placedSets(NS))
 end)
 
 test("library: [restore] a deleted node comes back inside its set; a deleted callout at the end of its group", function()
@@ -1011,10 +1011,10 @@ test("library: [restore] a new pad holds the seeded sets still top-level, in shi
     local id = Lib.CreateSurface("pad", "Two")
     local want = {}
     for _, top in ipairs(NS.BuiltIns.order) do
-        local gid = T.seeded(NS, top)
+        local gid = NS.BuiltIns.Placed(top) and T.seeded(NS, top)
         if gid and not Lib.IsChild(gid) then want[#want + 1] = gid end
     end
-    assertEqual(#want, #NS.BuiltIns.order - 2)
+    assertEqual(#want, T.placedSets(NS) - 2)
     assertEqual(table.concat(p.pads[id].groups, ","), table.concat(want, ","))
 end)
 
@@ -1070,12 +1070,14 @@ test("library: [CA-M1-3] ValidPing takes the four types and none", function()
     for _, v in ipairs({ "Attack", "threat", "", 1, true }) do assertFalse(Lib.ValidPing(v), tostring(v)) end
 end)
 
-test("library: [CA-M1-3] ValidMarker takes a whole 1 to 8 and none", function()
+test("library: [CA-M1-3] ValidMarker takes a whole 1 to 8, 0 (Clear mark, QC-23) and none", function()
     local _, Lib = boot()
     for n = 1, 8 do assertTrue(Lib.ValidMarker(n), tostring(n)) end
+    -- red under: ValidMarker without 0, /tm's clear
+    assertTrue(Lib.ValidMarker(0), "0 clears the mark")
     assertTrue(Lib.ValidMarker(false))
     assertTrue(Lib.ValidMarker(nil))
-    for _, v in ipairs({ 0, 9, 1.5, "8", true, 0 / 0 }) do assertFalse(Lib.ValidMarker(v), tostring(v)) end
+    for _, v in ipairs({ -1, 9, 1.5, "8", "clear", true, 0 / 0 }) do assertFalse(Lib.ValidMarker(v), tostring(v)) end
 end)
 
 test("library: [CA-M1-3] a bad ping or marker is refused on create", function()

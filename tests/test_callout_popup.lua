@@ -1052,7 +1052,7 @@ test("popup: [CA-M1-11] a callout set to a ping by /qc set opens with it, and Sa
     assertNil(Pop.Draft().marker, "a marker that is not set is nil in the draft")
     -- the ping and marker rows are drawn from CA-M2-7 on, showing the draft
     assertEqual(P.find(w, "Dropdown", NS.L["Ping"]).value, "warning")
-    assertEqual(P.find(w, "Dropdown", NS.L["Raid marker"]).value, 0, "no marker shows None")
+    assertEqual(P.find(w, "Dropdown", NS.L["Raid marker"]).value, -1, "no marker shows None")
     P.find(w, "EditBox", "Name"):__fire("OnEnterPressed", "Warn")
     -- red under: check() asking a game-emote channel for an emote the ping stands in for
     assertTrue(Pop.Save())
@@ -1162,7 +1162,7 @@ test("popup: [CA-M2-7] four slots: Name | Channel, Text, the emote, Ping | Marke
     end
     assertEqual(select(4, ping.dropdown:GetPoint(1)), -17)
     assertEqual(ping.value, "none", "no ping shows None")
-    assertEqual(marker.value, 0, "no marker shows None")
+    assertEqual(marker.value, -1, "no marker shows None")
 end)
 
 test("popup: [CA-M2-7] picking a ping and a marker writes the draft; Save keeps them beside the Line", function()
@@ -1184,7 +1184,7 @@ test("popup: [CA-M2-7] picking a ping and a marker writes the draft; Save keeps 
     -- None on each takes it off again
     w = P.during(function() Pop.Open(gid, cid) end)
     P.find(w, "Dropdown", NS.L["Ping"]):__fire("OnValueChanged", "none")
-    P.find(w, "Dropdown", NS.L["Raid marker"]):__fire("OnValueChanged", 0)
+    P.find(w, "Dropdown", NS.L["Raid marker"]):__fire("OnValueChanged", -1)
     assertNil(Pop.Draft().ping)
     assertNil(Pop.Draft().marker)
     assertTrue(Pop.Save())
@@ -1349,7 +1349,7 @@ test("popup: [CA-M2-8] a bad emote, ping or marker names its own field", functio
     local cases = {
         { "emote", "two words", L["Emote (optional)"] .. ": " .. L["Pick an emote from the list."] },
         { "ping", "threat", L["Ping"] .. ": " .. L["A ping is attack, warning, onmyway or assist, or none."] },
-        { "marker", 9, L["Raid marker"] .. ": " .. L["A marker is a number from 1 (star) to 8 (skull), or 0 for none."] },
+        { "marker", 9, L["Raid marker"] .. ": " .. L["A marker is a number from 1 (star) to 8 (skull), 0 to clear the mark, or -1 for none."] },
     }
     for _, case in ipairs(cases) do
         local d = Pop.Draft()

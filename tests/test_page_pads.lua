@@ -31,7 +31,7 @@ test("pads page: New pad makes a second pad holding every built-in, selects it, 
     local id = NS.State.editing.pad
     assertTrue(id ~= "p1" and NS.db.profile.pads[id] ~= nil)
     assertEqual(NS.db.profile.pads[id].name, "Comms Pad 2")
-    assertEqual(#NS.db.profile.pads[id].groups, #NS.BuiltIns.order)
+    assertEqual(#NS.db.profile.pads[id].groups, T.placedSets(NS))
     assertTrue(NS.Pad.Instance(id) ~= nil, "built by the rebuild LIBRARY_CHANGED asked for")
 end)
 

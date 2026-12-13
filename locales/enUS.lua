@@ -503,6 +503,7 @@ L["This game emote is not on this client."] = "This game emote is not on this cl
 L["would emote %s"] = "would emote %s"
 L["would ping %s on your target"] = "would ping %s on your target"
 L["would mark your target %s"] = "would mark your target %s"
+L["would clear the mark on your target"] = "would clear the mark on your target"
 -- The ping names a preview echoes (modules/Preview.lua; "Attack" is above, read first by the battlegrounds)
 L["Warning"] = "Warning"
 L["On my way"] = "On my way"
@@ -711,6 +712,19 @@ L["brb"] = "brb"
 L["Ready"] = "Ready"
 L["Summon"] = "Summon"
 L["Summon please!"] = "Summon please!"
+
+-- defaults/BuiltIns_Marks.lua: the Raid marks set (QC-23); the raid markers' names, which settings/Callouts.lua
+-- also reads (the token help and the tooltip's "Marks: Skull")
+L["Raid marks"] = "Raid marks"
+L["Clear mark"] = "Clear mark"
+L["Star"] = "Star"
+L["Circle"] = "Circle"
+L["Diamond"] = "Diamond"
+L["Triangle"] = "Triangle"
+L["Moon"] = "Moon"
+L["Square"] = "Square"
+L["Cross"] = "Cross"
+L["Skull"] = "Skull"
 
 -- defaults/BuiltIns_Emotes.lua: the Emotes set (QFE-E3); Hello and Ready are the In Group set's
 L["Emotes"] = "Emotes"

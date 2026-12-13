@@ -648,6 +648,70 @@ test("database: [QFE-E3] step 19 adds the Emotes set to a stored profile once, a
     NS.Library.MigrateEmotesSet({ seeded = true, seededSets = {}, groups = "damaged" })
 end)
 
+-- ── step 23 (QC-23, the Raid marks set: a library set) ────────────────────────────────────────
+
+-- preEmotesProfile with Raid marks not yet given either (and Emotes given when `emotes`).
+local function preMarksProfile(BI, emotes)
+    local p = preEmotesProfile(BI)
+    p.seededSets["bi.marks"] = nil
+    if emotes then p.seededSets["bi.emotes"] = true end
+    return p
+end
+
+test("database: [QC-23] step 23 seeds Raid marks into a stored profile's library once, on no pad or dial", function()
+    local NS = T.bootAddon()
+    local db, BI = NS.addon.db, NS.BuiltIns
+    db.sv.profiles.Old = preMarksProfile(BI, true)
+    db.sv.profiles.Never = { pads = {}, dials = {}, groups = {}, callouts = {}, seededSets = {} }
+    db.global.schemaVersion = 22
+    NS.addon:RunMigrations()
+    local p = db.sv.profiles.Old
+    -- red under: no step 23 in core/Database.lua
+    assertEqual(db.global.schemaVersion, 23)
+    assertEqual(originCount(p, "bi.marks"), 1, "the set, once")
+    -- red under: Lib.MigrateNewSets placing a library set as it places Emotes (the owner's ruling)
+    assertEqual(table.concat(p.pads.p1.groups, ","), "g1,g2", "the pad is left as it was")
+    assertEqual(table.concat(p.dials.d1.groups, ","), "g2", "the dial too")
+    local id
+    for gid, g in pairs(p.groups) do if g.origin == "bi.marks" then id = gid end end
+    local g = p.groups[id]
+    assertEqual(g.name, "Raid marks")
+    assertNil(next(g.when), "always available: an empty When")
+    assertEqual(#g.callouts, 9, "Star to Skull, then Clear mark")
+    local star, clear = p.callouts[g.callouts[1]], p.callouts[g.callouts[9]]
+    assertEqual(star.marker, 1)
+    assertEqual(star.channel, "gameEmote")
+    assertEqual(star.text, "")
+    assertEqual(star.icon, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1")
+    assertNil(star.iconColor, "the marker's own art, untinted")
+    assertEqual(clear.marker, 0)
+    assertEqual(clear.origin, "bi.marks.clear")
+    assertTrue(p.seededSets["bi.marks"], "given, so Prepare adds none later")
+    assertNil(next(db.sv.profiles.Never.groups), "a profile never prepared is left to Prepare")
+    db.global.schemaVersion = 22
+    NS.addon:RunMigrations()
+    assertEqual(originCount(p, "bi.marks"), 1, "idempotent")
+    p.groups[id] = nil
+    db.global.schemaVersion = 22
+    NS.addon:RunMigrations()
+    assertEqual(originCount(p, "bi.marks"), 0, "a deleted set stays deleted")
+end)
+
+test("database: [QC-23] a replay from 18 places Emotes after Solo and Raid marks on no surface", function()
+    local NS = T.bootAddon()
+    local db, BI = NS.addon.db, NS.BuiltIns
+    db.sv.profiles.Old = preMarksProfile(BI, false)
+    db.global.schemaVersion = 18
+    NS.addon:RunMigrations()
+    local p = db.sv.profiles.Old
+    assertEqual(originCount(p, "bi.emotes"), 1)
+    assertEqual(originCount(p, "bi.marks"), 1)
+    -- red under: step 19's MigrateEmotesSet placing every set SeedNewSets returns
+    assertEqual(#p.pads.p1.groups, 3, "Solo, Emotes, the player's own")
+    assertEqual(p.groups[p.pads.p1.groups[2]].origin, "bi.emotes")
+    assertEqual(#p.dials.d1.groups, 2, "the player's own, then Emotes")
+end)
+
 -- ── step 6 carries ping and marker (CA-M1-4) ──────────────────────────────────────────────────
 
 test("database: [CA-M1-4] step 6's raw copy keeps a shipped callout's ping and marker", function()
@@ -902,7 +966,7 @@ test("database: [CA-M3-5] the runner from 19 runs step 20 on every stored profil
     db.global.schemaVersion = 19
     NS.addon:RunMigrations()
     -- red under: no step 20 in core/Database.lua NS.MIGRATIONS
-    assertEqual(db.global.schemaVersion, 22)   -- re-pinned 20 -> 21 by AD-92-QC (step 21), 21 -> 22 by QCS-4
+    assertEqual(db.global.schemaVersion, 23)   -- re-pinned 20 -> 21 by AD-92-QC (step 21), 21 -> 22 by QCS-4, 22 -> 23 by QC-23
     local old, heal = db.sv.profiles.Old, db.sv.profiles.Heal
     assertEqual(old.callouts.c1.emote, "WAVE", "part 1 on a stored profile")
     assertEqual(heal.callouts.c1.emote, "CHARGE", "Pulling next pack gains CHARGE")
@@ -950,8 +1014,8 @@ test("database: [QCS-4] the runner from 21 runs step 22 once, moving the stored 
     db.global.schemaVersion = 21
     NS.addon:RunMigrations()
     -- red under: no step 22 in core/Database.lua NS.MIGRATIONS
-    assertEqual(db.global.schemaVersion, 22)
-    assertEqual(NS.SCHEMA_VERSION, 22)
+    assertEqual(db.global.schemaVersion, 23)   -- re-pinned 22 -> 23 by QC-23 (the Raid marks set)
+    assertEqual(NS.SCHEMA_VERSION, 23)
     assertNil(db.global.probes)
     assertEqual(db.global.probe.retail[1].a, 1)
 end)

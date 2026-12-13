@@ -29,7 +29,7 @@ test("dials page: New dial makes a second dial holding every built-in, selects i
     local id = NS.State.editing.dial
     assertTrue(id ~= "d2" and NS.db.profile.dials[id] ~= nil)
     assertEqual(NS.db.profile.dials[id].name, "Comms Dial 2")
-    assertEqual(#NS.db.profile.dials[id].groups, #NS.BuiltIns.order)
+    assertEqual(#NS.db.profile.dials[id].groups, T.placedSets(NS))
     assertEqual(NS.Dial.Instance(id).header:GetName(), "QuickCommsDial2")
 end)
 

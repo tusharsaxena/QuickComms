@@ -257,7 +257,7 @@ local function summaryHead(c)
 end
 
 -- The callout's other actions (combined actions §7), each "+ " and its part, a space apart: the emote's
--- command beside a Line, "ping", and "Mark" with the marker. `paint`, when given, colors one part by
+-- command beside a Line, "ping", and "Mark" with the marker, or "Clear mark" with none (QC-23). `paint`, when given, colors one part by
 -- its kind and draws the marker; without it the parts are plain, the marker as its {rtN} token.
 local function summaryParts(c, paint)
     paint = paint or function(_, s) return s end
@@ -266,7 +266,11 @@ local function summaryParts(c, paint)
         parts[#parts + 1] = paint("emote", literal(NS.Emotes.Command(c.emote) or tostring(c.emote)))
     end
     if c.ping then parts[#parts + 1] = paint("ping", L["ping"]) end
-    if c.marker then parts[#parts + 1] = paint("marker", L["Mark"], c.marker) end
+    if c.marker == 0 then
+        parts[#parts + 1] = paint("marker", L["Clear mark"])
+    elseif c.marker then
+        parts[#parts + 1] = paint("marker", L["Mark"], c.marker)
+    end
     return parts
 end
 
@@ -284,7 +288,7 @@ local function suffix(parts, plus)
 end
 
 local function plainPart(kind, s, marker)
-    if kind == "marker" then return s .. " {rt" .. tostring(marker) .. "}" end
+    if kind == "marker" and marker then return s .. " {rt" .. tostring(marker) .. "}" end
     return s
 end
 
@@ -305,6 +309,7 @@ end
 local function paintPart(kind, s, marker)
     if kind == "emote" then return ("|cff%s%s|r"):format(hex(NS.PadRender.ChannelColor("EMOTE")), s) end
     if kind == "ping" then return NS.SkinMarkup("sem.info", s) end
+    if not marker then return NS.SkinMarkup("qc.mark", s) end
     return NS.SkinMarkup("qc.mark", s) .. " " .. markerIcon(marker)
 end
 

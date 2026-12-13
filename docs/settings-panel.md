@@ -477,7 +477,8 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
   custom `/e` line from the Text box, locked as Say is) and, last, **None (no chat line)** (`gameEmote`,
   the kind a game-emote callout has always stored, relabeled by D10), which hides the Text box: the
   callout then sends no chat line, only its other actions. **Emote (optional)** is one of the game's
-  own emotes beside the Line. **Ping** (Attack, Warning, On my way, Assist) and **Raid marker** (star to
+  own emotes beside the Line. **Ping** (Attack, Warning, On my way, Assist) and **Raid marker** (*None*,
+  `-1`, stored as `false`; *Clear mark*, `0`, QC-23, which takes the target's mark off; then star to
   skull) act on your target. Save needs at least one action (*This callout has no action.*).
 - **The emote picker.** The **Emote (optional)** dropdown (owner, 2026-11-13; it was a search box)
   shows the picked emote's command, or *None*. Its button opens the library's cascading menu

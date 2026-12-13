@@ -496,17 +496,24 @@ end
 --- an ordinary seeded group (Library.SeedNewSets, by seededSets: a profile given it already, or one
 --- whose player deleted it, gains nothing), placed on every pad and dial right after the World set's
 --- copy, or at the end where the surface does not list that. Nothing the player has is changed, and
---- a profile never prepared is left to Prepare, which seeds it in shipped order.
-function Lib.MigrateEmotesSet(profile)
+--- a profile never prepared is left to Prepare, which seeds it in shipped order. A library set
+--- (BuiltIns.Placed, QC-23) is seeded and put on no pad or dial.
+function Lib.MigrateNewSets(profile)
     for _, new in ipairs(Lib.SeedNewSets(profile)) do
-        local after = shippedBefore(new.origin)
-        for _, kind in ipairs({ "pads", "dials" }) do
+        local after = NS.BuiltIns.Placed(new.origin) and shippedBefore(new.origin)
+        for _, kind in ipairs(after ~= false and { "pads", "dials" } or {}) do
             for _, s in pairs(profile[kind]) do
                 if type(s) == "table" and type(s.groups) == "table" then placeAfter(profile, s.groups, new.id, after) end
             end
         end
     end
 end
+Lib.MigrateEmotesSet = Lib.MigrateNewSets
+
+--- Step 23 (QC-23, QuickComms#23, the owner's ruling for #23 and #24): the Raid marks set comes to
+--- every stored profile once, in the library only (a library set: no pad or dial gains it). Step 19's
+--- seeding (Lib.MigrateNewSets): a profile given it already, or whose player deleted it, gains nothing.
+Lib.MigrateLibrarySets = Lib.MigrateNewSets
 
 -- Step 20's input, frozen here so a later change to BuiltIns cannot change what it recognizes
 -- (combined actions §8): each listed shipped callout's pre-step origin, channel, text (the localized

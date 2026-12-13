@@ -451,11 +451,11 @@ function Lib.ValidPing(v)
     return PING_TYPE[v] == true
 end
 
---- Whether `v` is a raid target marker as stored: none (nil or false), or a whole number from 1 (star)
---- to 8 (skull).
+--- Whether `v` is a raid target marker as stored: none (nil or false), a whole number from 1 (star)
+--- to 8 (skull), or 0, which clears the mark (QC-23; /tm's own 0).
 function Lib.ValidMarker(v)
     if v == nil or v == false then return true end
-    return type(v) == "number" and v >= 1 and v <= 8 and v == math.floor(v)
+    return type(v) == "number" and v >= 0 and v <= 8 and v == math.floor(v)
 end
 
 --- Whether callout fields `f` carry at least one action (spec §2: a Line, an Emote, a Ping, a
@@ -873,10 +873,10 @@ local function placeEverywhere(p, ids, notify)
 end
 
 -- The seeded sets a new pad or dial holds: each set this client ships (BuiltIns.Seeded, QFE-F3) whose
--- group is a top-level group, in shipped order.
+-- group is a top-level group, in shipped order, but a library set (BuiltIns.Placed, QC-23).
 local function seededTops(p)
     local out = {}
-    for _, top in ipairs(NS.BuiltIns.Seeded()) do
+    for _, top in ipairs(NS.BuiltIns.OnSurfaces()) do
         local id = byOrigin(p.groups, top)
         if id and not isChild(id) then out[#out + 1] = id end
     end
@@ -940,13 +940,17 @@ end
 
 -- Prepare's seeding: each shipped set the profile was never given (seededSets) is seeded and put at
 -- the end of every pad and dial, and each node shipped after its set was given goes inside it
--- (seedNewNodes). A seeded member the player deleted is not seeded again: that is Restore's. Only the
+-- (seedNewNodes); a library set (BuiltIns.Placed, QC-23) is seeded and put on none. A seeded member the
+-- player deleted is not seeded again: that is Restore's. Only the
 -- sets this client ships (BuiltIns.Seeded): WoW Forever seeds no Arena set and only its battlegrounds
 -- (QFE-F3), and its Dungeon set matches dungeons alone (BuiltIns.WhenOf, QFE-C7). `appended` counts the surfaces a set was put on.
 local function seedNew(p, result)
     local placed = {}
     for _, top in ipairs(NS.BuiltIns.Seeded()) do
-        if not p.seededSets[top] then placed[#placed + 1] = seedSet(p, top) end
+        if not p.seededSets[top] then
+            local id = seedSet(p, top)
+            if NS.BuiltIns.Placed(top) then placed[#placed + 1] = id end
+        end
     end
     seedNewNodes(p)
     result.appended = result.appended + placeEverywhere(p, placed, false)
@@ -973,7 +977,7 @@ end
 
 --- Restore built-in groups (the Groups page): every shipped set, node and callout the profile no
 --- longer has (no member keeps its origin) comes back as a fresh ordinary member: a set as a
---- top-level group at the end of every pad and dial, a node inside its set's group while that is a
+--- top-level group at the end of every pad and dial (a library set on none, QC-23), a node inside its set's group while that is a
 --- top-level group, a callout at the end of its seeded group. What the player still has is never
 --- changed, moved or overwritten, so a second run adds nothing. One act (Batch). Only the sets this
 --- client ships come back (BuiltIns.Seeded, QFE-F3); one it does not ship that the profile holds keeps
@@ -997,7 +1001,7 @@ function Lib.RestoreBuiltins()
                     n.callouts = n.callouts + restoreCallouts(p, set, top)
                 else
                     set = seed(top)
-                    placed[#placed + 1] = set
+                    if NS.BuiltIns.Placed(top) then placed[#placed + 1] = set end
                 end
                 for _, child in ipairs(NS.BuiltIns.groups[top].children or {}) do
                     local node = byOrigin(p.groups, child)
@@ -1243,7 +1247,7 @@ local function convertSurface(s, map)
     if type(s.groups) == "table" then
         s.groups = convertRefs(s.groups, map)
         for _, top in ipairs(seen and NS.BuiltIns.order or {}) do
-            if not seen[top] and map[top] and not indexOf(s.groups, map[top]) then
+            if not seen[top] and map[top] and NS.BuiltIns.Placed(top) and not indexOf(s.groups, map[top]) then
                 s.groups[#s.groups + 1] = map[top]
             end
         end

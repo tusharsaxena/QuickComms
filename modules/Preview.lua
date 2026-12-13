@@ -529,12 +529,13 @@ end
 P.PING_NAME = { attack = L["Attack"], warning = L["Warning"], onmyway = L["On my way"], assist = L["Assist"] }
 
 -- What one action would do: the Line re-baked, a game emote (QFE-E2) its command, a ping its name, a
--- marker its {rtN} (FillEcho draws the icon), or a skipped action's reason.
+-- marker its {rtN} (FillEcho draws the icon) or that it clears the mark (QC-23), or a skipped action's reason.
 local function actionEcho(a, callout, snap)
     if not a.line then return nothingSent(a.reason) end
     if a.kind == "line" then return lineEcho(callout, snap, a.line) end
     if a.kind == "emote" then return L["would emote %s"]:format(a.line) end
     if a.kind == "ping" then return L["would ping %s on your target"]:format(P.PING_NAME[a.value] or tostring(a.value)) end
+    if a.value == 0 then return L["would clear the mark on your target"] end
     return L["would mark your target %s"]:format("{rt" .. tostring(a.value) .. "}")
 end
 

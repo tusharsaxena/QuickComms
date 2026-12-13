@@ -32,7 +32,7 @@ local WHY = {
     badChannel = L["That is not a channel Quick Comms sends on."],
     badEmote  = L["An emote is the game's emote token, such as POINT, or empty for none."],
     badPing   = L["A ping is attack, warning, onmyway or assist, or none."],
-    badMarker = L["A marker is a number from 1 (star) to 8 (skull), or 0 for none."],
+    badMarker = L["A marker is a number from 1 (star) to 8 (skull), 0 to clear the mark, or -1 for none."],
     badCooldown = L["A cooldown is a whole number of seconds from 0 to 60, or -1 for the profile's default."],
     badIcon   = L["An icon is a texture id or a texture path."],
     badIconColor = L["An icon color is six hex digits (rrggbb), or empty for none."],
@@ -115,9 +115,10 @@ local function pingValue(v)
     return trimmed
 end
 
--- A raid target marker (spec §6): 1 (star) to 8 (skull), and 0, the none choice, for none (false).
+-- A raid target marker (spec §6): 1 (star) to 8 (skull), 0 to clear the mark (QC-23, /tm's own 0),
+-- and -1, the none choice, for none (false), as callout.cooldown's Profile default is.
 local function markerValue(v)
-    if v == 0 then return false end
+    if v == -1 then return false end
     return v
 end
 
@@ -126,8 +127,8 @@ local PING_LABEL = { attack = L["Attack"], warning = L["Warning"], onmyway = L["
 local PINGS = { { value = "none", text = L["None"] } }
 for _, v in ipairs(Lib.PING_TYPES) do PINGS[#PINGS + 1] = { value = v, text = PING_LABEL[v] } end
 
--- callout.marker's choices: none (0), then 1 to 8, each drawn as its raid target icon.
-local MARKERS = { { value = 0, text = L["None"] } }
+-- callout.marker's choices: none (-1), Clear mark (0), then 1 to 8, each drawn as its raid target icon.
+local MARKERS = { { value = -1, text = L["None"] }, { value = 0, text = L["Clear mark"] } }
 for n = 1, 8 do
     MARKERS[#MARKERS + 1] = { value = n, text = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_" .. n .. ":0|t" }
 end
@@ -255,10 +256,11 @@ local ROWS = {
       normalize = pingValue,
       validate = check(keepsAction("ping", function(v) return Lib.ValidPing(pingValue(v)), "badPing" end, pingValue)) },
     -- A raid target marker on the target (#18, spec §6), one of a callout's actions: 1 (star) to 8
-    -- (skull). Its default is false, none; the none choice is 0, read as false. Not reset-exempt (D11).
+    -- (skull), or 0, Clear mark (QC-23). Its default is false, none; the none choice is -1, read as
+    -- false. Not reset-exempt (D11).
     { path = "callout.marker", instance = "callout", type = "number", default = false, values = MARKERS,
       page = "callouts", group = GENERAL, label = L["Raid marker"],
-      desc = L["The raid target marker this callout puts on your target, from star to skull. None marks nothing."],
+      desc = L["The raid target marker this callout puts on your target, from star to skull. Clear mark takes your target's mark off. None marks nothing."],
       normalize = markerValue,
       validate = check(keepsAction("marker", function(v) return Lib.ValidMarker(markerValue(v)), "badMarker" end,
           markerValue)) },

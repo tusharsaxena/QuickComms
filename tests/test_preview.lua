@@ -676,6 +676,16 @@ test("preview: [CA-M1-12] a previewed marker-only callout prints the marker as i
     assertEqual(m.prints[1], NS.PREFIX .. " would mark your target " .. RT8)
 end)
 
+test("preview: [QC-23] a previewed Clear mark callout prints that it would clear the mark", function()
+    local NS, m = live()
+    local cid = actionGroup(NS, { marker = 0 })
+    assertTrue(NS.Preview.SetPreviewAs("world"))
+    m.prints = {}
+    m.__click(NS.Pad.ButtonsFor("p1", cid)[1])
+    -- red under: actionEcho drawing marker 0 as {rt0}
+    assertEqual(m.prints[1], NS.PREFIX .. " would clear the mark on your target")
+end)
+
 test("preview: [CA-M1-12] a skipped action shows its reason, and every entry is its own print", function()
     local NS, m = live()
     m.SLASH_PING1 = nil

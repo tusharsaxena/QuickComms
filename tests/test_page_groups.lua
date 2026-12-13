@@ -735,7 +735,7 @@ test("groups page: [restore] with every group deleted, General still offers Rest
     local w = P.redraw("groups")
     assertTrue(P.hasText(w, "No groups yet"))
     P.find(w, "Button", "Restore built-in groups"):__fire("OnClick")
-    assertEqual(#NS.db.profile.pads.p1.groups, #NS.BuiltIns.order, "every set is back on the pad")
+    assertEqual(#NS.db.profile.pads.p1.groups, T.placedSets(NS), "every set is back on the pad")
     assertTrue(T.seeded(NS, "bi.bg.ab.stables") ~= nil, "nodes too")
 end)
 

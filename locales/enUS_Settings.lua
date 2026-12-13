@@ -177,6 +177,7 @@ L["Emote (optional)"] = "Emote (optional)"
 L['"%s" in %s'] = '"%s" in %s'
 L["ping %s"] = "ping %s"
 L["mark %s"] = "mark %s"
+L["clear the mark"] = "clear the mark"
 L["Pings: %s"] = "Pings: %s"
 L["Marks: %s"] = "Marks: %s"
 L["Macro: %d of 255 bytes"] = "Macro: %d of 255 bytes"
@@ -186,9 +187,11 @@ L["Needs a target when pressed."] = "Needs a target when pressed."
 L["Ping"] = "Ping"
 L["Raid marker"] = "Raid marker"
 L["The ping this callout places on your target: Attack, Warning, On my way or Assist. None places no ping."] = "The ping this callout places on your target: Attack, Warning, On my way or Assist. None places no ping."
-L["The raid target marker this callout puts on your target, from star to skull. None marks nothing."] = "The raid target marker this callout puts on your target, from star to skull. None marks nothing."
+L["The raid target marker this callout puts on your target, from star to skull. Clear mark takes your target's mark off. None marks nothing."] =
+    "The raid target marker this callout puts on your target, from star to skull. Clear mark takes your target's mark off. None marks nothing."
 L["A ping is attack, warning, onmyway or assist, or none."] = "A ping is attack, warning, onmyway or assist, or none."
-L["A marker is a number from 1 (star) to 8 (skull), or 0 for none."] = "A marker is a number from 1 (star) to 8 (skull), or 0 for none."
+L["A marker is a number from 1 (star) to 8 (skull), 0 to clear the mark, or -1 for none."] =
+    "A marker is a number from 1 (star) to 8 (skull), 0 to clear the mark, or -1 for none."
 L["%s (voice)"] = "%s (voice)"
 L["Pick one of the game's emotes, A to Z. Voice emotes play their sound."] = "Pick one of the game's emotes, A to Z. Voice emotes play their sound."
 L["Sections"] = "Sections"
@@ -666,16 +669,6 @@ L["The color a LibKa0s glyph is drawn in. Only a glyph takes a color; white is n
 -- settings/IconBrowser.lua: the Wowhead copy window's title (spec.L LINK_TITLE; every other word the
 -- icon browser shows is LibKa0s-IconBrowser-1.0's own, since LibKa0s v1.86.0)
 L["Quick Comms: Wowhead icons"] = "Quick Comms: Wowhead icons"
-
--- settings/Callouts.lua: the raid markers' names
-L["Star"] = "Star"
-L["Circle"] = "Circle"
-L["Diamond"] = "Diamond"
-L["Triangle"] = "Triangle"
-L["Moon"] = "Moon"
-L["Square"] = "Square"
-L["Cross"] = "Cross"
-L["Skull"] = "Skull"
 
 -- settings/SchemaMembers.lua: a dial hub style's name
 L["Target"] = "Target"

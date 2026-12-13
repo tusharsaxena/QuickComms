@@ -148,7 +148,10 @@ local function targetEntry(kind, cmd, arg, missingReason, value)
     return { kind = kind, line = line, length = #line, value = value }
 end
 
+-- A marker's argument: "!N" for 1 (star) to 8 (skull), so a press never toggles a mark off, and
+-- "0" for Clear mark (QC-23), which takes the target's mark off.
 local function markerArg(n)
+    if n == 0 then return "0" end
     if type(n) == "number" and n >= 1 and n <= 8 and n % 1 == 0 then return "!" .. n end
     return nil
 end

@@ -202,7 +202,7 @@ local function draftRows()
                 return shown.text
             end
             shown[field] = draft and draft[field]
-            -- A dropdown's none (nil in the draft) is its first choice: Ping's "none", Marker's 0,
+            -- A dropdown's none (nil in the draft) is its first choice: Ping's "none", Marker's -1,
             -- Cooldown's Profile default (-1).
             if shown[field] == nil and copy.values then return copy.values[1].value end
             return shown[field]

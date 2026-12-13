@@ -86,9 +86,12 @@ C.SHORT_CHANNEL = {
     general = L["General"], emote = L["Emote"], gameEmote = L["None (no chat line)"],
 }
 
--- The marker names by number (1 star to 8 skull), as the token help words them.
+-- The marker names by number (1 star to 8 skull), as the token help words them; 0 is Clear (QC-23).
 local MARKER_BY_N = { "star", "circle", "diamond", "triangle", "moon", "square", "cross", "skull" }
-local function markerName(n) return MARKER_NAMES[MARKER_BY_N[n] or ""] or tostring(n) end
+local function markerName(n)
+    if n == 0 then return L["Clear"] end
+    return MARKER_NAMES[MARKER_BY_N[n] or ""] or tostring(n)
+end
 local function pingName(v) return NS.Preview.PING_NAME[v] or tostring(v) end
 
 -- One baked action, as the summary line says it: the Line quoted with its channel, an emote its
@@ -100,6 +103,7 @@ local function short(a, callout)
     end
     if a.kind == "emote" then return a.line end
     if a.kind == "ping" then return L["ping %s"]:format(pingName(a.value)) end
+    if a.value == 0 then return L["clear the mark"] end
     return L["mark %s"]:format(markerName(a.value))
 end
 

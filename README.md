@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2217%2F2217_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2226%2F2226_passing-green)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif)
 
@@ -142,7 +142,12 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
 - A new profile's Dungeon and Raid sets carry the boss calls (Soak, Spread, Stack), cooldown calls
   (Offensive, Defensive) and a Kick Target callout that names your target, pings it Warning and marks
   it with a skull, all on one press; Dungeon's Brez pings your target Assist.
-- The ping is Attack, Warning, On my way or Assist, and the raid marker anything from star to skull.
+- The ping is Attack, Warning, On my way or Assist, and the raid marker anything from star to skull,
+  or Clear mark, which takes your target's mark off.
+- The built-in **Raid marks** group holds Star through Skull and Clear mark: one press marks or clears
+  your target, with no chat line. It is always available, and it sits in your groups without being put on
+  a pad or dial, so add it to the ones where you want it. Give a callout text to say something as you
+  mark ("Kill {skull} first").
   Both go through the game's own `/ping` and `/tm` commands on the same secure button, and work in
   combat too, on Retail and WoW Forever. With no target nothing is pinged or marked and the press
   tells you why; in a raid, marking needs leader or assist.

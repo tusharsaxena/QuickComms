@@ -99,7 +99,7 @@ core\LauncherSetup.lua
 # Defaults
 # LOAD-BEARING: publishes NS.C, which settings\Schema.lua and settings\Panel.lua take at load.
 defaults\Profile.lua
-# LOAD-BEARING: NS.BuiltIns and its helpers, used by the next seven files
+# LOAD-BEARING: NS.BuiltIns and its helpers, used by the next eight files
 defaults\BuiltIns.lua
 # LOAD-BEARING (b): each BuiltIns_* file appends its sets to NS.BuiltIns.order, the order every new
 # pad and dial is seeded in (modules\Library.lua seededTops); tests\test_builtins.lua pins it. Keep
@@ -113,6 +113,9 @@ defaults\BuiltIns_Battlegrounds.lua
 # LOAD-BEARING (b): In Group last, after the generic battleground set, so a content set stays the
 # first active group on the pad and the dial (D9).
 defaults\BuiltIns_Group.lua
+# LOAD-BEARING (b): Raid marks (QC-23) after In Group. A library set (BuiltIns.Placed), so seeding puts it
+# on no pad or dial and its place in NS.BuiltIns.order moves no seeded set.
+defaults\BuiltIns_Marks.lua
 # LOAD-BEARING: publishes NS.IconDefaults, which modules\Library.lua reads at load (SURFACE_DEFAULTS).
 defaults\Icons.lua
 # LOAD-BEARING: publishes NS.PadDefaults, which modules\Library.lua reads at load (SURFACE_DEFAULTS).

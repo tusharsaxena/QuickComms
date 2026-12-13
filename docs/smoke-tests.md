@@ -48,7 +48,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | ACTION-1..8 | [Combined actions](#combined-actions) | Retail, then Forever: one press that sends a line, an emote, a ping and a marker (#16), in combat, with no target, the 255-byte macro cap, Say and an emote outdoors, a boss encounter, a locked Line beside a marker, a legacy game-emote callout |
 | THANK-1..15 | [Auto-thank](#auto-thank) | Retail, then Forever: a stranger's buff toasted and thanked (#19), whether the caster reads, the whisper and the emote at a cross-realm caster, a buff mid-fight, a burst throttled, raid buffs only, where it stays quiet, combat with a toast up, a right-click, the spam guard, the mute modes, the skinned toast, `/qc test`'s sample toast and its library sample caster |
 | PING-1..5 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown |
-| MARK-1..7 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter |
+| MARK-1..11 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter; the built-in Raid marks set (QC-23): in the library only, Clear mark, text optional |
 | SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 
 ## Before you start
@@ -3147,6 +3147,45 @@ to 8 skull). On the build where callouts combine actions (CA-M2-1 and later), as
   blocked-action error shows (`SetRaidTarget`'s restrictions; the secret `GetRaidTargetIndex` compare in
   `/tm`'s `!` branch). A failure narrows #18's AC. Result: passed (owner, 2026-11-13)
 
+**MARK-8. A fresh profile's Raid marks set, in the library only (2026-12-14, QC-23, QuickComms#23).**
+Retail, then WoW Forever. Profiles → create `SmokeMarks` and switch to it. Settings → Groups lists
+**Raid marks** (a gold crosshair) as a top-level group with nine callouts: Star, Circle, Diamond,
+Triangle, Moon, Square, Cross and Skull, each drawn as the marker's own art (untinted), then Clear mark
+(a white eraser). Its When is empty (always available). The Comms Pad and the Comms Dial do **not**
+show it, and neither does a New pad or New dial (the owner's ruling: never put on a surface by itself).
+Add it to the Comms Pad (Pads → Groups) → solo in the open world it shows, with the nine buttons and
+their marker faces. Fail: the set missing, on a surface without being added, a blank or tinted marker
+face, or a Lua error.
+Result:
+
+**MARK-9. An existing profile gains Raid marks once, its pads and dials untouched (2026-12-14, QC-23).**
+Retail, then WoW Forever. On a profile from before this build, log in → Groups lists Raid marks; every
+pad and dial lists exactly the groups it did before. Delete Raid marks, `/reload` → it stays gone.
+Groups → General → **Restore built-in groups** → it comes back with all nine callouts, and still on no
+pad or dial. Fail: a pad or dial that gained it, a deleted set that came back on its own, or a Lua error.
+Result:
+
+**MARK-10. Each Raid marks callout marks or clears the target, no chat line, in combat too (2026-12-14,
+QC-23).** Retail, then WoW Forever, with Raid marks added to a pad and to a dial. In a party, target an
+enemy and press Skull → the skull lands and nothing is said in chat. Press Star → the star replaces it.
+Press **Clear mark** → the mark comes off the target. Repeat in combat, and during a boss encounter → each
+lands with no "interface action blocked" error. `/qc check <Clear mark's id>` reads
+`/tm [@target,exists] 0`; with **Preview as... → World** on, clicking Clear mark prints
+`[QC] would clear the mark on your target` and marks nothing. In a raid without assist → the
+"you need leader or assist to mark in a raid" note prints. Fail: a chat line, a mark that does not
+land or does not clear, a blocked-action error, or a Lua error.
+Result:
+
+**MARK-11. Text is optional: a line added to a Raid marks callout sends with the mark (2026-12-14,
+QC-23).** Retail, then WoW Forever. Open Raid marks → Skull in the callout popup: Channel reads None (no
+chat line), and Save with no text and no emote is accepted (no "Set at least one action" note). Set Channel to Party and Text to
+`Kill {skull} first`, Save → the Groups row reads the line, then `+ Mark` and the skull. In a party, press
+it with a target → the line is sent to party and the skull lands, on one press. The popup's **Raid
+marker** dropdown lists None, Clear mark, then the eight marker icons; a callout set to Clear mark reads
+`+ Clear mark` on its Groups row (no icon). Fail: a missing-action or missing-text error on a marker-only callout, a line
+without its mark, or a Lua error.
+Result:
+
 ## Auto-thank
 
 **Client: Retail, then WoW Forever**, every check here (QuickComms#19, the combined-actions design §9 and
@@ -3440,6 +3479,8 @@ Owed from the LibKa0s v1.132.0 re-vendor (2026-12-13, RV-QC, `docs/revendor/2026
 Owed from the 2026-12-13 issue batch (QC-1, QuickComms#1, callout wordings; Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): EDIT-39 and EDIT-40, new, each owed.
 
 Owed from the 2026-12-13 issue batch (QC-3, QuickComms#3, the callout cooldown): SEND-8, SEND-9 and SEND-10, new, each owed. SEND-10 also records which clients' restricted environment keeps time (`restrictedClock` in the report's `Cooldown` line).
+
+Owed from the 2026-12-13 issue batch (QC-23, QuickComms#23, the Raid marks set): MARK-8 to MARK-11, new, each owed.
 
 ## Help glyph (2026-11-27)
 

@@ -134,7 +134,7 @@ Total.
 - perf: [review] a refresh whose signature moves notes situationRefresh before the rebuild it publishes
 - perf: [phase 5] the Comms Dial page's Preview notes neither bakeSurface nor resolverResolve
 
-### test_database.lua (34)
+### test_database.lua (36)
 
 - database: the defaults stamp schemaVersion 0, and the runner moves it to the code's target
 - database: the target is the last step's `to`, and the steps climb in order
@@ -157,6 +157,8 @@ Total.
 - database: [polish] migrate: step 9 drops the retired slice border
 - database: [bg subgroups] a fresh profile seeds every objective node once, and step 7 leaves it as it is
 - database: [QFE-E3] step 19 adds the Emotes set to a stored profile once, after Solo, touching nothing else
+- database: [QC-23] step 23 seeds Raid marks into a stored profile's library once, on no pad or dial
+- database: [QC-23] a replay from 18 places Emotes after Solo and Raid marks on no surface
 - database: [CA-M1-4] step 6's raw copy keeps a shipped callout's ping and marker
 - database: [CA-M3-3] step 20 gives an unedited shipped callout its emote, once, and writes nothing else
 - database: [CA-M3-3] step 20 leaves an edited callout alone: text, channel, emote, ping or marker
@@ -211,7 +213,7 @@ Total.
 - schema: [phase 3] a fresh profile has no row off its default; the member rows are not counted
 - schema: [layout guard] every stored path, default, range and choice set is as item 020 found it
 - schema: [CA-M1-5] callout.ping is a string row, none by default, with none and the four types
-- schema: [CA-M1-5] callout.marker is a number row, none by default, with none and 1 to 8 drawn as their icons
+- schema: [CA-M1-5] callout.marker is a number row, none by default, with none, Clear mark and 1 to 8 drawn as their icons
 - schema: [CA-M1-5] the seam sets and clears a ping and a marker, and neither row is reset-exempt
 - schema: [CA-M1-5] callout.emote is reworded: an emote is one of a callout's actions
 - schema: [CA-M4-13] every thank.* row's default is NS.C.PROFILE.thank's, on the Auto-thank page
@@ -471,7 +473,7 @@ Total.
 - emotes: the browse tree holds every emote once, at most 10 rows a level and 15 emotes a leaf
 - emotes: a short list is one level of letters; a run that fits a leaf holds its emotes
 
-### test_bake.lua (26)
+### test_bake.lua (27)
 
 - bake: a plain callout bakes to prefix + text
 - bake: [review 1] a leading slash is refused, even after whitespace
@@ -492,6 +494,7 @@ Total.
 - bake: [CA-M1-7] the emote line is the client's command, on the TEXT_EMOTE chat type and the gameEmote lock
 - bake: [CA-M1-7] a ping bakes /ping [@target,exists] with its numeric keyword, no chat type and no lock
 - bake: [CA-M1-7] a marker bakes /tm [@target,exists] !N, which never toggles a mark off
+- bake: [QC-23] Clear mark (marker 0) bakes /tm [@target,exists] 0, which takes the target's mark off
 - bake: [CA-M1-7] a localized client's commands bake; an absent one gives noPing or noMarker and drops only that action
 - bake: [CA-M1-7] no action is noAction; a non-table is badCallout; Bake's contract is unchanged
 - bake: [CA-M2-2] the macro joins line, emote, ping, marker in that order, and no data byte follows a newline
@@ -534,7 +537,7 @@ Total.
 - resolver: [all] All battlegrounds and All dungeons and raids match the whole kind, the listed ids aside
 - resolver: [arena] the arena row matches only in an arena: its listed ids, or all of them
 
-### test_builtins.lua (40)
+### test_builtins.lua (44)
 
 - builtins: the expected top-level sets exist in order
 - builtins: ids are unique, referenced and well formed
@@ -576,6 +579,10 @@ Total.
 - builtins: [owner 2026-11-14] Dungeon and Raid are the owner's own sets, in their order
 - builtins: [CA-M3-2] set sizes: Solo 7, In Group 12, Dungeon 12, Raid 11; none over a dial's slices
 - builtins: [CA-M3-2] a fresh profile seeds Raid's Heal me in place; no Auto dial gains a page
+- builtins: [QC-23] Raid marks is Star to Skull then Clear mark, marker-only, always available, a library set
+- builtins: [QC-23] each Raid marks callout bakes one /tm on the target: !N for a marker, 0 to clear
+- builtins: [QC-23] a fresh profile has Raid marks in its library, on no pad or dial; Restore keeps it off them
+- builtins: [QC-23] Raid marks with a line added sends the line and marks on one press
 
 ### test_gameids.lua (6)
 
@@ -670,7 +677,7 @@ Total.
 - library: [all] ValidWhen takes all on the instance and battleground rows, and on no other
 - library: [arena] ValidWhen takes arena ids and all on the arena row
 - library: [CA-M1-3] ValidPing takes the four types and none
-- library: [CA-M1-3] ValidMarker takes a whole 1 to 8 and none
+- library: [CA-M1-3] ValidMarker takes a whole 1 to 8, 0 (Clear mark, QC-23) and none
 - library: [CA-M1-3] a bad ping or marker is refused on create
 - library: [CA-M1-3] HasAction counts a line, an emote, a ping and a marker
 - library: [CA-M1-3] CreateCallout refuses a callout with no action
@@ -717,7 +724,7 @@ Total.
 - members: [inherit] the Enabled tooltip names whose When a sub-group is shown by
 - members: [arena] the CLI sets the arena row by id, name or all, and prints it back
 
-### test_editors.lua (26)
+### test_editors.lua (27)
 
 - editors: [review 2] Select keeps the selection, and nothing else; Heal keeps a member that exists
 - editors: every membership change asks for one structural repaint, on the next frame
@@ -741,6 +748,7 @@ Total.
 - editors: [preview table] a table row gives its text the width the name leaves, and grows with the text
 - editors: [CA-M2-9] PreviewLines' first line sums up every action on one line
 - editors: [CA-M2-9] PreviewLines lists each action with its bytes, the macro total and the target note
+- editors: [QC-23] PreviewLines words Clear mark as clearing the mark, never as {rt0}
 - editors: [CA-M2-9] one action keeps today's rows: no summary, no macro total
 - editors: [CA-M2-9] a skipped action says why; a locked Line gets its own lock row
 - editors: [CA-M2-R2] the summary draws a stored pipe literal, never as a UI escape
@@ -1245,7 +1253,7 @@ Total.
 - dial secure: [QF-01] a live dial (no preview, or false) closes on a pick, in and out of combat
 - dial secure: [QF-01] a reload from preview to live clears the flag
 
-### test_preview.lua (43)
+### test_preview.lua (44)
 
 - preview: test mode turns on and off, announcing each edge once
 - preview: a start in combat is refused with one line
@@ -1285,6 +1293,7 @@ Total.
 - preview: [QF-01] after /qc preview off a pick on the live dial sends and closes it
 - preview: [CA-M1-12] a previewed ping-only callout prints would ping Attack on your target
 - preview: [CA-M1-12] a previewed marker-only callout prints the marker as its icon
+- preview: [QC-23] a previewed Clear mark callout prints that it would clear the mark
 - preview: [CA-M1-12] a skipped action shows its reason, and every entry is its own print
 - preview: [CA-M2-6] a previewed combined callout prints each action, baked or skipped, in order
 - preview: [CA-M2-6] a Line beside a marker: with no target the Line's %t prints its mock, the marker its icon
@@ -2536,7 +2545,7 @@ Total.
 | test_bus.lua | 2 |
 | test_surface_parity.lua | 21 |
 | test_setup.lua | 28 |
-| test_database.lua | 34 |
+| test_database.lua | 36 |
 | test_profile.lua | 12 |
 | test_schema.lua | 32 |
 | test_slash.lua | 22 |
@@ -2550,15 +2559,15 @@ Total.
 | test_tokens.lua | 11 |
 | test_channels.lua | 18 |
 | test_emotes.lua | 21 |
-| test_bake.lua | 26 |
+| test_bake.lua | 27 |
 | test_variants.lua | 15 |
 | test_resolver.lua | 13 |
-| test_builtins.lua | 40 |
+| test_builtins.lua | 44 |
 | test_gameids.lua | 6 |
 | test_client_data.lua | 11 |
 | test_library.lua | 83 |
 | test_members.lua | 28 |
-| test_editors.lua | 26 |
+| test_editors.lua | 27 |
 | test_callout_popup.lua | 58 |
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
@@ -2577,7 +2586,7 @@ Total.
 | test_autothank_testmode.lua | 11 |
 | test_sample_names.lua | 9 |
 | test_dial_secure.lua | 20 |
-| test_preview.lua | 43 |
+| test_preview.lua | 44 |
 | test_edit_preview.lua | 17 |
 | test_preview_window.lua | 25 |
 | test_menu_selected.lua | 2 |
@@ -2631,4 +2640,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2217** |
+| **Total** | **2226** |

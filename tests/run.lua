@@ -166,6 +166,15 @@ _G.QUICKCOMMS_TEST = Kit.expose{
         end
         return nil
     end,
+    -- How many of BuiltIns.order's sets go on a pad or dial: all but the library sets (BuiltIns.Placed,
+    -- QC-23), which are seeded into the library only.
+    placedSets  = function(NS)
+        local n = 0
+        for _, id in ipairs(NS.BuiltIns.order) do
+            if NS.BuiltIns.Placed(id) then n = n + 1 end
+        end
+        return n
+    end,
 }
 
 -- The diagnostics-dump contract's consumer facts (debug-logging-§14): the kit's cases run through
