@@ -1,0 +1,13 @@
+QC-REV independent review of feat/2026-12-13-issue-batch (RV-QC, QC-25, QC-1, QC-3, QC-23, QC-24, QC-8), 2026-12-14.
+Verdict: PASS after 2 fixes.
+Payload: libs/LibKa0s and tests/_kit match LibKa0s tag v1.132.0 byte for byte (CRLF-normalized); only media/sounds/callout absent, the correct prune (no sounds line = none); icons all kept per 'LibKa0s icons: all'; provenance line v1.132.0.
+Findings:
+1. CONFIRMED, FIXED (a7612b4): cooldown length changed mid-sweep desynced the halves: snippet used current qc-cd, insecure used stamped duration, so a refused press counted as a send (flash, guard stamp, echo, sweep restart). CD.Remaining now takes the applying length; regression test added.
+2. CONFIRMED, FIXED (b9019c8): docs/schema.md said callout.marker takes 0 for none and omitted callout.cooldown from the member rows.
+3. DISMISSED: marker 0 as Clear (spec suggested 'clear' string): None now stored false via -1 choice; master never stored 0 (normalize mapped 0 to false), so no stored profile changes meaning.
+4. DISMISSED: Raid marks/Pings When={} instead of the Decisions' group gate: the owner ruling (always available) wins.
+5. DISMISSED: /qc check prints the raw '/tm ... 0' line for Clear mark: same shape as other markers; Preview has the 'would clear' wording.
+6. NOTED (not a defect): qc-cddown is written at arm time, so an ActionButtonUseKeyDown change takes effect on the next rebuild.
+7. NOTED: Lib.ForImport has no caller yet (no share/import path exists; #12); the Documented deviation row binds the future path.
+Secure path: cooldown wrap is innermost (dial wrap still decides first), hooks after wraps, Arm/Disarm/attribute writes out of combat only, sweep is an unprotected Cooldown child made out of combat; no secret-value reads added. Smoke rows: SEND-8..10, EDIT-39, EDIT-40, PREVIEW-16, PING-6..9, MARK-8..11, MACRO-1..5, all Result empty.
+Gate at HEAD b9019c8: Retail 2248 passed 0 failed 1 skipped (2249); Forever 2248/0/1 (2249); luacheck 0/0 in 197 files; pytest tools/seeds 17 passed; largest file modules/Library.lua 1481 lines (cap 1500).
