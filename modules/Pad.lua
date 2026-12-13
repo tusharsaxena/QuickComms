@@ -256,6 +256,8 @@ local function arm(btn, slot)
         lockText = (not preview) and function(lock) return lock and (R.LOCK_TEXT[lock] or tostring(lock)) end or nil }
     if slot.line and slot.actions and #slot.actions > 0 and not preview then
         meta.rebake = slot.rebake
+        -- QC-3: an armed live slot carries its callout's cooldown; Arm writes it for the secure half.
+        meta.cooldown = slot.cooldown
         NS.SendEngine.Arm(btn, slot.line, meta)
     else
         NS.SendEngine.Disarm(btn, meta)

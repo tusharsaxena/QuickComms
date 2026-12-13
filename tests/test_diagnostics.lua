@@ -78,6 +78,8 @@ test("diagnostics: the surfaces and send sections name the pads, the armed butto
     assertTrue(text:find("p1:" .. T.seeded(NS, "bi.mplus.pull") .. " /p Pulling next pack", 1, true) ~= nil, text)
     assertTrue(text:find("pending -", 1, true) ~= nil, "no queued keys")
     assertTrue(text:find("window=1", 1, true) ~= nil, "the guard")
+    -- QC-3: the callout cooldown's default and whether the restricted snippet keeps time
+    assertTrue(text:find("default=0 restrictedClock=true cooling=none", 1, true) ~= nil, text)
     assertTrue(text:find("sent=0 dropped=0", 1, true) ~= nil, "the echo counts")
 end)
 

@@ -33,6 +33,7 @@ local WHY = {
     badEmote  = L["An emote is the game's emote token, such as POINT, or empty for none."],
     badPing   = L["A ping is attack, warning, onmyway or assist, or none."],
     badMarker = L["A marker is a number from 1 (star) to 8 (skull), or 0 for none."],
+    badCooldown = L["A cooldown is a whole number of seconds from 0 to 60, or -1 for the profile's default."],
     badIcon   = L["An icon is a texture id or a texture path."],
     badIconColor = L["An icon color is six hex digits (rrggbb), or empty for none."],
     notGlyph  = L["Only a LibKa0s glyph takes a color: choose one as the icon first."],
@@ -129,6 +130,19 @@ for _, v in ipairs(Lib.PING_TYPES) do PINGS[#PINGS + 1] = { value = v, text = PI
 local MARKERS = { { value = 0, text = L["None"] } }
 for n = 1, 8 do
     MARKERS[#MARKERS + 1] = { value = n, text = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_" .. n .. ":0|t" }
+end
+
+-- A callout's cooldown (QC-3): -1, the Profile default choice, is false (the profile's default, a
+-- value the seam stores); 0 is none; 1 to 60 seconds.
+local function cooldownValue(v)
+    if v == -1 then return false end
+    return v
+end
+
+-- callout.cooldown's choices: the profile's default, none, then the common lengths in seconds.
+local COOLDOWNS = { { value = -1, text = L["Profile default"] }, { value = 0, text = L["None"] } }
+for _, n in ipairs({ 1, 2, 3, 5, 10, 15, 20, 30, 45, 60 }) do
+    COOLDOWNS[#COOLDOWNS + 1] = { value = n, text = L["%d s"]:format(n) }
 end
 
 -- A parent group typed on the command line: empty text and "none" (any case) are no parent (false,
@@ -248,6 +262,13 @@ local ROWS = {
       normalize = markerValue,
       validate = check(keepsAction("marker", function(v) return Lib.ValidMarker(markerValue(v)), "badMarker" end,
           markerValue)) },
+    -- The callout's cooldown (QC-3, QuickComms#3): no action, so no keepsAction. Its default is false,
+    -- the profile's behavior.calloutCooldown; the Profile default choice is -1, read as false.
+    { path = "callout.cooldown", instance = "callout", type = "number", default = false, values = COOLDOWNS,
+      page = "callouts", group = GENERAL, label = L["Cooldown"],
+      desc = L["After this callout is sent, it cannot be sent again for this long, and its buttons show a sweep. Profile default uses the Callout cooldown on the General page."],
+      normalize = cooldownValue,
+      validate = check(function(v) return NS.Cooldown.Valid(cooldownValue(v)), "badCooldown" end) },
     -- Icon's default is false, "no icon", so `/qc reset callout.icon` clears it; the page's Defaults
     -- keeps it (settings/Schema.lua resetExempt), as its tooltip says.
     { path = "callout.icon", instance = "callout", type = "string", dialogControl = "EditBox", default = false,

@@ -773,7 +773,14 @@ local function build()
     -- What a snippet may reach besides its handles. The client's restricted environment is wider;
     -- these are the ones this addon's snippets use, so a snippet reaching for anything else fails here.
     local SNIPPET_GLOBALS = { tonumber = tonumber, tostring = tostring, type = type, select = select,
-        math = math, string = string }
+        math = math, string = string, newtable = function(...) return { ... } end }
+    -- The restricted clock (QC-3, the callout cooldown's snippet): GetTime, the mock's own, unless a
+    -- case sets `M.restrictedClock = false` to model a client whose restricted environment has none.
+    M.restrictedClock = true
+    local function snippetGlobal(_, k)
+        if k == "GetTime" then return M.restrictedClock and M.GetTime or nil end
+        return SNIPPET_GLOBALS[k]
+    end
 
     local makers = {}
     local function maker(params, body)
@@ -789,7 +796,7 @@ local function build()
 
     -- Run `body` as a function of `params` in `header`'s environment, protected calls allowed.
     local function runSnippet(header, params, body, ...)
-        header.__env = header.__env or setmetatable({}, { __index = SNIPPET_GLOBALS })
+        header.__env = header.__env or setmetatable({}, { __index = snippetGlobal })
         local make = maker(params, body)
         setfenv(make, header.__env)
         local fn = make()
@@ -1068,13 +1075,17 @@ local function build()
             end
             return false
         end
+        -- PreClick, OnClick (with its hooks), then PostClick, on each registered edge, as the client
+        -- runs them (QC-3: the callout cooldown's PostClick puts back a type its PreClick cleared).
         if registered("Down") then
             button:__fire("PreClick", mouseButton, true)
             button:__fire("OnClick", mouseButton, true)
+            button:__fire("PostClick", mouseButton, true)
         end
         if registered("Up") then
             button:__fire("PreClick", mouseButton, false)
             button:__fire("OnClick", mouseButton, false)
+            button:__fire("PostClick", mouseButton, false)
         end
     end
 

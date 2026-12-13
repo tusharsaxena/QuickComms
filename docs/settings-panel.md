@@ -81,7 +81,8 @@ show:
 | Heading | Left | Right |
 |---|---|---|
 | Sending | When you are solo (`behavior.soloFallback`) | Spam guard (seconds) (`behavior.spamGuard`) |
-| | Play a sound on send (`behavior.sounds`) | Note dropped callouts in chat (`behavior.dropNotes`) |
+| | Callout cooldown (seconds) (`behavior.calloutCooldown`, QC-3) | Play a sound on send (`behavior.sounds`) |
+| | Note dropped callouts in chat (`behavior.dropNotes`) | |
 | Pads and dials | Put instance-specific groups first (`behavior.autoPromote`) | Show the LOCKDOWN tag (`behavior.lockdownChip`) |
 | | Explain why groups show (tooltips) (`behavior.whyTooltips`) | Role (`role`) |
 
@@ -433,6 +434,7 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
          [Emote (optional)              v ]   the emote dropdown (a cascading menu), across both
                                               columns, always shown
          [Ping          ] [Raid marker   ]   the callout.ping and callout.marker rows
+         [Cooldown      ]                    the callout.cooldown row (QC-3), left column
          Icon                                 the chooser's label
          [icon] [Choose icon…] [x] Icon color the icon as drawn, the button, the color swatch
          ------- What it sends -------         each action's line and bytes, or why it is
@@ -442,6 +444,10 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
          the line that names a field Save refused
 ```
 
+- **Cooldown (QC-3, #3).** The `callout.cooldown` member row's dropdown, alone in the left column
+  under Ping and Raid marker: *Profile default* (`-1`, stored as `false`: the General page's Callout
+  cooldown), *None* (`0`) and 1, 2, 3, 5, 10, 15, 20, 30, 45 and 60 seconds. Bound to the draft like
+  Ping and Raid marker; Save writes it through the seam with the other fields.
 - **The Text box (QC-1, #1).** One multi-line box (AceGUI's `MultiLineEditBox`, four lines tall, its
   Accept button hidden), one wording per line: the first line is the callout's `text`, each further
   line one of its `variants`, and blank lines are dropped (`Variants.Split` / `Join`). Enter starts a

@@ -139,6 +139,8 @@ modules\Emotes.lua
 modules\Bake.lua
 # Conventional: pure apart from the session's last pick per callout; calls Bake at call time (QC-1)
 modules\Variants.lua
+# Conventional: the callout cooldown (QC-3): pure apart from the session's send stamps and the sweep frames; SendEngine calls it at run time
+modules\Cooldown.lua
 # Conventional: pure
 modules\Resolver.lua
 # Conventional: the registry writer (architecture-§5); Prepare is called from the entry after migrations

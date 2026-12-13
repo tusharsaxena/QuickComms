@@ -47,6 +47,24 @@ a rebuild's `Arm` writes it, only later, in the client's place for adjusting a s
 attributes before it acts. A stand-down in combat holds its secure half in one private
 `PLAYER_REGEN_ENABLED` registration, released when it fires.
 
+## The callout cooldown's header (QC-3)
+
+One `SecureHandlerBaseTemplate` frame, `QuickCommsCooldown`, created by SendEngine with the first send
+button (out of combat), wraps every send button's `OnClick` with `Cooldown.SNIPPET` before anything
+else touches the click: before a dial wedge's own wrap, so the dial's pre snippet still decides a ring
+wedge or a right click first, and before SendEngine's hooks, which a later wrap would drop. The snippet
+writes no attribute: it reads the button's `qc-cd`, `qc-cdkey` and `qc-cddown` (written by
+`SendEngine.Arm` out of combat, cleared by `Disarm`), keeps the last send per callout id in a global of
+the header's restricted environment, and returns `false` to refuse a cooling press. It keeps time with
+the restricted `GetTime`; where the client's restricted environment has none, the snippet lets every
+click through, and the header's one `Execute` probe (`qc-clock`, `SendEngine.SecureClock`) tells the
+insecure side, which then only shows the sweep in combat. Out of combat the `PreClick` hook refuses a
+cooling press on every client by writing the button's `type` to nil for that one click; the
+`PostClick` hook writes `macro` back (through `RunOrQueue`, should lockdown begin inside the click).
+Both writes are SendEngine's, out of combat, in the client's place for adjusting a secure action
+button before it acts, as the re-bake's are. The sweep is a plain `Cooldown` child of the button, made
+out of combat at an arm, so `SetCooldown` in combat is no protected call.
+
 ## The Comms Dial's secure header
 
 The Comms Dial (Relaxed mode) is one `SecureHandlerClickTemplate` header per dial,

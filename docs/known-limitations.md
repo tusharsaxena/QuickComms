@@ -28,6 +28,12 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   in combat the button keeps the wording armed at the pull (or at its last press before it), so the
   same wording repeats until combat ends. A solo callout that prints to you keeps the wording picked
   when the pad was built. Smoke check EDIT-40.
+- The callout cooldown (QC-3, #3) is refused in combat by a restricted snippet that needs the
+  restricted environment's `GetTime`. On a client whose restricted environment has none
+  (`restrictedClock=false` in the report's `Cooldown` line), a press in combat during the sweep still
+  sends, and restarts the sweep: in combat the cooldown is only shown. Out of combat it is enforced on
+  every client. A `/reload` forgets every running cooldown. Smoke check SEND-10 records which clients
+  keep time.
 - In combat a rebuild waits for combat to end: buttons keep the lines baked at the last rebuild out of
   combat (a stale `/p` after leaving a group, spec §18).
 - Disabled in combat, a pad stays on screen, and its buttons still send, until combat ends and the

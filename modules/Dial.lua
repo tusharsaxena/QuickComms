@@ -179,6 +179,8 @@ local function newWedge(inst, ring)
     end))
     w.qcHeader = inst.header
     w.qcPreviewSent = Dial.PreviewSent
+    -- QC-3: the callout cooldown's sweep is round on a wedge, the wedge's size (modules/Cooldown.lua).
+    w.qcRoundSweep = DL.WEDGE
     return w
 end
 

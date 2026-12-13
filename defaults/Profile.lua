@@ -24,6 +24,7 @@ NS.C = {
         behavior = {
             soloFallback = "none",   -- "none" | "self" | "say": smart channels when solo (spec §8.2)
             spamGuard    = 1.0,      -- seconds between any two sends, 0.6-2.0 (spec §9.2, D12)
+            calloutCooldown = 0,     -- QC-3: seconds before the same callout sends again, 0 (off) to 60; a callout may set its own
             dropNotes    = true,     -- the [QC] chat note when a drop is inferred (spec §9.3)
             whyTooltips  = true,
             lockdownChip = true,     -- shown only when lockdown affects a visible callout (spec §8.4)

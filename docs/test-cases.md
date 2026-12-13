@@ -1104,6 +1104,25 @@ Total.
 - send: [QCS-14] a press with logging off never joins its chat types for the debug line
 - send: [QCS-14] a Thank click with logging off reads no attribute for the debug trail
 
+### test_cooldown.lua (16)
+
+- cooldown: Valid takes none, the default and whole seconds 0 to 60; For reads own, else the profile's
+- cooldown: the profile row clamps into 0-60 whole seconds, and the callout row takes -1 as the default
+- cooldown: a created callout keeps its cooldown, a copy too; a bad one is refused
+- cooldown: Arm writes qc-cd, qc-cdkey and qc-cddown; no cooldown and Disarm write none
+- cooldown: every send button is wrapped by the cooldown header, before its hooks
+- cooldown: out of combat a second press inside the cooldown sends nothing, then one after it sends
+- cooldown: a client with no restricted clock still refuses out of combat (the PreClick hold)
+- cooldown: in combat the restricted snippet refuses a cooling press, with nothing blocked
+- cooldown: in combat with no restricted clock the press sends and restarts the sweep (advisory)
+- cooldown: two buttons of one callout share it, and both show the sweep
+- cooldown: a callout with none (0) keeps no sweep and never refuses
+- cooldown: a pad bakes each callout's cooldown, and the profile's default reaches the rest
+- cooldown: a pad press is refused inside the cooldown and a rebuild keeps the sweep running
+- cooldown: a dial wedge has a round sweep, and its callout's cooldown refuses a second send
+- cooldown: the popup's Cooldown shows Profile default, and Save writes a pick and the default back
+- cooldown: Add saves the cooldown picked, None as 0
+
 ### test_autothank.lua (70)
 
 - autothank: [CA-M4-4] Accept takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)
@@ -2553,6 +2572,7 @@ Total.
 | test_reports.lua | 7 |
 | test_send_guard.lua | 13 |
 | test_sendengine.lua | 51 |
+| test_cooldown.lua | 16 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
 | test_sample_names.lua | 9 |
@@ -2611,4 +2631,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2201** |
+| **Total** | **2217** |

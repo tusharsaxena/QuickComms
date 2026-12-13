@@ -923,3 +923,15 @@ L["%s, line %d"] =
     "%s, line %d"
 L["What is sent, one wording per line. With two or more, each send picks one at random, never the same one twice in a row. Each line is at most 255 bytes."] =
     "What is sent, one wording per line. With two or more, each send picks one at random, never the same one twice in a row. Each line is at most 255 bytes."
+
+-- The callout cooldown (QC-3, QuickComms#3): General > Behavior > Sending, and the callout popup
+L["Callout cooldown (seconds)"] = "Callout cooldown (seconds)"
+L["After a callout is sent, the same callout cannot be sent again for this long, and its buttons show a sweep. 0 turns it off. A callout can set its own in its editor."] =
+    "After a callout is sent, the same callout cannot be sent again for this long, and its buttons show a sweep. 0 turns it off. A callout can set its own in its editor."
+L["Cooldown"] = "Cooldown"
+L["After this callout is sent, it cannot be sent again for this long, and its buttons show a sweep. Profile default uses the Callout cooldown on the General page."] =
+    "After this callout is sent, it cannot be sent again for this long, and its buttons show a sweep. Profile default uses the Callout cooldown on the General page."
+L["Profile default"] = "Profile default"
+L["%d s"] = "%d s"
+L["A cooldown is a whole number of seconds from 0 to 60, or -1 for the profile's default."] =
+    "A cooldown is a whole number of seconds from 0 to 60, or -1 for the profile's default."

@@ -139,7 +139,8 @@ end
 --- there is none. slot.actions holds only the baked actions, slot.skipped the rest (combined
 --- actions §3), so the arm gate and the press never wait on an action that is not in the macro.
 --- A callout with several wordings (QC-1, modules/Variants.lua) bakes one picked at random:
---- slot.wording is that wording and slot.wordings how many there are.
+--- slot.wording is that wording and slot.wordings how many there are. slot.cooldown is the callout's
+--- cooldown in seconds (QC-3, modules/Cooldown.lua), 0 for none.
 function S.Slot(calloutId, callout, snap, opts)
     local slot = { calloutId = calloutId }
     if type(callout) ~= "table" then
@@ -147,6 +148,8 @@ function S.Slot(calloutId, callout, snap, opts)
         return slot
     end
     slot.name, slot.icon, slot.iconColor = callout.name, callout.icon, callout.iconColor
+    -- QC-3: the cooldown that applies (its own, else the profile's), for the press meta and the sweep.
+    slot.cooldown = NS.Cooldown.For(callout)
     local baked, pick, wordings = NS.Variants.Choose(calloutId, callout)
     if pick then slot.wording, slot.wordings = baked.text, wordings end
     local macro, reason, info = NS.Bake.BakeActions(baked, snap, opts)

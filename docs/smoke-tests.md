@@ -20,7 +20,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | COMBAT-1..2 | Combat | The settings panel in combat; a delete or Reset all confirmation accepted in combat (LibKa0s v1.130.0) |
 | DIAG-1..4 | Diagnostics | The debug console, the report, perf, the report verbs (`why`, `check`, `probe`, `preview list`) in the console with one chat line, the press and Thank debug lines with logging on |
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
-| SEND-1..7 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key |
+| SEND-1..10 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key, the callout cooldown (QC-3): out of combat, per callout, and in combat by client |
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
 | PAD-1..29 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback |
 | EDIT-1..38 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it |
@@ -282,6 +282,40 @@ show. Kill the boss, or complete the key → within about a second of `ENCOUNTER
 sent" line. Repeat with a wipe (`ENCOUNTER_END` fires then too). Note whether the flag ever clears
 later than the 1 s re-read (a known limitation if it does). Record the client build.
 Result: 2026-10-25, pass (the owner's run; client build not recorded).
+
+**SEND-8. The callout cooldown out of combat (2026-12-14, QC-3, QuickComms#3).** Retail, then WoW
+Forever. Settings → General → Behavior → Sending shows *Callout cooldown (seconds)* under the spam
+guard, at 0. Set it to 5. Out of combat, put a Say callout on a pad and press it → it sends, and the
+button shows a radial sweep for about five seconds (with the client's cooldown numbers on, a countdown).
+Press it again during the sweep → nothing is sent, no drop note prints, the buttons do not dim, and no
+"interface action blocked" error. After the sweep ends, press → it sends again. Put the same callout
+in a group on the Comms Dial too: send it from the pad, open the dial → its wedge shows the same sweep,
+round and on the wedge, and a pick during it sends nothing. Another callout is never held up by this
+one. Set the setting back to 0 → no sweep and no hold. Fail: a send during the sweep, a sweep on the
+wrong button or a square sweep that spills off a wedge, a Lua error, or a blocked-action error.
+Result:
+
+**SEND-9. A callout's own cooldown (2026-12-14, QC-3).** Retail, then WoW Forever. With *Callout
+cooldown* at 0, open a callout in the popup → under Ping and Raid marker a *Cooldown* dropdown reads
+*Profile default*. Pick *10 s*, Save → only that callout's buttons sweep for ten seconds after a send
+and hold a repeat. Set *Callout cooldown* to 5 and give another callout *None* → that one never sweeps,
+while callouts on *Profile default* sweep for five. Reopen the first callout, pick *Profile default*,
+Save → it follows the five seconds again. `/qc set callout.cooldown <id> 99` → refused with the
+0-to-60 line. Fail: a callout ignoring its own value, *None* still sweeping, or a value that does not
+survive a `/reload`.
+Result:
+
+**SEND-10. The callout cooldown in combat: which client keeps time (2026-12-14, QC-3).** Retail, then
+WoW Forever. First type `/qc diagnostics` and find the report's `Cooldown`
+line: record `restrictedClock=true` or `false` for each client. Give a party or Say callout a
+10-second cooldown, pull a target dummy and press it twice a second apart. With
+`restrictedClock=true` → the first press sends, the second sends nothing and the sweep keeps running
+(enforced in combat by the secure wrap). With `restrictedClock=false` → both presses send and the
+sweep starts again at the second (the advisory sweep: in combat the cooldown can only be shown). In
+either case no "interface action blocked" error, the pad still works after combat, and an out-of-combat
+press during a sweep is still held. Fail: a blocked-action error, a button that stops sending after
+combat, or `restrictedClock=true` with a second send in combat.
+Result:
 
 ## Tokens
 
@@ -3404,6 +3438,8 @@ On 2026-12-10 the owner reported that these passed (Ka0sAddonsCommonTasks `docs/
 Owed from the LibKa0s v1.132.0 re-vendor (2026-12-13, RV-QC, `docs/revendor/2026-12-13-v1.132.0/`, LibKa0s#138): PREVIEW-16, new, owed.
 
 Owed from the 2026-12-13 issue batch (QC-1, QuickComms#1, callout wordings; Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): EDIT-39 and EDIT-40, new, each owed.
+
+Owed from the 2026-12-13 issue batch (QC-3, QuickComms#3, the callout cooldown): SEND-8, SEND-9 and SEND-10, new, each owed. SEND-10 also records which clients' restricted environment keeps time (`restrictedClock` in the report's `Cooldown` line).
 
 ## Help glyph (2026-11-27)
 

@@ -1037,7 +1037,8 @@ end)
 test("popup: [CA-M1-11] the draft carries emote, ping and marker, after the emote and before the icon", function()
     local _, _, _, Pop = open()
     -- red under: DRAFT without ping and marker (a Save would never see them)
-    assertEqual(table.concat(Pop.DRAFT, ","), "name,text,channel,emote,ping,marker,icon,iconColor")
+    -- QC-3 adds the cooldown after the marker.
+    assertEqual(table.concat(Pop.DRAFT, ","), "name,text,channel,emote,ping,marker,cooldown,icon,iconColor")
 end)
 
 test("popup: [CA-M1-11] a callout set to a ping by /qc set opens with it, and Save keeps it", function()
@@ -1131,7 +1132,8 @@ end
 test("popup: [CA-M2-7] the member rows the popup binds: name, channel, text, ping, marker", function()
     local _, _, _, Pop = open()
     -- red under: FIELDS without ping and marker (no dropdown is bound to the draft)
-    assertEqual(table.concat(Pop.FIELDS, ","), "name,channel,text,ping,marker")
+    -- QC-3 adds the cooldown's dropdown last.
+    assertEqual(table.concat(Pop.FIELDS, ","), "name,channel,text,ping,marker,cooldown")
 end)
 
 test("popup: [CA-M2-7] four slots: Name | Channel, Text, the emote, Ping | Marker, then the icon", function()
