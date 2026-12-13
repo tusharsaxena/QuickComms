@@ -75,14 +75,18 @@ local function stamps()
 end
 
 --- The seconds left on callout `key`'s cooldown at `now` (0 when it is not cooling down), and the
---- running cooldown's start and duration.
+--- running cooldown's start and duration. `seconds` (optional) is the length that applies now, as
+--- the button's qc-cd holds it: the restricted snippet measures the last send against that, not
+--- against the length stamped at the send, so a length changed mid-sweep reads the same on both
+--- halves (QC-REV).
 --- @return number left, number|nil start, number|nil duration
-function CD.Remaining(key, now)
+function CD.Remaining(key, now, seconds)
     local s = State.calloutCooldowns and State.calloutCooldowns[key]
     if not s then return 0 end
-    local left = s.start + s.duration - now
+    local duration = type(seconds) == "number" and seconds > 0 and seconds or s.duration
+    local left = s.start + duration - now
     if left <= 0 then return 0 end
-    return left, s.start, s.duration
+    return left, s.start, duration
 end
 
 --- Record a send of callout `key` at `now`, cooling down for `seconds`. Answers whether it stamped.
@@ -112,11 +116,12 @@ local function newSweep(btn)
     return s
 end
 
--- Show the running cooldown of `key` on `btn`'s sweep, or clear it.
+-- Show the running cooldown of `key` on `btn`'s sweep, or clear it: its length the button's own
+-- (meta.cooldown, the one its qc-cd holds).
 local function paint(btn, key, now)
     local s = btn.qcSweep
     if not s then return end
-    local left, start, duration = CD.Remaining(key, now)
+    local left, start, duration = CD.Remaining(key, now, btn.qcMeta and tonumber(btn.qcMeta.cooldown))
     if left > 0 then
         s:SetCooldown(start, duration)
         s:Show()
@@ -131,7 +136,8 @@ end
 function CD.Attach(btn, meta)
     local seconds = meta and tonumber(meta.cooldown) or 0
     if seconds > 0 and not btn.qcSweep then btn.qcSweep = newSweep(btn) end
-    paint(btn, meta and meta.calloutId, GetTime())
+    if seconds <= 0 then return CD.Detach(btn) end
+    paint(btn, meta.calloutId, GetTime())
 end
 
 --- A disarmed button: its sweep cleared.

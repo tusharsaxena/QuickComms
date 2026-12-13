@@ -646,7 +646,7 @@ local function cooling(b, meta)
     local seconds = tonumber(meta.cooldown) or 0
     if not (b.qcArmed and seconds > 0) then return false end
     local now = GetTime()
-    if CD.Remaining(meta.calloutId, now) > 0 and (not inCombat() or SE.SecureClock()) then
+    if CD.Remaining(meta.calloutId, now, seconds) > 0 and (not inCombat() or SE.SecureClock()) then
         NS.Debug(TAG_S, "%s cooling down on %s: not sent", tostring(meta.calloutId), tostring(meta.surfaceId))
         return true
     end
@@ -773,8 +773,9 @@ end
 --- @return boolean held
 function SE.HoldCooling(b)
     local meta = b.qcMeta
-    if inCombat() or not (b.qcArmed and meta and (tonumber(meta.cooldown) or 0) > 0) then return false end
-    if CD.Remaining(meta.calloutId, GetTime()) <= 0 then return false end
+    local seconds = meta and tonumber(meta.cooldown) or 0
+    if inCombat() or not (b.qcArmed and seconds > 0) then return false end
+    if CD.Remaining(meta.calloutId, GetTime(), seconds) <= 0 then return false end
     b:SetAttribute("type", nil)
     b.qcHeld = true
     return true

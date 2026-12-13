@@ -174,6 +174,38 @@ test("cooldown: in combat with no restricted clock the press sends and restarts 
     combat(m, false)
 end)
 
+test("cooldown: a length changed while cooling holds both halves to the new length (QC-REV)", function()
+    local NS, m = T.enableAddon()
+    local b = armed(NS, m)
+    local pressed = 0
+    b.qcOnPress = function() pressed = pressed + 1 end
+    local s = watchSweep(b)
+    m.__now = 100
+    m.__click(b)
+    assertEqual(#m.sentMacros, 1)
+    -- the callout's cooldown goes from 5 to 10 seconds mid-sweep (a rebuild re-arms the button)
+    local longer = {}
+    for k, v in pairs(META) do longer[k] = v end
+    longer.cooldown = 10
+    NS.SendEngine.Arm(b, "/p Pulling", longer)
+    assertEqual(s.__cd[2], 10, "the sweep shows the new length")
+    m.__now = 106
+    m.__click(b)
+    -- red under: the insecure half reading the stamp's old 5 s (a press counted that never sent)
+    assertEqual(#m.sentMacros, 1, "refused: 6 s into a 10 s cooldown")
+    assertEqual(pressed, 1, "no press counted for the refused click")
+    combat(m, true)
+    m.__click(b)
+    assertEqual(#m.sentMacros, 1, "the restricted half refuses too")
+    assertEqual(pressed, 1)
+    m.__now = 110.5
+    m.__click(b)
+    assertEqual(#m.sentMacros, 2)
+    assertEqual(pressed, 2)
+    assertEqual(#m.blocked, 0)
+    combat(m, false)
+end)
+
 test("cooldown: two buttons of one callout share it, and both show the sweep", function()
     local NS, m = T.enableAddon()
     local a, b = armed(NS, m), armed(NS, m)
