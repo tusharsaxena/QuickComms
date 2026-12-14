@@ -611,6 +611,16 @@ the Pad page, or the first pad) → nothing moves until combat ends, then the pa
 combat, more than one chat line per click, or a blocked-action error.
 Result:
 
+**PAD-34. Test mode draws the Raid marks and Pings faces (2026-12-14, TS-1, test/sim re-look).** Retail, then
+Forever. `/qc test` → on the pad, Test group 4 starts with the eight raid target markers in their own colors
+(Star, Circle, Diamond, Triangle, Moon, Square, Cross, Skull: the game's marker art, untinted), then Clear
+mark's white eraser, then the four ping glyphs (Attack red, Warning orange, On my way cyan, Assist green),
+then three more callout names; groups 1 to 3 are as before. Open dial 1 → its Test group 4 ring pages and shows
+the same faces. Click any of them → chat prints `<name> (test-mode placeholder: nothing sent)`, and nothing is
+marked or pinged. Fail: a blank or question-mark icon, a tinted marker, a missing face on either surface, or a
+mark or ping placed.
+Result:
+
 ## Editors
 
 **EDIT-1. A callout and a group on the pad (the phase 3 exit).** Settings → Groups → New group; on

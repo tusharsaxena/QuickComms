@@ -1,0 +1,47 @@
+# Test and sim mode re-look, 2026-12-14: plan and ledger
+
+`/dev-copilot:wow-test-sim-mode-data`, Phase 2b (execute), on branch `feat/2026-12-14-test-sim`. Files 01 to 03
+are frozen from approval on; only this ledger moves.
+
+## Approved rows
+
+The owner's instruction: "add test mode/sim mode data for all the new features you added". The run lead applied
+it in `03_FIX_LIST.md` (*Owner approval*): every row that closes a gap on a 2026-12-13 batch feature.
+
+| ID | Pri | What lands |
+|---|---|---|
+| TS-1 | P2 | Test group 4 wears the nine Raid marks (untinted marker art, Clear mark's eraser), then the four ping glyphs, then three seed-walk names; pad and dial; a case in `test_surfaces`; smoke PAD-34 |
+| TS-2 | P2 | A placeholder or previewed click plays the callout cooldown sweep from session-only `State.previewCooldowns` (never the live stamps); a held click prints one line; cases in `test_cooldown`; smoke SEND-11 |
+| TS-3 | P2 | Each previewed click of a multi-wording callout echoes a fresh pick, never the last, from a preview-own pick memory; a case in `test_variants`; smoke EDIT-41 |
+| TS-4 | P3 | A characterization case in `test_pad_fold`: a folded pad under test mode and Preview as keeps its handle mark, shows no placeholder, and test mode writes no `pad.collapsed`; planted-break check; smoke PAD-35 |
+| TS-5 | P3 | `docs/testing.md`, `docs/scope.md` and the README Usage lines; the smoke index rows and the owed list; the ARCHITECTURE Documentation map entry for `docs/test-sim/` |
+
+## Owner's answers
+
+None asked in this run: the approval above is the owner's instruction as the run lead recorded it in `03_FIX_LIST.md`.
+
+## Claude's calls
+
+The calls recorded in `03_FIX_LIST.md` (*Claude's calls*) stand. Made during execution:
+
+- **TS-1, the existing names-and-icons case.** `test_surfaces`' "test mode's placeholders wear the built-in callouts'
+  names and icons" mapped each name to one callout. Pings' *Attack* shares its name with the battleground
+  callouts', so the map now keeps every callout per name and the slot must match one of them by its icon and
+  icon color. Its other assertions are unchanged.
+- **TS-1, the faces are gated by `BI.Ships`.** Both clients ship Raid marks and Pings today; a client that ever
+  skips one simply walks on.
+
+## Rows left for later
+
+- **D1, the simulator**, and the 2026-12-09 rows 11 (the empty pad) and 13 (a long callout label): Deferred, as
+  `03_FIX_LIST.md` records.
+
+## Ledger
+
+| ID | Status | Commit | Gate (luacheck; Retail; Forever) |
+|---|---|---|---|
+| TS-1 | Done | this commit (`TS-1: ...`) | 0/0; 2261 passed, 0 failed, 1 skipped; the same |
+| TS-2 | Pending | | |
+| TS-3 | Pending | | |
+| TS-4 | Pending | | |
+| TS-5 | Pending | | |
