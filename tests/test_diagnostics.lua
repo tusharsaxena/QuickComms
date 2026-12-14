@@ -22,8 +22,8 @@ end)
 test("diagnostics: the report names the schema, the profile, the holds and the launcher", function()
     local NS = T.enableAddon()
     local text = report(NS)
-    -- re-pinned 20 -> 21 by AD-92-QC (step 21, the dial's tooltip side)
-    assertTrue(text:find("schema stored=22 code=22", 1, true) ~= nil, "identity")
+    -- re-pinned 20 -> 21 by AD-92-QC (step 21, the dial's tooltip side), 22 -> 23 by QC-23 (Raid marks)
+    assertTrue(text:find("schema stored=23 code=23", 1, true) ~= nil, "identity")
     assertTrue(text:find("profile=Default", 1, true) ~= nil, text)
     assertTrue(text:find("feature events registered=true", 1, true) ~= nil, "registration")
     assertTrue(text:find("launcher: registered=true", 1, true) ~= nil, "integrations")
@@ -67,8 +67,9 @@ test("diagnostics: the surfaces and send sections name the pads, the armed butto
         return { inInstance = true, instanceType = "party", difficultyID = 8, keystoneActive = true,
             keyLevel = 12, inGroup = true }
     end
-    -- M+ alone: In Group (active in any party, bg buttons) off, so the counts below stay M+'s
+    -- M+ alone: In Group (active in any party, bg buttons), Raid marks and Pings off, so the counts stay M+'s
     NS.SchemaRuntime.Set("group.enabled", false, T.seeded(NS, "bi.group"))
+    T.alwaysOff(NS)
     NS.Situation.RefreshNow("test")
     local text = report(NS)
     assertTrue(text:find("p1 active=" .. T.seeded(NS, "bi.mplus") .. " stale=false", 1, true) ~= nil, text)
@@ -78,6 +79,8 @@ test("diagnostics: the surfaces and send sections name the pads, the armed butto
     assertTrue(text:find("p1:" .. T.seeded(NS, "bi.mplus.pull") .. " /p Pulling next pack", 1, true) ~= nil, text)
     assertTrue(text:find("pending -", 1, true) ~= nil, "no queued keys")
     assertTrue(text:find("window=1", 1, true) ~= nil, "the guard")
+    -- QC-3: the callout cooldown's default and whether the restricted snippet keeps time
+    assertTrue(text:find("default=0 restrictedClock=true cooling=none", 1, true) ~= nil, text)
     assertTrue(text:find("sent=0 dropped=0", 1, true) ~= nil, "the echo counts")
 end)
 
@@ -108,8 +111,9 @@ test("diagnostics: [phase 4] the dials and bindings sections name each dial, its
         return { inInstance = true, instanceType = "party", difficultyID = 8, keystoneActive = true,
             keyLevel = 12, inGroup = true }
     end
-    -- M+ alone: In Group (active in any party, bg buttons) off, so the counts below stay M+'s
+    -- M+ alone: In Group (active in any party, bg buttons), Raid marks and Pings off, so the counts stay M+'s
     NS.SchemaRuntime.Set("group.enabled", false, T.seeded(NS, "bi.group"))
+    T.alwaysOff(NS)
     NS.Situation.RefreshNow("test")
     m.SetBinding("G", "CLICK QuickCommsDial1:Toggle")
     local text = report(NS)

@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2182%2F2182_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2260%2F2260_passing-green)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif)
 
@@ -63,7 +63,9 @@ Supports Retail and WoW Forever.
 
 Step into a dungeon, a key, a raid, an arena or a battleground and the Comms Pad shows the callouts for
 it. Click one to send it. To move the pad, type `/qc unlock`, drag the strip on its edge, then
-`/qc lock`. The pad's header carries a lock, a gear for its settings and an X; the drag strip has the
+`/qc lock`. The pad's header carries a lock, a minimize button, a gear for its settings and an X; the
+minimize button (or a left click on the header) folds the pad to its header, and it stays folded across a
+`/reload` until you expand it. The drag strip has the
 gear, the X and a `?`, and right-clicking the strip also opens the settings. The X hides that one pad;
 `/qc show`, Show window on the minimap menu, or Show this pad on its settings page brings it back.
 `/qc toggle`, or the Toggle Comms Pads key, hides every pad until you bring them back.
@@ -77,7 +79,7 @@ the next press opens where you left off. Its open and close animation is on the 
 animation tab.
 
 Your own callouts live on the Groups page. Add callout opens an editor for the name, the text, the
-channel, an emote, a ping, a raid marker and an icon; the text can carry tokens such as `{target}` or
+channel, an emote, a ping, a raid marker, a macro and an icon; the text can carry tokens such as `{target}` or
 `{coordinates}` (the "i" beside it lists them all). A group's When tab says where it shows. Its Role
 condition follows the role you play, read from the game (on WoW Forever, from the talent tree you spent
 most in), or one you pick on General → Behavior → Role, saved per character. The built-in groups are
@@ -110,6 +112,14 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
 
 - Each callout is a short line of text that lives in a group. Reusing it in a second group makes a
   copy you can change on its own.
+- A callout can hold several wordings, one per line of its Text box. Each press picks one at random
+  and never sends the same one twice in a row, so a "gg" pressed after every key does not read like a
+  bot. In combat the button keeps the wording it had at the pull until the fight ends.
+- A callout can have a cooldown, so a mashed button cannot spam chat. After it is sent it cannot be
+  sent again for that many seconds, and its buttons and dial slices show a sweep like an action
+  button's. Set one for every callout under General → Behavior (*Callout cooldown*, off by default),
+  or give a callout its own (or *None*) in its editor. Out of combat a press during the sweep sends
+  nothing. In combat it is held too where the game allows it; otherwise the sweep is only a reminder.
 - Each group has conditions for when it applies, such as "in a Mythic+ key" or "I'm the tank". Quick
   Comms checks them against where you are and shows the groups that match, in the order you set.
 - The text is prepared out of combat and loaded onto secure buttons, so a press sends it to the right
@@ -121,6 +131,11 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
   `/point`, an Attack ping and a skull all go from one button. A callout can also skip the line
   (Channel None) and only emote, ping or mark. The whole press has to fit in 255 bytes; a line too
   long to fit beside the rest is left out, and the other actions still go.
+- A callout can also run a macro of your own, after everything else: type its lines into the editor's
+  Macro box (`/cast [@focus] Kick`, `/use 13`, `/target`...), exactly as you would in the game's macro
+  window. Nothing in braces is filled in. The macro gets whatever room the callout's other actions
+  leave of the 255 bytes; if it does not fit, it is left out and the rest still goes. A callout that
+  reaches you from someone else, through a shared or imported string, never brings its macro.
 - You pick the emote from an A-to-Z dropdown in the callout editor; voice emotes play their sound.
   The built-in Emotes group, shown in the open world whatever your group, carries twenty: the voice
   calls first (`/incoming`, `/oom`, `/healme`...), then the social ones (`/wave`, `/thank`,
@@ -134,13 +149,25 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
 - A new profile's Dungeon and Raid sets carry the boss calls (Soak, Spread, Stack), cooldown calls
   (Offensive, Defensive) and a Kick Target callout that names your target, pings it Warning and marks
   it with a skull, all on one press; Dungeon's Brez pings your target Assist.
-- The ping is Attack, Warning, On my way or Assist, and the raid marker anything from star to skull.
+- The ping is Attack, Warning, On my way or Assist, and the raid marker anything from star to skull,
+  or Clear mark, which takes your target's mark off.
+- The built-in **Raid marks** group holds Star through Skull and Clear mark: one press marks or clears
+  your target, with no chat line. It is always available, and a new profile has it on its pad and dial,
+  after the other groups, as does a pad or dial you add later. A profile you had before it shipped gets it
+  in your groups only, so add it to the pads and dials where you want it. Give a callout text to say
+  something as you mark ("Kill {skull} first").
+- The built-in **Pings** group holds Attack, Warning, On my way and Assist: one press pings your target,
+  with no chat line. Like Raid marks it is always available, sits last on a new profile's pad and dial,
+  and waits in your groups on an older profile until you add it. A callout given text says it as it pings.
+  Because both are always available, the dial always has at least two groups to show, so it opens on
+  its ring of groups rather than straight on one group's callouts.
   Both go through the game's own `/ping` and `/tm` commands on the same secure button, and work in
   combat too, on Retail and WoW Forever. With no target nothing is pinged or marked and the press
   tells you why; in a raid, marking needs leader or assist.
 - After a press every button dims for about a second. On a boss the game quietly drops lines sent
   faster than that, so if one never arrives you get a note in chat.
-- Text that starts with a slash command is refused: a callout's text is only ever chat.
+- Text that starts with a slash command is refused: a callout's text is only ever chat. Slash commands
+  go in the Macro box.
 
 ## Auto-thank
 

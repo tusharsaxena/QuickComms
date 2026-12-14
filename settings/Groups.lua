@@ -252,12 +252,13 @@ local function summaryHead(c)
     local cmd = NS.Emotes.Command(c.emote)
     if cmd then return cmd end
     if c.emote then return L["%s (not on this client)"]:format(tostring(c.emote)) end
-    if c.ping or c.marker then return "" end
+    if c.ping or c.marker or NS.Bake.HasMacro(c) then return "" end
     return L["(no emote)"]
 end
 
 -- The callout's other actions (combined actions §7), each "+ " and its part, a space apart: the emote's
--- command beside a Line, "ping", and "Mark" with the marker. `paint`, when given, colors one part by
+-- command beside a Line, "ping" and the ping's name (QC-24: "ping Attack", so the Pings set's ping-only
+-- rows read apart), "Mark" with the marker, or "Clear mark" with none (QC-23), and "macro" (QC-8). `paint`, when given, colors one part by
 -- its kind and draws the marker; without it the parts are plain, the marker as its {rtN} token.
 local function summaryParts(c, paint)
     paint = paint or function(_, s) return s end
@@ -265,8 +266,15 @@ local function summaryParts(c, paint)
     if c.emote and not NS.Channels.IsGameEmote(c.channel) then
         parts[#parts + 1] = paint("emote", literal(NS.Emotes.Command(c.emote) or tostring(c.emote)))
     end
-    if c.ping then parts[#parts + 1] = paint("ping", L["ping"]) end
-    if c.marker then parts[#parts + 1] = paint("marker", L["Mark"], c.marker) end
+    if c.ping then
+        parts[#parts + 1] = paint("ping", L["ping %s"]:format(NS.Preview.PING_NAME[c.ping] or tostring(c.ping)))
+    end
+    if c.marker == 0 then
+        parts[#parts + 1] = paint("marker", L["Clear mark"])
+    elseif c.marker then
+        parts[#parts + 1] = paint("marker", L["Mark"], c.marker)
+    end
+    if NS.Bake.HasMacro(c) then parts[#parts + 1] = paint("macro", L["macro"]) end
     return parts
 end
 
@@ -284,12 +292,12 @@ local function suffix(parts, plus)
 end
 
 local function plainPart(kind, s, marker)
-    if kind == "marker" then return s .. " {rt" .. tostring(marker) .. "}" end
+    if kind == "marker" and marker then return s .. " {rt" .. tostring(marker) .. "}" end
     return s
 end
 
 --- What a callout row previews: its text (or with no Line its emote's command), then its other
---- actions, each "+ " and its part ("Kick + /point + ping + Mark {rt8}").
+--- actions, each "+ " and its part ("Kick + /point + ping Attack + Mark {rt8}").
 function G.CalloutSummary(c)
     return joined(summaryHead(c), suffix(summaryParts(c, plainPart)))
 end
@@ -304,7 +312,8 @@ end
 -- owner token (qc.mark).
 local function paintPart(kind, s, marker)
     if kind == "emote" then return ("|cff%s%s|r"):format(hex(NS.PadRender.ChannelColor("EMOTE")), s) end
-    if kind == "ping" then return NS.SkinMarkup("sem.info", s) end
+    if kind == "ping" or kind == "macro" then return NS.SkinMarkup("sem.info", s) end
+    if not marker then return NS.SkinMarkup("qc.mark", s) end
     return NS.SkinMarkup("qc.mark", s) .. " " .. markerIcon(marker)
 end
 

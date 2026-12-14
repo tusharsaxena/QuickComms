@@ -162,7 +162,6 @@ L["An emote is the game's emote token, such as POINT, or empty for none."] = "An
 L["The game emote this callout performs, by its token (POINT) or command (/point), after its chat line if it has one. It acts on your target, as the game's own emote does."] = "The game emote this callout performs, by its token (POINT) or command (/point), after its chat line if it has one. It acts on your target, as the game's own emote does."
 L["(no emote)"] = "(no emote)"
 L["%s (not on this client)"] = "%s (not on this client)"
-L["ping"] = "ping"
 L["Mark"] = "Mark"
 L["Emote token: %s"] = "Emote token: %s"
 L["Emotes: %s"] = "Emotes: %s"
@@ -177,6 +176,7 @@ L["Emote (optional)"] = "Emote (optional)"
 L['"%s" in %s'] = '"%s" in %s'
 L["ping %s"] = "ping %s"
 L["mark %s"] = "mark %s"
+L["clear the mark"] = "clear the mark"
 L["Pings: %s"] = "Pings: %s"
 L["Marks: %s"] = "Marks: %s"
 L["Macro: %d of 255 bytes"] = "Macro: %d of 255 bytes"
@@ -186,9 +186,11 @@ L["Needs a target when pressed."] = "Needs a target when pressed."
 L["Ping"] = "Ping"
 L["Raid marker"] = "Raid marker"
 L["The ping this callout places on your target: Attack, Warning, On my way or Assist. None places no ping."] = "The ping this callout places on your target: Attack, Warning, On my way or Assist. None places no ping."
-L["The raid target marker this callout puts on your target, from star to skull. None marks nothing."] = "The raid target marker this callout puts on your target, from star to skull. None marks nothing."
+L["The raid target marker this callout puts on your target, from star to skull. Clear mark takes your target's mark off. None marks nothing."] =
+    "The raid target marker this callout puts on your target, from star to skull. Clear mark takes your target's mark off. None marks nothing."
 L["A ping is attack, warning, onmyway or assist, or none."] = "A ping is attack, warning, onmyway or assist, or none."
-L["A marker is a number from 1 (star) to 8 (skull), or 0 for none."] = "A marker is a number from 1 (star) to 8 (skull), or 0 for none."
+L["A marker is a number from 1 (star) to 8 (skull), 0 to clear the mark, or -1 for none."] =
+    "A marker is a number from 1 (star) to 8 (skull), 0 to clear the mark, or -1 for none."
 L["%s (voice)"] = "%s (voice)"
 L["Pick one of the game's emotes, A to Z. Voice emotes play their sound."] = "Pick one of the game's emotes, A to Z. Voice emotes play their sound."
 L["Sections"] = "Sections"
@@ -260,6 +262,9 @@ L["Button spacing"] = "Button spacing"
 L["Pixels between buttons."] = "Pixels between buttons."
 L["Position"] = "Position"
 L["Where the pad sits. Drag it while unlocked, or type an offset."] = "Where the pad sits. Drag it while unlocked, or type an offset."
+L["Minimized"] = "Minimized"
+L["Folded to its header row. The minimize mark on the pad's header folds and expands it; its position and layout are kept."] =
+    "Folded to its header row. The minimize mark on the pad's header folds and expands it; its position and layout are kept."
 L["Header"] = "Header"
 L["Section titles"] = "Section titles"
 L["Window"] = "Window"
@@ -667,16 +672,6 @@ L["The color a LibKa0s glyph is drawn in. Only a glyph takes a color; white is n
 -- icon browser shows is LibKa0s-IconBrowser-1.0's own, since LibKa0s v1.86.0)
 L["Quick Comms: Wowhead icons"] = "Quick Comms: Wowhead icons"
 
--- settings/Callouts.lua: the raid markers' names
-L["Star"] = "Star"
-L["Circle"] = "Circle"
-L["Diamond"] = "Diamond"
-L["Triangle"] = "Triangle"
-L["Moon"] = "Moon"
-L["Square"] = "Square"
-L["Cross"] = "Cross"
-L["Skull"] = "Skull"
-
 -- settings/SchemaMembers.lua: a dial hub style's name
 L["Target"] = "Target"
 
@@ -903,3 +898,45 @@ L["Auto-thank guesses at a buff: one of a minute or more that another player cas
 L["Auto-thank"] = "Auto-thank"
 L["Put auto-thank's settings back to their defaults. The toast's position is kept."] =
     "Put auto-thank's settings back to their defaults. The toast's position is kept."
+
+-- A callout's wordings (QC-1, QuickComms#1): the popup's Text box, What it sends and /qc check
+L["%d wordings, one picked at random on each send:"] =
+    "%d wordings, one picked at random on each send:"
+L["%d. %s (%d of 255 bytes)"] =
+    "%d. %s (%d of 255 bytes)"
+L["%d. Sends nothing here: %s"] =
+    "%d. Sends nothing here: %s"
+L["  %d wordings, one picked at random on each send:"] =
+    "  %d wordings, one picked at random on each send:"
+L["  wording %d: %s, %d of 255 bytes"] =
+    "  wording %d: %s, %d of 255 bytes"
+L["  wording %d: not sent here (%s)"] =
+    "  wording %d: not sent here (%s)"
+L["At most %d wordings, one per line."] =
+    "At most %d wordings, one per line."
+L["%s, line %d"] =
+    "%s, line %d"
+L["What is sent, one wording per line. With two or more, each send picks one at random, never the same one twice in a row. Each line is at most 255 bytes."] =
+    "What is sent, one wording per line. With two or more, each send picks one at random, never the same one twice in a row. Each line is at most 255 bytes."
+
+-- The callout cooldown (QC-3, QuickComms#3): General > Behavior > Sending, and the callout popup
+L["Callout cooldown (seconds)"] = "Callout cooldown (seconds)"
+L["After a callout is sent, the same callout cannot be sent again for this long, and its buttons show a sweep. 0 turns it off. A callout can set its own in its editor."] =
+    "After a callout is sent, the same callout cannot be sent again for this long, and its buttons show a sweep. 0 turns it off. A callout can set its own in its editor."
+L["Cooldown"] = "Cooldown"
+L["After this callout is sent, it cannot be sent again for this long, and its buttons show a sweep. Profile default uses the Callout cooldown on the General page."] =
+    "After this callout is sent, it cannot be sent again for this long, and its buttons show a sweep. Profile default uses the Callout cooldown on the General page."
+L["Profile default"] = "Profile default"
+L["%d s"] = "%d s"
+L["A cooldown is a whole number of seconds from 0 to 60, or -1 for the profile's default."] =
+    "A cooldown is a whole number of seconds from 0 to 60, or -1 for the profile's default."
+
+-- QC-8: the Macro action (QuickComms#8).
+L["Macro"] = "Macro"
+L["Macro lines this callout runs after its other actions, as a macro of yours would: /cast, /use, /target and the rest. Nothing in braces is filled in. With the other actions the whole macro holds 255 bytes. A shared or imported callout never brings its macro."] =
+    "Macro lines this callout runs after its other actions, as a macro of yours would: /cast, /use, /target and the rest. Nothing in braces is filled in. With the other actions the whole macro holds 255 bytes. A shared or imported callout never brings its macro."
+L["A macro is text: one or more macro lines."] = "A macro is text: one or more macro lines."
+L["a macro of %d lines"] = "a macro of %d lines"
+L["Runs this macro:"] = "Runs this macro:"
+L["macro"] = "macro"
+L["  %s: %d lines, %d of 255 bytes"] = "  %s: %d lines, %d of 255 bytes"

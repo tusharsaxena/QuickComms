@@ -496,17 +496,25 @@ end
 --- an ordinary seeded group (Library.SeedNewSets, by seededSets: a profile given it already, or one
 --- whose player deleted it, gains nothing), placed on every pad and dial right after the World set's
 --- copy, or at the end where the surface does not list that. Nothing the player has is changed, and
---- a profile never prepared is left to Prepare, which seeds it in shipped order.
-function Lib.MigrateEmotesSet(profile)
+--- a profile never prepared is left to Prepare, which seeds it in shipped order. A library set
+--- (BuiltIns.Placed, QC-23) is seeded and put on no stored pad or dial (a fresh profile's: QC-23b).
+function Lib.MigrateNewSets(profile)
     for _, new in ipairs(Lib.SeedNewSets(profile)) do
-        local after = shippedBefore(new.origin)
-        for _, kind in ipairs({ "pads", "dials" }) do
+        local after = NS.BuiltIns.Placed(new.origin) and shippedBefore(new.origin)
+        for _, kind in ipairs(after ~= false and { "pads", "dials" } or {}) do
             for _, s in pairs(profile[kind]) do
                 if type(s) == "table" and type(s.groups) == "table" then placeAfter(profile, s.groups, new.id, after) end
             end
         end
     end
 end
+Lib.MigrateEmotesSet = Lib.MigrateNewSets
+
+--- Step 23 (QC-23 + QC-24, QuickComms#23 and #24, the owner's ruling for both): the Raid marks and
+--- Pings sets come to every stored profile once, in the library only (library sets: no pad or dial
+--- gains them). Step 19's
+--- seeding (Lib.MigrateNewSets): a profile given it already, or whose player deleted it, gains nothing.
+Lib.MigrateLibrarySets = Lib.MigrateNewSets
 
 -- Step 20's input, frozen here so a later change to BuiltIns cannot change what it recognizes
 -- (combined actions §8): each listed shipped callout's pre-step origin, channel, text (the localized
@@ -533,11 +541,12 @@ local function comboReady(profile)
         and type(profile.callouts) == "table" and type(profile.nextId) == "number"
 end
 
--- Unedited: the shipped channel and (localized) text, and no emote, ping or marker set. Name, icon and
+-- Unedited: the shipped channel and (localized) text, and no emote, ping, marker, variants (QC-1) or macro (QC-8) set. Name, icon and
 -- icon color are not compared, since they do not change what the callout sends (F4a). Text seeded
 -- under another client language reads as edited, the safe side.
 local function unedited(c, r)
     return c.channel == r[2] and c.text == r[3] and not c.emote and not c.ping and not c.marker
+        and not c.variants and not c.macro
 end
 
 -- Part 1: every stored callout whose origin names a COMBO_EMOTES row, still unedited, gains that

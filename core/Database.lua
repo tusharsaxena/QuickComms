@@ -106,6 +106,10 @@ NS.MIGRATIONS = {
     -- 21 -> 22 (QCS-4, slash-commands-§2, debug-logging-§15): `/qc probe`'s store, `global.probes`,
     -- becomes `global.probe`, keyed by client as before.
     { to = 22, run = function(sv) NS.MoveProbeStore(sv.global) end },
+    -- 22 -> 23 (QC-23 + QC-24, QuickComms#23 and #24): the Raid marks and Pings sets come to every stored
+    -- profile once, in its library only, as the owner ruled: no stored pad or dial gains them (a fresh
+    -- profile's do, through Prepare, QC-23b). One deleted, or given already, stays so.
+    { to = 23, perProfile = true, run = function(_, profile) NS.Library.MigrateLibrarySets(profile) end },
 }
 
 -- The runner's target: the highest step's `to`.

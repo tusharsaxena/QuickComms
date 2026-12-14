@@ -53,7 +53,11 @@ line (Channel None); the callout popup picks the emote from an A–Z cascading d
 callouts carry an emote and the Emotes set ships twenty (#15, #20); and auto-thank (#19) toasts a
 stranger's buff in the open world with a Thank button, on its own Auto-thank page. On 2026-11-14 the
 Solo, In Group, Dungeon and Raid sets became the owner's (no migration: a new profile and Restore
-built-in groups get them).
+built-in groups get them). In the 2026-12-13 issue batch (QC-23, #23) a callout's marker can be Clear
+mark, and the Raid marks set (Star to Skull, then Clear mark, no chat line) is seeded into every
+profile, always available; the Pings set (QC-24, #24: Attack, Warning, On my way and Assist, ping-only,
+no chat line) ships the same way. A new profile has both on its pad and dial (QC-23b, owner ruling
+2026-12-14); a stored profile gains them in its library only, and the player adds them to a surface.
 
 ## What it deliberately does not do
 

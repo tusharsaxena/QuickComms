@@ -36,7 +36,10 @@ Comms Pads and the Comms Dials, and the player edits groups (with their When, th
 optional parent group, one level deep), pads (with their Window, Header, Section titles, Buttons and Icons styling) and dials on the Groups, Comms Pad and Comms Dial
 pages, and auto-thank on the Auto-thank page. The shipped built-in sets are seed data: each
 profile is given them once as ordinary groups, a battleground's nodes as groups inside its set, and
-Restore built-in groups brings back any the player deleted; "Preview as…" draws the surfaces in another
+Restore built-in groups brings back any the player deleted. A library set (the Raid marks set, QC-23, and the
+Pings set, QC-24, each `placed = false`) goes on a fresh profile's pad and dial, on a new pad or dial and back
+on every surface by Restore, as any set does (QC-23b, the owner's ruling of 2026-12-14), but a profile
+prepared before it shipped gains it in the library only (schema step 23); "Preview as…" draws the surfaces in another
 situation and "Why is this showing?" explains them. A dial opens on its
 key in Relaxed mode: click a wedge to send. The key is WoW's own binding of the dial's `Bindings.xml`
 entry (Open Comms Dial 1-4, the dial's place in the order), set in Options →
@@ -48,7 +51,7 @@ Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBO
 LibSharedMedia, LibDataBroker, LibDBIcon
 and LibCustomGlow-1.0 (the Icons tab's glows, resolved at call time by LibKa0s-Glow-1.0 and optional; versions and
 licenses in `DEPENDENCIES.md`) are vendored under `libs/`, and so is the whole
-LibKa0s v1.131.1 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
+LibKa0s v1.133.0 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
 lists the toolchain):
 
 | Major | Setup file | Gives |
@@ -236,7 +239,9 @@ calls `SetAttribute` or registers a state driver, and `tests/test_sendengine.lua
 shipped file to keep it so. Send buttons are armed with one baked macro, only out of combat: one line
 per set action (the Line, an emote, a ping, a marker, in that order), joined with `"\n"` by Bake
 alone, so a newline never comes from callout text (`B.CleanText` flattens it), and held to 255 bytes in
-all (`B.MAX_MACRO`); a
+all (`B.MAX_MACRO`). The one exception is the Macro action (QC-8): the player's own macro lines, baked
+last and raw into what the others leave of the 255 bytes, and stripped from any callout that comes
+from outside the profile (`Library.ForImport`; Documented deviations, anti-pattern #20); a
 rebuild asked for in combat waits in a keyed combat-end queue; the click and `PreClick` hooks are
 insecure and cannot cancel a click, so the spam guard is soft. The Comms Dial is one secure header
 per dial whose restricted snippets alone act in combat, with one secure catcher per ring and a
@@ -271,13 +276,16 @@ line it last held; General is sent only when the client confirms channel 1 is Ge
 lockdown that clears late can keep its padlock until the next event; the dial is Relaxed only and its
 key belongs to its place in the dial order; a few battleground and instance names are ours or
 ambiguous; the 255-byte cap covers a callout's whole macro, so a Line beside other actions has less
-room and is refused alone when it does not fit; a ping or a marker needs a target, a raid mark needs leader or assist, macros mark at
+room and is refused alone when it does not fit, and a Macro action (QC-8) gets only what every other
+action leaves; a ping or a marker needs a target, a raid mark needs leader or assist, macros mark at
 most three units in a short time, and a ping-only or marker-only press flashes with no confirmation;
 the shipped In Group emotes are padlocked in arenas and battlegrounds (`pvpMatch`), so no arena or
 battleground callout ships one, and an existing profile gains a shipped emote only on callouts left as
 shipped; auto-thank's buff filter is a guess (a buff of a minute or more from another player outside
 your group), its raid-buffs-only list holds three buffs, a buff gained and lost inside one fight is
-never seen, and a pad placed over the toast covers it; and another Ka0s addon carrying a newer LibKa0s
+never seen, and a pad placed over the toast covers it; a callout with several wordings repeats the
+wording armed at the pull until combat ends; the callout cooldown is only shown, not enforced, in combat
+on a client whose restricted environment keeps no time; and another Ka0s addon carrying a newer LibKa0s
 runs its newer modules inside this one.
 Each, with why: [`known-limitations.md`](known-limitations.md).
 
@@ -349,6 +357,7 @@ deviation not in this table is not ratified.
 
 | Rule | What differs | Why | Decided | Re-check trigger |
 |---|---|---|---|---|
+| `anti-patterns` #20 (user-supplied Lua execution) | A callout's Macro action (QC-8, `callout.macro`) is macro text the player types, baked raw into the send button's secure `type=macro` `macrotext` and run by the client on the player's click, so its lines may include `/run` and `/script`, as the game's own macro window allows. No addon code compiles or runs it (no `loadstring`, no `RunScript`): the client's macro handler does. A callout that comes from outside the profile (a share or an import, #12) passes through `Library.ForImport`, which strips its macro, so a string someone else wrote never runs on this player's click | The owner ruled for "any macro text" (QuickComms#8, 2026-12-13 issue batch): a callout that also casts, uses or targets is the point of the action, and a `/run` filter would be a blocklist the game's own macros do not have. The risk the rule guards against, code from someone else, is closed by the import policy. The owner ratified this deviation and kept `/run` allowed on 2026-12-14 | 2026-12-14 (QC-8) | The standard ruling on whether the player's own macro text counts as user-supplied Lua; a share or import path (#12) landing, which must call `Library.ForImport`; any other path that writes `callout.macro` from data the player did not type |
 | `standalone-windows`, `library-stack-§8` | One wrapper, and every close control goes through it: the callout popup (`settings/ModalWindow.lua`, since 2026-10-18), and the icon browser built from the same template by LibKa0s-IconBrowser-1.0 (`IconBrowserWindow.lua`, since LibKa0s v1.86.0), close with the X of Blizzard's `SettingsFrameTemplate` (`ClosePanelButton`), not with `NS.MakeCloseButton`; its click is a Cancel. The wrapper stays in `core/CoreSetup.lua`, because the same section requires it, and the fallback window (a client without the template) still draws the shared mark through it, so `grep -rn 'MakeCloseButton(' --include='*.lua' \| grep -v '/libs/'` returns the wrapper's definition and calls to `NS.MakeCloseButton` (the fallback window in `settings/ModalWindow.lua` and `tests/test_setup.lua`), and nothing else | The popup is built from Blizzard's `SettingsFrameTemplate`, and that template brings its own close (painted in the skin's colors under every skin since LibKa0s v1.81.0 retired the stock look, R-2); the browser reuses the popup's chrome; decided by the owner | 2026-10-17 | The standard ruling on Blizzard-template windows, or the popup and the browser leaving the template |
 | `standalone-windows` | The window edge: the callout popup's edge and frame, and the icon browser's (the same window, lifted into LibKa0s-IconBrowser-1.0's `IconBrowserWindow.lua` at v1.86.0), are BUILT from Blizzard's `SettingsFrameTemplate` (its NineSlice and `Bg`), not from the Ka0s window edge through `ApplySkin`. Every part is painted through the owner's facade (QC-02, DECISIONS X10), and since LibKa0s v1.81.0 retired the stock look (R-2; Ka0sAddonsCommonTasks D-06, superseding X10's "stock under Ka0s Default") it is the skin's window under every skin, Ka0s Default included, and under EllesmereUI: the template's art is faded under the skin's fill and edge. On a client without the template, the fallback window is the owner's `Shell`. Both wear Shell's title band (R5-WIN, smoke round 5), with the title and close on its middle and the page under it | Built from Blizzard's settings template, as the owner asked; the browser reuses the popup's chrome (icon browser spec); decided by the owner 2026-10-18, its look under Ka0s Default ruled by the owner's R-2 on 2026-10-30 | 2026-10-18 | The standard ruling on Blizzard-template or modal windows, or the popup and the browser leaving the template |
 | `testing` (the vendored kit owns the AceDB fake) | `tests/run.lua` wraps the kit's AceDB fake once per load to add AceDB's `char` section (`db.char`, the SavedVariables root's `char["Tester - Realm"]`, filled from the `char` defaults), and `bootAddon` takes `opts.sv` to replay a saved root as a /reload would | The kit's fake (`tests/_kit/mock_record.lua`) models only `profile` and `global`, and the Comms Pads' hidden state is genuinely per-character (`db.char.padsHidden`); `tests/_kit/` is never edited here | 2026-10-21 | A kit revision whose AceDB fake models `char` (then drop the shim and re-vendor) |

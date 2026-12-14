@@ -89,12 +89,12 @@ test("layout: [general] Behavior reads Sending, then Pads and dials with Role la
     local rows = rowsOf(NS, "general", "Behavior")
     -- red under: the old order (soloFallback, spamGuard, dropNotes, whyTooltips, lockdownChip, ...)
     -- QFE-F4 adds Role last (this character's); settings rework 2026-12-09 P6 folds its one-row Your
-    -- role heading into Pads and dials.
-    assertEqual(paths(rows), "behavior.soloFallback,behavior.spamGuard,behavior.sounds,behavior.dropNotes,"
-        .. "behavior.autoPromote,behavior.lockdownChip,behavior.whyTooltips,role")
-    for i = 1, 4 do assertEqual(rows[i].subgroup, "Sending", rows[i].path) end
+    -- role heading into Pads and dials. QC-3 puts the callout cooldown under the spam guard.
+    assertEqual(paths(rows), "behavior.soloFallback,behavior.spamGuard,behavior.calloutCooldown,behavior.sounds,"
+        .. "behavior.dropNotes,behavior.autoPromote,behavior.lockdownChip,behavior.whyTooltips,role")
+    for i = 1, 5 do assertEqual(rows[i].subgroup, "Sending", rows[i].path) end
     -- red under: Role back under its own Your role heading
-    for i = 5, 8 do assertEqual(rows[i].subgroup, "Pads and dials", rows[i].path) end
+    for i = 6, 9 do assertEqual(rows[i].subgroup, "Pads and dials", rows[i].path) end
     assertEqual(row(NS, "behavior.autoPromote").label, "Put instance-specific groups first")
     assertEqual(row(NS, "behavior.whyTooltips").label, "Explain why groups show (tooltips)")
     assertEqual(row(NS, "behavior.lockdownChip").label, "Show the LOCKDOWN tag")

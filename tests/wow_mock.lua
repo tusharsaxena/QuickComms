@@ -597,10 +597,12 @@ local function build()
     -- width of 6 per letter (GetStringWidth), and frames made on the box's frame are dressed, so a
     -- glyph anchored beside the label (settings/CalloutPopup.lua) records its points and size. The
     -- label keeps its anchors (AceGUI's: TOPLEFT and TOPRIGHT of the widget, 2 down).
-    M.__libs["AceGUI-3.0"]:RegisterWidgetType("EditBox", function()
-        local w = M.__makeAceGUIWidget("EditBox")
+    -- AceGUI's MultiLineEditBox (the callout popup's Text box, QC-1) labels itself the same way.
+    -- Its label sits 4 down, not 2 (AceGUI-3.0 MultiLineEditBox: TOPLEFT of the widget, 0, -4).
+    local function labeledBox(wtype, labelY)
+        local w = M.__makeAceGUIWidget(wtype)
         local label = anchored(region("FontString"), {
-            { "TOPLEFT", w.frame, "TOPLEFT", 0, -2 }, { "TOPRIGHT", w.frame, "TOPRIGHT", 0, -2 } })
+            { "TOPLEFT", w.frame, "TOPLEFT", 0, labelY }, { "TOPRIGHT", w.frame, "TOPRIGHT", 0, labelY } })
         function label.GetFont() return "Fonts\\FRIZQT__.TTF", 10, "" end
         function label.GetStringWidth(r) return 6 * #(r.__text or "") end
         w.label = label
@@ -610,6 +612,12 @@ local function build()
             label:SetText(v)
             return self
         end
+        return w
+    end
+    M.__libs["AceGUI-3.0"]:RegisterWidgetType("EditBox", function() return labeledBox("EditBox", -2) end)
+    M.__libs["AceGUI-3.0"]:RegisterWidgetType("MultiLineEditBox", function()
+        local w = labeledBox("MultiLineEditBox", -4)
+        function w:SetNumLines(n) self.numLines = n; return self end
         return w
     end)
 
@@ -765,7 +773,14 @@ local function build()
     -- What a snippet may reach besides its handles. The client's restricted environment is wider;
     -- these are the ones this addon's snippets use, so a snippet reaching for anything else fails here.
     local SNIPPET_GLOBALS = { tonumber = tonumber, tostring = tostring, type = type, select = select,
-        math = math, string = string }
+        math = math, string = string, newtable = function(...) return { ... } end }
+    -- The restricted clock (QC-3, the callout cooldown's snippet): GetTime, the mock's own, unless a
+    -- case sets `M.restrictedClock = false` to model a client whose restricted environment has none.
+    M.restrictedClock = true
+    local function snippetGlobal(_, k)
+        if k == "GetTime" then return M.restrictedClock and M.GetTime or nil end
+        return SNIPPET_GLOBALS[k]
+    end
 
     local makers = {}
     local function maker(params, body)
@@ -781,7 +796,7 @@ local function build()
 
     -- Run `body` as a function of `params` in `header`'s environment, protected calls allowed.
     local function runSnippet(header, params, body, ...)
-        header.__env = header.__env or setmetatable({}, { __index = SNIPPET_GLOBALS })
+        header.__env = header.__env or setmetatable({}, { __index = snippetGlobal })
         local make = maker(params, body)
         setfenv(make, header.__env)
         local fn = make()
@@ -1060,13 +1075,17 @@ local function build()
             end
             return false
         end
+        -- PreClick, OnClick (with its hooks), then PostClick, on each registered edge, as the client
+        -- runs them (QC-3: the callout cooldown's PostClick puts back a type its PreClick cleared).
         if registered("Down") then
             button:__fire("PreClick", mouseButton, true)
             button:__fire("OnClick", mouseButton, true)
+            button:__fire("PostClick", mouseButton, true)
         end
         if registered("Up") then
             button:__fire("PreClick", mouseButton, false)
             button:__fire("OnClick", mouseButton, false)
+            button:__fire("PostClick", mouseButton, false)
         end
     end
 

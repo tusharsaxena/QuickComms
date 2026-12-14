@@ -166,6 +166,18 @@ _G.QUICKCOMMS_TEST = Kit.expose{
         end
         return nil
     end,
+    -- How many of BuiltIns.order's sets go on a fresh profile's pad and dial: every one, the library
+    -- sets (BuiltIns.Placed) too since QC-23b.
+    placedSets  = function(NS)
+        return #NS.BuiltIns.order
+    end,
+    -- Turn off the Raid marks and Pings sets (QC-23b): always available and on a fresh profile's pad and
+    -- dial, so a test that counts one situation's buttons or rings leaves them out.
+    alwaysOff   = function(NS)
+        for _, origin in ipairs({ "bi.marks", "bi.pings" }) do
+            NS.SchemaRuntime.Set("group.enabled", false, _G.QUICKCOMMS_TEST.seeded(NS, origin))
+        end
+    end,
 }
 
 -- The diagnostics-dump contract's consumer facts (debug-logging-§14): the kit's cases run through
@@ -259,6 +271,7 @@ Kit.run{
         "test_channels",
         "test_emotes",
         "test_bake",
+        "test_variants",
         "test_resolver",
         "test_builtins",
         "test_gameids",
@@ -279,6 +292,8 @@ Kit.run{
         "test_reports",
         "test_send_guard",
         "test_sendengine",
+        "test_cooldown",
+        "test_macro",
         "test_autothank",
         "test_autothank_testmode",
         "test_sample_names",
@@ -296,6 +311,7 @@ Kit.run{
         "test_pad_looks",
         "test_pad_header",
         "test_pad",
+        "test_pad_fold",
         "test_pad_close",
         "test_pad_place",
         "test_dial",

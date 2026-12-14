@@ -41,7 +41,8 @@ local _, NS = ...
 --
 -- The press-time re-bake (QF-03): every button also carries one insecure PreClick HOOK. A position
 -- moves while the plan does not, so for a button whose meta carries `rebake` (Pad's arm: an armed
--- live slot whose text uses {coordinates}) it re-bakes the line, OUT OF COMBAT ONLY, and re-arms
+-- live slot whose text uses {coordinates}, or whose callout has several wordings, QC-1, so each press
+-- sends a fresh pick) it re-bakes the line, OUT OF COMBAT ONLY, and re-arms
 -- through Arm when the line changed; the secure handler that runs next sends the fresh line. In
 -- combat it returns at once and writes nothing, so the button sends what it last held. The
 -- RESTRICTION_CHANGED edge into combat (still writable at PLAYER_REGEN_DISABLED) re-arms every such
@@ -50,6 +51,14 @@ local _, NS = ...
 -- by addon code exactly as Arm writes it at a rebuild, only later. The same hook, in and out of combat,
 -- reads the press-time notes (SE.PressNotes: no target, no marking rights, pings off or cooling down)
 -- before the macro runs; it only reads, and press() prints them once.
+--
+-- The callout cooldown (QC-3, modules/Cooldown.lua): one SecureHandlerBaseTemplate header,
+-- QuickCommsCooldown, built with the first send button, wraps every send button's click with
+-- Cooldown.SNIPPET, FIRST (before a dial wedge's wrap and before the hooks), so the restricted half can
+-- refuse a cooling press in combat. Arm writes the button's qc-cd, qc-cdkey and qc-cddown; Disarm
+-- clears them. The header's probe (SE.SecureClock) records whether the restricted environment has a
+-- clock. Out of combat the PreClick hook also refuses a cooling press on every client: it clears the
+-- button's type for that click alone, and the PostClick hook puts it back.
 
 NS.SendEngine = NS.SendEngine or {}
 local SE = NS.SendEngine
@@ -63,6 +72,8 @@ local TAG_Q, TAG_S = "Queue", "Send"
 
 local buttons = {}   -- every send button built this session, in build order
 local seq = 0
+local CD = NS.Cooldown
+local cdHeader       -- the callout cooldown's header (QC-3), built with the first send button
 
 local function inCombat() return NS.Compat.InCombat() end
 
@@ -91,6 +102,9 @@ function SE.NewButton(parent, onPress, wrap)
     seq = seq + 1
     local b = CreateFrame("Button", "QuickCommsSend" .. seq, parent, "SecureActionButtonTemplate")
     b:RegisterForClicks("AnyUp", "AnyDown")
+    -- The callout cooldown's wrap (QC-3) comes first: the innermost, so a dial wedge's own wrap still
+    -- decides a ring wedge or a right click before it, and a hook would be dropped by any later wrap.
+    SE.CooldownHeader():WrapScript(b, "OnClick", CD.SNIPPET)
     if wrap then
         -- Wrapped before the hook below: the client's wrap replaces the script, dropping any earlier
         -- hook. A wedge acts on the up edge, so its pre snippet can tell the edges apart, and only a
@@ -101,6 +115,7 @@ function SE.NewButton(parent, onPress, wrap)
     end
     b:HookScript("OnClick", function(...) SE.OnClick(...) end)
     b:HookScript("PreClick", function(...) SE.PreClick(...) end)
+    b:HookScript("PostClick", function(...) SE.PostClick(...) end)
     b.qcOnPress = onPress
     b.qcArmed = false
     buttons[#buttons + 1] = b
@@ -131,14 +146,53 @@ function SE.Arm(b, line, meta)
         NS.Debug(TAG_S, "arm refused: in combat")
         return false
     end
-    if b.qcArmed and b:GetAttribute("macrotext") == line then
-        b.qcMeta = meta
-        return true
+    if not (b.qcArmed and b:GetAttribute("macrotext") == line) then
+        b:SetAttribute("type", "macro")
+        b:SetAttribute("macrotext", line)
     end
-    b:SetAttribute("type", "macro")
-    b:SetAttribute("macrotext", line)
     b.qcArmed, b.qcMeta = true, meta
+    SE.ArmCooldown(b, meta)
     return true
+end
+
+-- Write `attr` only when it changes (an unchanged rebuild rewrites nothing).
+local function setIfChanged(b, attr, value)
+    if b:GetAttribute(attr) ~= value then b:SetAttribute(attr, value) end
+end
+
+--- The callout cooldown's attributes on an armed button (QC-3): qc-cd (seconds), qc-cdkey (the
+--- callout id) and qc-cddown (whether the button acts on the down edge), read by Cooldown.SNIPPET;
+--- none for a meta with no cooldown. Then the sweep (Cooldown.Attach). Out of combat only.
+function SE.ArmCooldown(b, meta)
+    if inCombat() then return false end
+    local seconds = meta and tonumber(meta.cooldown) or 0
+    if seconds > 0 then
+        setIfChanged(b, "qc-cd", seconds)
+        setIfChanged(b, "qc-cdkey", meta.calloutId)
+        setIfChanged(b, "qc-cddown", SE.UseKeyDown(b))
+    else
+        setIfChanged(b, "qc-cd", nil)
+        setIfChanged(b, "qc-cdkey", nil)
+        setIfChanged(b, "qc-cddown", nil)
+    end
+    CD.Attach(b, meta)
+    return true
+end
+
+--- The callout cooldown's header (QC-3): built on first use, out of combat, with its probe run once:
+--- `qc-clock` is true when the restricted environment has GetTime, so the snippet can refuse a
+--- cooling press in combat.
+function SE.CooldownHeader()
+    if cdHeader then return cdHeader end
+    cdHeader = CreateFrame("Frame", "QuickCommsCooldown", UIParent, "SecureHandlerBaseTemplate")
+    cdHeader:Execute([[ self:SetAttribute("qc-clock", GetTime ~= nil) ]])
+    NS.Debug(TAG_S, "cooldown header built; restricted clock: %s", tostring(cdHeader:GetAttribute("qc-clock")))
+    return cdHeader
+end
+
+--- Whether the restricted half can refuse a cooling press in combat (the probe's answer).
+function SE.SecureClock()
+    return cdHeader ~= nil and cdHeader:GetAttribute("qc-clock") == true
 end
 
 --- Disarm a button: nothing it does reaches chat. `meta` (optional) is what the click hook may
@@ -154,6 +208,8 @@ function SE.Disarm(b, meta)
         b:SetAttribute("macrotext", nil)
     end
     b.qcArmed, b.qcMeta = false, meta
+    -- QC-3: a disarmed button keeps no cooldown, so its click never stamps one, and shows no sweep.
+    SE.ArmCooldown(b, nil)
     return true
 end
 
@@ -474,6 +530,7 @@ local function useKeyDown(b)
     if v == nil then return NS.Compat.UseKeyDown() end
     return v == true
 end
+SE.UseKeyDown = useKeyDown
 
 local function hasActions(meta)
     return type(meta.actions) == "table" and #meta.actions > 0
@@ -579,6 +636,25 @@ local function pressArmed(b, meta, notes)
     if b.qcOnPress then b.qcOnPress(b, verdict, window) end
 end
 
+-- The callout cooldown at the press (QC-3). An armed button whose callout has a cooldown: while it
+-- is cooling down and the press was refused (out of combat, by the PreClick hook; in combat, by the
+-- restricted snippet when the client gives it a clock), answers true and the press does nothing more.
+-- Otherwise the press is a send: it stamps the callout and starts the sweep on every button that holds
+-- it. In combat with no restricted clock the macro ran anyway, so a cooling press counts as a send and
+-- restarts the sweep (the advisory sweep).
+local function cooling(b, meta)
+    local seconds = tonumber(meta.cooldown) or 0
+    if not (b.qcArmed and seconds > 0) then return false end
+    local now = GetTime()
+    if CD.Remaining(meta.calloutId, now, seconds) > 0 and (not inCombat() or SE.SecureClock()) then
+        NS.Debug(TAG_S, "%s cooling down on %s: not sent", tostring(meta.calloutId), tostring(meta.surfaceId))
+        return true
+    end
+    CD.Stamp(meta.calloutId, now, seconds)
+    CD.Started(meta.calloutId, now, SE.ArmedButtons())
+    return false
+end
+
 -- The press (combined actions §4). One G.Decide, one lastSendAt stamp and one qcOnPress per press,
 -- however many actions it has (D7).
 local function press(b)
@@ -602,6 +678,7 @@ local function press(b)
         if b.qcPreviewSent then b.qcPreviewSent(b) end
         return
     end
+    if cooling(b, meta) then return end
     -- The solo self line (the Line's "self" fallback): printed, and the press goes on only for the
     -- other actions that baked.
     if meta.selfText then
@@ -684,14 +761,50 @@ end
 --- as a cooldown); out of combat only, a re-baking button's line is re-armed with where you are.
 function SE.PreClick(b, mouseButton, down)
     if not (b.qcMeta and actingPress(b, mouseButton, down)) then return end
+    if SE.HoldCooling(b) then return end
     b.qcPressNotes = b.qcArmed and SE.PressNotes(b.qcMeta) or nil
     if inCombat() or not b.qcMeta.rebake then return end
     rebake(b)
 end
 
+--- The callout cooldown's out-of-combat refusal (QC-3), on every client: an armed button whose
+--- callout is cooling down has its type cleared for this one click (SE.PostClick puts it back), so the
+--- secure template runs nothing. In combat it writes nothing (the restricted snippet's to refuse).
+--- @return boolean held
+function SE.HoldCooling(b)
+    local meta = b.qcMeta
+    local seconds = meta and tonumber(meta.cooldown) or 0
+    if inCombat() or not (b.qcArmed and seconds > 0) then return false end
+    if CD.Remaining(meta.calloutId, GetTime(), seconds) <= 0 then return false end
+    b:SetAttribute("type", nil)
+    b.qcHeld = true
+    return true
+end
+
+--- The PostClick hook every send button carries: a type the cooldown cleared for one click (QC-3)
+--- comes back, through RunOrQueue in the unlikely case that lockdown began within the click.
+function SE.PostClick(b)
+    if not b.qcHeld then return end
+    b.qcHeld = nil
+    SE.RunOrQueue("cooldownType:" .. tostring(b:GetName()), function()
+        if b.qcArmed then b:SetAttribute("type", "macro") end
+    end)
+end
+
 function SE.GuardState()
     local window = NS.Setting("behavior.spamGuard")
     return { window = window, last = State.lastSendAt, remaining = G.Remaining(GetTime(), State.lastSendAt, window) }
+end
+
+--- The callout cooldowns (QC-3), for diagnostics: whether the restricted half keeps time, and each
+--- callout still cooling down with the seconds left.
+function SE.CooldownState()
+    local now, out = GetTime(), {}
+    for key in pairs(State.calloutCooldowns or {}) do
+        local left = CD.Remaining(key, now)
+        if left > 0 then out[key] = left end
+    end
+    return { secureClock = SE.SecureClock(), cooling = out }
 end
 
 function SE.EchoState()

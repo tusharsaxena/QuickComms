@@ -467,6 +467,13 @@ test("editors: [CA-M2-9] PreviewLines lists each action with its bytes, the macr
     assertEqual(notes, 1, "the target note once, for the ping and the marker together")
 end)
 
+test("editors: [QC-23] PreviewLines words Clear mark as clearing the mark, never as {rt0}", function()
+    local _, lines = previewIn(MPLUS, { name = "Clear", text = "Next", channel = "party", marker = 0 })
+    -- red under: markerName(0) answering "0" ("mark 0", "Marks: 0")
+    assertEqual(lines[1], '"Next" in Party, clear the mark')
+    assertTrue(has(lines, "Marks: Clear"), table.concat(lines, " | "))
+end)
+
 test("editors: [CA-M2-9] one action keeps today's rows: no summary, no macro total", function()
     local _, lines = previewIn(MPLUS, { name = "Kick", text = "Kick", channel = "party" })
     assertEqual(lines[1], "Sends: /p Kick")

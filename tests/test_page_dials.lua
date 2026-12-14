@@ -29,7 +29,7 @@ test("dials page: New dial makes a second dial holding every built-in, selects i
     local id = NS.State.editing.dial
     assertTrue(id ~= "d2" and NS.db.profile.dials[id] ~= nil)
     assertEqual(NS.db.profile.dials[id].name, "Comms Dial 2")
-    assertEqual(#NS.db.profile.dials[id].groups, #NS.BuiltIns.order)
+    assertEqual(#NS.db.profile.dials[id].groups, T.placedSets(NS))
     assertEqual(NS.Dial.Instance(id).header:GetName(), "QuickCommsDial2")
 end)
 
@@ -158,11 +158,13 @@ test("dials page: Ring map lists the rings wedge by wedge, marking the one the d
     local NS, _, P = open(AB)
     local w = P.tab("dials", "preview")
     -- dial rework: In Group is active in a battleground too, so the dial opens on the groups (Auto: N
-    -- first, clockwise, evenly spaced: three groups are thirds)
+    -- first, clockwise, evenly spaced: five groups are fifths); Raid marks and Pings last (QC-23b)
     assertTrue(P.hasText(w, "Comms Dial (opens here)"), table.concat(NS.addon.Settings.Dials.PreviewLines("d2"), "\n"))
     assertTrue(P.hasText(w, "  1 N: Arathi Basin, opens a ring"))
-    assertTrue(P.hasText(w, "  2 SE: Battleground, opens a ring"))
-    assertTrue(P.hasText(w, "  3 SW: In Group, opens a ring"))
+    assertTrue(P.hasText(w, "  2 E: Battleground, opens a ring"))
+    assertTrue(P.hasText(w, "  3 SE: In Group, opens a ring"))
+    assertTrue(P.hasText(w, "  4 SW: Raid marks, opens a ring"))
+    assertTrue(P.hasText(w, "  5 W: Pings, opens a ring"))
     -- the set's own map-wide callouts take the first wedge (groups polish), then the nodes A-Z, one
     -- slice each (2026-10-25: no longer pinned to eight winds)
     assertTrue(P.hasText(w, "  2 NE: Blacksmith, opens a ring"))

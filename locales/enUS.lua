@@ -458,8 +458,8 @@ L["LOCKDOWN"] = "LOCKDOWN"
 L["TEST MODE"] = "TEST MODE"
 L["updates after combat"] = "updates after combat"
 -- the header's collapse toggle, its title-bar tooltip (SR-QC, smoke round 1 ruling 3)
-L["Collapse"] = "Collapse"
-L["Expand"] = "Expand"
+L["Minimize window"] = "Minimize window"
+L["Expand window"] = "Expand window"
 -- the settings mark on a window's title bar and on a pad's drag strip (AD-86-QC, LibKa0s#86)
 L["Open settings"] = "Open settings"
 -- a pad's close mark, on its drag strip and its header row, and the ways back its tooltip names (AF-STRIP-QC)
@@ -476,7 +476,7 @@ L["Drag to move. Right-click for settings."] = "Drag to move. Right-click for se
 L["Right-click for settings."] = "Right-click for settings."
 L["Right-click to edit this group."] = "Right-click to edit this group."
 L["Tabs switch after combat."] = "Tabs switch after combat."
-L["The pad can be collapsed or expanded after combat."] = "The pad can be collapsed or expanded after combat."
+L["The pad can be minimized or expanded after combat."] = "The pad can be minimized or expanded after combat."
 L["Pad positions reset."] = "Pad positions reset."
 L["Test mode"] = "Test mode"
 
@@ -486,8 +486,8 @@ L["Quick Comms: %s"] = "Quick Comms: %s"
 -- Library (modules/Library.lua)
 L[" (copy)"] = " (copy)"
 -- the action rule (spec §2): a callout sets at least one action, and up to four (#16)
-L["Set at least one action: a line, an emote, a ping or a marker."] =
-    "Set at least one action: a line, an emote, a ping or a marker."
+L["Set at least one action: a line, an emote, a ping, a marker or a macro."] =
+    "Set at least one action: a line, an emote, a ping, a marker or a macro."
 
 -- Member rows (settings/SchemaMembers.lua, settings/Schema.lua)
 L["Party"] = "Party"
@@ -503,6 +503,7 @@ L["This game emote is not on this client."] = "This game emote is not on this cl
 L["would emote %s"] = "would emote %s"
 L["would ping %s on your target"] = "would ping %s on your target"
 L["would mark your target %s"] = "would mark your target %s"
+L["would clear the mark on your target"] = "would clear the mark on your target"
 -- The ping names a preview echoes (modules/Preview.lua; "Attack" is above, read first by the battlegrounds)
 L["Warning"] = "Warning"
 L["On my way"] = "On my way"
@@ -712,6 +713,21 @@ L["Ready"] = "Ready"
 L["Summon"] = "Summon"
 L["Summon please!"] = "Summon please!"
 
+-- defaults/BuiltIns_Marks.lua: the Raid marks set (QC-23); the raid markers' names, which settings/Callouts.lua
+-- also reads (the token help and the tooltip's "Marks: Skull")
+L["Raid marks"] = "Raid marks"
+-- defaults/BuiltIns_Pings.lua: the Pings set (QC-24); its callouts take the ping names above
+L["Pings"] = "Pings"
+L["Clear mark"] = "Clear mark"
+L["Star"] = "Star"
+L["Circle"] = "Circle"
+L["Diamond"] = "Diamond"
+L["Triangle"] = "Triangle"
+L["Moon"] = "Moon"
+L["Square"] = "Square"
+L["Cross"] = "Cross"
+L["Skull"] = "Skull"
+
 -- defaults/BuiltIns_Emotes.lua: the Emotes set (QFE-E3); Hello and Ready are the In Group set's
 L["Emotes"] = "Emotes"
 L["Incoming"] = "Incoming"
@@ -743,3 +759,9 @@ L["%s, the last role read on this character"] = "%s, the last role read on this 
 L["%s, the role your group gave you"] = "%s, the role your group gave you"
 L["%s, your choice on the General page"] = "%s, your choice on the General page"
 L["not known yet"] = "not known yet"
+
+-- QC-8: the Macro action (QuickComms#8), the player's own macro lines.
+L["Too long: the whole macro holds 255 bytes."] = "Too long: the whole macro holds 255 bytes."
+L["No macro: %s"] = "No macro: %s"
+L["Macro:"] = "Macro:"
+L["would run your macro:"] = "would run your macro:"

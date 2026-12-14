@@ -188,7 +188,8 @@ local function bindings(out)
 end
 
 -- The send engine (spec §16): the armed buttons, each with its pad, callout and escaped line; the
--- combat-end queue's keys; the guard; the echo tracker's counts.
+-- combat-end queue's keys; the guard; the callout cooldown (QC-3: whether the restricted snippet keeps
+-- time, and each callout still cooling down); the echo tracker's counts.
 local function send(out)
     local SE = NS.SendEngine
     local armed = SE.ArmedButtons()
@@ -200,6 +201,12 @@ local function send(out)
     out:joined("Queue", "pending", SE.Snapshot())
     local g = SE.GuardState()
     out:add("Guard", "window=%s last=%s remaining=%s", g.window, g.last, g.remaining)
+    local cd = SE.CooldownState()
+    local cooling = {}
+    for key, left in pairs(cd.cooling) do cooling[#cooling + 1] = ("%s:%.1f"):format(tostring(key), left) end
+    table.sort(cooling)
+    out:add("Cooldown", "default=%s restrictedClock=%s cooling=%s", tostring(NS.Setting("behavior.calloutCooldown")),
+        tostring(cd.secureClock), #cooling > 0 and table.concat(cooling, ",") or "none")
     local e = SE.EchoState()
     out:add("Echo", "pending=%s sent=%s dropped=%s unknownSender=%s ignored=%s", e.pending, e.sent, e.dropped,
         e.unknown, e.ignored)

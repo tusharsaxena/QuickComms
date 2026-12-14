@@ -11,7 +11,9 @@ from a `Secure*` template, calls `SetAttribute` or registers a state driver; `te
 greps every other shipped file for `Secure*Template`, `SecureHandler`, `SetAttribute` (called or named
 as a string), the state-driver and override-binding calls, and for `SendChatMessage` (D12: the secure
 button is the one send path). `Bake` refuses a leading `/` at every bake, so no callout text is ever
-run as a command.
+run as a command. The Macro action (QC-8) is the one place a command is meant: the player's own macro
+lines, kept apart from the text in `callout.macro`, baked last and raw, and stripped from any callout
+that comes from outside the profile (`Library.ForImport`).
 
 ## Send buttons and the pad
 
@@ -19,16 +21,19 @@ Send buttons are `SecureActionButtonTemplate`, named `QuickCommsSend<n>`, regist
 `AnyDown`, armed with `type=macro` and one baked `macrotext`, and only out of combat
 (`InCombatLockdown()`, events-frames-taint-§2). The macrotext holds one line per set action of the
 callout (the Line, an emote, a ping, a marker, in that fixed order; combined actions §3), joined with
-`"\n"` by `Bake.BakeActions` alone: the Line's text is flattened by `B.CleanText`, the other lines
-come from fixed tables, so no data byte follows a newline, and the whole macro is held to
-`B.MAX_MACRO` (255 bytes). The one secure click runs every line, so a combined press is still one
+`"\n"` by `Bake.BakeActions` alone: the Line's text is flattened by `B.CleanText`, the emote, ping
+and marker lines come from fixed tables, so no Line byte follows a newline, and the whole macro is held
+to `B.MAX_MACRO` (255 bytes). A Macro action (QC-8) comes last: the player's own lines
+(`B.CleanMacro`: trimmed, blank lines dropped, nothing filled in or escaped), held to what the other
+lines leave of the 255 bytes (`holdMacro`, else `macroTooLong` and the others still bake). Like every
+macro line it is fixed at the arm and cannot change in combat. The one secure click runs every line, so a combined press is still one
 hardware event and one write. A pad's root becomes protected in combat because its
 buttons are secure: its visibility is a `visibility` state driver, and its geometry is set only out of
 combat, through `RunOrQueue` (rebuilds, which also re-anchor it from the active profile, the end of a
 drag, Reset position). A rebuild asked for in combat is filed in SendEngine's keyed combat-end queue
 (one entry per key, the last write winning) and drained at `PLAYER_REGEN_ENABLED`, which
 `Restrictions` owns and hands to `SendEngine.Drain`, and on any later `RESTRICTION_CHANGED` out of
-combat. Tabs and collapse are refused in combat.
+combat. Tabs and the pad's fold (its minimize mark, MIN-QC) are refused in combat.
 
 A released button or wedge is parked armed: the pool hides it, so it takes no click. After a rebuild
 places its buttons, and after `Pad.Release` / `Dial.Release`, every button the pool did not take back
@@ -46,6 +51,24 @@ attribute write, so the button sends what it last held. The line is written by a
 a rebuild's `Arm` writes it, only later, in the client's place for adjusting a secure action button's
 attributes before it acts. A stand-down in combat holds its secure half in one private
 `PLAYER_REGEN_ENABLED` registration, released when it fires.
+
+## The callout cooldown's header (QC-3)
+
+One `SecureHandlerBaseTemplate` frame, `QuickCommsCooldown`, created by SendEngine with the first send
+button (out of combat), wraps every send button's `OnClick` with `Cooldown.SNIPPET` before anything
+else touches the click: before a dial wedge's own wrap, so the dial's pre snippet still decides a ring
+wedge or a right click first, and before SendEngine's hooks, which a later wrap would drop. The snippet
+writes no attribute: it reads the button's `qc-cd`, `qc-cdkey` and `qc-cddown` (written by
+`SendEngine.Arm` out of combat, cleared by `Disarm`), keeps the last send per callout id in a global of
+the header's restricted environment, and returns `false` to refuse a cooling press. It keeps time with
+the restricted `GetTime`; where the client's restricted environment has none, the snippet lets every
+click through, and the header's one `Execute` probe (`qc-clock`, `SendEngine.SecureClock`) tells the
+insecure side, which then only shows the sweep in combat. Out of combat the `PreClick` hook refuses a
+cooling press on every client by writing the button's `type` to nil for that one click; the
+`PostClick` hook writes `macro` back (through `RunOrQueue`, should lockdown begin inside the click).
+Both writes are SendEngine's, out of combat, in the client's place for adjusting a secure action
+button before it acts, as the re-bake's are. The sweep is a plain `Cooldown` child of the button, made
+out of combat at an arm, so `SetCooldown` in combat is no protected call.
 
 ## The Comms Dial's secure header
 

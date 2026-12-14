@@ -99,7 +99,7 @@ core\LauncherSetup.lua
 # Defaults
 # LOAD-BEARING: publishes NS.C, which settings\Schema.lua and settings\Panel.lua take at load.
 defaults\Profile.lua
-# LOAD-BEARING: NS.BuiltIns and its helpers, used by the next seven files
+# LOAD-BEARING: NS.BuiltIns and its helpers, used by the next nine files
 defaults\BuiltIns.lua
 # LOAD-BEARING (b): each BuiltIns_* file appends its sets to NS.BuiltIns.order, the order every new
 # pad and dial is seeded in (modules\Library.lua seededTops); tests\test_builtins.lua pins it. Keep
@@ -113,6 +113,12 @@ defaults\BuiltIns_Battlegrounds.lua
 # LOAD-BEARING (b): In Group last, after the generic battleground set, so a content set stays the
 # first active group on the pad and the dial (D9).
 defaults\BuiltIns_Group.lua
+# LOAD-BEARING (b): Raid marks (QC-23) after In Group, so a fresh profile's pad and dial hold it after every
+# content set and In Group (QC-23b) and a content set stays the first active group (D9). A library set
+# (BuiltIns.Placed): a schema step gives a stored profile it on no pad or dial.
+defaults\BuiltIns_Marks.lua
+# LOAD-BEARING (b): Pings (QC-24) after Raid marks, last on a fresh pad and dial; a library set too.
+defaults\BuiltIns_Pings.lua
 # LOAD-BEARING: publishes NS.IconDefaults, which modules\Library.lua reads at load (SURFACE_DEFAULTS).
 defaults\Icons.lua
 # LOAD-BEARING: publishes NS.PadDefaults, which modules\Library.lua reads at load (SURFACE_DEFAULTS).
@@ -137,6 +143,10 @@ modules\Channels.lua
 modules\Emotes.lua
 # Conventional: pure; calls Tokens, Channels and Emotes at call time
 modules\Bake.lua
+# Conventional: pure apart from the session's last pick per callout; calls Bake at call time (QC-1)
+modules\Variants.lua
+# Conventional: the callout cooldown (QC-3): pure apart from the session's send stamps and the sweep frames; SendEngine calls it at run time
+modules\Cooldown.lua
 # Conventional: pure
 modules\Resolver.lua
 # Conventional: the registry writer (architecture-§5); Prepare is called from the entry after migrations

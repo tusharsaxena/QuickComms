@@ -86,13 +86,19 @@ C.SHORT_CHANNEL = {
     general = L["General"], emote = L["Emote"], gameEmote = L["None (no chat line)"],
 }
 
--- The marker names by number (1 star to 8 skull), as the token help words them.
+-- The marker names by number (1 star to 8 skull), as the token help words them; 0 is Clear (QC-23).
 local MARKER_BY_N = { "star", "circle", "diamond", "triangle", "moon", "square", "cross", "skull" }
-local function markerName(n) return MARKER_NAMES[MARKER_BY_N[n] or ""] or tostring(n) end
+local function markerName(n)
+    if n == 0 then return L["Clear"] end
+    return MARKER_NAMES[MARKER_BY_N[n] or ""] or tostring(n)
+end
 local function pingName(v) return NS.Preview.PING_NAME[v] or tostring(v) end
 
+-- How many lines a baked macro (QC-8) runs.
+local function macroCount(a) return #NS.PadRender.MacroLines(a.line) end
+
 -- One baked action, as the summary line says it: the Line quoted with its channel, an emote its
--- command, a ping and a marker by name.
+-- command, a ping and a marker by name, a macro (QC-8) by its line count.
 local function short(a, callout)
     if a.kind == "line" then
         -- pipes doubled (Bake.Sanitize), so a stored "|" is drawn literal, never as a UI escape
@@ -100,11 +106,15 @@ local function short(a, callout)
     end
     if a.kind == "emote" then return a.line end
     if a.kind == "ping" then return L["ping %s"]:format(pingName(a.value)) end
+    if a.kind == "macro" then return L["a macro of %d lines"]:format(macroCount(a)) end
+    if a.value == 0 then return L["clear the mark"] end
     return L["mark %s"]:format(markerName(a.value))
 end
 
--- A baked action's own row, as "Sends: /p Kick", "Emotes: /point", "Pings: Attack", "Marks: Skull".
+-- A baked action's own row, as "Sends: /p Kick", "Emotes: /point", "Pings: Attack", "Marks: Skull",
+-- "Runs this macro:" (QC-8; its lines follow, bakedRows).
 local function head(a)
+    if a.kind == "macro" then return L["Runs this macro:"] end
     if a.kind == "line" then return L["Sends: %s"]:format(a.line) end
     if a.kind == "emote" then return L["Emotes: %s"]:format(a.line) end
     if a.kind == "ping" then return L["Pings: %s"]:format(pingName(a.value)) end
@@ -115,9 +125,11 @@ local function why(reason)
     return NS.PadRender.REASON_TEXT[reason] or tostring(reason)
 end
 
--- A Line that fit the line cap but not what the macro left it (D13): it carries that share, `budget`.
+-- A Line that fit the line cap but not what the macro left it (D13), or a Macro action (QC-8) over what
+-- the other actions left it: it carries that share, `budget`.
 local function heldByMacro(a)
-    return a.kind == "line" and a.reason == "tooLong" and a.budget ~= nil
+    return (a.kind == "line" and a.reason == "tooLong" or a.kind == "macro" and a.reason == "macroTooLong" and (a.budget or 0) < NS.Bake.MAX_MACRO)
+        and a.budget ~= nil
 end
 
 -- The rows of one action: baked, its row, a voice emote's note and its bytes (an emote alone, none); solo with "self", that
@@ -125,6 +137,10 @@ end
 -- emote's token. Then its lock.
 local function bakedRows(out, a, alone)
     out[#out + 1] = head(a)
+    -- a macro's own lines, drawn literally: nothing in them is filled in (QC-8)
+    if a.kind == "macro" then
+        for _, l in ipairs(NS.PadRender.MacroLines(a.line)) do out[#out + 1] = "  " .. l end
+    end
     if a.kind == "emote" and NS.Emotes.IsVoice(a.value) then out[#out + 1] = L["A voice emote: it also plays its sound."] end
     -- an emote alone keeps today's rows: its command is its whole macro
     if a.kind ~= "emote" or not alone then out[#out + 1] = L["%d of 255 bytes"]:format(a.length) end
@@ -185,14 +201,36 @@ end
 --- @return string[]
 function C.PreviewLines(callout)
     local snap = Ed.Snapshot()
-    local _, reason, info = NS.Bake.BakeActions(callout, snap,
-        { soloFallback = NS.Setting("behavior.soloFallback"), ctx = NS.Surfaces.BakeContext(snap) })
+    local opts = { soloFallback = NS.Setting("behavior.soloFallback"), ctx = NS.Surfaces.BakeContext(snap) }
+    local _, reason, info = NS.Bake.BakeActions(callout, snap, opts)
     local out = {}
     local several = #info.actions > 1
     if several then out[1] = summary(info, reason, callout) end
     if #info.actions == 0 then out[1] = L["Sends nothing here: %s"]:format(why(reason)) end
     for _, a in ipairs(info.actions) do actionRows(out, a, not several) end
     if #info.baked > 1 then out[#out + 1] = L["Macro: %d of 255 bytes"]:format(info.total) end
+    C.WordingRows(out, callout, snap, opts)
     notes(out, info)
+    return out
+end
+
+--- A callout with several wordings (QC-1, modules/Variants.lua): how many, then each wording's Line
+--- as it bakes here with the callout's other actions, and its bytes, or why it sends nothing. One
+--- is picked at random on each send, so the preview lists every one. Nothing for one wording.
+function C.WordingRows(out, callout, snap, opts)
+    local list = NS.Variants.List(callout)
+    if #list < 2 then return out end
+    out[#out + 1] = L["%d wordings, one picked at random on each send:"]:format(#list)
+    for i, text in ipairs(list) do
+        local _, reason, info = NS.Bake.BakeActions(NS.Variants.With(callout, text), snap, opts)
+        local a = info.actions[1]
+        if a and a.kind == "line" and a.line then
+            out[#out + 1] = L["%d. %s (%d of 255 bytes)"]:format(i, a.line, a.length)
+        else
+            local held = a and heldByMacro(a)
+            out[#out + 1] = L["%d. Sends nothing here: %s"]:format(i,
+                held and L["Too long to send with its other actions."] or why(a and a.reason or reason))
+        end
+    end
     return out
 end

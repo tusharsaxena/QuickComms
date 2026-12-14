@@ -451,15 +451,15 @@ function Lib.ValidPing(v)
     return PING_TYPE[v] == true
 end
 
---- Whether `v` is a raid target marker as stored: none (nil or false), or a whole number from 1 (star)
---- to 8 (skull).
+--- Whether `v` is a raid target marker as stored: none (nil or false), a whole number from 1 (star)
+--- to 8 (skull), or 0, which clears the mark (QC-23; /tm's own 0).
 function Lib.ValidMarker(v)
     if v == nil or v == false then return true end
-    return type(v) == "number" and v >= 1 and v <= 8 and v == math.floor(v)
+    return type(v) == "number" and v >= 0 and v <= 8 and v == math.floor(v)
 end
 
 --- Whether callout fields `f` carry at least one action (spec §2: a Line, an Emote, a Ping, a
---- Marker), and how many. Not part of validCallout: a legacy callout with none stays editable.
+--- Marker, a Macro (QC-8)), and how many. Not part of validCallout: a legacy callout with none stays editable.
 --- @return boolean has, number count
 function Lib.HasAction(f)
     if type(f) ~= "table" then return false, 0 end
@@ -468,12 +468,13 @@ function Lib.HasAction(f)
     if f.emote then n = n + 1 end
     if f.ping then n = n + 1 end
     if f.marker then n = n + 1 end
+    if NS.Bake.HasMacro(f) then n = n + 1 end
     return n > 0, n
 end
 
 --- The lines a refused action rule reads as (a /qc set error, the popup's check).
 Lib.ACTION_WHY = {
-    noAction = L["Set at least one action: a line, an emote, a ping or a marker."],
+    noAction = L["Set at least one action: a line, an emote, a ping, a marker or a macro."],
 }
 
 -- The action rule for a whole callout: at least one (up to four, one per slot, by construction).
@@ -527,17 +528,21 @@ local function validCallout(f)
     if type(f) ~= "table" then return false, "badCallout" end
     if not Lib.ValidName(f.name) then return false, "badName" end
     if type(f.text) ~= "string" then return false, "badText" end
+    if not NS.Variants.Valid(f.variants) then return false, "badVariants" end
     if not NS.Channels.IsKind(f.channel) then return false, "badChannel" end
     if not Lib.ValidEmote(f.emote) then return false, "badEmote" end
     if not Lib.ValidPing(f.ping) then return false, "badPing" end
     if not Lib.ValidMarker(f.marker) then return false, "badMarker" end
+    local okMacro, whyMacro = NS.Bake.ValidMacro(f.macro)
+    if not okMacro then return false, whyMacro end
+    if not NS.Cooldown.Valid(f.cooldown) then return false, "badCooldown" end
     if not Lib.ValidIcon(f.icon) then return false, "badIcon" end
     if not Lib.ValidIconColor(f.iconColor) then return false, "badIconColor" end
     return true
 end
 
---- Whether callout fields `f` pass the check every created callout passes (its name, text, channel,
---- emote, ping, marker, icon and color), and the reason when not. Seeded data skips it, so the
+--- Whether callout fields `f` pass the check every created callout passes (its name, text, variants
+--- (QC-1), channel, emote, ping, marker, macro (QC-8), cooldown (QC-3), icon and color), and the reason when not. Seeded data skips it, so the
 --- shipped sets' integrity test (tests/test_builtins.lua) reads it here.
 --- @return boolean ok, string|nil reason
 Lib.ValidCallout = validCallout
@@ -571,7 +576,8 @@ function Lib.CreateCallout(fields)
     local id = Lib.NewId("c")
     P().callouts[id] = { name = fields.name, text = fields.text, channel = fields.channel, icon = fields.icon,
         iconColor = glyphColor(fields.icon, fields.iconColor), emote = fields.emote or nil,
-        ping = fields.ping or nil, marker = fields.marker or nil }
+        ping = fields.ping or nil, marker = fields.marker or nil, variants = NS.Variants.Copy(fields.variants),
+        cooldown = fields.cooldown or nil, macro = NS.Bake.CleanMacro(fields.macro) }
     announce("callout", id)
     return id
 end
@@ -582,7 +588,20 @@ end
 -- lives in another group, or the player renames it), checked as any new callout is.
 local function copyCallout(src)
     return Lib.CreateCallout({ name = src.name, text = src.text, channel = src.channel, icon = src.icon,
-        iconColor = src.iconColor, emote = src.emote, ping = src.ping, marker = src.marker })
+        iconColor = src.iconColor, emote = src.emote, ping = src.ping, marker = src.marker, variants = src.variants,
+        cooldown = src.cooldown, macro = src.macro })
+end
+
+--- Callout fields `f` as a share or an import may bring them in (QC-8, owner ruling 2026-12-13): a
+--- copy with its Macro action stripped, so a string someone else wrote never runs a command on this
+--- player's click. Every path that takes callouts from outside the profile (#12's share) MUST pass
+--- them through this before Lib.CreateCallout.
+--- @return table|nil
+function Lib.ForImport(f)
+    if type(f) ~= "table" then return nil end
+    local out = copyTable(f)
+    out.macro = nil
+    return out
 end
 
 -- Whether a new group's fields pass: its name, When, glyph color and parent.
@@ -869,7 +888,7 @@ local function placeEverywhere(p, ids, notify)
 end
 
 -- The seeded sets a new pad or dial holds: each set this client ships (BuiltIns.Seeded, QFE-F3) whose
--- group is a top-level group, in shipped order.
+-- group is a top-level group, in shipped order, library sets too (QC-23b).
 local function seededTops(p)
     local out = {}
     for _, top in ipairs(NS.BuiltIns.Seeded()) do
@@ -936,13 +955,18 @@ end
 
 -- Prepare's seeding: each shipped set the profile was never given (seededSets) is seeded and put at
 -- the end of every pad and dial, and each node shipped after its set was given goes inside it
--- (seedNewNodes). A seeded member the player deleted is not seeded again: that is Restore's. Only the
+-- (seedNewNodes); a library set (BuiltIns.Placed, QC-23) goes on them only on a fresh profile (this
+-- Prepare made its pad and dial, QC-23b), else in the library alone. A seeded member the
+-- player deleted is not seeded again: that is Restore's. Only the
 -- sets this client ships (BuiltIns.Seeded): WoW Forever seeds no Arena set and only its battlegrounds
 -- (QFE-F3), and its Dungeon set matches dungeons alone (BuiltIns.WhenOf, QFE-C7). `appended` counts the surfaces a set was put on.
 local function seedNew(p, result)
     local placed = {}
     for _, top in ipairs(NS.BuiltIns.Seeded()) do
-        if not p.seededSets[top] then placed[#placed + 1] = seedSet(p, top) end
+        if not p.seededSets[top] then
+            local id = seedSet(p, top)
+            if result.seeded or NS.BuiltIns.Placed(top) then placed[#placed + 1] = id end
+        end
     end
     seedNewNodes(p)
     result.appended = result.appended + placeEverywhere(p, placed, false)
@@ -969,7 +993,7 @@ end
 
 --- Restore built-in groups (the Groups page): every shipped set, node and callout the profile no
 --- longer has (no member keeps its origin) comes back as a fresh ordinary member: a set as a
---- top-level group at the end of every pad and dial, a node inside its set's group while that is a
+--- top-level group at the end of every pad and dial (a library set too, QC-23b), a node inside its set's group while that is a
 --- top-level group, a callout at the end of its seeded group. What the player still has is never
 --- changed, moved or overwritten, so a second run adds nothing. One act (Batch). Only the sets this
 --- client ships come back (BuiltIns.Seeded, QFE-F3); one it does not ship that the profile holds keeps
@@ -1019,7 +1043,9 @@ local SURFACE_DEFAULTS = {
     -- as the stored key). Its border and background rows default to the Ka0s skin a pad has always
     -- worn: a flat 1px black edge ("None" is no border art) and the 0.06, 0.06, 0.08, 0.92 body (spec
     -- §10.1). The section titles' font moved to `section` (2026-10-20).
-    pad = { groupsAs = "sections", layout = { orientation = "grid", columns = 4, growth = "right",
+    -- collapsed: the pad folded to its header row behind the stock minimize mark (MIN-QC, ruling D1 B),
+    -- stored like Lock; false is expanded, and a pad stored before it has no key and reads expanded.
+    pad = { groupsAs = "sections", collapsed = false, layout = { orientation = "grid", columns = 4, growth = "right",
         style = "iconLabel", scale = 1.0, spacing = 4 },
         look = { visibility = "always", fade = "none", fadeAlpha = 0.4,
             borderStyle = "None", borderSize = 1, borderColor = { r = 0, g = 0, b = 0, a = 1 },
@@ -1048,10 +1074,10 @@ local SURFACE_DEFAULTS = {
 --- false, not nil, so the boot check can see the key: false is "none" and "the default place".
 Lib.TEMPLATES = {
     callout = { name = "", text = "", channel = "smartGroup", icon = false, iconColor = false, emote = false,
-        ping = false, marker = false },
+        ping = false, marker = false, cooldown = false, macro = false },
     group = { name = "", icon = false, iconColor = false, enabled = true, when = {},
         parent = false, inheritWhen = true },
-    pad = { name = "", enabled = true, groupsAs = SURFACE_DEFAULTS.pad.groupsAs, point = false,
+    pad = { name = "", enabled = true, groupsAs = SURFACE_DEFAULTS.pad.groupsAs, point = false, collapsed = false,
         layout = copyTable(SURFACE_DEFAULTS.pad.layout), look = copyTable(SURFACE_DEFAULTS.pad.look),
         icon = copyTable(SURFACE_DEFAULTS.pad.icon), header = copyTable(SURFACE_DEFAULTS.pad.header),
         section = copyTable(SURFACE_DEFAULTS.pad.section), button = copyTable(SURFACE_DEFAULTS.pad.button) },
@@ -1239,7 +1265,7 @@ local function convertSurface(s, map)
     if type(s.groups) == "table" then
         s.groups = convertRefs(s.groups, map)
         for _, top in ipairs(seen and NS.BuiltIns.order or {}) do
-            if not seen[top] and map[top] and not indexOf(s.groups, map[top]) then
+            if not seen[top] and map[top] and NS.BuiltIns.Placed(top) and not indexOf(s.groups, map[top]) then
                 s.groups[#s.groups + 1] = map[top]
             end
         end

@@ -465,6 +465,33 @@ P.MOCK = {
     coordinates = L["<coordinates>"],
 }
 
+-- The sample "you" (LibKa0s#138, RV-QC): every preview flavor draws {me} as LibKa0s-Sim-1.0's
+-- SampleYou, never the player's own name, so a capture of a previewed tooltip or a click's echo shows
+-- no real character. Only the drawn text moves: a live (armed) button still bakes the real name, and
+-- no "is this me" check reads this. It reads as {me} bakes (Compat.PlayerName): the bare name on
+-- Retail, "First Surname" where names are regional. Only the name is drawn, so the row's class and
+-- spec are not asked for. Without the library's Sim major (a degraded install) {me} is its mock.
+
+--- The name {me} draws in a preview: the library's sample "you" on this client, else MOCK.me.
+--- @return string
+function P.SampleMe()
+    local Sim = LibStub and LibStub("LibKa0s-Sim-1.0", true)
+    if not (Sim and Sim.SampleYou) then return P.MOCK.me end
+    local client = NS.Compat.ClientKey()
+    local ok, row = pcall(Sim.SampleYou, client)
+    if not (ok and type(row) == "table") then return P.MOCK.me end
+    return (client == "forever" and row.fullName or row.name) or P.MOCK.me
+end
+
+--- Surfaces.BakeContext(snap) for a preview: a copy, its {me} the sample "you" (P.SampleMe).
+--- @return table
+function P.PreviewContext(snap)
+    local ctx = {}
+    for k, v in pairs(NS.Surfaces.BakeContext(snap)) do ctx[k] = v end
+    ctx.me = P.SampleMe()
+    return ctx
+end
+
 -- {coordinates} in an echo of where you are (QF-03): kept as this literal through the bake, then
 -- filled at the click by FillEcho, so the echo prints where you are when you click, not where the plan
 -- was built. The bake's text cleaning leaves braces alone.
@@ -481,8 +508,7 @@ end
 -- Surfaces.BakeContext knows it) keeps the literal for the click; a synthetic preset, which is not
 -- where you are, its mock.
 local function lineEcho(callout, snap, baked)
-    local ctx = {}
-    for k, v in pairs(NS.Surfaces.BakeContext(snap)) do ctx[k] = v end
+    local ctx = P.PreviewContext(snap)
     ctx.coordinates = nil
     local here = snap ~= nil and snap == NS.Situation.Current()
     local function mock(name)
@@ -503,19 +529,22 @@ end
 P.PING_NAME = { attack = L["Attack"], warning = L["Warning"], onmyway = L["On my way"], assist = L["Assist"] }
 
 -- What one action would do: the Line re-baked, a game emote (QFE-E2) its command, a ping its name, a
--- marker its {rtN} (FillEcho draws the icon), or a skipped action's reason.
+-- marker its {rtN} (FillEcho draws the icon) or that it clears the mark (QC-23), a macro (QC-8) that it
+-- would run, or a skipped action's reason. The macro's own lines follow it as entries of their own (SlotEcho).
 local function actionEcho(a, callout, snap)
     if not a.line then return nothingSent(a.reason) end
+    if a.kind == "macro" then return L["would run your macro:"] end
     if a.kind == "line" then return lineEcho(callout, snap, a.line) end
     if a.kind == "emote" then return L["would emote %s"]:format(a.line) end
     if a.kind == "ping" then return L["would ping %s on your target"]:format(P.PING_NAME[a.value] or tostring(a.value)) end
+    if a.value == 0 then return L["would clear the mark on your target"] end
     return L["would mark your target %s"]:format("{rt" .. tostring(a.value) .. "}")
 end
 
-local KIND_ORDER = { line = 1, emote = 2, ping = 3, marker = 4 }
+local KIND_ORDER = { line = 1, emote = 2, ping = 3, marker = 4, macro = 5 }
 
 --- What a click on previewed `slot` prints (out of combat, with the plan), as a list with one entry
---- per action, baked or skipped, in the fixed order line, emote, ping, marker (combined actions §4
+--- per action, baked or skipped, in the fixed order line, emote, ping, marker, macro (combined actions §4
 --- step 9): the Line re-baked with MOCK for the values missing here, "would emote /point", "would
 --- ping Attack on your target", "would mark your target {rt8}", or "(nothing sent: <reason>)" in the
 --- words the Groups page and the Callouts preview use (PadRender.REASON_TEXT). The press prints each
@@ -529,7 +558,13 @@ function P.SlotEcho(slot, callout, snap)
     for _, a in ipairs(slot.skipped or {}) do list[#list + 1] = a end
     table.sort(list, function(x, y) return (KIND_ORDER[x.kind] or 9) < (KIND_ORDER[y.kind] or 9) end)
     local out = {}
-    for i, a in ipairs(list) do out[i] = actionEcho(a, callout, snap) end
+    for _, a in ipairs(list) do
+        out[#out + 1] = actionEcho(a, callout, snap)
+        -- A baked macro (QC-8): each of its lines, indented and drawn literally (no token is filled in).
+        if a.kind == "macro" and a.line then
+            for _, l in ipairs(NS.PadRender.MacroLines(a.line)) do out[#out + 1] = "  " .. l end
+        end
+    end
     if not out[1] then out[1] = nothingSent(slot.reason) end
     return out
 end

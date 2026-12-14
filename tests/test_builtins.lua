@@ -18,6 +18,11 @@ local function plantEmotes(NS, env)
     NS.Emotes.Reset()
 end
 
+-- Whether shipped callout `c` draws a raid marker's own art (QC-23): no glyph, a marker texture.
+local function markerArt(c)
+    return c.glyph == nil and type(c.icon) == "string" and c.icon:find("UI%-RaidTargetingIcon_%d$") ~= nil
+end
+
 test("builtins: the expected top-level sets exist in order", function()
     local _, BI = bi()
     assertEqual(BI.order[1], "bi.mplus")
@@ -30,9 +35,14 @@ test("builtins: the expected top-level sets exist in order", function()
     assertEqual(BI.order[6], "bi.bg.ab")
     -- the generic battleground set after every battleground's own, and In Group after it (bg
     -- buttons): in a battleground the map's own set is the first active group (D9)
-    assertEqual(BI.order[#BI.order - 1], "bi.bg")
-    assertEqual(BI.order[#BI.order], "bi.group")
-    for i = 6, #BI.order - 2 do assertTrue(BI.order[i]:match("^bi%.bg%.") ~= nil, BI.order[i]) end
+    assertEqual(BI.order[#BI.order - 3], "bi.bg")
+    assertEqual(BI.order[#BI.order - 2], "bi.group")
+    -- red under: no defaults/BuiltIns_Marks.lua after BuiltIns_Group.lua in the TOC (QC-23): a library
+    -- set, after the placed sets, so it moves no seeded set's place
+    assertEqual(BI.order[#BI.order - 1], "bi.marks")
+    -- red under: no defaults/BuiltIns_Pings.lua after BuiltIns_Marks.lua in the TOC (QC-24), likewise
+    assertEqual(BI.order[#BI.order], "bi.pings")
+    for i = 6, #BI.order - 4 do assertTrue(BI.order[i]:match("^bi%.bg%.") ~= nil, BI.order[i]) end
     assertTrue(#BI.order >= 20, "generic sets plus one per battleground")
 end)
 
@@ -80,11 +90,15 @@ test("builtins: bake audit, every callout bakes under its set's snapshot", funct
         local snap = BI.SNAPSHOTS[topOf(gid)]
         assertTrue(snap ~= nil, "snapshot for " .. topOf(gid))
         for _, cid in ipairs(g.callouts or {}) do
-            local line, reason, info = NS.Bake.Bake(BI.callouts[cid], snap, { ctx = { me = "Samplehunter" } })
-            assertTrue(line ~= nil, cid .. ": " .. tostring(reason))
-            assertTrue(info.length <= 255, cid .. " length")
-            assertTrue(#(info.unknown or {}) == 0, cid .. " unknown token")
-            assertTrue(info.lock == nil, cid .. " locked under its own snapshot: " .. tostring(info.lock))
+            local c = BI.callouts[cid]
+            -- the Line (or a game emote), where the callout has one: a marker-only callout (QC-23) has neither
+            if NS.Bake.HasLine(c) or c.emote then
+                local line, reason, info = NS.Bake.Bake(c, snap, { ctx = { me = "Samplehunter" } })
+                assertTrue(line ~= nil, cid .. ": " .. tostring(reason))
+                assertTrue(info.length <= 255, cid .. " length")
+                assertTrue(#(info.unknown or {}) == 0, cid .. " unknown token")
+                assertTrue(info.lock == nil, cid .. " locked under its own snapshot: " .. tostring(info.lock))
+            end
             -- every action, not only the Line (CA-M3-1): an emote beside a line bakes, fits, and is
             -- not padlocked under its own set's snapshot
             local _, why, all = NS.Bake.BakeActions(BI.callouts[cid], snap, { ctx = { me = "Samplehunter" } })
@@ -130,12 +144,15 @@ test("builtins: [B7] every callout ships a catalog glyph, with a color only wher
     local NS, BI = bi()
     local Lib = NS.Library
     for cid, c in pairs(BI.callouts) do
+      -- a raid marker's own art (QC-23, BI.Callout's `texture`) is the one icon that is not a glyph
+      if not markerArt(c) then
         -- red under: a callout row without its glyph name in defaults/BuiltIns_*.lua
         assertTrue(type(c.glyph) == "string", cid .. " names a glyph")
         assertTrue(NS.Icon(c.glyph) ~= nil, cid .. ": the vendored catalog carries " .. tostring(c.glyph))
         assertEqual(c.icon, NS.Icon(c.glyph), cid .. " stores the glyph's path")
         assertEqual(Lib.IsGlyph(c.icon), c.glyph, cid .. " reads back as its glyph")
         assertTrue(Lib.ValidIconColor(c.iconColor), cid .. " color")
+      end
     end
     assertEqual(BI.callouts["bi.arena.kill"].iconColor, "ff4040", "a kill is red")
     assertEqual(BI.callouts["bi.bg.ab.stables.clear"].iconColor, "40d040", "a node clear is green")
@@ -214,8 +231,9 @@ test("builtins: [QF-05] the owner's edits are the shipped look, with no schema s
     -- adds the new Emotes set (QFE-E3). Step 20 does touch prebuilts (combined actions §8): it gives
     -- unedited shipped callouts their emote and adds the two Heal me rows, not these colors or At Stone.
     -- Step 21 (AD-92-QC) moves only a dial's tooltip side and offset, step 22 (QCS-4) only the probe
-    -- store's name. Re-pinned 20 -> 21 -> 22.
-    assertEqual(NS.MIGRATIONS[#NS.MIGRATIONS].to, 22)
+    -- store's name. Step 23 (QC-23) only seeds the new Raid marks set into the library. Re-pinned
+    -- 20 -> 21 -> 22 -> 23.
+    assertEqual(NS.MIGRATIONS[#NS.MIGRATIONS].to, 23)
 end)
 
 test("builtins: [polish] every battleground node set has map-wide callouts of its own", function()
@@ -232,16 +250,21 @@ end)
 test("builtins: [polish] every callout icon has a color, and no group is white only", function()
     local _, BI = bi()
     for cid, c in pairs(BI.callouts) do
-        -- red under: a callout row without its color in defaults/BuiltIns_*.lua
-        assertTrue(type(c.iconColor) == "string", cid .. " has a color")
+        -- red under: a callout row without its color in defaults/BuiltIns_*.lua (a raid marker's own
+        -- art is drawn untinted, QC-23)
+        if not markerArt(c) then assertTrue(type(c.iconColor) == "string", cid .. " has a color") end
     end
     for gid, g in pairs(BI.groups) do
-        local colors, n = {}, 0
+        local colors, n, art = {}, 0, 0
         for _, cid in ipairs(g.callouts) do
             local color = BI.callouts[cid].iconColor
-            if not colors[color] then colors[color], n = true, n + 1 end
+            if markerArt(BI.callouts[cid]) then
+                art = art + 1
+            elseif not colors[color] then
+                colors[color], n = true, n + 1
+            end
         end
-        if #g.callouts > 1 then
+        if #g.callouts - art > 1 then
             assertTrue(n >= 2, gid .. " uses more than one color")
             assertTrue(not (n == 1 and colors[WHITE]), gid .. " is not white only")
         end
@@ -798,4 +821,188 @@ test("builtins: [CA-M3-2] a fresh profile seeds Raid's Heal me in place; no Auto
     local kick = p.callouts[T.seeded(NS, "bi.mplus.kicks")]
     assertEqual(kick.ping, "warning")
     assertEqual(kick.marker, 8)
+end)
+
+-- ── QC-23: the Raid marks set, a library set (owner ruling for #23 and #24) ─────────────────────
+
+test("builtins: [QC-23] Raid marks is Star to Skull then Clear mark, marker-only, always available, a library set", function()
+    local NS, BI = bi()
+    local g = BI.groups["bi.marks"]
+    -- red under: no defaults/BuiltIns_Marks.lua (or no TOC line for it)
+    assertTrue(g ~= nil, "the set")
+    assertEqual(g.name, "Raid marks")
+    assertEqual(g.glyph, "ph:crosshair")
+    assertNil(next(g.when), "an empty When: no group or content gate")
+    assertTrue(g.placed == false and not BI.Placed("bi.marks"), "a library set")
+    assertTrue(BI.Placed("bi.group") and BI.Placed("bi.emotes"), "every other set is placed")
+    local want = { "star", "circle", "diamond", "triangle", "moon", "square", "cross", "skull", "clear" }
+    assertEqual(#g.callouts, #want)
+    for i, short in ipairs(want) do
+        local cid = g.callouts[i]
+        local c = BI.callouts[cid]
+        assertEqual(cid, "bi.marks." .. short)
+        assertEqual(c.marker, i < 9 and i or 0, cid)
+        assertEqual(c.channel, "gameEmote", cid .. " sends no chat line")
+        assertEqual(c.text, "", cid)
+        assertNil(c.emote) assertNil(c.ping)
+        assertTrue(not NS.Bake.HasLine(c), cid .. " has no Line")
+        if i < 9 then
+            assertEqual(c.icon, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. i, cid .. " the marker's art")
+            assertNil(c.iconColor, cid .. " untinted") assertNil(c.glyph)
+            assertTrue(NS.Library.ValidIcon(c.icon), cid .. " a valid icon")
+        end
+    end
+    assertEqual(BI.callouts["bi.marks.clear"].glyph, "ph:eraser")
+    assertEqual(BI.callouts["bi.marks.star"].name, "Star")
+    assertEqual(BI.callouts["bi.marks.clear"].name, "Clear mark")
+end)
+
+test("builtins: [QC-23] each Raid marks callout bakes one /tm on the target: !N for a marker, 0 to clear", function()
+    local NS, BI = bi()
+    local snap = BI.SNAPSHOTS["bi.marks"]
+    for _, cid in ipairs(BI.groups["bi.marks"].callouts) do
+        local c = BI.callouts[cid]
+        local macro, reason, info = NS.Bake.BakeActions(c, snap)
+        local arg = c.marker == 0 and "0" or ("!" .. c.marker)
+        assertEqual(macro, "/tm [@target,exists] " .. arg, cid .. ": " .. tostring(reason))
+        assertEqual(#info.actions, 1, cid .. " one action, no chat line")
+    end
+end)
+
+-- Where seeded set `origin` sits in `list` (its index), or nil.
+local function listedAt(NS, list, origin)
+    local id = T.seeded(NS, origin)
+    for i, gid in ipairs(list) do if gid == id then return i end end
+    return nil
+end
+
+-- QC-23b (owner ruling 2026-12-14, "i want them as a new group on new profiles"): a fresh profile's
+-- pad and dial hold Raid marks and Pings, after In Group, as every other seeded set is placed.
+test("builtins: [QC-23b] a fresh profile's pad and dial hold Raid marks then Pings, last, after In Group", function()
+    local NS = T.enableAddon()
+    local p = NS.db.profile
+    for _, s in ipairs({ p.pads[p.padOrder[1]], p.dials[p.dialOrder[1]] }) do
+        local group = listedAt(NS, s.groups, "bi.group")
+        -- red under: seedNew placing only BuiltIns.Placed sets on a fresh profile (QC-23)
+        assertEqual(listedAt(NS, s.groups, "bi.marks"), group + 1, "Raid marks right after In Group")
+        assertEqual(listedAt(NS, s.groups, "bi.pings"), group + 2, "then Pings")
+        assertEqual(#s.groups, group + 2, "the last two")
+    end
+    assertEqual(#p.groups[T.seeded(NS, "bi.marks")].callouts, 9)
+    assertEqual(#p.groups[T.seeded(NS, "bi.pings")].callouts, 4)
+end)
+
+test("builtins: [QC-23b] a new pad or dial holds Raid marks and Pings, as it holds every seeded set", function()
+    local NS = T.enableAddon()
+    local p, Lib = NS.db.profile, NS.Library
+    local pad, dial = Lib.CreateSurface("pad", "Two"), Lib.CreateSurface("dial", "Three")
+    -- red under: seededTops listing BuiltIns.OnSurfaces (QC-23: the library sets left out)
+    assertTrue(listedAt(NS, p.pads[pad].groups, "bi.marks") ~= nil, "on a new pad")
+    assertTrue(listedAt(NS, p.dials[dial].groups, "bi.pings") ~= nil, "on a new dial")
+    assertEqual(table.concat(p.pads[pad].groups, ","), table.concat(p.pads.p1.groups, ","),
+        "the same sets in the same order as the first pad")
+end)
+
+test("builtins: [QC-23b] Restore puts a deleted Raid marks or Pings set back on every pad and dial", function()
+    local NS = T.enableAddon()
+    local p, Lib = NS.db.profile, NS.Library
+    local pad = Lib.CreateSurface("pad", "Two")
+    assertTrue(Lib.DeleteGroup(T.seeded(NS, "bi.marks")))
+    assertTrue(Lib.DeleteGroup(T.seeded(NS, "bi.pings")))
+    Lib.Prepare()
+    assertNil(T.seeded(NS, "bi.marks"), "deleted stays deleted")
+    assertNil(T.seeded(NS, "bi.pings"), "deleted stays deleted")
+    local n = Lib.RestoreBuiltins()
+    assertEqual(n.groups, 2, "the two sets back")
+    assertEqual(#p.groups[T.seeded(NS, "bi.marks")].callouts, 9, "with every callout")
+    for _, s in ipairs({ p.pads.p1, p.pads[pad], p.dials[p.dialOrder[1]] }) do
+        -- red under: Restore placing only BuiltIns.Placed sets (QC-23)
+        assertTrue(listedAt(NS, s.groups, "bi.marks") ~= nil, "Raid marks back on the surface")
+        assertTrue(listedAt(NS, s.groups, "bi.pings") ~= nil, "Pings back on the surface")
+    end
+end)
+
+test("builtins: [QC-23b] an already-prepared profile that gains the sets gets them in the library only", function()
+    local NS = T.enableAddon()
+    local p, Lib = NS.db.profile, NS.Library
+    -- as a profile stored before QC-23: prepared, never given the two sets
+    Lib.DeleteGroup(T.seeded(NS, "bi.marks"))
+    Lib.DeleteGroup(T.seeded(NS, "bi.pings"))
+    p.seededSets["bi.marks"], p.seededSets["bi.pings"] = nil, nil
+    local before = table.concat(p.pads.p1.groups, ",")
+    Lib.Prepare()
+    assertTrue(T.seeded(NS, "bi.marks") ~= nil and T.seeded(NS, "bi.pings") ~= nil, "seeded into the library")
+    assertEqual(table.concat(p.pads.p1.groups, ","), before, "the stored pad is unchanged")
+    assertNil(listedAt(NS, p.dials[p.dialOrder[1]].groups, "bi.marks"), "the stored dial is unchanged")
+end)
+
+test("builtins: [QC-23] Raid marks with a line added sends the line and marks on one press", function()
+    local NS, BI = bi()
+    local c = {}
+    for k, v in pairs(BI.callouts["bi.marks.skull"]) do c[k] = v end
+    c.channel, c.text = "smartGroup", "Kill {skull} first"
+    local macro = NS.Bake.BakeActions(c, BI.SNAPSHOTS["bi.marks"], { ctx = {} })
+    assertEqual(macro, "/p Kill {rt8} first\n/tm [@target,exists] !8")
+end)
+
+-- ── QC-24: the Pings set, a library set (owner ruling for #23 and #24) ─────────────────────────
+
+test("builtins: [QC-24] Pings is Attack, Warning, On my way, Assist, ping-only, always available, a library set", function()
+    local NS, BI = bi()
+    local g = BI.groups["bi.pings"]
+    -- red under: no defaults/BuiltIns_Pings.lua (or no TOC line for it)
+    assertTrue(g ~= nil, "the set")
+    assertEqual(g.name, "Pings")
+    assertEqual(g.glyph, "ph:map-pin")
+    assertNil(next(g.when), "an empty When: no group or content gate")
+    assertTrue(g.placed == false and not BI.Placed("bi.pings"), "a library set")
+    local want = { attack = { "Attack", "ff4040" }, warning = { "Warning", "ff9933" },
+        onmyway = { "On my way", "40d8e0" }, assist = { "Assist", "40d040" } }
+    local order = { "attack", "warning", "onmyway", "assist" }
+    assertEqual(#g.callouts, #order, "the four types /ping takes, nothing else")
+    for i, ping in ipairs(order) do
+        local cid = g.callouts[i]
+        local c = BI.callouts[cid]
+        assertEqual(cid, "bi.pings." .. ping)
+        assertEqual(c.ping, ping, cid)
+        assertEqual(c.name, want[ping][1], cid)
+        assertEqual(c.iconColor, want[ping][2], cid .. " tinted by meaning")
+        assertEqual(c.channel, "gameEmote", cid .. " sends no chat line")
+        assertEqual(c.text, "", cid)
+        assertNil(c.emote) assertNil(c.marker)
+        assertTrue(not NS.Bake.HasLine(c), cid .. " has no Line")
+        assertTrue(NS.Library.ValidPing(c.ping), cid)
+    end
+end)
+
+test("builtins: [QC-24] each Pings callout bakes one /ping on the target, keyword 1 to 4", function()
+    local NS, BI = bi()
+    local snap = BI.SNAPSHOTS["bi.pings"]
+    for n, cid in ipairs(BI.groups["bi.pings"].callouts) do
+        local macro, reason, info = NS.Bake.BakeActions(BI.callouts[cid], snap)
+        -- red under: a Pings row without its `extra = { ping = ... }`
+        assertEqual(macro, "/ping [@target,exists] " .. n, cid .. ": " .. tostring(reason))
+        assertEqual(#info.actions, 1, cid .. " one action, no chat line")
+    end
+end)
+
+test("builtins: [QC-24] Pings with a line added sends the line and pings on one press", function()
+    local NS, BI = bi()
+    local c = {}
+    for k, v in pairs(BI.callouts["bi.pings.attack"]) do c[k] = v end
+    c.channel, c.text = "smartGroup", "Attack {target}"
+    local macro = NS.Bake.BakeActions(c, BI.SNAPSHOTS["bi.pings"], { ctx = {} })
+    assertEqual(macro, "/p Attack %t\n/ping [@target,exists] 1")
+end)
+
+test("builtins: [QC-24] a Pings callout in a party pings the target on a press, with no chat line", function()
+    local NS, _, m = T.enableAddon()
+    NS.Situation.ReadInputs = function() return { inGroup = true } end
+    NS.Situation.RefreshNow("test")
+    local b = NS.Pad.ButtonsFor("p1", T.seeded(NS, "bi.pings.warning"))[1]
+    assertTrue(b ~= nil, "on a fresh profile's pad (QC-23b)")
+    m.__click(b)
+    local lines = m.sentLines()
+    assertEqual(#lines, 1)
+    assertEqual(lines[1], "/ping [@target,exists] 2")
 end)

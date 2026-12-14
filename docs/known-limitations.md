@@ -23,6 +23,22 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   with no restriction or combat event after it, keeps the padlock and the lockdown chip until the next
   restriction event, combat edge or stand-up. A press still sends, but prints the
   may-not-have-been-sent line. The in-client check is smoke check SEND-7.
+- A callout with several wordings (QC-1, #1) picks one at bake time, because the secure macro is
+  written before the press: out of combat each press re-picks and re-arms that one button first, but
+  in combat the button keeps the wording armed at the pull (or at its last press before it), so the
+  same wording repeats until combat ends. A solo callout that prints to you keeps the wording picked
+  when the pad was built. Smoke check EDIT-40.
+- A callout's Macro action (QC-8, #8) is baked into the secure macro out of combat, so an edit made in
+  combat reaches the buttons only when combat ends. It shares the 255 bytes with the callout's other
+  actions and takes only what they leave: a macro that does not fit is left out of the press (What it
+  sends and `/qc check` say so), and the rest still goes. On the command line `/qc set callout.macro`
+  takes one line; several lines are typed in the editor's Macro box. Smoke checks MACRO-1 to MACRO-5.
+- The callout cooldown (QC-3, #3) is refused in combat by a restricted snippet that needs the
+  restricted environment's `GetTime`. On a client whose restricted environment has none
+  (`restrictedClock=false` in the report's `Cooldown` line), a press in combat during the sweep still
+  sends, and restarts the sweep: in combat the cooldown is only shown. Out of combat it is enforced on
+  every client. A `/reload` forgets every running cooldown. Smoke check SEND-10 records which clients
+  keep time.
 - In combat a rebuild waits for combat to end: buttons keep the lines baked at the last rebuild out of
   combat (a stale `/p` after leaving a group, spec §18).
 - Disabled in combat, a pad stays on screen, and its buttons still send, until combat ends and the
@@ -299,7 +315,7 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   a change to the art is a re-run of the generator, never a hand edit (`DEPENDENCIES.md`).
 - `tests/perf.lua`'s byte ceilings are the headless mock's figures (its catch-all methods allocate per
   call); compare them run to run, never with the client.
-- Quick Comms bundles LibKa0s v1.131.1. LibStub keeps the highest minor of each module, so when another
+- Quick Comms bundles LibKa0s v1.133.0. LibStub keeps the highest minor of each module, so when another
   Ka0s addon loaded beside it carries a newer LibKa0s, those modules run the newer code, whatever the
-  load order. The headless suite measures v1.131.1 only. The remedy is this addon's own re-vendor
+  load order. The headless suite measures v1.133.0 only. The remedy is this addon's own re-vendor
   (`/dev-copilot:wow-revendor-libka0s`), never an edit under `libs/` (F-010).

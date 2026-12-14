@@ -134,7 +134,7 @@ Total.
 - perf: [review] a refresh whose signature moves notes situationRefresh before the rebuild it publishes
 - perf: [phase 5] the Comms Dial page's Preview notes neither bakeSurface nor resolverResolve
 
-### test_database.lua (34)
+### test_database.lua (36)
 
 - database: the defaults stamp schemaVersion 0, and the runner moves it to the code's target
 - database: the target is the last step's `to`, and the steps climb in order
@@ -157,6 +157,8 @@ Total.
 - database: [polish] migrate: step 9 drops the retired slice border
 - database: [bg subgroups] a fresh profile seeds every objective node once, and step 7 leaves it as it is
 - database: [QFE-E3] step 19 adds the Emotes set to a stored profile once, after Solo, touching nothing else
+- database: [QC-23] step 23 seeds Raid marks into a stored profile's library once, on no pad or dial
+- database: [QC-23] a replay from 18 places Emotes after Solo and Raid marks on no surface
 - database: [CA-M1-4] step 6's raw copy keeps a shipped callout's ping and marker
 - database: [CA-M3-3] step 20 gives an unedited shipped callout its emote, once, and writes nothing else
 - database: [CA-M3-3] step 20 leaves an edited callout alone: text, channel, emote, ping or marker
@@ -211,7 +213,7 @@ Total.
 - schema: [phase 3] a fresh profile has no row off its default; the member rows are not counted
 - schema: [layout guard] every stored path, default, range and choice set is as item 020 found it
 - schema: [CA-M1-5] callout.ping is a string row, none by default, with none and the four types
-- schema: [CA-M1-5] callout.marker is a number row, none by default, with none and 1 to 8 drawn as their icons
+- schema: [CA-M1-5] callout.marker is a number row, none by default, with none, Clear mark and 1 to 8 drawn as their icons
 - schema: [CA-M1-5] the seam sets and clears a ping and a marker, and neither row is reset-exempt
 - schema: [CA-M1-5] callout.emote is reworded: an emote is one of a callout's actions
 - schema: [CA-M4-13] every thank.* row's default is NS.C.PROFILE.thank's, on the Auto-thank page
@@ -471,7 +473,7 @@ Total.
 - emotes: the browse tree holds every emote once, at most 10 rows a level and 15 emotes a leaf
 - emotes: a short list is one level of letters; a run that fits a leaf holds its emotes
 
-### test_bake.lua (26)
+### test_bake.lua (27)
 
 - bake: a plain callout bakes to prefix + text
 - bake: [review 1] a leading slash is refused, even after whitespace
@@ -492,6 +494,7 @@ Total.
 - bake: [CA-M1-7] the emote line is the client's command, on the TEXT_EMOTE chat type and the gameEmote lock
 - bake: [CA-M1-7] a ping bakes /ping [@target,exists] with its numeric keyword, no chat type and no lock
 - bake: [CA-M1-7] a marker bakes /tm [@target,exists] !N, which never toggles a mark off
+- bake: [QC-23] Clear mark (marker 0) bakes /tm [@target,exists] 0, which takes the target's mark off
 - bake: [CA-M1-7] a localized client's commands bake; an absent one gives noPing or noMarker and drops only that action
 - bake: [CA-M1-7] no action is noAction; a non-table is badCallout; Bake's contract is unchanged
 - bake: [CA-M2-2] the macro joins line, emote, ping, marker in that order, and no data byte follows a newline
@@ -499,6 +502,24 @@ Total.
 - bake: [CA-M2-2] the Line's budget is the macro's 255 less the other actions and their newlines
 - bake: [CA-M2-2] nothing bakes: the Line's reason when it had one, else the first action's
 - bake: [CA-M2-2] solo with the self fallback: the Line gives no macro line and the other actions arm
+
+### test_variants.lua (15)
+
+- variants: List is the text then each variant; no Line, no wordings
+- variants: Pick is uniform and never repeats the last pick
+- variants: Split and Join round-trip one wording per line; blank lines drop
+- variants: Valid takes nil or a plain list of short non-empty strings
+- variants: a callout is created, copied and checked with its variants
+- variants: Set writes and announces, checked as stored
+- variants: a pad button arms one wording and re-picks at each press, never twice in a row
+- variants: in combat the wording armed at the pull holds and nothing is written
+- variants: a preview echoes the wording the slot picked
+- variants: the preview lines keep the first wording's row, then list every wording
+- variants: /qc check lists every wording
+- variants: the popup's Text box holds every wording and Save writes text and variants
+- variants: Add saves every wording; a wording over the cap is named by its line
+- variants: the What it sends line follows the box as it is typed
+- variants: a seeded callout given variants is no longer unedited (step 20 leaves it alone)
 
 ### test_resolver.lua (13)
 
@@ -516,7 +537,7 @@ Total.
 - resolver: [all] All battlegrounds and All dungeons and raids match the whole kind, the listed ids aside
 - resolver: [arena] the arena row matches only in an arena: its listed ids, or all of them
 
-### test_builtins.lua (40)
+### test_builtins.lua (51)
 
 - builtins: the expected top-level sets exist in order
 - builtins: ids are unique, referenced and well formed
@@ -558,6 +579,17 @@ Total.
 - builtins: [owner 2026-11-14] Dungeon and Raid are the owner's own sets, in their order
 - builtins: [CA-M3-2] set sizes: Solo 7, In Group 12, Dungeon 12, Raid 11; none over a dial's slices
 - builtins: [CA-M3-2] a fresh profile seeds Raid's Heal me in place; no Auto dial gains a page
+- builtins: [QC-23] Raid marks is Star to Skull then Clear mark, marker-only, always available, a library set
+- builtins: [QC-23] each Raid marks callout bakes one /tm on the target: !N for a marker, 0 to clear
+- builtins: [QC-23b] a fresh profile's pad and dial hold Raid marks then Pings, last, after In Group
+- builtins: [QC-23b] a new pad or dial holds Raid marks and Pings, as it holds every seeded set
+- builtins: [QC-23b] Restore puts a deleted Raid marks or Pings set back on every pad and dial
+- builtins: [QC-23b] an already-prepared profile that gains the sets gets them in the library only
+- builtins: [QC-23] Raid marks with a line added sends the line and marks on one press
+- builtins: [QC-24] Pings is Attack, Warning, On my way, Assist, ping-only, always available, a library set
+- builtins: [QC-24] each Pings callout bakes one /ping on the target, keyword 1 to 4
+- builtins: [QC-24] Pings with a line added sends the line and pings on one press
+- builtins: [QC-24] a Pings callout in a party pings the target on a press, with no chat line
 
 ### test_gameids.lua (6)
 
@@ -652,7 +684,7 @@ Total.
 - library: [all] ValidWhen takes all on the instance and battleground rows, and on no other
 - library: [arena] ValidWhen takes arena ids and all on the arena row
 - library: [CA-M1-3] ValidPing takes the four types and none
-- library: [CA-M1-3] ValidMarker takes a whole 1 to 8 and none
+- library: [CA-M1-3] ValidMarker takes a whole 1 to 8, 0 (Clear mark, QC-23) and none
 - library: [CA-M1-3] a bad ping or marker is refused on create
 - library: [CA-M1-3] HasAction counts a line, an emote, a ping and a marker
 - library: [CA-M1-3] CreateCallout refuses a callout with no action
@@ -699,7 +731,7 @@ Total.
 - members: [inherit] the Enabled tooltip names whose When a sub-group is shown by
 - members: [arena] the CLI sets the arena row by id, name or all, and prints it back
 
-### test_editors.lua (26)
+### test_editors.lua (27)
 
 - editors: [review 2] Select keeps the selection, and nothing else; Heal keeps a member that exists
 - editors: every membership change asks for one structural repaint, on the next frame
@@ -723,6 +755,7 @@ Total.
 - editors: [preview table] a table row gives its text the width the name leaves, and grows with the text
 - editors: [CA-M2-9] PreviewLines' first line sums up every action on one line
 - editors: [CA-M2-9] PreviewLines lists each action with its bytes, the macro total and the target note
+- editors: [QC-23] PreviewLines words Clear mark as clearing the mark, never as {rt0}
 - editors: [CA-M2-9] one action keeps today's rows: no summary, no macro total
 - editors: [CA-M2-9] a skipped action says why; a locked Line gets its own lock row
 - editors: [CA-M2-R2] the summary draws a stored pipe literal, never as a UI escape
@@ -895,7 +928,7 @@ Total.
 - groups page: [rows] a callout row cuts its text at 40 characters, escapes |, and shows the fallback icon
 - groups page: [rows] a callout row's text cut counts UTF-8 characters, not bytes
 - groups page: [icons] the swatch writes on a drag tick (OnValueChanged) with no confirm, as OK leaves it
-- groups page: [CA-M2-9] a callout row names its other actions: + /point + ping + Mark {rtN}
+- groups page: [CA-M2-9] a callout row names its other actions: + /point + ping Attack + Mark {rtN}
 - groups page: a callout row colors each action and draws its marker as the raid target icon
 - groups page: [CA-M2-9] the edit glyph's tooltip says it edits the callout's actions
 - groups page: [CA-M2-9] What it sends reads each callout's one-line summary
@@ -1086,6 +1119,45 @@ Total.
 - send: [QCS-14] a press with logging off never joins its chat types for the debug line
 - send: [QCS-14] a Thank click with logging off reads no attribute for the debug trail
 
+### test_cooldown.lua (17)
+
+- cooldown: Valid takes none, the default and whole seconds 0 to 60; For reads own, else the profile's
+- cooldown: the profile row clamps into 0-60 whole seconds, and the callout row takes -1 as the default
+- cooldown: a created callout keeps its cooldown, a copy too; a bad one is refused
+- cooldown: Arm writes qc-cd, qc-cdkey and qc-cddown; no cooldown and Disarm write none
+- cooldown: every send button is wrapped by the cooldown header, before its hooks
+- cooldown: out of combat a second press inside the cooldown sends nothing, then one after it sends
+- cooldown: a client with no restricted clock still refuses out of combat (the PreClick hold)
+- cooldown: in combat the restricted snippet refuses a cooling press, with nothing blocked
+- cooldown: in combat with no restricted clock the press sends and restarts the sweep (advisory)
+- cooldown: a length changed while cooling holds both halves to the new length (QC-REV)
+- cooldown: two buttons of one callout share it, and both show the sweep
+- cooldown: a callout with none (0) keeps no sweep and never refuses
+- cooldown: a pad bakes each callout's cooldown, and the profile's default reaches the rest
+- cooldown: a pad press is refused inside the cooldown and a rebuild keeps the sweep running
+- cooldown: a dial wedge has a round sweep, and its callout's cooldown refuses a second send
+- cooldown: the popup's Cooldown shows Profile default, and Save writes a pick and the default back
+- cooldown: Add saves the cooldown picked, None as 0
+
+### test_macro.lua (16)
+
+- macro: CleanMacro keeps the lines as typed, a leading / too, and drops blank lines and stray spaces
+- macro: ValidMacro takes none and text whose lines fit 255 bytes on their own
+- macro: a macro-only callout bakes its lines raw: no token filled in, no pipe escaped, no chat type
+- macro: the Macro bakes last, after line, emote, ping and marker
+- macro: the Macro gets what the other actions leave of 255; over it, only the Macro drops
+- macro: a macro alone over 255 bytes bakes nothing and says why
+- macro: a created callout keeps its macro cleaned, a macro-only callout passes the action rule
+- macro: ForImport strips the macro, so a shared or imported callout never brings one
+- macro: /qc set callout.macro stores the cleaned lines; clearing the last action is refused
+- macro: the popup's Macro box sits after Ping and Raid marker; typing writes the draft, Save stores it
+- macro: Add saves a macro-only callout; a macro past 255 bytes is refused by name
+- macro: What it sends lists the macro's lines, its bytes, and a macro the others crowd out
+- macro: a pad button arms the macro and its tooltip lists the lines
+- macro: a previewed press prints that it would run the macro, one print per line
+- macro: /qc check lists the macro's lines and bytes
+- macro: a callout row's summary names the macro
+
 ### test_autothank.lua (70)
 
 - autothank: [CA-M4-4] Accept takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)
@@ -1173,13 +1245,17 @@ Total.
 - autothank test mode: a reused pool frame is armed again for a real offer after the sample
 - autothank test mode: test mode refused in combat shows no sample
 
-### test_sample_names.lua (5)
+### test_sample_names.lua (9)
 
 - sample names: the test-mode toast's caster is the library crowd's first person, seeded
 - sample names: the sample toast's line names the crowd person
 - sample names: with no LibKa0s-Sim-1.0 the toast falls back to the plain label
 - sample names: no Sample*/Mock* name literal lives in the shipped code
 - sample names: the guard is falsifiable, a planted name is flagged and an identifier is not
+- sample names: [LibKa0s#138] Preview as draws {me} as the sample you, in the tooltip and the echo
+- sample names: [LibKa0s#138] the edit preview draws {me} as the sample you too
+- sample names: [LibKa0s#138] a live button still sends your own name
+- sample names: [LibKa0s#138] with no LibKa0s-Sim-1.0 a preview's {me} is its mock
 
 ### test_dial_secure.lua (20)
 
@@ -1204,7 +1280,7 @@ Total.
 - dial secure: [QF-01] a live dial (no preview, or false) closes on a pick, in and out of combat
 - dial secure: [QF-01] a reload from preview to live clears the flag
 
-### test_preview.lua (43)
+### test_preview.lua (44)
 
 - preview: test mode turns on and off, announcing each edge once
 - preview: a start in combat is refused with one line
@@ -1244,6 +1320,7 @@ Total.
 - preview: [QF-01] after /qc preview off a pick on the live dial sends and closes it
 - preview: [CA-M1-12] a previewed ping-only callout prints would ping Attack on your target
 - preview: [CA-M1-12] a previewed marker-only callout prints the marker as its icon
+- preview: [QC-23] a previewed Clear mark callout prints that it would clear the mark
 - preview: [CA-M1-12] a skipped action shows its reason, and every entry is its own print
 - preview: [CA-M2-6] a previewed combined callout prints each action, baked or skipped, in order
 - preview: [CA-M2-6] a Line beside a marker: with no target the Line's %t prints its mock, the marker its icon
@@ -1487,7 +1564,7 @@ Total.
 - pad header: the rows start under the band, and a collapsed pad is the band and its edges
 - pad header: the text stays left, the marks right, each on the band's middle
 - pad header: the collapse mark never stands taller than the row, down to Header height 14
-- pad header: a skin switch in combat leaves the collapse word in the Header tab's face
+- pad header: a skin switch in combat keeps the minimize mark's folded face
 - pad header: a section band draws no band in any skin, so the header is the only band
 - pad header: a section band the player dresses still draws what was stored
 - pad header: the band stands down when the header's background stops following the skin, and comes back
@@ -1543,6 +1620,18 @@ Total.
 - pad: [F-006] a rebuild that moved no line rewrites no button's type or macrotext
 - pad: [F-006] after a rebuild, every button outside the active set carries no type and is not armed
 
+### test_pad_fold.lua (9)
+
+- pad fold: a fold hides every button and leaves the header; an expand gives the same box back
+- pad fold: a fold writes no saved point and no layout, and the anchor stays on the growth edge
+- pad fold: combat refuses a fold and an expand with one line and touches no protected frame
+- pad fold: a left click on the header row folds and expands; another button does not
+- pad fold: the header's minimize mark is the library's stock mark, and a click folds and expands
+- pad fold: the folded state is the pad.collapsed profile row, and a stored fold comes back folded
+- pad fold: a fold writes the collapsed key alone, never the pad's size, point or look
+- pad fold: the mark's face turns only when the state changes, not on every rebuild
+- pad fold: /qc set pad.collapsed in combat is stored and laid out when combat ends
+
 ### test_pad_close.lua (21)
 
 - pad close: a pad's drag strip carries all three marks, [?][settings][close]
@@ -1574,7 +1663,7 @@ Total.
 - pad place: a down-growing pad at the top of the screen flips its strip below; a drag away flips it back
 - pad place: a position reset re-places the strip off a flipped side
 
-### test_dial.lua (42)
+### test_dial.lua (43)
 
 - dial: Apply builds QuickCommsDial<n> with a ring per page, each callout wedge armed with its baked line
 - dial: a refused callout is a dimmed, disarmed wedge; a ring wedge is disarmed
@@ -1588,6 +1677,7 @@ Total.
 - dial: [exit] in Arathi Basin the dial opens on the groups; the set, Lumber Mill, then INC sends
 - dial: [exit] on a raid boss the dial opens and a click on a wedge sends, with nothing blocked
 - dial: [exit] the Categories two-stroke: a group wedge opens its ring, a callout wedge sends
+- dial: [QC-23b] a fresh dial's ring of groups ends with Raid marks and Pings; a mark wedge marks the target
 - dial: test mode opens dial 1 with placeholder wedges that send nothing, and takes no key
 - dial: [TS-1] test mode docks the library's TestStrip on dial 1's top edge, outside it, and the hub drops TEST MODE
 - dial: [G-17] Preview as wears the amber strip naming the situation, and the hub drops PREVIEW
@@ -2156,14 +2246,14 @@ Total.
 - title bars: the modal window's template close shows its tooltip
 - title bars: the modal window's template close rests in icon.tint and hovers in close.hot
 - title bars: the modal window's fallback close shows its tooltip and wears the close colors
-- title bars: a pad header's collapse toggle shows its tooltip, Collapse or Expand
-- title bars: a pad header's collapse toggle rests in icon.tint and hovers in text.link
+- title bars: a pad header's minimize mark shows its tooltip, Minimize window or Expand window
+- title bars: a pad header's minimize mark rests in icon.tint and hovers in text.link
 - header strip: the Preview window's marks are HeaderButtons', settings then close
 - header strip: the Preview window's settings mark opens settings and ends nothing
 - header strip: the Preview window's settings mark shows its tooltip and wears the title-bar colors
 - header strip: the modal window's close is the strip's, a companion with no settings mark
 - header strip: the modal fallback's close is the strip's, a companion with no settings mark
-- header strip: a pad header's marks are the strip's, collapse · lock · settings · close
+- header strip: a pad header's marks are the strip's, lock · minimize · settings · close
 - title bars: a pad header's lock, settings and close show their tooltips
 - header strip: a pad's drag strip carries the settings mark, which opens settings
 
@@ -2495,7 +2585,7 @@ Total.
 | test_bus.lua | 2 |
 | test_surface_parity.lua | 21 |
 | test_setup.lua | 28 |
-| test_database.lua | 34 |
+| test_database.lua | 36 |
 | test_profile.lua | 12 |
 | test_schema.lua | 32 |
 | test_slash.lua | 22 |
@@ -2509,14 +2599,15 @@ Total.
 | test_tokens.lua | 11 |
 | test_channels.lua | 18 |
 | test_emotes.lua | 21 |
-| test_bake.lua | 26 |
+| test_bake.lua | 27 |
+| test_variants.lua | 15 |
 | test_resolver.lua | 13 |
-| test_builtins.lua | 40 |
+| test_builtins.lua | 51 |
 | test_gameids.lua | 6 |
 | test_client_data.lua | 11 |
 | test_library.lua | 83 |
 | test_members.lua | 28 |
-| test_editors.lua | 26 |
+| test_editors.lua | 27 |
 | test_callout_popup.lua | 58 |
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
@@ -2530,11 +2621,13 @@ Total.
 | test_reports.lua | 7 |
 | test_send_guard.lua | 13 |
 | test_sendengine.lua | 51 |
+| test_cooldown.lua | 17 |
+| test_macro.lua | 16 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
-| test_sample_names.lua | 5 |
+| test_sample_names.lua | 9 |
 | test_dial_secure.lua | 20 |
-| test_preview.lua | 43 |
+| test_preview.lua | 44 |
 | test_edit_preview.lua | 17 |
 | test_preview_window.lua | 25 |
 | test_menu_selected.lua | 2 |
@@ -2547,9 +2640,10 @@ Total.
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
 | test_pad.lua | 47 |
+| test_pad_fold.lua | 9 |
 | test_pad_close.lua | 21 |
 | test_pad_place.lua | 4 |
-| test_dial.lua | 42 |
+| test_dial.lua | 43 |
 | test_dial_catcher.lua | 13 |
 | test_dial_look.lua | 16 |
 | test_tooltips.lua | 27 |
@@ -2588,4 +2682,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2182** |
+| **Total** | **2260** |

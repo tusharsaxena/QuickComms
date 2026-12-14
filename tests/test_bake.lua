@@ -220,6 +220,17 @@ test("bake: [CA-M1-7] a marker bakes /tm [@target,exists] !N, which never toggle
     end
 end)
 
+test("bake: [QC-23] Clear mark (marker 0) bakes /tm [@target,exists] 0, which takes the target's mark off", function()
+    local B = actions()
+    -- red under: markerArg taking 1 to 8 only (badMarker)
+    local macro, reason, info = B.BakeActions(none{ marker = 0 }, PARTY)
+    assertEqual(macro, "/tm [@target,exists] 0") assertNil(reason)
+    assertEqual(info.baked[1].kind, "marker") assertEqual(info.baked[1].value, 0)
+    -- a Line beside it sends and clears on one press
+    macro = B.BakeActions({ name = "x", text = "Next", channel = "party", marker = 0 }, PARTY)
+    assertEqual(macro, "/p Next\n/tm [@target,exists] 0")
+end)
+
 test("bake: [CA-M1-7] a localized client's commands bake; an absent one gives noPing or noMarker and drops only that action", function()
     local B, m = actions()
     m.SLASH_PING1, m.SLASH_TARGET_MARKER1 = "/aviso", "/mo"

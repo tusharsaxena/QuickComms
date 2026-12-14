@@ -32,7 +32,10 @@ local WHY = {
     badChannel = L["That is not a channel Quick Comms sends on."],
     badEmote  = L["An emote is the game's emote token, such as POINT, or empty for none."],
     badPing   = L["A ping is attack, warning, onmyway or assist, or none."],
-    badMarker = L["A marker is a number from 1 (star) to 8 (skull), or 0 for none."],
+    badMarker = L["A marker is a number from 1 (star) to 8 (skull), 0 to clear the mark, or -1 for none."],
+    badMacro  = L["A macro is text: one or more macro lines."],
+    macroTooLong = L["Too long: the whole macro holds 255 bytes."],
+    badCooldown = L["A cooldown is a whole number of seconds from 0 to 60, or -1 for the profile's default."],
     badIcon   = L["An icon is a texture id or a texture path."],
     badIconColor = L["An icon color is six hex digits (rrggbb), or empty for none."],
     notGlyph  = L["Only a LibKa0s glyph takes a color: choose one as the icon first."],
@@ -114,9 +117,17 @@ local function pingValue(v)
     return trimmed
 end
 
--- A raid target marker (spec §6): 1 (star) to 8 (skull), and 0, the none choice, for none (false).
+-- A Macro action typed on the command line or in the popup's box (QC-8): its lines as Bake cleans them,
+-- or nothing (no line) for none (false, a value the seam stores).
+local function macroValue(v)
+    if type(v) ~= "string" then return v end
+    return NS.Bake.CleanMacro(v) or false
+end
+
+-- A raid target marker (spec §6): 1 (star) to 8 (skull), 0 to clear the mark (QC-23, /tm's own 0),
+-- and -1, the none choice, for none (false), as callout.cooldown's Profile default is.
 local function markerValue(v)
-    if v == 0 then return false end
+    if v == -1 then return false end
     return v
 end
 
@@ -125,10 +136,23 @@ local PING_LABEL = { attack = L["Attack"], warning = L["Warning"], onmyway = L["
 local PINGS = { { value = "none", text = L["None"] } }
 for _, v in ipairs(Lib.PING_TYPES) do PINGS[#PINGS + 1] = { value = v, text = PING_LABEL[v] } end
 
--- callout.marker's choices: none (0), then 1 to 8, each drawn as its raid target icon.
-local MARKERS = { { value = 0, text = L["None"] } }
+-- callout.marker's choices: none (-1), Clear mark (0), then 1 to 8, each drawn as its raid target icon.
+local MARKERS = { { value = -1, text = L["None"] }, { value = 0, text = L["Clear mark"] } }
 for n = 1, 8 do
     MARKERS[#MARKERS + 1] = { value = n, text = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_" .. n .. ":0|t" }
+end
+
+-- A callout's cooldown (QC-3): -1, the Profile default choice, is false (the profile's default, a
+-- value the seam stores); 0 is none; 1 to 60 seconds.
+local function cooldownValue(v)
+    if v == -1 then return false end
+    return v
+end
+
+-- callout.cooldown's choices: the profile's default, none, then the common lengths in seconds.
+local COOLDOWNS = { { value = -1, text = L["Profile default"] }, { value = 0, text = L["None"] } }
+for _, n in ipairs({ 1, 2, 3, 5, 10, 15, 20, 30, 45, 60 }) do
+    COOLDOWNS[#COOLDOWNS + 1] = { value = n, text = L["%d s"]:format(n) }
 end
 
 -- A parent group typed on the command line: empty text and "none" (any case) are no parent (false,
@@ -241,13 +265,29 @@ local ROWS = {
       normalize = pingValue,
       validate = check(keepsAction("ping", function(v) return Lib.ValidPing(pingValue(v)), "badPing" end, pingValue)) },
     -- A raid target marker on the target (#18, spec §6), one of a callout's actions: 1 (star) to 8
-    -- (skull). Its default is false, none; the none choice is 0, read as false. Not reset-exempt (D11).
+    -- (skull), or 0, Clear mark (QC-23). Its default is false, none; the none choice is -1, read as
+    -- false. Not reset-exempt (D11).
     { path = "callout.marker", instance = "callout", type = "number", default = false, values = MARKERS,
       page = "callouts", group = GENERAL, label = L["Raid marker"],
-      desc = L["The raid target marker this callout puts on your target, from star to skull. None marks nothing."],
+      desc = L["The raid target marker this callout puts on your target, from star to skull. Clear mark takes your target's mark off. None marks nothing."],
       normalize = markerValue,
       validate = check(keepsAction("marker", function(v) return Lib.ValidMarker(markerValue(v)), "badMarker" end,
           markerValue)) },
+    -- The Macro action (QC-8, QuickComms#8, owner ruling 2026-12-13): the player's own macro lines, baked
+    -- last and raw (no tokens) into what the other actions leave of the 255 bytes. Its default is false,
+    -- none. The popup draws it as a multi-line box; on the command line it is one line.
+    { path = "callout.macro", instance = "callout", type = "string", default = false,
+      page = "callouts", group = GENERAL, label = L["Macro"],
+      desc = L["Macro lines this callout runs after its other actions, as a macro of yours would: /cast, /use, /target and the rest. Nothing in braces is filled in. With the other actions the whole macro holds 255 bytes. A shared or imported callout never brings its macro."],
+      normalize = macroValue,
+      validate = check(keepsAction("macro", function(v) return NS.Bake.ValidMacro(macroValue(v)) end, macroValue)) },
+    -- The callout's cooldown (QC-3, QuickComms#3): no action, so no keepsAction. Its default is false,
+    -- the profile's behavior.calloutCooldown; the Profile default choice is -1, read as false.
+    { path = "callout.cooldown", instance = "callout", type = "number", default = false, values = COOLDOWNS,
+      page = "callouts", group = GENERAL, label = L["Cooldown"],
+      desc = L["After this callout is sent, it cannot be sent again for this long, and its buttons show a sweep. Profile default uses the Callout cooldown on the General page."],
+      normalize = cooldownValue,
+      validate = check(function(v) return NS.Cooldown.Valid(cooldownValue(v)), "badCooldown" end) },
     -- Icon's default is false, "no icon", so `/qc reset callout.icon` clears it; the page's Defaults
     -- keeps it (settings/Schema.lua resetExempt), as its tooltip says.
     { path = "callout.icon", instance = "callout", type = "string", dialogControl = "EditBox", default = false,
@@ -357,6 +397,16 @@ local ROWS = {
       page = "pads", group = L["Layout"], label = L["Position"],
       desc = L["Where the pad sits. Drag it while unlocked, or type an offset."],
       validate = check(Lib.ValidPoint) },
+    -- Minimized (MIN-QC, ruling D1 B; standalone-windows, *The minimize mark*, v2.132.0): the pad
+    -- folded to its header row, stored in the profile like Lock. The header's stock minimize mark
+    -- writes it (modules/Pad.lua Pad.ToggleCollapsed), so the page draws no control (`skipRender`); it
+    -- stays a row so `/qc get|set|reset pad.collapsed` reach it. A page's Defaults keeps it
+    -- (settings/Schema.lua resetExempt), as it keeps the position. Its onChange re-lays this pad
+    -- alone (Pad.Refold, below), never every surface.
+    { path = "pad.collapsed", instance = "pad", type = "bool", default = T.pad.collapsed,
+      page = "pads", group = L["Layout"], skipRender = true, label = L["Minimized"],
+      desc = L["Folded to its header row. The minimize mark on the pad's header folds and expands it; its position and layout are kept."],
+      validate = check(function(v) return type(v) == "boolean", "badChoice" end) },
 
     -- Dial page (spec §11, §13.1). Relaxed is the only interaction in v1.0.0, so there is no
     -- interaction, delay or tap-action row (Quick mode brings them with the C7 upgrade), and no depth
@@ -1013,6 +1063,9 @@ local ICON_ROWS = { ["callout.icon"] = true, ["group.icon"] = true }
 for _, row in ipairs(ROWS) do
     local kind, path = row.instance, row.path
     row.onChange = function(_, id) Lib.Touch(kind, id, path) end
+    if path == "pad.collapsed" then
+        row.onChange = function(_, id) return NS.Pad.Refold(id) end
+    end
     if path == "group.parent" then
         row.onChange = function(_, id)
             Lib.Batch(function()

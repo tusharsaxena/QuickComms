@@ -27,21 +27,28 @@ BI.COLOR = { red = "ff4040", green = "40d040", blue = "4da6ff", gold = "ffd100",
 --- kept as `glyph` for the integrity tests; seeding copies `icon` (its texture path) and `iconColor`.
 --- Without the library the icon is nil, and so is the color, which only a glyph takes. `extra`
 --- (optional) carries the callout's other actions (spec §2): `emote`, `ping` and `marker`, each
---- copied in as given (none is nil).
+--- copied in as given (none is nil). `extra.texture` (QC-23) is a game texture path for the face in
+--- place of a glyph (a raid target marker's own art), drawn untinted: no glyph and no color.
 --- @return string id
 function BI.Callout(groupId, short, name, text, channel, glyph, color, extra)
     local id = groupId .. "." .. short
     local icon = glyph and NS.Icon(glyph) or nil
     local c = { name = name, text = text, channel = channel, icon = icon, glyph = glyph,
         iconColor = icon and color or nil }
-    if extra then c.emote, c.ping, c.marker = extra.emote, extra.ping, extra.marker end
+    if extra then
+        c.emote, c.ping, c.marker = extra.emote, extra.ping, extra.marker
+        if extra.texture then c.icon, c.glyph, c.iconColor = extra.texture, nil, nil end
+    end
     BI.callouts[id] = c
     return id
 end
 
 --- Declare a group. Top-level groups (no parent) join BI.order in declaration order. `def.glyph`
 --- names its icon in the catalog and `def.color` tints it, as a callout's do (BI.Callout): seeding
---- copies `icon` and `iconColor`, and `glyph` stays for the integrity tests.
+--- copies `icon` and `iconColor`, and `glyph` stays for the integrity tests. `def.placed = false`
+--- makes a library set (QC-23, QuickComms#23 and #24): a fresh profile's pad and dial, a new pad or
+--- dial and Restore place it as any set (QC-23b, owner ruling 2026-12-14), but a profile already
+--- prepared gains it in the library only, by its schema step or by Prepare (BI.Placed).
 function BI.Group(id, def)
     def.callouts = def.callouts or {}
     def.icon = def.glyph and NS.Icon(def.glyph) or nil
@@ -75,6 +82,14 @@ function BI.WhenOf(id)
     if override then return override end
     local def = BI.groups[id]
     return def and def.when
+end
+
+--- Whether shipped top-level set `id`, seeded into a profile already prepared (a schema step, or
+--- Prepare on a profile that has its surfaces), goes on its existing pads and dials: every set but a
+--- library set (`placed = false`, BI.Group), which leaves the player's surfaces as they are.
+function BI.Placed(id)
+    local def = BI.groups[id]
+    return not (def and def.placed == false)
 end
 
 --- The top-level sets this client seeds, in BI.order's order (BI.Ships).

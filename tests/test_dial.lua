@@ -231,6 +231,22 @@ test("dial: [exit] the Categories two-stroke: a group wedge opens its ring, a ca
     assertEqual(NS.Dial.ShownRing("d2"), 1, "the hub goes back to the groups")
 end)
 
+test("dial: [QC-23b] a fresh dial's ring of groups ends with Raid marks and Pings; a mark wedge marks the target", function()
+    local NS, m = live()
+    bindG(NS, m)
+    m.__pressKey("G")
+    local titles = {}
+    for _, w in ipairs(NS.Dial.RingWedges("d2", 1)) do titles[#titles + 1] = w.qcItem and w.qcItem.title end
+    -- red under: seedNew leaving the library sets off a fresh profile's dial (QC-23)
+    assertEqual(table.concat(titles, ","), "Dungeon,In Group,Raid marks,Pings", "four groups, the always-available two last")
+    pick(NS, m, "Raid marks")
+    assertEqual(ringTitle(NS), "Raid marks")
+    assertEqual(#NS.Dial.RingWedges("d2", NS.Dial.ShownRing("d2")), 9, "Star to Skull, then Clear mark")
+    m.__click(wedgeTitled(NS, NS.Dial.ShownRing("d2"), "Skull"))
+    assertEqual(m.sentMacros[#m.sentMacros].text, "/tm [@target,exists] !8")
+    assertFalse(NS.Dial.IsOpen("d2"))
+end)
+
 test("dial: test mode opens dial 1 with placeholder wedges that send nothing, and takes no key", function()
     local NS, m = live()
     NS.Preview.SetTestMode(true)
@@ -374,10 +390,12 @@ test("dial: [review 1] the key opens nothing where no group is active, and is th
     -- them, none is
     assertTrue(NS.Library.DeleteGroup(T.seeded(NS, "bi.world")))
     assertTrue(NS.Library.DeleteGroup(T.seeded(NS, "bi.emotes")))
+    -- and Raid marks and Pings, always available on a fresh profile's dial (QC-23b)
+    T.alwaysOff(NS)
     NS.Situation.RefreshNow("test")
     bindG(NS, m)
     m.__pressKey("G")
-    assertFalse(NS.Dial.IsOpen("d2"), "solo in the open world with no World or Emotes set: no ring to show")
+    assertFalse(NS.Dial.IsOpen("d2"), "solo in the open world with no World, Emotes, Raid marks or Pings set: no ring to show")
     NS.SchemaRuntime.Set("enabled", false)
     -- red under: drop NS.Dial.HideAll() from the stand-down's Teardown in modules/Surfaces.lua
     m.__pressKey("G")

@@ -20,11 +20,11 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | COMBAT-1..2 | Combat | The settings panel in combat; a delete or Reset all confirmation accepted in combat (LibKa0s v1.130.0) |
 | DIAG-1..4 | Diagnostics | The debug console, the report, perf, the report verbs (`why`, `check`, `probe`, `preview list`) in the console with one chat line, the press and Thank debug lines with logging on |
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
-| SEND-1..7 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key |
+| SEND-1..10 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key, the callout cooldown (QC-3): out of combat, per callout, and in combat by client |
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
-| PAD-1..29 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback |
+| PAD-1..33 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback, the header's stock minimize mark and the fold kept in the profile (MIN-QC) |
 | EDIT-1..38 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it |
-| PREVIEW-1..15 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row |
+| PREVIEW-1..16 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row; {me} drawn as the sample "you" |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
 | DIAL-1..46 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge; a preview flavor's strip |
 | LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
@@ -47,8 +47,8 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | EMOTE-1..10 | [Emotes](#emotes) | Retail, then Forever: a custom emote callout (`/e`) and its lock, a game emote callout, the emote picker's order and voice marks, preview, throttle and an unknown token, a game emote during an encounter, the Emotes set in the open world and an existing profile gaining it once, the shipped callouts that emote with their line and the two Heal me callouts, and an existing profile gaining them (step 20) |
 | ACTION-1..8 | [Combined actions](#combined-actions) | Retail, then Forever: one press that sends a line, an emote, a ping and a marker (#16), in combat, with no target, the 255-byte macro cap, Say and an emote outdoors, a boss encounter, a locked Line beside a marker, a legacy game-emote callout |
 | THANK-1..15 | [Auto-thank](#auto-thank) | Retail, then Forever: a stranger's buff toasted and thanked (#19), whether the caster reads, the whisper and the emote at a cross-realm caster, a buff mid-fight, a burst throttled, raid buffs only, where it stays quiet, combat with a toast up, a right-click, the spam guard, the mute modes, the skinned toast, `/qc test`'s sample toast and its library sample caster |
-| PING-1..5 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown |
-| MARK-1..7 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter |
+| PING-1..9 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown; the built-in Pings set (QC-24): last on a fresh profile's pad and dial (QC-23b), a stored profile's library only, each ping with no chat line, text optional |
+| MARK-1..12 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter; the built-in Raid marks set (QC-23): on a fresh profile's pad and dial (QC-23b), a stored profile's library only, Clear mark, text optional; the dial with both sets always available |
 | SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 
 ## Before you start
@@ -283,6 +283,40 @@ sent" line. Repeat with a wipe (`ENCOUNTER_END` fires then too). Note whether th
 later than the 1 s re-read (a known limitation if it does). Record the client build.
 Result: 2026-10-25, pass (the owner's run; client build not recorded).
 
+**SEND-8. The callout cooldown out of combat (2026-12-14, QC-3, QuickComms#3).** Retail, then WoW
+Forever. Settings → General → Behavior → Sending shows *Callout cooldown (seconds)* under the spam
+guard, at 0. Set it to 5. Out of combat, put a Say callout on a pad and press it → it sends, and the
+button shows a radial sweep for about five seconds (with the client's cooldown numbers on, a countdown).
+Press it again during the sweep → nothing is sent, no drop note prints, the buttons do not dim, and no
+"interface action blocked" error. After the sweep ends, press → it sends again. Put the same callout
+in a group on the Comms Dial too: send it from the pad, open the dial → its wedge shows the same sweep,
+round and on the wedge, and a pick during it sends nothing. Another callout is never held up by this
+one. Set the setting back to 0 → no sweep and no hold. Fail: a send during the sweep, a sweep on the
+wrong button or a square sweep that spills off a wedge, a Lua error, or a blocked-action error.
+Result:
+
+**SEND-9. A callout's own cooldown (2026-12-14, QC-3).** Retail, then WoW Forever. With *Callout
+cooldown* at 0, open a callout in the popup → under Ping and Raid marker a *Cooldown* dropdown reads
+*Profile default*. Pick *10 s*, Save → only that callout's buttons sweep for ten seconds after a send
+and hold a repeat. Set *Callout cooldown* to 5 and give another callout *None* → that one never sweeps,
+while callouts on *Profile default* sweep for five. Reopen the first callout, pick *Profile default*,
+Save → it follows the five seconds again. `/qc set callout.cooldown <id> 99` → refused with the
+0-to-60 line. Fail: a callout ignoring its own value, *None* still sweeping, or a value that does not
+survive a `/reload`.
+Result:
+
+**SEND-10. The callout cooldown in combat: which client keeps time (2026-12-14, QC-3).** Retail, then
+WoW Forever. First type `/qc diagnostics` and find the report's `Cooldown`
+line: record `restrictedClock=true` or `false` for each client. Give a party or Say callout a
+10-second cooldown, pull a target dummy and press it twice a second apart. With
+`restrictedClock=true` → the first press sends, the second sends nothing and the sweep keeps running
+(enforced in combat by the secure wrap). With `restrictedClock=false` → both presses send and the
+sweep starts again at the second (the advisory sweep: in combat the cooldown can only be shown). In
+either case no "interface action blocked" error, the pad still works after combat, and an out-of-combat
+press during a sweep is still held. Fail: a blocked-action error, a button that stops sending after
+combat, or `restrictedClock=true` with a second send in combat.
+Result:
+
 ## Tokens
 
 **TOKEN-1. {coordinates} (2026-10-23, run item QF-03).** Out of combat in the open world, make a Say
@@ -411,7 +445,8 @@ Result: 2026-10-25, pass (the owner's run; client build not recorded).
 Result: 2026-10-25, pass (the owner's run; client build not recorded).
 
 **PAD-18. The collapse toggle is the header strip's (2026-11-17, AD-86-QC, LibKa0s#86; rewritten 2026-11-19,
-AF-HDR-QC).** On any pad, the header row's "-" is the leftmost of its four marks (PAD-22), in an 18-pixel
+AF-HDR-QC; superseded 2026-12-14 by PAD-30 to PAD-33, MIN-QC: the "-" word is now the library's minimize
+mark, so the face, tooltip and order below no longer apply).** On any pad, the header row's "-" is the leftmost of its four marks (PAD-22), in an 18-pixel
 slot, still in the Header tab's face, on the row's middle. At rest it is the skin's icon color; under the
 pointer it lights the skin's link color (orange under Ka0s Default) and a one-line tooltip above it says
 **Collapse**. A click collapses the pad and the mark reads "+", its tooltip **Expand**; a click on the row
@@ -457,10 +492,11 @@ the closed pad. Fail: a way back that does nothing, the pad back somewhere else 
 ticked while no pad shows.
 Result: owed
 
-**PAD-22. The pad header's lock, settings and close (2026-11-19, AF-HDR-QC).** On any pad, the header
-row's right end reads, left to right, "-" · a padlock · the settings gear · an X, packed at one pitch with
+**PAD-22. The pad header's lock, settings and close (2026-11-19, AF-HDR-QC; the order re-read 2026-12-14 at
+MIN-QC, PAD-30).** On any pad, the header row's right end reads, left to right, a padlock · the minimize mark
+· the settings gear · an X, packed at one pitch with
 the X in the corner and the situation text never running under them (try a long situation, such as a
-battleground). Each rests in the skin's icon color; the "-", the padlock and the gear light the link color
+battleground). Each rests in the skin's icon color; the minimize mark, the padlock and the gear light the link color
 under the pointer and the X lights red, each with a one-line tooltip above it. With the pads unlocked the
 padlock shows open and says **Lock the pads**; click it → the pads lock (the drag strips go), chat says
 `locked = true`, and the padlock shows closed and says **Unlock the pads**. `/qc unlock`, the Lock frame
@@ -538,6 +574,42 @@ off, Preview as → any dungeon → click a callout button → the same flash an
 Fail: no flash, a glow on another button, a guard dim, or any
 line sent.
 Result: pass (owner-marked 2026-12-10).
+
+**PAD-30. The pad header's minimize mark is the library's (2026-12-14, MIN-QC, ruling D1 B, LibKa0s v1.133.0).**
+On any pad, the header row's right end reads, left to right, a padlock · the minimize mark · the settings gear
+· an X, at one pitch, the X in the corner. The minimize mark is the same art as the Multi Meters and debug
+console windows' minimize button (a short bar), resting in the skin's icon color and lighting the link color
+under the pointer, with a one-line tooltip above it: **Minimize window**. Click it → the pad folds to its
+header row (no buttons, the band and its edge only), the mark turns to the expand art and its tooltip says
+**Expand window**. Click again → the pad comes back exactly as it was. A left click anywhere else on the header
+row does the same. Repeat under Obsidian and WoW Default; set Header height to 14: every mark stays inside the
+row. Fail: a "-" or "+" word instead of the art, the order otherwise, a tooltip that does not change with the
+state, or a mark running past the row.
+Result:
+
+**PAD-31. A folded pad keeps its place and size (2026-12-14, MIN-QC).** `/qc unlock`, drag a pad somewhere
+recognizable, `/qc lock`. Fold it with the minimize mark → the header stays exactly where it was (for a pad
+growing up, the header is its bottom row and stays put). Expand → the pad is the same size and in the same
+place. Pad → Layout: the X and Y boxes read the same before, during and after the fold. Set the pad to grow up
+and repeat. Fail: the header jumping when folding or expanding, a different size after expanding, or the X/Y
+changing.
+Result:
+
+**PAD-32. The fold survives a reload and follows the profile (2026-12-14, MIN-QC).** Fold one pad, leave a
+second pad expanded, `/reload` → the first comes back folded, the second expanded, and the first's mark shows
+the expand art. Profiles: make a new profile → its pads start expanded. Switch back → the first pad is folded
+again. Pad page → Defaults with the folded pad picked → it stays folded (as its position stays). `/qc reset
+pad.collapsed` with that pad picked → it expands. A pad from before this version starts expanded. Fail: a fold
+lost on reload, a fold that leaks into another profile, or Defaults expanding the pad.
+Result:
+
+**PAD-33. The pad does not fold or expand in combat (2026-12-14, MIN-QC).** In combat (a target dummy), click a
+pad's minimize mark → nothing changes, and chat says once: `The pad can be minimized or expanded after combat.`
+Its buttons still send. Fold it out of combat, enter combat and click the expand mark → the same line, the pad
+stays folded. Expand it out of combat, then in combat type `/qc set pad.collapsed true` (the pad picked on
+the Pad page, or the first pad) → nothing moves until combat ends, then the pad folds. No "action blocked" error at any point. Fail: a fold or expand in
+combat, more than one chat line per click, or a blocked-action error.
+Result:
 
 ## Editors
 
@@ -940,6 +1012,31 @@ the browser. Open Blizzard's color picker from another addon's swatch, then open
 after its browser closed, or another addon's picker closed by the browser.
 Result:
 
+**EDIT-39. A callout holds several wordings, one per line (2026-12-14, QC-1, QuickComms#1).** Settings →
+Groups → a group of yours → Callouts → Add callout. The Text box is several lines tall; Enter starts a
+new line. Name it `GG`, Channel Say, and type three lines: `gg`, `Thanks all`, `ty!` (leave a blank line
+between two of them). As you type, What it sends updates without Enter: its first row is `Sends: /s gg`,
+then `3 wordings, one picked at random on each send:` and one numbered row per wording with its bytes.
+Save, then open the callout again → the box shows the three lines with the blank line gone. Make one
+line longer than 255 characters and Save → the popup stays open and names `Text, line N: Too long`.
+Remove every line but `gg` and Save → `/qc check <id>` (its id from `/qc list callouts`) shows one line
+and no wordings list. Fail: a one-line box, Enter saving or closing the popup, a blank line saved as a
+wording, a long wording saved, or a wordings list for a callout with one wording.
+Result:
+
+**EDIT-40. Each press sends one wording at random, never the same twice in a row (2026-12-14, QC-1).**
+Give the `GG` callout of EDIT-39 its three wordings again and put its group on a pad. Out of combat,
+press the button about ten times (wait out the second-long dim between presses) → Say shows a mix of
+`gg`, `Thanks all` and `ty!`, never the same line twice in a row, and all three appear. `/qc check <id>`
+lists `3 wordings` and each `wording N: /s ...` line. Hover the button → its tooltip names one of the
+wordings (the one baked with the pad; the press picks again).
+Pull a target dummy and press it several times in combat → the same wording each time (the one armed
+at the pull: a documented limit), with no error; leave combat and press again → the wordings vary
+again. Repeat once from the Comms Dial. `/qc preview world` → click the button → chat prints one of
+the wordings and nothing is sent. Fail: the same wording twice in a row out of combat, a wording that
+never comes up, a change of wording in combat, a Lua error, or a preview that sends.
+Result:
+
 ## Preview window
 
 The "Preview as…" selector window (`modules/PreviewWindow.lua`, 2026-10-23): a small window titled
@@ -1072,6 +1169,17 @@ from Azeroth's parchment rows; to **Obsidian** → Arena is gold too, apart from
 Forever, under its default **WoW Forever** skin → Arena is gold, not the skin's tan accent. Pick **Solo** →
 the next open marks Solo the same way and Arena is plain again. Fail: a selected row that reads like the
 rest, or a selected row in a skin's own accent rather than gold, in any skin, or two rows marked.
+Result:
+
+**PREVIEW-16. A preview draws {me} as the sample "you", never your name (2026-12-13, RV-QC, LibKa0s#138,
+LibKa0s v1.132.0 Sim minor 9).** Settings → Callouts: make a callout whose text is `Go {me}`, add it to a
+group on a pad, and note what Settings shows under it (your own character name: that readout is a live
+send and stays real). `/qc preview world` (Preview as) → hover the callout's button → the tooltip's line
+reads **Go Sampleself**, not your character's name; click it → chat prints `[QC] ... Go Sampleself` and
+nothing is sent. Repeat from the Groups page's edit preview → the same. On WoW Forever both read **Go
+Sampleself Mockmirror**. End the preview and click the live button → the line it sends names your own
+character. Fail: your character's name or realm in a previewed tooltip or echo, or a live press that
+sends the sample name.
 Result:
 
 ## Dial
@@ -3042,6 +3150,45 @@ command. `/qc check <id>` → `<id> -> /ping [@target,exists] 1` and `action: pi
   whether the client prints an error of its own on a refused ping (if it prints nothing,
   `PING_SYSTEM_ERROR` is a follow-up). Result: passed (owner, 2026-11-13)
 
+**PING-6. A fresh profile's Pings set, on its pad and dial (2026-12-14, QC-24, QuickComms#24;
+rewritten for QC-23b, owner ruling 2026-12-14).** Retail, then WoW Forever. Profiles → create
+`SmokePings` and switch to it. Settings → Groups lists **Pings** (a sky-blue map pin) as a top-level group
+with four callouts: Attack (a red sword), Warning (an orange warning sign), On my way (a cyan runner) and
+Assist (a green heart in a hand). Each row reads `+ ping Attack`, `+ ping Warning` and so on. Its When is
+empty (always available). Pads → Groups and Dials → Groups each list it last, right after Raid marks.
+Solo in the open world the Comms Pad shows its four buttons with their glyphs, after Raid marks. A New pad
+and a New dial list it too, in the same place. Fail: the set missing, not on the fresh pad or dial (or
+not last), missing from a new pad or dial, a blank face, or a Lua error.
+Result:
+
+**PING-7. An existing profile gains Pings once, its pads and dials untouched (2026-12-14, QC-24;
+Restore rewritten for QC-23b).** Retail, then WoW Forever. On a profile from before this build, log in →
+Groups lists Pings (and Raid marks, MARK-9); every pad and dial lists exactly the groups it did before.
+Delete Pings, `/reload` → it stays gone. Groups → General → **Restore built-in groups** → it comes back
+with all four callouts, at the end of every pad and dial, as any restored set does. Fail: a stored pad or
+dial that gained it at login, a deleted set that came back on its own, a restored set missing from a pad
+or dial, or a Lua error.
+Result:
+
+**PING-8. Each Pings callout pings the target, no chat line, in combat too (2026-12-14, QC-24).**
+Retail, then WoW Forever, with Pings added to a pad and to a dial. In a party, target an enemy and press
+each of Attack, Warning, On my way and Assist a few seconds apart → each places its own ping on the target,
+a party member sees it, and nothing is said in chat. Repeat in combat, and during a boss encounter → each
+lands with no "interface action blocked" error. `/qc check <Attack's id>` reads
+`/ping [@target,exists] 1`. With no target → `[QC] Attack: no target to ping.` and nothing is pinged.
+With **Preview as... → World** on, clicking Warning prints `[QC] would ping Warning on your target` and
+pings nothing. Fail: a chat line, a ping that does not land or is the wrong type, a blocked-action error,
+or a Lua error.
+Result:
+
+**PING-9. Text is optional: a line added to a Pings callout sends with the ping (2026-12-14, QC-24).**
+Retail, then WoW Forever. Open Pings → Attack in the callout popup: Channel reads None (no chat line), and
+Save with no text and no emote is accepted (no "Set at least one action" note). Set Channel to Party and
+Text to `Attack {target}`, Save → the Groups row reads the line, then `+ ping Attack`. In a party, press it
+with a target → the line is sent to party naming the target and the Attack ping lands, on one press. Fail:
+a missing-action or missing-text error on a ping-only callout, a line without its ping, or a Lua error.
+Result:
+
 ## Raid markers
 
 **Client: Retail, then WoW Forever**, every check here (QuickComms#18, the combined-actions design §6).
@@ -3076,6 +3223,112 @@ to 8 skull). On the build where callouts combine actions (CA-M2-1 and later), as
   target in combat, then during a boss encounter → record whether the mark lands and whether any taint or
   blocked-action error shows (`SetRaidTarget`'s restrictions; the secret `GetRaidTargetIndex` compare in
   `/tm`'s `!` branch). A failure narrows #18's AC. Result: passed (owner, 2026-11-13)
+
+**MARK-8. A fresh profile's Raid marks set, on its pad and dial (2026-12-14, QC-23, QuickComms#23;
+rewritten for QC-23b, owner ruling 2026-12-14).** Retail, then WoW Forever. Profiles → create
+`SmokeMarks` and switch to it. Settings → Groups lists **Raid marks** (a gold crosshair) as a top-level
+group with nine callouts: Star, Circle, Diamond, Triangle, Moon, Square, Cross and Skull, each drawn as
+the marker's own art (untinted), then Clear mark (a white eraser). Its When is empty (always available).
+Pads → Groups and Dials → Groups each list it right after In Group, then Pings. Solo in the open world
+the Comms Pad shows its nine buttons with their marker faces, after the World and Emotes buttons. A New
+pad and a New dial list it too. Fail: the set missing, not on the fresh pad or dial (or not after In
+Group), missing from a new pad or dial, a blank or tinted marker face, or a Lua error.
+Result:
+
+**MARK-9. An existing profile gains Raid marks once, its pads and dials untouched (2026-12-14, QC-23;
+Restore rewritten for QC-23b).** Retail, then WoW Forever. On a profile from before this build, log in →
+Groups lists Raid marks; every pad and dial lists exactly the groups it did before. Delete Raid marks,
+`/reload` → it stays gone. Groups → General → **Restore built-in groups** → it comes back with all nine
+callouts, at the end of every pad and dial, as any restored set does. Add a New pad → it lists Raid marks
+(and Pings), as it lists every built-in group the profile still has. Fail: a stored pad or dial that gained
+it at login, a deleted set that came back on its own, a restored set or a new pad without it, or a Lua
+error.
+Result:
+
+**MARK-10. Each Raid marks callout marks or clears the target, no chat line, in combat too (2026-12-14,
+QC-23).** Retail, then WoW Forever, with Raid marks added to a pad and to a dial. In a party, target an
+enemy and press Skull → the skull lands and nothing is said in chat. Press Star → the star replaces it.
+Press **Clear mark** → the mark comes off the target. Repeat in combat, and during a boss encounter → each
+lands with no "interface action blocked" error. `/qc check <Clear mark's id>` reads
+`/tm [@target,exists] 0`; with **Preview as... → World** on, clicking Clear mark prints
+`[QC] would clear the mark on your target` and marks nothing. In a raid without assist → the
+"you need leader or assist to mark in a raid" note prints. Fail: a chat line, a mark that does not
+land or does not clear, a blocked-action error, or a Lua error.
+Result:
+
+**MARK-11. Text is optional: a line added to a Raid marks callout sends with the mark (2026-12-14,
+QC-23).** Retail, then WoW Forever. Open Raid marks → Skull in the callout popup: Channel reads None (no
+chat line), and Save with no text and no emote is accepted (no "Set at least one action" note). Set Channel to Party and Text to
+`Kill {skull} first`, Save → the Groups row reads the line, then `+ Mark` and the skull. In a party, press
+it with a target → the line is sent to party and the skull lands, on one press. The popup's **Raid
+marker** dropdown lists None, Clear mark, then the eight marker icons; a callout set to Clear mark reads
+`+ Clear mark` on its Groups row (no icon). Fail: a missing-action or missing-text error on a marker-only callout, a line
+without its mark, or a Lua error.
+Result:
+
+**MARK-12. The fresh dial with Raid marks and Pings always available (2026-12-14, QC-23b, owner ruling
+2026-12-14).** Retail, then WoW Forever, on the `SmokeMarks` profile of MARK-8. Bind the dial's key. Solo
+in the open world, press it → the dial opens on its ring of groups: World, Emotes, Raid marks, Pings
+(four wedges, the two always-available ones last). In a Mythic+ key or a party dungeon → Dungeon, In
+Group, Raid marks, Pings. In a battleground → its own set first, then Battleground, In Group, Raid marks,
+Pings (five wedges, no paging at Auto). Pick Raid marks → its ring shows the nine markers; Skull marks the
+target and the dial closes; reopen, pick Raid marks, click the hub → it goes back to the groups. Turn
+World and Emotes off (Groups → each → Enabled), solo in the open world → the key still opens the dial, on
+a ring of the two groups, where before this build it opened nothing. Record (the visible consequence the owner accepted): the dial never opens straight on one
+group's callouts any more while both sets are on it, and the Comms Pad carries thirteen more buttons
+(nine marks, four pings) everywhere. Fail: the dial does not open, opens on Raid marks or Pings instead
+of the ring of groups, a content set not first, a wedge with no face, or a Lua error.
+Result:
+
+## Macro action
+
+A callout's fifth action (QC-8, QuickComms#8; owner ruling 2026-12-13): the player's own macro lines,
+baked last and raw into the secure macro, in what the other actions leave of its 255 bytes. **Client:
+Retail, then WoW Forever**, every check here.
+
+**MACRO-1. The Macro box: type, save, reopen (2026-12-14, QC-8).** Edit a callout in a group on your
+pad → under Ping | Raid marker sits a **Macro** box across both columns, four lines tall; its tooltip
+says nothing in braces is filled in and a shared or imported callout never brings its macro. Type
+`/cast <a spell you know>` and, on a second line, `/say {target} macro ok` → What it sends reads
+*Runs this macro:* with both lines under it, `{target}` unchanged. Save, reopen → the box shows the two
+lines (any blank lines and trailing spaces gone). The Groups row reads `... + macro`. Empty the box,
+Save → the macro is gone and the row loses `+ macro`. Fail: no box, the lines lost or changed, or a Lua
+error.
+Result:
+
+**MACRO-2. A macro runs on the press, out of combat and in combat (2026-12-14, QC-8).** Give a callout
+with a party line the macro `/cast <an instant spell or ability you know>` on one line and
+`/say macro ran` on a second. In a party, out of combat, target an enemy dummy and press it → the party
+line is sent, then the spell is cast, then "macro ran" is said, all on one press. Repeat in combat →
+the same, with no "interface action blocked" error. Hover the button → its tooltip lists *Macro:* and
+the two lines. Fail: the macro does not run, runs before the line, a blocked-action error, or a Lua
+error.
+Result:
+
+**MACRO-3. A macro-only callout (2026-12-14, QC-8).** Add a callout with Channel None, no emote, ping
+or marker, and the macro `/cast [@focus] <an interrupt>` → Save is accepted (no "Set at least one
+action" note). Set a focus, press it → the interrupt goes at the focus. `/qc check <id>` lists
+`macro: 1 lines, N of 255 bytes` with the line under it. With **Preview as... → World** on, clicking it
+prints `[QC] would run your macro:` and the line, and casts nothing. Fail: Save refused, the spell not
+cast, a preview press that casts, or a Lua error.
+Result:
+
+**MACRO-4. The 255-byte budget: the macro is left out, the rest still goes (2026-12-14, QC-8).** Give
+a party callout a long line (about 200 characters) and a macro of about 60 characters (`/say ` and
+filler) → What it sends reads *No macro: Too long to send with its other actions.* and its bytes against
+what is left (e.g. `66 of 51 bytes`). Save is accepted. Press it in a party → the line is sent and
+nothing from the macro is said. Paste a macro longer than 255 characters on its own → Save is refused
+and names the Macro field. Fail: a macro that runs past 255 bytes, a line dropped in its place, or a Lua
+error.
+Result:
+
+**MACRO-5. Lua and pipes in a macro (2026-12-14, QC-8).** Give a callout the macro
+`/run print("QC macro " .. 1 + 1)` → pressing it prints `QC macro 2` in chat, as the same line in the
+game's own macro window would. The tooltip and What it sends show any `|` typed in a macro literally
+(doubled on screen, never as a color code). Fail: the line does not run, a `|` drawn as an escape, or a
+Lua error. (Owner call: QuickComms records the Macro action as a documented deviation from
+anti-pattern #20; the owner ratified it and kept `/run` allowed on 2026-12-14.)
+Result:
 
 ## Auto-thank
 
@@ -3364,6 +3617,20 @@ Owed from the LibKa0s v1.130.0 re-vendor (2026-12-09, `docs/revendor/2026-12-09-
 Owed from the standards follow-through of the same run (2026-12-09, GAPS G-17, preview-mode v2.129.0): DIAL-46, new, owed; PREVIEW-9 (amended: the dial's preview marker is now the amber strip, so it lost its pass mark); DIAL-44's last step moved to DIAL-46, still owed.
 
 On 2026-12-10 the owner reported that these passed (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SMOKE.md`), recorded on each `Result:` line as `pass (owner-marked 2026-12-10)`: LAYOUT-1, LAYOUT-4, LAYOUT-8 (Retail and WoW Forever), DIAL-44, DIAL-45, DIAL-46, PAD-29, FOREVER-28, COMBAT-2, THANK-14, DIAL-9, DIAL-29, PREVIEW-9, and the Groups band half of LAYOUT-2 and EDIT-27.
+
+Owed from the LibKa0s v1.132.0 re-vendor (2026-12-13, RV-QC, `docs/revendor/2026-12-13-v1.132.0/`, LibKa0s#138): PREVIEW-16, new, owed.
+
+Owed from the 2026-12-13 issue batch (QC-1, QuickComms#1, callout wordings; Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): EDIT-39 and EDIT-40, new, each owed.
+
+Owed from the 2026-12-13 issue batch (QC-3, QuickComms#3, the callout cooldown): SEND-8, SEND-9 and SEND-10, new, each owed. SEND-10 also records which clients' restricted environment keeps time (`restrictedClock` in the report's `Cooldown` line).
+
+Owed from the 2026-12-13 issue batch (QC-23, QuickComms#23, the Raid marks set): MARK-8 to MARK-11, new, each owed.
+
+Owed from the 2026-12-13 issue batch (QC-24, QuickComms#24, the Pings set): PING-6 to PING-9, new, each owed.
+
+Owed from the 2026-12-13 issue batch (QC-8, QuickComms#8, the Macro action): MACRO-1 to MACRO-5, new, each owed.
+
+Owed from the 2026-12-13 issue batch (QC-23b, the owner's ruling of 2026-12-14: Raid marks and Pings on a fresh profile's pad and dial): MARK-8, MARK-9, PING-6 and PING-7 rewritten, MARK-12 new, each owed.
 
 ## Help glyph (2026-11-27)
 

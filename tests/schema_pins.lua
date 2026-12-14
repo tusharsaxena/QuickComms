@@ -13,6 +13,9 @@
 -- CA-M2-7 relabels the callout.channel gameEmote choice None (no chat line), D10: a pin holds a
 -- choice's value, not its label, so no pin moves.
 -- CA-M4-13 (auto-thank, #19) adds the thank.* rows, a content kind's row on both clients.
+-- QC-3 (the callout cooldown, #3) adds behavior.calloutCooldown and callout.cooldown.
+-- QC-23 (the Raid marks set, #23) moves callout.marker's none choice from 0 to -1 and adds 0, Clear mark.
+-- QC-8 (macro text, #8) adds callout.macro, a callout's fifth action.
 local CLIENT_SKIN = dofile("tests/_kit/mock_client.lua").current() == "forever" and "forever" or "ka0s"
 return {
     ["enabled"] = "bool|true|nil|nil|nil|nil|false",
@@ -26,6 +29,7 @@ return {
     ["state.previewAs"] = "string|\"off\"|nil|nil|nil|<fn>|true",
     ["behavior.soloFallback"] = "string|\"none\"|nil|nil|nil|[\"none\",\"self\",\"say\"]|false",
     ["behavior.spamGuard"] = "number|1|0.6|2|0.1|nil|false",
+    ["behavior.calloutCooldown"] = "number|0|0|60|1|nil|false",
     ["behavior.dropNotes"] = "bool|true|nil|nil|nil|nil|false",
     ["behavior.whyTooltips"] = "bool|true|nil|nil|nil|nil|false",
     ["behavior.lockdownChip"] = "bool|true|nil|nil|nil|nil|false",
@@ -50,7 +54,9 @@ return {
     ["callout.channel"] = "string|\"smartGroup\"|nil|nil|nil|[\"smartGroup\",\"smartLead\",\"party\",\"raid\",\"instance\",\"raidWarning\",\"say\",\"yell\",\"general\",\"emote\",\"gameEmote\"]|false",
     ["callout.emote"] = "string|false|nil|nil|nil|nil|false",
     ["callout.ping"] = "string|false|nil|nil|nil|[\"none\",\"attack\",\"warning\",\"onmyway\",\"assist\"]|false",
-    ["callout.marker"] = "number|false|nil|nil|nil|[0,1,2,3,4,5,6,7,8]|false",
+    ["callout.marker"] = "number|false|nil|nil|nil|[-1,0,1,2,3,4,5,6,7,8]|false",
+    ["callout.macro"] = "string|false|nil|nil|nil|nil|false",
+    ["callout.cooldown"] = "number|false|nil|nil|nil|[-1,0,1,2,3,5,10,15,20,30,45,60]|false",
     ["callout.icon"] = "string|false|nil|nil|nil|nil|false",
     ["callout.iconColor"] = "string|false|nil|nil|nil|nil|false",
     ["group.name"] = "string|nil|nil|nil|nil|nil|false",
@@ -73,6 +79,7 @@ return {
     ["pad.layout.scale"] = "number|1|0.5|2|0.05|nil|false",
     ["pad.layout.spacing"] = "number|4|0|20|1|nil|false",
     ["pad.point"] = "point|false|nil|nil|nil|nil|false",
+    ["pad.collapsed"] = "bool|false|nil|nil|nil|nil|false",
     ["dial.name"] = "string|nil|nil|nil|nil|nil|false",
     ["dial.enabled"] = "bool|true|nil|nil|nil|nil|false",
     ["dial.mode"] = "string|\"categories\"|nil|nil|nil|[\"categories\",\"flat\"]|false",

@@ -81,7 +81,8 @@ show:
 | Heading | Left | Right |
 |---|---|---|
 | Sending | When you are solo (`behavior.soloFallback`) | Spam guard (seconds) (`behavior.spamGuard`) |
-| | Play a sound on send (`behavior.sounds`) | Note dropped callouts in chat (`behavior.dropNotes`) |
+| | Callout cooldown (seconds) (`behavior.calloutCooldown`, QC-3) | Play a sound on send (`behavior.sounds`) |
+| | Note dropped callouts in chat (`behavior.dropNotes`) | |
 | Pads and dials | Put instance-specific groups first (`behavior.autoPromote`) | Show the LOCKDOWN tag (`behavior.lockdownChip`) |
 | | Explain why groups show (tooltips) (`behavior.whyTooltips`) | Role (`role`) |
 
@@ -233,7 +234,7 @@ since the settings rework of 2026-12-09, options-ui-§21)
 **Restore built-in groups** (General's last row, page-wide, and on the empty "No groups yet"
 General; set apart from the group's own acts by a gap and a gray line, not a heading, since it acts
 on the library, item 020, QUI-L05): puts back every shipped set, node and callout the profile no longer has, as new ordinary
-members: a set at the end of every pad and dial, a node inside its set's group (while that group is
+members: a set at the end of every pad and dial (Raid marks and Pings too, QC-23b), a node inside its set's group (while that group is
 top-level), a callout at the end of its seeded group. It never changes, moves or overwrites what the
 player has, so it does not ask first, and a second click adds nothing; one chat line says how many
 groups and callouts came back, or that nothing was missing. There is no per-set reset to stock:
@@ -433,6 +434,9 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
          [Emote (optional)              v ]   the emote dropdown (a cascading menu), across both
                                               columns, always shown
          [Ping          ] [Raid marker   ]   the callout.ping and callout.marker rows
+         [Macro                           ]   the callout.macro row (QC-8), a multi-line box
+                                              across both columns
+         [Cooldown      ]                    the callout.cooldown row (QC-3), left column
          Icon                                 the chooser's label
          [icon] [Choose icon…] [x] Icon color the icon as drawn, the button, the color swatch
          ------- What it sends -------         each action's line and bytes, or why it is
@@ -442,6 +446,24 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
          the line that names a field Save refused
 ```
 
+- **Macro (QC-8, #8).** The fifth action: a multi-line box (AceGUI's `MultiLineEditBox`, four lines
+  tall, its Accept button hidden) under Ping and Raid marker, across both columns, bound to the draft's
+  `macro` as typed (Enter starts a new line; a box with no line in it is no macro). Save stores it
+  cleaned through the seam (`Bake.CleanMacro`: blank lines and stray spaces dropped) and refuses a
+  macro whose lines alone pass 255 bytes, naming the Macro field. What it sends lists its lines under
+  *Runs this macro:*, or why it is left out (*No macro: Too long to send with its other actions.*,
+  with its bytes against what the other actions leave). Nothing in it is filled in.
+- **Cooldown (QC-3, #3).** The `callout.cooldown` member row's dropdown, alone in the left column
+  under Ping and Raid marker: *Profile default* (`-1`, stored as `false`: the General page's Callout
+  cooldown), *None* (`0`) and 1, 2, 3, 5, 10, 15, 20, 30, 45 and 60 seconds. Bound to the draft like
+  Ping and Raid marker; Save writes it through the seam with the other fields.
+- **The Text box (QC-1, #1).** One multi-line box (AceGUI's `MultiLineEditBox`, four lines tall, its
+  Accept button hidden), one wording per line: the first line is the callout's `text`, each further
+  line one of its `variants`, and blank lines are dropped (`Variants.Split` / `Join`). Enter starts a
+  new line, so what is typed reaches the draft as it is typed and redraws What it sends alone. Save
+  checks each wording as the text is, against the 255-byte cap on its own (a refusal names
+  `Text, line N`), at most ten wordings, and writes `variants` with `Variants.Set` in the same act.
+  What it sends lists every wording when there are two or more.
 - **The layout.** Two columns, each the library's button-pair width (`Helpers.BUTTON_PAIR_REL` of
   the body, the width `InlineButtonPair` gives Save and Cancel, options-ui-§8), with the whole pixels
   the pair leaves (8 px) as the gutter between them: Name and Channel, the icon with Choose icon…
@@ -464,7 +486,8 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
   custom `/e` line from the Text box, locked as Say is) and, last, **None (no chat line)** (`gameEmote`,
   the kind a game-emote callout has always stored, relabeled by D10), which hides the Text box: the
   callout then sends no chat line, only its other actions. **Emote (optional)** is one of the game's
-  own emotes beside the Line. **Ping** (Attack, Warning, On my way, Assist) and **Raid marker** (star to
+  own emotes beside the Line. **Ping** (Attack, Warning, On my way, Assist) and **Raid marker** (*None*,
+  `-1`, stored as `false`; *Clear mark*, `0`, QC-23, which takes the target's mark off; then star to
   skull) act on your target. Save needs at least one action (*This callout has no action.*).
 - **The emote picker.** The **Emote (optional)** dropdown (owner, 2026-11-13; it was a search box)
   shows the picked emote's command, or *None*. Its button opens the library's cascading menu
@@ -680,8 +703,8 @@ are `pad.header.*`, Section titles' `pad.section.*`. The Header defaults are the
 was 18), Ka0s Prototype at 16 points, gold, outlined, with its shadow, over no background and no edge
 (its edge color white, for when a thickness is set). The header's text starts at the section titles' left
 edge (`PadLayout.PAD`) in every growth direction; the LOCKDOWN tag and the stale hint take the
-header's face, size, flags and shadow and keep their own red and gray, and the collapse button is two
-points larger in the header's color. The section titles take the Section titles tab's Font block (it
+header's face, size, flags and shadow and keep their own red and gray. The minimize mark is the
+library's stock art (MIN-QC), painted in the skin's colors like the lock beside it. The section titles take the Section titles tab's Font block (it
 was the Window tab's Section titles block, `pad.look.font*`); by default (the owner's, 2026-10-20) 12
 points, gold, outlined, with their shadow. Section title height 0 is automatic, the height a title row
 always had (grown with its font); above 0 every title row is that tall, its text centered in it. The

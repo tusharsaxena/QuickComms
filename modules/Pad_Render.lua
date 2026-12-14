@@ -149,6 +149,7 @@ R.REASON_TEXT = {
     noAction = L["This callout has no action."],
     noPing = L["Pings are not on this client."],
     noMarker = L["Raid markers are not on this client."],
+    macroTooLong = L["Too long: the whole macro holds 255 bytes."],
 }
 
 -- Why a locked button may not reach anyone (Channels.LockState, spec §8.4).
@@ -194,10 +195,20 @@ end
 -- A skipped action's row, by its kind, with why (the tooltip's, and the editor's preview's).
 R.SKIPPED_TEXT = {
     line = L["No line: %s"], emote = L["No emote: %s"], ping = L["No ping: %s"], marker = L["No mark: %s"],
+    macro = L["No macro: %s"],
 }
 
--- The fixed order of a callout's actions (D1): the Line, the emote, the ping, the marker.
-local ACTION_ORDER = { line = 1, emote = 2, ping = 3, marker = 4 }
+-- The fixed order of a callout's actions (D1): the Line, the emote, the ping, the marker, the macro (QC-8).
+local ACTION_ORDER = { line = 1, emote = 2, ping = 3, marker = 4, macro = 5 }
+
+--- The Macro action's lines (QC-8) as text a tooltip or chat draws literally: one entry per line, each
+--- "|" doubled, so a typed escape sequence is shown, never run by the font string.
+--- @return string[]
+function R.MacroLines(text)
+    local out = {}
+    for line in tostring(text or ""):gmatch("[^\n]+") do out[#out + 1] = (line:gsub("|", "||")) end
+    return out
+end
 
 -- Every set action of a slot, baked (slot.actions) or not (slot.skipped), in the fixed order.
 local function slotActions(slot)
@@ -211,7 +222,10 @@ end
 -- One action's rows: a baked one its line (the Line's channel under it), solo with "self" that it
 -- prints to you, a skipped one why.
 local function actionRows(lines, a)
-    if a.line then
+    if a.line and a.kind == "macro" then
+        lines[#lines + 1] = L["Macro:"]
+        for _, l in ipairs(R.MacroLines(a.line)) do lines[#lines + 1] = "  " .. l end
+    elseif a.line then
         lines[#lines + 1] = a.line
         if a.kind == "line" then lines[#lines + 1] = channelLine(a.concrete) end
     elseif a.kind == "line" and a.reason == "solo" and a.selfPrint then
@@ -727,9 +741,11 @@ function R.ApplyHeaderLook(header, hl)
     local ch = R.Chrome()
     R.ApplyFont(header.qcLockdown, recolor(hl.font, ch.lockdown))
     R.ApplyFont(header.qcStale, recolor(hl.font, ch.stale))
-    -- The collapse toggle is a title-bar control (smoke round 1 ruling 4): the header's face, two points
-    -- up, in the skin's icon.tint at rest; its hover pair (R.DressHeader) paints text.link.
-    if header.qcCollapse then R.ApplyFont(header.qcCollapse.qcText, recolor(hl.font, ch.iconTint, 2)) end
+    -- The minimize mark is the library's (MIN-QC): its art is painted by the strip, as every other mark.
+    -- Only the plain toggle a load without the library builds carries a word, in the header's face,
+    -- two points up, in the skin's icon.tint.
+    local c = header.qcCollapse
+    if c and c.qcText then R.ApplyFont(c.qcText, recolor(hl.font, ch.iconTint, 2)) end
 end
 
 --- The section headers' look, from the pad's `section` table: { height (0 automatic), font, skin (the
@@ -850,14 +866,14 @@ function R.SetCooling(btn, on)
     btn.qcCool:SetShown(on and true or false)
 end
 
--- The header row's collapse button and its inset from the row's right edge: the header strip's mark
+-- The header row's minimize mark and its inset from the row's right edge: the header strip's mark
 -- size and corner inset (NS.HEADER, the library's W.HEADER, 18 and 6; AD-86-QC), then the gap before
 -- it and the lockdown chip's gap after the situation text (R.HeaderMinWidth measures with them).
 local COLLAPSE_W, COLLAPSE_INSET, HEADER_GAP, LOCKDOWN_GAP = NS.HEADER.SIZE, NS.HEADER.PAD, 4, 6
 
--- The collapse toggle's tooltip, by state: what a click does.
+-- The minimize mark's tooltip, by state: what a click does (the library's words, through the locale).
 local function collapseTip(collapsed)
-    return collapsed and L["Expand"] or L["Collapse"]
+    return collapsed and L["Expand window"] or L["Minimize window"]
 end
 
 --- The lock mark's face for a lock state (AF-HDR-QC): its art, the tooltip that says what a click does,
@@ -893,39 +909,41 @@ end
 
 --- The header row's marks (LibKa0s#86; AF-HDR-QC, standalone-windows *Which marks a window owes*,
 --- v2.115.0: a primary display's header carries close, settings and lock), right-aligned, left to
---- right collapse · lock · settings · close, the strip's one size, inset, paint path (icon.tint at
+--- right lock · minimize · settings · close, the strip's one size, inset, paint path (icon.tint at
 --- rest, text.link under the pointer, close.hot on the X) and tooltip above each. `marks` carries the
 --- pad's handlers: `onSettings` (the pad's page), `onLock` (the one lock seam) and `onClose` (hide this
---- pad); a row built without them carries the collapse toggle and the owner's settings opener alone.
---- The collapse toggle is a word mark: `qcText` is its word, which the Header tab's face dresses
---- (R.ApplyHeaderLook). The library fonts the word with the skin's body face on a recorded paint,
---- which a skin switch replays at once while the Header tab's face (S.HudFont, unrecorded) returns only
---- with the pads' rebuild, held to the end of combat; so that record is dropped here and the word keeps
---- the header's face throughout, as the situation text does. Its colors still follow the skin.
+--- pad); a row built without them carries the minimize mark and the owner's settings opener alone.
+--- The minimize mark is the library's stock `spec.minimize` (WidgetsHeader minor 5; MIN-QC, ruling D1
+--- B; standalone-windows *The minimize mark*, v2.132.0): its two faces of stock art and its two
+--- tooltips are the library's, and the fold stays the pad's own, so the mark takes `onClick` and no
+--- `Fold` (the pad's box is PadLayout's, by the growth edge, and its root is protected). R.PaintHeader
+--- turns its face, only when the state changes.
 local function buildCollapse(header, onCollapse, marks)
     marks = type(marks) == "table" and marks or {}
-    local extras = { { key = "collapse", label = "-", width = COLLAPSE_W, tip = collapseTip(false),
-        onClick = function() onCollapse() end } }
+    local extras = {}
     if marks.onLock then
         local icon, tip, glyph = lockFace(marks.locked == true)
-        extras[2] = { key = "lock", icon = icon, glyph = glyph, tip = tip, onClick = function() marks.onLock() end }
+        extras[1] = { key = "lock", icon = icon, glyph = glyph, tip = tip, onClick = function() marks.onLock() end }
     end
     local hb = NS.HeaderButtons and NS.HeaderButtons(header, { close = marks.onClose or false,
         closeTip = marks.onClose and L["Hide this pad: /qc show or Show window brings it back"] or nil,
-        settings = marks.onSettings, settingsTip = L["Open settings"], extras = extras })
-    local collapse = hb and hb.extras.collapse
+        settings = marks.onSettings, settingsTip = L["Open settings"], extras = extras,
+        minimize = { get = function() return false end, onClick = function() onCollapse() end,
+            tip = collapseTip(false), expandTip = collapseTip(true) } })
+    local collapse = hb and hb.minimize
     if collapse then
-        collapse.qcText = collapse.label
-        if NS.SkinUntrack then NS.SkinUntrack(collapse.label) end
         header.qcLock = hb.extras.lock
         if header.qcLock then header.qcLock.qcLocked = marks.locked == true end
         header.qcMarks = hb
-        -- From the row's right edge to the collapse toggle's left: what R.HeaderMinWidth keeps clear.
-        local off = hb.offsets and hb.offsets.collapse
+        -- The innermost mark (the lock where there is one, else the minimize mark): the stale hint
+        -- sits left of it, and R.HeaderMinWidth keeps clear from it to the row's right edge.
+        local inner = hb.order[1]
+        header.qcInner = hb.extras[inner] or hb[inner] or collapse
+        local off = hb.offsets and hb.offsets[inner]
         header.qcMarksW = off and (math.abs(off) + COLLAPSE_W) or nil
         return collapse
     end
-    -- The library absent: a plain toggle at the same place, so the row still collapses.
+    -- The library absent: a plain "-" / "+" toggle at the row's right inset, so the row still folds.
     collapse = CreateFrame("Button", nil, header)
     collapse:SetSize(COLLAPSE_W, COLLAPSE_W)
     collapse:SetPoint("RIGHT", header, "RIGHT", -COLLAPSE_INSET, 0)
@@ -936,7 +954,7 @@ local function buildCollapse(header, onCollapse, marks)
 end
 
 --- Build the header row: the situation chip, the lockdown chip, the stale hint and the marks (the
---- collapse toggle, or a left click anywhere on the row; with `marks`, lock, settings and close too,
+--- minimize mark, or a left click anywhere on the row; with `marks`, lock, settings and close too,
 --- buildCollapse). PREVIEW and TEST MODE are not here: they ride the drag strip's label (R.StripLabel).
 function R.DressHeader(header, onCollapse, marks)
     header.qcSituation = header:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -955,7 +973,7 @@ function R.DressHeader(header, onCollapse, marks)
         if button == "LeftButton" then onCollapse() end
     end)
     header.qcStale = header:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    header.qcStale:SetPoint("RIGHT", collapse, "LEFT", -HEADER_GAP, 0)
+    header.qcStale:SetPoint("RIGHT", header.qcInner or collapse, "LEFT", -HEADER_GAP, 0)
     header.qcStale:SetText(L["updates after combat"])
     header.qcLockdown:Hide()
     header.qcStale:Hide()
@@ -963,8 +981,8 @@ end
 
 --- The narrowest the header row may be (modules/Pad.lua hands it to PL.Compute as opts.minWidth):
 --- the situation text at its left inset, the lockdown chip after it while shown, a gap, and the
---- header's marks from the collapse toggle to the row's right edge (collapse · lock · settings ·
---- close, `qcMarksW`), else the collapse button alone at its right inset. Measured in the font, text and button the row wears now, so
+--- header's marks from the innermost to the row's right edge (lock · minimize · settings · close,
+--- `qcMarksW`), else the plain toggle alone at its right inset. Measured in the font, text and button the row wears now, so
 --- ApplyHeaderLook and PaintHeader come first. The button counts out of combat too: a PvP match's
 --- lockdown (and a battleground or arena preview) shows it while rebuilds still run.
 function R.HeaderMinWidth(header)
@@ -1006,8 +1024,15 @@ function R.PaintHeader(header, state)
     header.qcSituation:SetText(state.situation or "")
     header.qcLockdown:SetShown(state.lockdown == true)
     header.qcStale:SetShown(state.stale == true)
-    header.qcCollapse.qcCollapsed = state.collapsed == true
-    header.qcCollapse.qcText:SetText(state.collapsed and "+" or "-")
-    -- The strip reads a mark's tooltip off `__tip` on each hover (WidgetsHeader 1): what a click does now.
-    header.qcCollapse.__tip = collapseTip(state.collapsed == true)
+    -- The minimize mark's face turns only on a change of state (Multi Meters' lesson, MM-137): every
+    -- rebuild paints the header, and the library's SetMinimized repaints the mark each time it runs.
+    local c, down = header.qcCollapse, state.collapsed == true
+    if c.SetMinimized then
+        if c.qcCollapsed ~= down then c:SetMinimized(down) end
+    else
+        c.qcText:SetText(down and "+" or "-")
+        -- The strip reads a mark's tooltip off `__tip` on each hover: what a click does now.
+        c.__tip = collapseTip(down)
+    end
+    c.qcCollapsed = down
 end

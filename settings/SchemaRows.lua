@@ -32,6 +32,8 @@ end
 -- nearest bound.
 local function isNumber(v) return type(v) == "number" and v == v end
 local function clampGuard(v) return math.max(0.6, math.min(2.0, v)) end
+-- The callout cooldown (QC-3): whole seconds, 0 (off) to Cooldown.MAX, clamped as the guard is.
+local function clampCooldown(v) return math.floor(math.max(0, math.min(NS.Cooldown.MAX, v)) + 0.5) end
 
 -- On a load where the Options composers are hollow (LibKa0s absent) this file and settings/Panel.lua
 -- add no rows; the Behavior rows are drawn by that library. The schema then holds only the member
@@ -50,6 +52,12 @@ NS.SchemaRuntime.AddRows({
       desc = L["Shortest time between any two callouts. Bosses silently drop messages sent faster than about a second apart."],
       min = 0.6, max = 2.0, step = 0.1,
       validate = isNumber, normalize = clampGuard },
+    -- QC-3: the same callout sends again only after this long; baked into the buttons, so a write rebuilds.
+    { path = "behavior.calloutCooldown", type = "number", default = B.calloutCooldown, page = "general",
+      group = BEHAVIOR, subgroup = SENDING, label = L["Callout cooldown (seconds)"],
+      desc = L["After a callout is sent, the same callout cannot be sent again for this long, and its buttons show a sweep. 0 turns it off. A callout can set its own in its editor."],
+      min = 0, max = 60, step = 1,
+      validate = isNumber, normalize = clampCooldown, onChange = rebuild },
     { path = "behavior.sounds", type = "bool", default = B.sounds, page = "general",
       group = BEHAVIOR, subgroup = SENDING, label = L["Play a sound on send"],
       desc = L["A short sound when a callout is sent."] },

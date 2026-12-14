@@ -49,7 +49,7 @@ test("groups page: [exit] a new group with a callout and a When shows first on t
     local w = P.tab("groups", "callouts")
     local pop = P.during(function() P.find(w, "Button", "Add callout"):__fire("OnClick") end)
     P.find(pop, "EditBox", "Name"):__fire("OnEnterPressed", "Inc")
-    P.find(pop, "EditBox", "Text"):__fire("OnEnterPressed", "Incoming")
+    P.find(pop, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "Incoming")
     P.find(pop, "Dropdown", "Channel"):__fire("OnValueChanged", "party")
     P.find(pop, "Button", "Save"):__fire("OnClick")
     P.flush()
@@ -272,7 +272,7 @@ test("groups page: Add callout opens the popup for this group", function()
     assertEqual(Pop.Draft().channel, "smartGroup")
     assertEqual(count(NS.db.profile.callouts), before, "opening creates nothing")
     P.find(pop, "EditBox", "Name"):__fire("OnEnterPressed", "Pull")
-    P.find(pop, "EditBox", "Text"):__fire("OnEnterPressed", "Pulling")
+    P.find(pop, "MultiLineEditBox", "Text"):__fire("OnEnterPressed", "Pulling")
     assertTrue(Pop.Save())
     local list = NS.db.profile.groups[gid].callouts
     assertEqual(#list, 2)
@@ -735,7 +735,7 @@ test("groups page: [restore] with every group deleted, General still offers Rest
     local w = P.redraw("groups")
     assertTrue(P.hasText(w, "No groups yet"))
     P.find(w, "Button", "Restore built-in groups"):__fire("OnClick")
-    assertEqual(#NS.db.profile.pads.p1.groups, #NS.BuiltIns.order, "every set is back on the pad")
+    assertEqual(#NS.db.profile.pads.p1.groups, T.placedSets(NS), "every set is back on the pad")
     assertTrue(T.seeded(NS, "bi.bg.ab.stables") ~= nil, "nodes too")
 end)
 
@@ -1203,7 +1203,7 @@ end)
 
 -- ── every action on a callout row (CA-M2-9, combined actions §7) ─────────────────────────────
 
-test("groups page: [CA-M2-9] a callout row names its other actions: + /point + ping + Mark {rtN}", function()
+test("groups page: [CA-M2-9] a callout row names its other actions: + /point + ping Attack + Mark {rtN}", function()
     local NS, env = open()
     env.MAXEMOTEINDEX, env.EMOTE73_TOKEN, env.EMOTE73_CMD1 = 80, "POINT", "/point"
     NS.Emotes.Reset()
@@ -1212,11 +1212,13 @@ test("groups page: [CA-M2-9] a callout row names its other actions: + /point + p
     assertEqual(cmd, "/point")
     -- red under: CalloutSummary naming the Line's text alone
     assertEqual(G.CalloutSummary({ channel = "party", text = "Kick", emote = "POINT", ping = "attack", marker = 8 }),
-        "Kick + " .. cmd .. " + ping + Mark {rt8}")
+        "Kick + " .. cmd .. " + ping Attack + Mark {rt8}")
     assertEqual(G.CalloutSummary({ channel = "party", text = "Kick" }), "Kick", "a Line alone has no suffix")
     assertEqual(G.CalloutSummary({ channel = "gameEmote", text = "", emote = "POINT", marker = 3 }), cmd .. " + Mark {rt3}",
         "with no Line the emote leads")
-    assertEqual(G.CalloutSummary({ channel = "gameEmote", text = "", ping = "warning" }), "+ ping")
+    -- red under: the ping part without its type (QC-24: the Pings set's four ping-only rows read alike)
+    assertEqual(G.CalloutSummary({ channel = "gameEmote", text = "", ping = "warning" }), "+ ping Warning")
+    assertEqual(G.CalloutSummary({ channel = "gameEmote", text = "", ping = "onmyway" }), "+ ping On my way")
     -- the row's label cuts the text, never the suffixes
     local long = ("y"):rep(60)
     local label = G.CalloutLabel({ name = "Long", channel = "party", text = long, ping = "attack" }, "c1")
@@ -1238,7 +1240,7 @@ test("groups page: a callout row colors each action and draws its marker as the 
     -- red under: the old one-gray suffix ("+/point +ping +{rt8}")
     assertTrue(label:find("|cff" .. hex(NS.PadRender.ChannelColor("EMOTE")) .. "/point|r", 1, true) ~= nil,
         "the emote in the emote chat color: " .. label)
-    assertTrue(label:find(NS.SkinMarkup("sem.info", "ping"), 1, true) ~= nil, "the ping in sem.info: " .. label)
+    assertTrue(label:find(NS.SkinMarkup("sem.info", "ping Attack"), 1, true) ~= nil, "the ping in sem.info: " .. label)
     assertTrue(label:find(NS.SkinMarkup("qc.mark", "Mark"), 1, true) ~= nil, "Mark in qc.mark: " .. label)
     assertTrue(label:find("UI-RaidTargetingIcon_8:0|t", 1, true) ~= nil, "the skull drawn: " .. label)
     assertTrue(label:find("{rt8}", 1, true) == nil, "no raw marker token: " .. label)
