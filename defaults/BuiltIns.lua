@@ -46,9 +46,9 @@ end
 --- Declare a group. Top-level groups (no parent) join BI.order in declaration order. `def.glyph`
 --- names its icon in the catalog and `def.color` tints it, as a callout's do (BI.Callout): seeding
 --- copies `icon` and `iconColor`, and `glyph` stays for the integrity tests. `def.placed = false`
---- makes a library set (QC-23, owner ruling for QuickComms#23 and #24): seeded into every profile's
---- library and restored like any set, but never put on a pad or dial by seeding, Restore or a schema
---- step, nor on a new pad or dial (BI.Placed). The player adds it to a surface.
+--- makes a library set (QC-23, QuickComms#23 and #24): a fresh profile's pad and dial, a new pad or
+--- dial and Restore place it as any set (QC-23b, owner ruling 2026-12-14), but a profile already
+--- prepared gains it in the library only, by its schema step or by Prepare (BI.Placed).
 function BI.Group(id, def)
     def.callouts = def.callouts or {}
     def.icon = def.glyph and NS.Icon(def.glyph) or nil
@@ -84,8 +84,9 @@ function BI.WhenOf(id)
     return def and def.when
 end
 
---- Whether seeding puts shipped top-level set `id` on the pads and dials: every set but a library set
---- (`placed = false`, BI.Group).
+--- Whether shipped top-level set `id`, seeded into a profile already prepared (a schema step, or
+--- Prepare on a profile that has its surfaces), goes on its existing pads and dials: every set but a
+--- library set (`placed = false`, BI.Group), which leaves the player's surfaces as they are.
 function BI.Placed(id)
     local def = BI.groups[id]
     return not (def and def.placed == false)
@@ -97,17 +98,6 @@ function BI.Seeded()
     local out = {}
     for _, id in ipairs(BI.order) do
         if BI.Ships(id) then out[#out + 1] = id end
-    end
-    return out
-end
-
---- The top-level sets a new pad or dial holds on this client: BI.Seeded but the library sets
---- (BI.Placed, QC-23), in BI.order's order.
---- @return string[]
-function BI.OnSurfaces()
-    local out = {}
-    for _, id in ipairs(BI.Seeded()) do
-        if BI.Placed(id) then out[#out + 1] = id end
     end
     return out
 end

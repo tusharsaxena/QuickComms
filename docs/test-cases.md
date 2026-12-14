@@ -537,7 +537,7 @@ Total.
 - resolver: [all] All battlegrounds and All dungeons and raids match the whole kind, the listed ids aside
 - resolver: [arena] the arena row matches only in an arena: its listed ids, or all of them
 
-### test_builtins.lua (49)
+### test_builtins.lua (51)
 
 - builtins: the expected top-level sets exist in order
 - builtins: ids are unique, referenced and well formed
@@ -581,11 +581,13 @@ Total.
 - builtins: [CA-M3-2] a fresh profile seeds Raid's Heal me in place; no Auto dial gains a page
 - builtins: [QC-23] Raid marks is Star to Skull then Clear mark, marker-only, always available, a library set
 - builtins: [QC-23] each Raid marks callout bakes one /tm on the target: !N for a marker, 0 to clear
-- builtins: [QC-23] a fresh profile has Raid marks in its library, on no pad or dial; Restore keeps it off them
+- builtins: [QC-23b] a fresh profile's pad and dial hold Raid marks then Pings, last, after In Group
+- builtins: [QC-23b] a new pad or dial holds Raid marks and Pings, as it holds every seeded set
+- builtins: [QC-23b] Restore puts a deleted Raid marks or Pings set back on every pad and dial
+- builtins: [QC-23b] an already-prepared profile that gains the sets gets them in the library only
 - builtins: [QC-23] Raid marks with a line added sends the line and marks on one press
 - builtins: [QC-24] Pings is Attack, Warning, On my way, Assist, ping-only, always available, a library set
 - builtins: [QC-24] each Pings callout bakes one /ping on the target, keyword 1 to 4
-- builtins: [QC-24] a fresh profile has Pings in its library, on no pad or dial; Restore keeps it off them
 - builtins: [QC-24] Pings with a line added sends the line and pings on one press
 - builtins: [QC-24] a Pings callout in a party pings the target on a press, with no chat line
 
@@ -1649,7 +1651,7 @@ Total.
 - pad place: a down-growing pad at the top of the screen flips its strip below; a drag away flips it back
 - pad place: a position reset re-places the strip off a flipped side
 
-### test_dial.lua (42)
+### test_dial.lua (43)
 
 - dial: Apply builds QuickCommsDial<n> with a ring per page, each callout wedge armed with its baked line
 - dial: a refused callout is a dimmed, disarmed wedge; a ring wedge is disarmed
@@ -1663,6 +1665,7 @@ Total.
 - dial: [exit] in Arathi Basin the dial opens on the groups; the set, Lumber Mill, then INC sends
 - dial: [exit] on a raid boss the dial opens and a click on a wedge sends, with nothing blocked
 - dial: [exit] the Categories two-stroke: a group wedge opens its ring, a callout wedge sends
+- dial: [QC-23b] a fresh dial's ring of groups ends with Raid marks and Pings; a mark wedge marks the target
 - dial: test mode opens dial 1 with placeholder wedges that send nothing, and takes no key
 - dial: [TS-1] test mode docks the library's TestStrip on dial 1's top edge, outside it, and the hub drops TEST MODE
 - dial: [G-17] Preview as wears the amber strip naming the situation, and the hub drops PREVIEW
@@ -2587,7 +2590,7 @@ Total.
 | test_bake.lua | 27 |
 | test_variants.lua | 15 |
 | test_resolver.lua | 13 |
-| test_builtins.lua | 49 |
+| test_builtins.lua | 51 |
 | test_gameids.lua | 6 |
 | test_client_data.lua | 11 |
 | test_library.lua | 83 |
@@ -2627,7 +2630,7 @@ Total.
 | test_pad.lua | 47 |
 | test_pad_close.lua | 21 |
 | test_pad_place.lua | 4 |
-| test_dial.lua | 42 |
+| test_dial.lua | 43 |
 | test_dial_catcher.lua | 13 |
 | test_dial_look.lua | 16 |
 | test_tooltips.lua | 27 |
@@ -2666,4 +2669,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2248** |
+| **Total** | **2251** |

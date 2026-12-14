@@ -47,8 +47,8 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | EMOTE-1..10 | [Emotes](#emotes) | Retail, then Forever: a custom emote callout (`/e`) and its lock, a game emote callout, the emote picker's order and voice marks, preview, throttle and an unknown token, a game emote during an encounter, the Emotes set in the open world and an existing profile gaining it once, the shipped callouts that emote with their line and the two Heal me callouts, and an existing profile gaining them (step 20) |
 | ACTION-1..8 | [Combined actions](#combined-actions) | Retail, then Forever: one press that sends a line, an emote, a ping and a marker (#16), in combat, with no target, the 255-byte macro cap, Say and an emote outdoors, a boss encounter, a locked Line beside a marker, a legacy game-emote callout |
 | THANK-1..15 | [Auto-thank](#auto-thank) | Retail, then Forever: a stranger's buff toasted and thanked (#19), whether the caster reads, the whisper and the emote at a cross-realm caster, a buff mid-fight, a burst throttled, raid buffs only, where it stays quiet, combat with a toast up, a right-click, the spam guard, the mute modes, the skinned toast, `/qc test`'s sample toast and its library sample caster |
-| PING-1..9 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown; the built-in Pings set (QC-24): in the library only, each ping with no chat line, text optional |
-| MARK-1..11 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter; the built-in Raid marks set (QC-23): in the library only, Clear mark, text optional |
+| PING-1..9 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown; the built-in Pings set (QC-24): last on a fresh profile's pad and dial (QC-23b), a stored profile's library only, each ping with no chat line, text optional |
+| MARK-1..12 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter; the built-in Raid marks set (QC-23): on a fresh profile's pad and dial (QC-23b), a stored profile's library only, Clear mark, text optional; the dial with both sets always available |
 | SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 
 ## Before you start
@@ -3112,23 +3112,24 @@ command. `/qc check <id>` → `<id> -> /ping [@target,exists] 1` and `action: pi
   whether the client prints an error of its own on a refused ping (if it prints nothing,
   `PING_SYSTEM_ERROR` is a follow-up). Result: passed (owner, 2026-11-13)
 
-**PING-6. A fresh profile's Pings set, in the library only (2026-12-14, QC-24, QuickComms#24).**
-Retail, then WoW Forever. Profiles → create `SmokePings` and switch to it. Settings → Groups lists
-**Pings** (a sky-blue map pin) as a top-level group with four callouts: Attack (a red sword), Warning (an
-orange warning sign), On my way (a cyan runner) and Assist (a green heart in a hand). Each row reads
-`+ ping Attack`, `+ ping Warning` and so on. Its When is empty (always available). The Comms Pad and the
-Comms Dial do **not** show it, and neither does a New pad or New dial (the owner's ruling: never put on a
-surface by itself). Add it to the Comms Pad (Pads → Groups) → solo in the open world it shows, with the
-four buttons and their glyphs. Fail: the set missing, on a surface without being added, a blank face, or
-a Lua error.
+**PING-6. A fresh profile's Pings set, on its pad and dial (2026-12-14, QC-24, QuickComms#24;
+rewritten for QC-23b, owner ruling 2026-12-14).** Retail, then WoW Forever. Profiles → create
+`SmokePings` and switch to it. Settings → Groups lists **Pings** (a sky-blue map pin) as a top-level group
+with four callouts: Attack (a red sword), Warning (an orange warning sign), On my way (a cyan runner) and
+Assist (a green heart in a hand). Each row reads `+ ping Attack`, `+ ping Warning` and so on. Its When is
+empty (always available). Pads → Groups and Dials → Groups each list it last, right after Raid marks.
+Solo in the open world the Comms Pad shows its four buttons with their glyphs, after Raid marks. A New pad
+and a New dial list it too, in the same place. Fail: the set missing, not on the fresh pad or dial (or
+not last), missing from a new pad or dial, a blank face, or a Lua error.
 Result:
 
-**PING-7. An existing profile gains Pings once, its pads and dials untouched (2026-12-14, QC-24).**
-Retail, then WoW Forever. On a profile from before this build, log in → Groups lists Pings (and Raid
-marks, MARK-9); every pad and dial lists exactly the groups it did before. Delete Pings, `/reload` → it
-stays gone. Groups → General → **Restore built-in groups** → it comes back with all four callouts, and
-still on no pad or dial. Fail: a pad or dial that gained it, a deleted set that came back on its own, or a
-Lua error.
+**PING-7. An existing profile gains Pings once, its pads and dials untouched (2026-12-14, QC-24;
+Restore rewritten for QC-23b).** Retail, then WoW Forever. On a profile from before this build, log in →
+Groups lists Pings (and Raid marks, MARK-9); every pad and dial lists exactly the groups it did before.
+Delete Pings, `/reload` → it stays gone. Groups → General → **Restore built-in groups** → it comes back
+with all four callouts, at the end of every pad and dial, as any restored set does. Fail: a stored pad or
+dial that gained it at login, a deleted set that came back on its own, a restored set missing from a pad
+or dial, or a Lua error.
 Result:
 
 **PING-8. Each Pings callout pings the target, no chat line, in combat too (2026-12-14, QC-24).**
@@ -3185,22 +3186,25 @@ to 8 skull). On the build where callouts combine actions (CA-M2-1 and later), as
   blocked-action error shows (`SetRaidTarget`'s restrictions; the secret `GetRaidTargetIndex` compare in
   `/tm`'s `!` branch). A failure narrows #18's AC. Result: passed (owner, 2026-11-13)
 
-**MARK-8. A fresh profile's Raid marks set, in the library only (2026-12-14, QC-23, QuickComms#23).**
-Retail, then WoW Forever. Profiles → create `SmokeMarks` and switch to it. Settings → Groups lists
-**Raid marks** (a gold crosshair) as a top-level group with nine callouts: Star, Circle, Diamond,
-Triangle, Moon, Square, Cross and Skull, each drawn as the marker's own art (untinted), then Clear mark
-(a white eraser). Its When is empty (always available). The Comms Pad and the Comms Dial do **not**
-show it, and neither does a New pad or New dial (the owner's ruling: never put on a surface by itself).
-Add it to the Comms Pad (Pads → Groups) → solo in the open world it shows, with the nine buttons and
-their marker faces. Fail: the set missing, on a surface without being added, a blank or tinted marker
-face, or a Lua error.
+**MARK-8. A fresh profile's Raid marks set, on its pad and dial (2026-12-14, QC-23, QuickComms#23;
+rewritten for QC-23b, owner ruling 2026-12-14).** Retail, then WoW Forever. Profiles → create
+`SmokeMarks` and switch to it. Settings → Groups lists **Raid marks** (a gold crosshair) as a top-level
+group with nine callouts: Star, Circle, Diamond, Triangle, Moon, Square, Cross and Skull, each drawn as
+the marker's own art (untinted), then Clear mark (a white eraser). Its When is empty (always available).
+Pads → Groups and Dials → Groups each list it right after In Group, then Pings. Solo in the open world
+the Comms Pad shows its nine buttons with their marker faces, after the World and Emotes buttons. A New
+pad and a New dial list it too. Fail: the set missing, not on the fresh pad or dial (or not after In
+Group), missing from a new pad or dial, a blank or tinted marker face, or a Lua error.
 Result:
 
-**MARK-9. An existing profile gains Raid marks once, its pads and dials untouched (2026-12-14, QC-23).**
-Retail, then WoW Forever. On a profile from before this build, log in → Groups lists Raid marks; every
-pad and dial lists exactly the groups it did before. Delete Raid marks, `/reload` → it stays gone.
-Groups → General → **Restore built-in groups** → it comes back with all nine callouts, and still on no
-pad or dial. Fail: a pad or dial that gained it, a deleted set that came back on its own, or a Lua error.
+**MARK-9. An existing profile gains Raid marks once, its pads and dials untouched (2026-12-14, QC-23;
+Restore rewritten for QC-23b).** Retail, then WoW Forever. On a profile from before this build, log in →
+Groups lists Raid marks; every pad and dial lists exactly the groups it did before. Delete Raid marks,
+`/reload` → it stays gone. Groups → General → **Restore built-in groups** → it comes back with all nine
+callouts, at the end of every pad and dial, as any restored set does. Add a New pad → it lists Raid marks
+(and Pings), as it lists every built-in group the profile still has. Fail: a stored pad or dial that gained
+it at login, a deleted set that came back on its own, a restored set or a new pad without it, or a Lua
+error.
 Result:
 
 **MARK-10. Each Raid marks callout marks or clears the target, no chat line, in combat too (2026-12-14,
@@ -3222,6 +3226,20 @@ it with a target → the line is sent to party and the skull lands, on one press
 marker** dropdown lists None, Clear mark, then the eight marker icons; a callout set to Clear mark reads
 `+ Clear mark` on its Groups row (no icon). Fail: a missing-action or missing-text error on a marker-only callout, a line
 without its mark, or a Lua error.
+Result:
+
+**MARK-12. The fresh dial with Raid marks and Pings always available (2026-12-14, QC-23b, owner ruling
+2026-12-14).** Retail, then WoW Forever, on the `SmokeMarks` profile of MARK-8. Bind the dial's key. Solo
+in the open world, press it → the dial opens on its ring of groups: World, Emotes, Raid marks, Pings
+(four wedges, the two always-available ones last). In a Mythic+ key or a party dungeon → Dungeon, In
+Group, Raid marks, Pings. In a battleground → its own set first, then Battleground, In Group, Raid marks,
+Pings (five wedges, no paging at Auto). Pick Raid marks → its ring shows the nine markers; Skull marks the
+target and the dial closes; reopen, pick Raid marks, click the hub → it goes back to the groups. Turn
+World and Emotes off (Groups → each → Enabled), solo in the open world → the key still opens the dial, on
+a ring of the two groups, where before this build it opened nothing. Record (the visible consequence the owner accepted): the dial never opens straight on one
+group's callouts any more while both sets are on it, and the Comms Pad carries thirteen more buttons
+(nine marks, four pings) everywhere. Fail: the dial does not open, opens on Raid marks or Pings instead
+of the ring of groups, a content set not first, a wedge with no face, or a Lua error.
 Result:
 
 ## Macro action
@@ -3573,6 +3591,8 @@ Owed from the 2026-12-13 issue batch (QC-23, QuickComms#23, the Raid marks set):
 Owed from the 2026-12-13 issue batch (QC-24, QuickComms#24, the Pings set): PING-6 to PING-9, new, each owed.
 
 Owed from the 2026-12-13 issue batch (QC-8, QuickComms#8, the Macro action): MACRO-1 to MACRO-5, new, each owed.
+
+Owed from the 2026-12-13 issue batch (QC-23b, the owner's ruling of 2026-12-14: Raid marks and Pings on a fresh profile's pad and dial): MARK-8, MARK-9, PING-6 and PING-7 rewritten, MARK-12 new, each owed.
 
 ## Help glyph (2026-11-27)
 

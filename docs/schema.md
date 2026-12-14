@@ -252,8 +252,9 @@ one too. A second run changes nothing.
 Step 23 (QC-23 + QC-24, QuickComms#23 and #24, `perProfile`, `Library.MigrateLibrarySets`, which is
 `Library.MigrateNewSets`): the Raid marks set (`bi.marks`) and the Pings set (`bi.pings`) come to every
 stored profile that Prepare has run on and that was never given them, seeded into the library only: as the
-owner ruled for #23 and #24, no pad or dial gains them. A profile given one already, or whose player deleted
-it, gains nothing of that set. Idempotent.
+owner ruled for #23 and #24, no stored pad or dial gains them. A profile given one already, or whose player deleted
+it, gains nothing of that set. Idempotent. A fresh profile is not this step's: Prepare seeds it and puts both
+sets on its first pad and dial (QC-23b, owner ruling 2026-12-14).
 `NS.SCHEMA_VERSION` is 23.
 No schema step for the bg buttons (2026-10-20, owner ruling: the addon is unreleased, so a profile is
 reset rather than migrated): In Group and Silvershard Mines' and Temple of Kotmogu's groups reach a
@@ -342,7 +343,8 @@ seeded groups and callouts (`Library.SeedNewSets`), placed on each pad and dial 
 copy, or at the end where a surface does not list it. A profile given it already, or whose player deleted
 it, gains nothing, and nothing stored is changed. Idempotent. Its function is `Library.MigrateNewSets`
 (`MigrateEmotesSet` is its old name): since QC-23 it puts a library set (`BuiltIns.Placed`, the Raid marks
-and Pings sets) on no pad or dial, so a replay from before 19 seeds them there too, into the library only.
+and Pings sets) on no pad or dial, so a replay from before 19 seeds them there too, into the library only
+(a stored profile's; a fresh one is Prepare's, QC-23b).
 
 
 Step 20 (combined actions §8, QuickComms#20, `perProfile`, `Library.MigrateComboCallouts`): on a

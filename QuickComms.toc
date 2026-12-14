@@ -113,10 +113,11 @@ defaults\BuiltIns_Battlegrounds.lua
 # LOAD-BEARING (b): In Group last, after the generic battleground set, so a content set stays the
 # first active group on the pad and the dial (D9).
 defaults\BuiltIns_Group.lua
-# LOAD-BEARING (b): Raid marks (QC-23) after In Group. A library set (BuiltIns.Placed), so seeding puts it
-# on no pad or dial and its place in NS.BuiltIns.order moves no seeded set.
+# LOAD-BEARING (b): Raid marks (QC-23) after In Group, so a fresh profile's pad and dial hold it after every
+# content set and In Group (QC-23b) and a content set stays the first active group (D9). A library set
+# (BuiltIns.Placed): a schema step gives a stored profile it on no pad or dial.
 defaults\BuiltIns_Marks.lua
-# LOAD-BEARING (b): Pings (QC-24) after Raid marks, a library set too, for the same reason.
+# LOAD-BEARING (b): Pings (QC-24) after Raid marks, last on a fresh pad and dial; a library set too.
 defaults\BuiltIns_Pings.lua
 # LOAD-BEARING: publishes NS.IconDefaults, which modules\Library.lua reads at load (SURFACE_DEFAULTS).
 defaults\Icons.lua

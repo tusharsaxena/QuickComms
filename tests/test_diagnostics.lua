@@ -67,8 +67,9 @@ test("diagnostics: the surfaces and send sections name the pads, the armed butto
         return { inInstance = true, instanceType = "party", difficultyID = 8, keystoneActive = true,
             keyLevel = 12, inGroup = true }
     end
-    -- M+ alone: In Group (active in any party, bg buttons) off, so the counts below stay M+'s
+    -- M+ alone: In Group (active in any party, bg buttons), Raid marks and Pings off, so the counts stay M+'s
     NS.SchemaRuntime.Set("group.enabled", false, T.seeded(NS, "bi.group"))
+    T.alwaysOff(NS)
     NS.Situation.RefreshNow("test")
     local text = report(NS)
     assertTrue(text:find("p1 active=" .. T.seeded(NS, "bi.mplus") .. " stale=false", 1, true) ~= nil, text)
@@ -110,8 +111,9 @@ test("diagnostics: [phase 4] the dials and bindings sections name each dial, its
         return { inInstance = true, instanceType = "party", difficultyID = 8, keystoneActive = true,
             keyLevel = 12, inGroup = true }
     end
-    -- M+ alone: In Group (active in any party, bg buttons) off, so the counts below stay M+'s
+    -- M+ alone: In Group (active in any party, bg buttons), Raid marks and Pings off, so the counts stay M+'s
     NS.SchemaRuntime.Set("group.enabled", false, T.seeded(NS, "bi.group"))
+    T.alwaysOff(NS)
     NS.Situation.RefreshNow("test")
     m.SetBinding("G", "CLICK QuickCommsDial1:Toggle")
     local text = report(NS)

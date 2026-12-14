@@ -6,12 +6,13 @@ local _, NS = ...
 -- on Retail and WoW Forever (Bake's PING_NUM; Compat.PingCommand is nil on a client without pings,
 -- and the press then says why), so no other ping type is offered.
 --
--- The owner's ruling for #23 and #24 (2026-12-13): a top-level set seeded into the library, always
--- available (an empty When, so no group or content gate), and never put on a pad or dial by seeding,
--- Restore or a schema step (`placed = false`, BuiltIns.Placed): the player adds it where it is wanted.
+-- The owner's rulings for #23 and #24: a top-level set, always available (an empty When, so no group
+-- or content gate; 2026-12-13), placed as Raid marks is (QC-23b, 2026-12-14): on a fresh profile's pad
+-- and dial, a new pad or dial and Restore's surfaces, but a stored profile's library only by the schema
+-- step (`placed = false`, BuiltIns.Placed).
 -- Blizzard's ping art is atlas-only and a callout's icon is a texture path, so each face is a catalog
--- glyph tinted by the ping's meaning. Loaded after Raid marks, so it never changes where the seeded
--- sets sit. A shipped id is stable once shipped.
+-- glyph tinted by the ping's meaning. Loaded after Raid marks, so it is the last seeded set on a
+-- surface. A shipped id is stable once shipped.
 
 local BI, L = NS.BuiltIns, NS.L
 local C = BI.COLOR

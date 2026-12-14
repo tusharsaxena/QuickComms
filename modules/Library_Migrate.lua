@@ -497,7 +497,7 @@ end
 --- whose player deleted it, gains nothing), placed on every pad and dial right after the World set's
 --- copy, or at the end where the surface does not list that. Nothing the player has is changed, and
 --- a profile never prepared is left to Prepare, which seeds it in shipped order. A library set
---- (BuiltIns.Placed, QC-23) is seeded and put on no pad or dial.
+--- (BuiltIns.Placed, QC-23) is seeded and put on no stored pad or dial (a fresh profile's: QC-23b).
 function Lib.MigrateNewSets(profile)
     for _, new in ipairs(Lib.SeedNewSets(profile)) do
         local after = NS.BuiltIns.Placed(new.origin) and shippedBefore(new.origin)

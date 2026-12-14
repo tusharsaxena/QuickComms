@@ -37,8 +37,9 @@ optional parent group, one level deep), pads (with their Window, Header, Section
 pages, and auto-thank on the Auto-thank page. The shipped built-in sets are seed data: each
 profile is given them once as ordinary groups, a battleground's nodes as groups inside its set, and
 Restore built-in groups brings back any the player deleted. A library set (the Raid marks set, QC-23, and the
-Pings set, QC-24, each `placed = false`) is seeded and restored into the library only: no pad or dial gains
-it unless the player adds it (the owner's ruling for QuickComms#23 and #24); "Preview as…" draws the surfaces in another
+Pings set, QC-24, each `placed = false`) goes on a fresh profile's pad and dial, on a new pad or dial and back
+on every surface by Restore, as any set does (QC-23b, the owner's ruling of 2026-12-14), but a profile
+prepared before it shipped gains it in the library only (schema step 23); "Preview as…" draws the surfaces in another
 situation and "Why is this showing?" explains them. A dial opens on its
 key in Relaxed mode: click a wedge to send. The key is WoW's own binding of the dial's `Bindings.xml`
 entry (Open Comms Dial 1-4, the dial's place in the order), set in Options →

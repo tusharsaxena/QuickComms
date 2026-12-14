@@ -41,7 +41,9 @@ set's nodes read alphabetically everywhere (2026-10-25). Each seeded member keep
 shipped id as `origin`, and `profile.seededSets` records every set and
 node given. The top-level sets go on the default pad and dial. From then on they are ordinary groups:
 every edit, delete and duplicate is the player's, and nothing at draw time reads `NS.BuiltIns` for
-them. A set a later version ships is seeded by the next `Prepare` at the end of every pad and dial;
+them. A set a later version ships is seeded by the next `Prepare` at the end of every pad and dial
+(a library set, `BuiltIns.Placed`: into the library only, unless that `Prepare` made the profile's first
+pad and dial, QC-23b);
 a deleted one is never seeded again by `Prepare`. A stored profile from before the seeding is
 converted once by migration step 3 (`Library.SeedFromOverlay`, `docs/schema.md`).
 

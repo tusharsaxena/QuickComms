@@ -5,13 +5,14 @@ local _, NS = ...
 -- adds a line in the editor sends it and marks on one press. Each face is the marker's own art,
 -- untinted (BI.Callout's `texture`); Clear mark is a glyph.
 --
--- The owner's ruling for #23 and #24 (2026-12-13): a top-level set seeded into the library, always
--- available (an empty When, so no group or content gate), and never put on a pad or dial by seeding,
--- Restore or a schema step (`placed = false`, BI.Placed): the player adds it where it is wanted. A
+-- The owner's rulings for #23 and #24: a top-level set, always available (an empty When, so no group
+-- or content gate; 2026-12-13), on a fresh profile's pad and dial, a new pad or dial and Restore's
+-- surfaces as any set (QC-23b, 2026-12-14), but given to a stored profile in its library only by the
+-- schema step (`placed = false`, BI.Placed): that player adds it where it is wanted. A
 -- leader-or-assist gate would hide it from four of a party's five players, who may all mark; in a
 -- raid the press-time note says when you need assist (SendEngine.PressNotes). The /tm command and its
--- secure path are the same on Retail and WoW Forever. Loaded after the In Group set, so it never
--- changes where the seeded sets sit. A shipped id is stable once shipped.
+-- secure path are the same on Retail and WoW Forever. Loaded after the In Group set, so it sits after
+-- every other seeded set and a content set stays the first active group (D9). A shipped id is stable once shipped.
 
 local BI, L = NS.BuiltIns, NS.L
 local C = BI.COLOR

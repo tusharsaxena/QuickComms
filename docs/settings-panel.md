@@ -234,7 +234,7 @@ since the settings rework of 2026-12-09, options-ui-§21)
 **Restore built-in groups** (General's last row, page-wide, and on the empty "No groups yet"
 General; set apart from the group's own acts by a gap and a gray line, not a heading, since it acts
 on the library, item 020, QUI-L05): puts back every shipped set, node and callout the profile no longer has, as new ordinary
-members: a set at the end of every pad and dial, a node inside its set's group (while that group is
+members: a set at the end of every pad and dial (Raid marks and Pings too, QC-23b), a node inside its set's group (while that group is
 top-level), a callout at the end of its seeded group. It never changes, moves or overwrites what the
 player has, so it does not ask first, and a second click adds nothing; one chat line says how many
 groups and callouts came back, or that nothing was missing. There is no per-set reset to stock:

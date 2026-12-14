@@ -869,38 +869,71 @@ test("builtins: [QC-23] each Raid marks callout bakes one /tm on the target: !N 
     end
 end)
 
-test("builtins: [QC-23] a fresh profile has Raid marks in its library, on no pad or dial; Restore keeps it off them", function()
+-- Where seeded set `origin` sits in `list` (its index), or nil.
+local function listedAt(NS, list, origin)
+    local id = T.seeded(NS, origin)
+    for i, gid in ipairs(list) do if gid == id then return i end end
+    return nil
+end
+
+-- QC-23b (owner ruling 2026-12-14, "i want them as a new group on new profiles"): a fresh profile's
+-- pad and dial hold Raid marks and Pings, after In Group, as every other seeded set is placed.
+test("builtins: [QC-23b] a fresh profile's pad and dial hold Raid marks then Pings, last, after In Group", function()
+    local NS = T.enableAddon()
+    local p = NS.db.profile
+    for _, s in ipairs({ p.pads[p.padOrder[1]], p.dials[p.dialOrder[1]] }) do
+        local group = listedAt(NS, s.groups, "bi.group")
+        -- red under: seedNew placing only BuiltIns.Placed sets on a fresh profile (QC-23)
+        assertEqual(listedAt(NS, s.groups, "bi.marks"), group + 1, "Raid marks right after In Group")
+        assertEqual(listedAt(NS, s.groups, "bi.pings"), group + 2, "then Pings")
+        assertEqual(#s.groups, group + 2, "the last two")
+    end
+    assertEqual(#p.groups[T.seeded(NS, "bi.marks")].callouts, 9)
+    assertEqual(#p.groups[T.seeded(NS, "bi.pings")].callouts, 4)
+end)
+
+test("builtins: [QC-23b] a new pad or dial holds Raid marks and Pings, as it holds every seeded set", function()
     local NS = T.enableAddon()
     local p, Lib = NS.db.profile, NS.Library
-    local id = T.seeded(NS, "bi.marks")
-    -- red under: the set not seeded
-    assertTrue(id ~= nil, "seeded")
-    assertTrue(not Lib.IsChild(id), "a top-level group")
-    assertEqual(#p.groups[id].callouts, 9)
-    local function listed(list)
-        for _, gid in ipairs(list) do if gid == id then return true end end
-        return false
-    end
-    -- red under: seedNew placing every set it seeds
-    assertTrue(not listed(p.pads[p.padOrder[1]].groups), "not on the pad")
-    assertTrue(not listed(p.dials[p.dialOrder[1]].groups), "not on the dial")
-    -- red under: seededTops listing every seeded set
+    local pad, dial = Lib.CreateSurface("pad", "Two"), Lib.CreateSurface("dial", "Three")
+    -- red under: seededTops listing BuiltIns.OnSurfaces (QC-23: the library sets left out)
+    assertTrue(listedAt(NS, p.pads[pad].groups, "bi.marks") ~= nil, "on a new pad")
+    assertTrue(listedAt(NS, p.dials[dial].groups, "bi.pings") ~= nil, "on a new dial")
+    assertEqual(table.concat(p.pads[pad].groups, ","), table.concat(p.pads.p1.groups, ","),
+        "the same sets in the same order as the first pad")
+end)
+
+test("builtins: [QC-23b] Restore puts a deleted Raid marks or Pings set back on every pad and dial", function()
+    local NS = T.enableAddon()
+    local p, Lib = NS.db.profile, NS.Library
     local pad = Lib.CreateSurface("pad", "Two")
-    assertTrue(not listed(p.pads[pad].groups), "not on a new pad")
-    -- the player may put it on a surface, as any group
-    assertTrue(Lib.AddGroupToSurface("pad", "p1", id, 1))
-    assertTrue(listed(p.pads.p1.groups))
-    assertTrue(Lib.DeleteGroup(id))
+    assertTrue(Lib.DeleteGroup(T.seeded(NS, "bi.marks")))
+    assertTrue(Lib.DeleteGroup(T.seeded(NS, "bi.pings")))
     Lib.Prepare()
     assertNil(T.seeded(NS, "bi.marks"), "deleted stays deleted")
+    assertNil(T.seeded(NS, "bi.pings"), "deleted stays deleted")
     local n = Lib.RestoreBuiltins()
-    -- red under: Restore walking a list that leaves bi.marks out
-    assertEqual(n.groups, 1, "the one set back")
-    id = T.seeded(NS, "bi.marks")
-    assertTrue(id ~= nil, "back")
-    assertEqual(#p.groups[id].callouts, 9, "with every callout")
-    -- red under: Restore placing a library set
-    assertTrue(not listed(p.pads.p1.groups) and not listed(p.dials[p.dialOrder[1]].groups), "still on no surface")
+    assertEqual(n.groups, 2, "the two sets back")
+    assertEqual(#p.groups[T.seeded(NS, "bi.marks")].callouts, 9, "with every callout")
+    for _, s in ipairs({ p.pads.p1, p.pads[pad], p.dials[p.dialOrder[1]] }) do
+        -- red under: Restore placing only BuiltIns.Placed sets (QC-23)
+        assertTrue(listedAt(NS, s.groups, "bi.marks") ~= nil, "Raid marks back on the surface")
+        assertTrue(listedAt(NS, s.groups, "bi.pings") ~= nil, "Pings back on the surface")
+    end
+end)
+
+test("builtins: [QC-23b] an already-prepared profile that gains the sets gets them in the library only", function()
+    local NS = T.enableAddon()
+    local p, Lib = NS.db.profile, NS.Library
+    -- as a profile stored before QC-23: prepared, never given the two sets
+    Lib.DeleteGroup(T.seeded(NS, "bi.marks"))
+    Lib.DeleteGroup(T.seeded(NS, "bi.pings"))
+    p.seededSets["bi.marks"], p.seededSets["bi.pings"] = nil, nil
+    local before = table.concat(p.pads.p1.groups, ",")
+    Lib.Prepare()
+    assertTrue(T.seeded(NS, "bi.marks") ~= nil and T.seeded(NS, "bi.pings") ~= nil, "seeded into the library")
+    assertEqual(table.concat(p.pads.p1.groups, ","), before, "the stored pad is unchanged")
+    assertNil(listedAt(NS, p.dials[p.dialOrder[1]].groups, "bi.marks"), "the stored dial is unchanged")
 end)
 
 test("builtins: [QC-23] Raid marks with a line added sends the line and marks on one press", function()
@@ -953,34 +986,6 @@ test("builtins: [QC-24] each Pings callout bakes one /ping on the target, keywor
     end
 end)
 
-test("builtins: [QC-24] a fresh profile has Pings in its library, on no pad or dial; Restore keeps it off them", function()
-    local NS = T.enableAddon()
-    local p, Lib = NS.db.profile, NS.Library
-    local id = T.seeded(NS, "bi.pings")
-    -- red under: the set not seeded
-    assertTrue(id ~= nil, "seeded")
-    assertTrue(not Lib.IsChild(id), "a top-level group")
-    assertEqual(#p.groups[id].callouts, 4)
-    local function listed(list)
-        for _, gid in ipairs(list) do if gid == id then return true end end
-        return false
-    end
-    assertTrue(not listed(p.pads[p.padOrder[1]].groups), "not on the pad")
-    assertTrue(not listed(p.dials[p.dialOrder[1]].groups), "not on the dial")
-    local dial = Lib.CreateSurface("dial", "Two")
-    assertTrue(not listed(p.dials[dial].groups), "not on a new dial")
-    assertTrue(Lib.DeleteGroup(id))
-    Lib.Prepare()
-    assertNil(T.seeded(NS, "bi.pings"), "deleted stays deleted")
-    local n = Lib.RestoreBuiltins()
-    assertEqual(n.groups, 1, "the one set back")
-    id = T.seeded(NS, "bi.pings")
-    assertTrue(id ~= nil, "back")
-    assertEqual(#p.groups[id].callouts, 4, "with every callout")
-    assertTrue(not listed(p.pads[p.padOrder[1]].groups) and not listed(p.dials[p.dialOrder[1]].groups),
-        "still on no surface")
-end)
-
 test("builtins: [QC-24] Pings with a line added sends the line and pings on one press", function()
     local NS, BI = bi()
     local c = {}
@@ -994,10 +999,8 @@ test("builtins: [QC-24] a Pings callout in a party pings the target on a press, 
     local NS, _, m = T.enableAddon()
     NS.Situation.ReadInputs = function() return { inGroup = true } end
     NS.Situation.RefreshNow("test")
-    local id = T.seeded(NS, "bi.pings")
-    assertTrue(NS.Library.AddGroupToSurface("pad", "p1", id, 1))
     local b = NS.Pad.ButtonsFor("p1", T.seeded(NS, "bi.pings.warning"))[1]
-    assertTrue(b ~= nil, "on the pad once the player adds it")
+    assertTrue(b ~= nil, "on a fresh profile's pad (QC-23b)")
     m.__click(b)
     local lines = m.sentLines()
     assertEqual(#lines, 1)

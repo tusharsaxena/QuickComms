@@ -1011,7 +1011,7 @@ test("library: [restore] a new pad holds the seeded sets still top-level, in shi
     local id = Lib.CreateSurface("pad", "Two")
     local want = {}
     for _, top in ipairs(NS.BuiltIns.order) do
-        local gid = NS.BuiltIns.Placed(top) and T.seeded(NS, top)
+        local gid = T.seeded(NS, top)
         if gid and not Lib.IsChild(gid) then want[#want + 1] = gid end
     end
     assertEqual(#want, T.placedSets(NS) - 2)

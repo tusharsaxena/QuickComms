@@ -55,8 +55,9 @@ stranger's buff in the open world with a Thank button, on its own Auto-thank pag
 Solo, In Group, Dungeon and Raid sets became the owner's (no migration: a new profile and Restore
 built-in groups get them). In the 2026-12-13 issue batch (QC-23, #23) a callout's marker can be Clear
 mark, and the Raid marks set (Star to Skull, then Clear mark, no chat line) is seeded into every
-profile's library, always available and put on no pad or dial until the player adds it; the Pings set
-(QC-24, #24: Attack, Warning, On my way and Assist, ping-only, no chat line) ships the same way.
+profile, always available; the Pings set (QC-24, #24: Attack, Warning, On my way and Assist, ping-only,
+no chat line) ships the same way. A new profile has both on its pad and dial (QC-23b, owner ruling
+2026-12-14); a stored profile gains them in its library only, and the player adds them to a surface.
 
 ## What it deliberately does not do
 

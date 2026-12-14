@@ -888,10 +888,10 @@ local function placeEverywhere(p, ids, notify)
 end
 
 -- The seeded sets a new pad or dial holds: each set this client ships (BuiltIns.Seeded, QFE-F3) whose
--- group is a top-level group, in shipped order, but a library set (BuiltIns.Placed, QC-23).
+-- group is a top-level group, in shipped order, library sets too (QC-23b).
 local function seededTops(p)
     local out = {}
-    for _, top in ipairs(NS.BuiltIns.OnSurfaces()) do
+    for _, top in ipairs(NS.BuiltIns.Seeded()) do
         local id = byOrigin(p.groups, top)
         if id and not isChild(id) then out[#out + 1] = id end
     end
@@ -955,7 +955,8 @@ end
 
 -- Prepare's seeding: each shipped set the profile was never given (seededSets) is seeded and put at
 -- the end of every pad and dial, and each node shipped after its set was given goes inside it
--- (seedNewNodes); a library set (BuiltIns.Placed, QC-23) is seeded and put on none. A seeded member the
+-- (seedNewNodes); a library set (BuiltIns.Placed, QC-23) goes on them only on a fresh profile (this
+-- Prepare made its pad and dial, QC-23b), else in the library alone. A seeded member the
 -- player deleted is not seeded again: that is Restore's. Only the
 -- sets this client ships (BuiltIns.Seeded): WoW Forever seeds no Arena set and only its battlegrounds
 -- (QFE-F3), and its Dungeon set matches dungeons alone (BuiltIns.WhenOf, QFE-C7). `appended` counts the surfaces a set was put on.
@@ -964,7 +965,7 @@ local function seedNew(p, result)
     for _, top in ipairs(NS.BuiltIns.Seeded()) do
         if not p.seededSets[top] then
             local id = seedSet(p, top)
-            if NS.BuiltIns.Placed(top) then placed[#placed + 1] = id end
+            if result.seeded or NS.BuiltIns.Placed(top) then placed[#placed + 1] = id end
         end
     end
     seedNewNodes(p)
@@ -992,7 +993,7 @@ end
 
 --- Restore built-in groups (the Groups page): every shipped set, node and callout the profile no
 --- longer has (no member keeps its origin) comes back as a fresh ordinary member: a set as a
---- top-level group at the end of every pad and dial (a library set on none, QC-23), a node inside its set's group while that is a
+--- top-level group at the end of every pad and dial (a library set too, QC-23b), a node inside its set's group while that is a
 --- top-level group, a callout at the end of its seeded group. What the player still has is never
 --- changed, moved or overwritten, so a second run adds nothing. One act (Batch). Only the sets this
 --- client ships come back (BuiltIns.Seeded, QFE-F3); one it does not ship that the profile holds keeps
@@ -1016,7 +1017,7 @@ function Lib.RestoreBuiltins()
                     n.callouts = n.callouts + restoreCallouts(p, set, top)
                 else
                     set = seed(top)
-                    if NS.BuiltIns.Placed(top) then placed[#placed + 1] = set end
+                    placed[#placed + 1] = set
                 end
                 for _, child in ipairs(NS.BuiltIns.groups[top].children or {}) do
                     local node = byOrigin(p.groups, child)

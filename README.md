@@ -150,12 +150,15 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
 - The ping is Attack, Warning, On my way or Assist, and the raid marker anything from star to skull,
   or Clear mark, which takes your target's mark off.
 - The built-in **Raid marks** group holds Star through Skull and Clear mark: one press marks or clears
-  your target, with no chat line. It is always available, and it sits in your groups without being put on
-  a pad or dial, so add it to the ones where you want it. Give a callout text to say something as you
-  mark ("Kill {skull} first").
+  your target, with no chat line. It is always available, and a new profile has it on its pad and dial,
+  after the other groups, as does a pad or dial you add later. A profile you had before it shipped gets it
+  in your groups only, so add it to the pads and dials where you want it. Give a callout text to say
+  something as you mark ("Kill {skull} first").
 - The built-in **Pings** group holds Attack, Warning, On my way and Assist: one press pings your target,
-  with no chat line. Like Raid marks it is always available and waits in your groups until you add it to a
-  pad or dial, and a callout given text says it as it pings.
+  with no chat line. Like Raid marks it is always available, sits last on a new profile's pad and dial,
+  and waits in your groups on an older profile until you add it. A callout given text says it as it pings.
+  Because both are always available, the dial always has at least two groups to show, so it opens on
+  its ring of groups rather than straight on one group's callouts.
   Both go through the game's own `/ping` and `/tm` commands on the same secure button, and work in
   combat too, on Retail and WoW Forever. With no target nothing is pinged or marked and the press
   tells you why; in a raid, marking needs leader or assist.
