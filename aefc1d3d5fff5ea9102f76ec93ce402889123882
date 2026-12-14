@@ -1,0 +1,9 @@
+QuickComms feat/2026-12-14-test-sim review (TS-0..TS-5): PASS_AFTER_FIX
+- FIXED (TS-REV aefc1d3): a previewed slot that bakes no action (echo '(nothing sent: ...)') still carried its callout's cooldown, so the preview swept and held the next click though live it is disarmed and never stamps; previewCooldown now follows the live arm rule; new red-without-fix case in test_cooldown.
+- OK: TS-1 group 4 faces reach the live plan (TestPlan/TestDialPlan) by id, gated by BI.Ships; ping glyphs are addon media and marker art valid on both clients; deterministic; 40 placeholders kept.
+- OK: TS-2 preview stamps are session-only (State.previewCooldowns), no secure attribute, cleared at every flavor start/end and the stand-down; round sweep on wedges; no sweep created in combat.
+- OK: TS-3 preview pick memory kept apart from the live one; case stubs math.random and is falsifiable.
+- OK: TS-4 folded pad keeps TEST MODE / PREVIEW handle label; no pad.collapsed write.
+- OK: smoke rows PAD-34, PAD-35, SEND-11, EDIT-41 have blank Results; docs/test-cases.md regenerated and matches; no libs/ or tests/_kit/ edits; CRLF intact; all files under 1500 lines.
+- NIT (left): previewLast persists across preview sessions, so the first click of a later session avoids the previous session's last echo, not the freshly baked wording the bundle names.
+- Gate at HEAD: Retail 2266 passed / 0 failed / 1 skipped; Forever the same; luacheck 0/0; pytest tools/seeds 17 passed.
