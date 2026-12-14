@@ -46,6 +46,9 @@ The calls recorded in `03_FIX_LIST.md` (*Claude's calls*) stand. Made during exe
   2. A test plan laying out its buttons whatever the fold says (`PL.Compute` given `collapsed` false under test).
      Red: `folded: no placeholder (expected 0, got 1)`.
   3. `SetTestMode` writing `pad.collapsed = false`. Red at the same assertion, since the pad unfolded.
+- **TS-5, the Documentation map.** `docs/ARCHITECTURE.md` already names `docs/test-sim/<date>/` once as a directory
+  (the 2026-12-09 run registered it), so no row was added. `docs/test-cases.md` and the README badge were
+  regenerated in each commit that moved the count: 2261, 2263, 2264, then 2265.
 - **TS-1, the faces are gated by `BI.Ships`.** Both clients ship Raid marks and Pings today; a client that ever
   skips one simply walks on.
 
@@ -61,5 +64,5 @@ The calls recorded in `03_FIX_LIST.md` (*Claude's calls*) stand. Made during exe
 | TS-1 | Done | 0891b92 | 0/0; 2261 passed, 0 failed, 1 skipped; the same |
 | TS-2 | Done | 95af94e | 0/0; 2263 passed, 0 failed, 1 skipped; the same |
 | TS-3 | Done | ed76660 | 0/0; 2264 passed, 0 failed, 1 skipped; the same |
-| TS-4 | Done | this commit (`TS-4: ...`) | 0/0; 2265 passed, 0 failed, 1 skipped; the same |
-| TS-5 | Pending | | |
+| TS-4 | Done | c152f81 | 0/0; 2265 passed, 0 failed, 1 skipped; the same |
+| TS-5 | Done | this commit (`TS-5: ...`) | 0/0; 2265 passed, 0 failed, 1 skipped; the same |

@@ -184,6 +184,23 @@ session-only. The dial's test-mode marker is the library's TestStrip (TS-1). A c
 previewed button plays the sent flash and the After sending glow (TS-4). `test_preview`,
 `test_edit_preview`, `test_surfaces`, `test_dial` and `test_autothank_testmode` cover them.
 
+The 2026-12-13 batch's features in test mode and the previews come from the 2026-12-14 re-look
+([`test-sim/2026-12-14/`](test-sim/2026-12-14/04_PLAN.md)):
+
+- Test group 4 wears the Raid marks' untinted marker art, Clear mark's eraser and the four ping glyphs before
+  three seed-walk names (TS-1, `test_surfaces`).
+- A placeholder or previewed click plays the callout cooldown's sweep: the slot's own cooldown, or the
+  profile's *Callout cooldown* on a placeholder, square on a button and round on a wedge. The sweep comes from
+  session-only stamps that never reach the live ones, and a click inside it prints one held line (TS-2,
+  `test_cooldown`).
+- Each previewed click of a callout with several wordings echoes a fresh pick, never the last, from a memory
+  kept apart from the live picks (TS-3, `test_variants`).
+- A folded pad keeps its fold and its TEST MODE or PREVIEW mark (TS-4, `test_pad_fold`).
+
+The batch's press features have no scenario. The marks, the pings and the macro act on a real target, which
+neither a preview nor a simulator may do, so a click echoes what they would do. The cooldown and the
+wordings are insecure paint and echoes that a preview click already shows.
+
 Quick Comms ships **no simulator** (`LibKa0s-Sim-1.0` is not adopted). The decision is recorded as
 Deferred in [`test-sim/2026-12-09/04_PLAN.md`](test-sim/2026-12-09/04_PLAN.md), D1. A simulator could
 play the event-driven features that a static test mode cannot show: zoning into a key, a boss-pull
@@ -193,7 +210,8 @@ toast has its sample. The only thing a simulator would add is the edge itself, w
 feature-sized change (a seam over `NS.Compat`, a *Sim mode* row, a launcher entry and a `sim` verb).
 This addon's live risk is in combat, and a simulator refuses in combat. The combat-only states (the pad's
 and the hub's stale hints, a toast held through combat) are covered by headless cases and smoke rows instead. The
-full coverage matrix is in [`test-sim/2026-12-09/02_COVERAGE.md`](test-sim/2026-12-09/02_COVERAGE.md).
+full coverage matrix is in [`test-sim/2026-12-09/02_COVERAGE.md`](test-sim/2026-12-09/02_COVERAGE.md), and the
+2026-12-13 batch's rows are in [`test-sim/2026-12-14/02_COVERAGE.md`](test-sim/2026-12-14/02_COVERAGE.md).
 
 ## In game
 
