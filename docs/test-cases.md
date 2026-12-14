@@ -1624,7 +1624,7 @@ Total.
 - pad: [F-006] a rebuild that moved no line rewrites no button's type or macrotext
 - pad: [F-006] after a rebuild, every button outside the active set carries no type and is not armed
 
-### test_pad_fold.lua (9)
+### test_pad_fold.lua (10)
 
 - pad fold: a fold hides every button and leaves the header; an expand gives the same box back
 - pad fold: a fold writes no saved point and no layout, and the anchor stays on the growth edge
@@ -1635,6 +1635,7 @@ Total.
 - pad fold: a fold writes the collapsed key alone, never the pad's size, point or look
 - pad fold: the mark's face turns only when the state changes, not on every rebuild
 - pad fold: /qc set pad.collapsed in combat is stored and laid out when combat ends
+- pad fold: [TS-4] a folded pad keeps the TEST MODE handle label in test mode and PREVIEW under Preview as, shows no placeholder, and test mode writes no pad.collapsed
 
 ### test_pad_close.lua (21)
 
@@ -2644,7 +2645,7 @@ Total.
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
 | test_pad.lua | 47 |
-| test_pad_fold.lua | 9 |
+| test_pad_fold.lua | 10 |
 | test_pad_close.lua | 21 |
 | test_pad_place.lua | 4 |
 | test_dial.lua | 43 |
@@ -2686,4 +2687,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2264** |
+| **Total** | **2265** |

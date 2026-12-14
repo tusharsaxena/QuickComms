@@ -632,6 +632,14 @@ marked or pinged. Fail: a blank or question-mark icon, a tinted marker, a missin
 mark or ping placed.
 Result:
 
+**PAD-35. A folded pad in test mode and under Preview as (2026-12-14, TS-4, test/sim re-look).** Retail, then
+Forever. Fold a pad with its minimize mark, then `/qc test` → the pad stays folded, its handle reads
+`<name>  TEST MODE`, and no buttons show. Expand it → the four test groups. Fold it again, turn test mode off,
+`/reload` → the pad is folded, as you left it. Repeat with `/qc preview world`: folded, the handle reads
+`<name>  PREVIEW`, and no buttons show. Fail: the pad unfolding when test mode or the preview starts, a handle
+without its TEST MODE or PREVIEW mark while folded, buttons drawn on a folded pad, or a fold the modes changed.
+Result:
+
 ## Editors
 
 **EDIT-1. A callout and a group on the pad (the phase 3 exit).** Settings → Groups → New group; on
