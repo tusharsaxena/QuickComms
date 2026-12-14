@@ -3289,7 +3289,7 @@ Result:
 game's own macro window would. The tooltip and What it sends show any `|` typed in a macro literally
 (doubled on screen, never as a color code). Fail: the line does not run, a `|` drawn as an escape, or a
 Lua error. (Owner call: QuickComms records the Macro action as a documented deviation from
-anti-pattern #20; confirm you want `/run` allowed, per the ruling "any macro text".)
+anti-pattern #20; the owner ratified it and kept `/run` allowed on 2026-12-14.)
 Result:
 
 ## Auto-thank
