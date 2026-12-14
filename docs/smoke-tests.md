@@ -317,6 +317,17 @@ press during a sweep is still held. Fail: a blocked-action error, a button that 
 combat, or `restrictedClock=true` with a second send in combat.
 Result:
 
+**SEND-11. The callout cooldown's sweep in test mode and the previews (2026-12-14, TS-2, test/sim re-look).**
+Retail, then Forever. Set *Callout cooldown* (General → Behavior) to 5, `/qc test`, click any placeholder on
+the pad → its echo line, and a square sweep over that button for about five seconds; nothing is sent. Click it
+again inside the sweep → one line, `would send nothing: still cooling down`, no echo and no flash. Set
+*Callout cooldown* back to 0 → a placeholder click plays no sweep. Turn test mode off; give a callout that sits
+on both a pad and dial 1 its own *10 s* cooldown and `/qc preview world` → click it on the pad: the pad button
+sweeps square and its dial wedge sweeps round, both for ten seconds. End the preview → every sweep is gone, and
+a live press of that callout right away sends (it is not held). Fail: no sweep, a sweep on another callout, a
+line sent, a held live press after the preview, or an "action blocked" error.
+Result:
+
 ## Tokens
 
 **TOKEN-1. {coordinates} (2026-10-23, run item QF-03).** Out of combat in the open world, make a Say

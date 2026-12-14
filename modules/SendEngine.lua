@@ -208,8 +208,10 @@ function SE.Disarm(b, meta)
         b:SetAttribute("macrotext", nil)
     end
     b.qcArmed, b.qcMeta = false, meta
-    -- QC-3: a disarmed button keeps no cooldown, so its click never stamps one, and shows no sweep.
+    -- QC-3: a disarmed button keeps no cooldown, so its click never stamps one, and shows no live
+    -- sweep; a previewed one shows its running preview sweep (TS-2).
     SE.ArmCooldown(b, nil)
+    CD.AttachPreview(b, meta)
     return true
 end
 
@@ -251,6 +253,16 @@ function SE.ArmedButtons()
     local out = {}
     for _, b in ipairs(buttons) do
         if b.qcArmed then out[#out + 1] = b end
+    end
+    return out
+end
+
+--- The disarmed buttons and wedges whose click plays a preview sweep (TS-2): previewed slots and test
+--- placeholders with a cooldown (meta.previewCooldown, Pad's arm).
+function SE.PreviewButtons()
+    local out = {}
+    for _, b in ipairs(buttons) do
+        if not b.qcArmed and b.qcMeta and b.qcMeta.previewCooldown then out[#out + 1] = b end
     end
     return out
 end
@@ -655,6 +667,22 @@ local function cooling(b, meta)
     return false
 end
 
+-- The preview's cooldown at a previewed click (TS-2): its sweep, which a disarmed button never plays
+-- live. Inside a running preview cooldown the click prints one line and answers true (no echo, no
+-- flash); otherwise it starts the preview sweep on every previewed button of the callout. Session-only
+-- stamps (Cooldown.PreviewStarted): no attribute, no live stamp, so a live press is never held by it.
+local function previewCooling(meta)
+    local seconds = tonumber(meta.previewCooldown) or 0
+    if seconds <= 0 then return false end
+    local now = GetTime()
+    if CD.PreviewRemaining(meta.calloutId, now) > 0 then
+        NS.Print(L["would send nothing: still cooling down"])
+        return true
+    end
+    CD.PreviewStarted(meta.calloutId, now, seconds, SE.PreviewButtons())
+    return false
+end
+
 -- The press (combined actions §4). One G.Decide, one lastSendAt stamp and one qcOnPress per press,
 -- however many actions it has (D7).
 local function press(b)
@@ -672,6 +700,7 @@ local function press(b)
     -- and no echo awaited, so a press in combat stays safe. It comes before the self line, so a
     -- previewed press prints what every action would do and never acts.
     if meta.echo then
+        if previewCooling(meta) then return end
         printEcho(meta.echo)
         -- The send feedback a player tunes (TS-4): the surface's sent flash and After sending glow on
         -- this button alone. Insecure paint; no SEND_RESULT, no guard stamp.

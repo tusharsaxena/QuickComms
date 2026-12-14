@@ -555,6 +555,7 @@ L["This window is disabled while you edit a group with Preview while editing on:
 -- right now (modules/Preview.lua, QC-07)
 L["(nothing sent: %s)"] = "(nothing sent: %s)"
 L["%s (test-mode placeholder: nothing sent)"] = "%s (test-mode placeholder: nothing sent)"
+L["would send nothing: still cooling down"] = "would send nothing: still cooling down"
 L["<target>"] = "<target>"
 L["<focus>"] = "<focus>"
 L["<group %s>"] = "<group %s>"

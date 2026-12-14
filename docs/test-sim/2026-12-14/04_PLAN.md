@@ -28,6 +28,11 @@ The calls recorded in `03_FIX_LIST.md` (*Claude's calls*) stand. Made during exe
   names and icons" mapped each name to one callout. Pings' *Attack* shares its name with the battleground
   callouts', so the map now keeps every callout per name and the slot must match one of them by its icon and
   icon color. Its other assertions are unchanged.
+- **TS-2, the preview sweep is made at the first previewed click.** A disarmed button is never given a sweep at
+  its arm, so `Cooldown.PreviewStarted` makes one out of combat (every flavor ends on combat, so a previewed
+  click never comes in combat). A rebuild while a preview runs repaints a running preview sweep
+  (`Cooldown.AttachPreview` from `SendEngine.Disarm`). `Preview`'s announce clears the stamps at every start and
+  end of a flavor, and the stand-down clears them too.
 - **TS-1, the faces are gated by `BI.Ships`.** Both clients ship Raid marks and Pings today; a client that ever
   skips one simply walks on.
 
@@ -40,8 +45,8 @@ The calls recorded in `03_FIX_LIST.md` (*Claude's calls*) stand. Made during exe
 
 | ID | Status | Commit | Gate (luacheck; Retail; Forever) |
 |---|---|---|---|
-| TS-1 | Done | this commit (`TS-1: ...`) | 0/0; 2261 passed, 0 failed, 1 skipped; the same |
-| TS-2 | Pending | | |
+| TS-1 | Done | 0891b92 | 0/0; 2261 passed, 0 failed, 1 skipped; the same |
+| TS-2 | Done | this commit (`TS-2: ...`) | 0/0; 2263 passed, 0 failed, 1 skipped; the same |
 | TS-3 | Pending | | |
 | TS-4 | Pending | | |
 | TS-5 | Pending | | |

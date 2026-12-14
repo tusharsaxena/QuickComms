@@ -256,6 +256,13 @@ local function arm(btn, slot)
         skipped = slot.skipped, selfText = (not preview) and slot.selfText or nil,
         echo = (preview or slot.reason == "testMode") and echoList(slot) or nil,
         lockText = (not preview) and function(lock) return lock and (R.LOCK_TEXT[lock] or tostring(lock)) end or nil }
+    -- TS-2: a previewed slot plays its callout's cooldown as a preview sweep at its click, a test
+    -- placeholder the profile's Callout cooldown (none at 0, as live); SendEngine's echo branch.
+    if preview then
+        meta.previewCooldown = slot.cooldown
+    elseif slot.reason == "testMode" then
+        meta.previewCooldown = NS.Cooldown.For(nil)
+    end
     if slot.line and slot.actions and #slot.actions > 0 and not preview then
         meta.rebake = slot.rebake
         -- QC-3: an armed live slot carries its callout's cooldown; Arm writes it for the secure half.
