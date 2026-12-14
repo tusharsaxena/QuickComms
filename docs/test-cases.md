@@ -1564,7 +1564,7 @@ Total.
 - pad header: the rows start under the band, and a collapsed pad is the band and its edges
 - pad header: the text stays left, the marks right, each on the band's middle
 - pad header: the collapse mark never stands taller than the row, down to Header height 14
-- pad header: a skin switch in combat leaves the collapse word in the Header tab's face
+- pad header: a skin switch in combat keeps the minimize mark's folded face
 - pad header: a section band draws no band in any skin, so the header is the only band
 - pad header: a section band the player dresses still draws what was stored
 - pad header: the band stands down when the header's background stops following the skin, and comes back
@@ -1620,12 +1620,17 @@ Total.
 - pad: [F-006] a rebuild that moved no line rewrites no button's type or macrotext
 - pad: [F-006] after a rebuild, every button outside the active set carries no type and is not armed
 
-### test_pad_fold.lua (4)
+### test_pad_fold.lua (9)
 
 - pad fold: a fold hides every button and leaves the header; an expand gives the same box back
 - pad fold: a fold writes no saved point and no layout, and the anchor stays on the growth edge
 - pad fold: combat refuses a fold and an expand with one line and touches no protected frame
 - pad fold: a left click on the header row folds and expands; another button does not
+- pad fold: the header's minimize mark is the library's stock mark, and a click folds and expands
+- pad fold: the folded state is the pad.collapsed profile row, and a stored fold comes back folded
+- pad fold: a fold writes the collapsed key alone, never the pad's size, point or look
+- pad fold: the mark's face turns only when the state changes, not on every rebuild
+- pad fold: /qc set pad.collapsed in combat is stored and laid out when combat ends
 
 ### test_pad_close.lua (21)
 
@@ -2241,14 +2246,14 @@ Total.
 - title bars: the modal window's template close shows its tooltip
 - title bars: the modal window's template close rests in icon.tint and hovers in close.hot
 - title bars: the modal window's fallback close shows its tooltip and wears the close colors
-- title bars: a pad header's collapse toggle shows its tooltip, Collapse or Expand
-- title bars: a pad header's collapse toggle rests in icon.tint and hovers in text.link
+- title bars: a pad header's minimize mark shows its tooltip, Minimize window or Expand window
+- title bars: a pad header's minimize mark rests in icon.tint and hovers in text.link
 - header strip: the Preview window's marks are HeaderButtons', settings then close
 - header strip: the Preview window's settings mark opens settings and ends nothing
 - header strip: the Preview window's settings mark shows its tooltip and wears the title-bar colors
 - header strip: the modal window's close is the strip's, a companion with no settings mark
 - header strip: the modal fallback's close is the strip's, a companion with no settings mark
-- header strip: a pad header's marks are the strip's, collapse · lock · settings · close
+- header strip: a pad header's marks are the strip's, lock · minimize · settings · close
 - title bars: a pad header's lock, settings and close show their tooltips
 - header strip: a pad's drag strip carries the settings mark, which opens settings
 
@@ -2635,7 +2640,7 @@ Total.
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
 | test_pad.lua | 47 |
-| test_pad_fold.lua | 4 |
+| test_pad_fold.lua | 9 |
 | test_pad_close.lua | 21 |
 | test_pad_place.lua | 4 |
 | test_dial.lua | 43 |
@@ -2677,4 +2682,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2255** |
+| **Total** | **2260** |

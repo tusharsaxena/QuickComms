@@ -167,12 +167,13 @@ test("pad header: the text stays left, the marks right, each on the band's middl
     assertAt(h.qcSituation, "LEFT", h, 4, 0, "the situation text at the left, on the middle")
     -- Re-pinned at AD-86-QC (LibKa0s#86): the header strip's corner inset, W.HEADER.PAD (6), where the
     -- hand-built button sat 2 px in. Re-pinned at AF-HDR-QC: the close in the corner, then settings,
-    -- lock and the collapse toggle inward, each a slot and a gap further in.
+    -- lock and the collapse toggle inward, each a slot and a gap further in. Re-pinned at MIN-QC: the
+    -- library's stock minimize mark sits inward of settings and the lock, an extra, innermost.
     local hb = h.qcMarks
     assertAt(hb.close, "RIGHT", h, -H.PAD, 0, "the close in the corner, on the middle")
     assertAt(hb.settings, "RIGHT", h, -(H.PAD + H.SIZE + H.GAP), 0, "settings beside it")
-    assertAt(h.qcLock, "RIGHT", h, -(H.PAD + 2 * (H.SIZE + H.GAP)), 0, "the lock beside settings")
-    assertAt(h.qcCollapse, "RIGHT", h, -(H.PAD + 3 * (H.SIZE + H.GAP)), 0, "the collapse toggle innermost")
+    assertAt(h.qcCollapse, "RIGHT", h, -(H.PAD + 2 * (H.SIZE + H.GAP)), 0, "the minimize mark beside settings")
+    assertAt(h.qcLock, "RIGHT", h, -(H.PAD + 3 * (H.SIZE + H.GAP)), 0, "the lock innermost")
 end)
 
 test("pad header: the collapse mark never stands taller than the row, down to Header height 14", function()
@@ -196,20 +197,23 @@ test("pad header: the collapse mark never stands taller than the row, down to He
     assertEqual(inst.header.qcCollapse.__h, NS.HEADER.SIZE, "back to the slot on a taller row")
 end)
 
-test("pad header: a skin switch in combat leaves the collapse word in the Header tab's face", function()
+-- Re-pinned at MIN-QC: the collapse toggle was a word mark kept in the Header tab's face; it is now
+-- the library's stock minimize mark, art like the lock, so there is no word to keep. What a skin switch
+-- in combat (the library's replay alone) must keep is the folded face.
+test("pad header: a skin switch in combat keeps the minimize mark's folded face", function()
     local NS, _, Skin, _, inst = live()
-    local h = inst.header
-    local word = h.qcCollapse.qcText
-    -- red under: the strip's word mark left on the library's recorded body-face Font paint
-    -- (WidgetsHeader `dress`), which a switch replays over R.ApplyHeaderLook's unrecorded S.HudFont
-    assertTrue(Skin.painted[word] == nil, "the collapse word carries no recorded skin font")
-    local face = word:GetFont()
-    assertEqual(face, (h.qcSituation:GetFont()), "dressed in the header's face, as the situation text")
+    local c = inst.header.qcCollapse
+    assertTrue(rawget(c, "icon") ~= nil, "the mark draws art")
+    assertTrue(c.qcText == nil, "no word of the pad's own")
+    assertTrue(NS.Pad.ToggleCollapsed("p1"))
+    assertTrue(c:GetMinimized(), "folded: the expand face")
+    local art = c:GetArt()
     -- In combat the pads' rebuild waits (Surfaces.Request), so only the library's replay runs.
     NS.Compat.InCombat = function() return true end
     for _, key in ipairs(skinKeys(Skin)) do
         Skin:SetChoice(OWNER, "ka0s", key)
-        assertEqual((word:GetFont()), face, key .. ": the replay leaves the Header tab's face on the word")
+        assertTrue(c:GetMinimized(), key .. ": still the expand face")
+        assertEqual(c:GetArt(), art, key .. ": the same art")
     end
 end)
 

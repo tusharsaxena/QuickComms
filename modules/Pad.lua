@@ -8,7 +8,7 @@ local _, NS = ...
 -- it becomes protected in combat because its buttons are secure. Every button
 -- IS a send button (spec §9.1),
 -- built by SendEngine, dressed by Pad_Render, pooled per pad with NS.Pool and never destroyed. The
--- header row (situation chip, lockdown chip, stale hint, collapse) is a plain child;
+-- header row (situation chip, lockdown chip, stale hint, the marks) is a plain child;
 -- the LibKa0s drag strip sits above the root, reads `<pad name>  PREVIEW` / `TEST MODE`, and shows
 -- while unlocked or while it carries that marker: a locked display MAY keep its handle shown only to
 -- carry the mode's marker word, with the drag refused (preview-mode, *Where the strip sits*, the
@@ -27,8 +27,10 @@ local _, NS = ...
 -- (a member row since phase 3, spec §5.1), shaped as DropWatcher modules/Window.lua `savePoint` /
 -- `applyPoint`. It is the `pad.point` member row (settings/SchemaMembers.lua): the drag and Reset
 -- position write it through Library.SetSurfacePoint, which hands it to the seam (architecture-§5);
--- the active tab and the collapsed state are session
--- state in NS.State. Every rebuild re-anchors the root from the active profile (spec §10.4: the
+-- the active tab is session state in NS.State. The collapsed state is the `pad.collapsed` member
+-- row, stored in the profile like Lock (MIN-QC, ruling D1 B; standalone-windows *The minimize mark*):
+-- the pad keeps its own fold (PadLayout's box by the growth edge, the protected root re-laid out of
+-- combat) behind the library's stock minimize mark, and the fold writes neither the point nor the layout. Every rebuild re-anchors the root from the active profile (spec §10.4: the
 -- point lives in the profile), so a profile switch, copy or reset moves an existing pad; a frame
 -- being dragged, or whose drag stop is held for combat end, keeps the cursor's place.
 -- A held stop the stand-down dropped is filed again by the stand-up, and a new drag clears it.
@@ -459,7 +461,7 @@ local function headerState(inst, plan)
         lockdown = plan.lockdownChip == true and NS.Setting("behavior.lockdownChip") ~= false,
         stale = State.surfaceStale ~= nil and State.surfaceStale[inst.id] == true,
         test = plan.test == true,
-        collapsed = session("padCollapsed")[inst.id] == true,
+        collapsed = Pad.IsCollapsed(inst.id),
     }
 end
 
@@ -653,16 +655,35 @@ function Pad.Wheel(id, delta)
     return Pad.Apply(id, inst.plan)
 end
 
+--- Whether this pad is folded to its header row: the `pad.collapsed` member row. `== true`, never
+--- `~= false`: a pad stored before the row existed has no key, and reads expanded.
+function Pad.IsCollapsed(id)
+    local pad = profilePad(id)
+    return pad ~= nil and pad.collapsed == true
+end
+
+--- Fold or expand a pad (its header's stock minimize mark, a left click on the header row): the
+--- `pad.collapsed` row through the seam, whose onChange re-lays this pad (Pad.Refold). The buttons
+--- are secure, so the protected root is refused in combat with one line and nothing is written.
 function Pad.ToggleCollapsed(id)
     local inst = pads[id]
     if not (inst and inst.plan) then return false end
     if inCombat() then
-        NS.Print(L["The pad can be collapsed or expanded after combat."])
+        NS.Print(L["The pad can be minimized or expanded after combat."])
         return false
     end
-    local c = session("padCollapsed")
-    c[id] = (not c[id]) or nil
-    return Pad.Apply(id, inst.plan)
+    return (NS.SchemaRuntime.Set("pad.collapsed", not Pad.IsCollapsed(id), id)) == true
+end
+
+--- The `pad.collapsed` row's reaction: re-lay this pad alone from its last plan, held to the end of
+--- combat when a `/qc set` lands in it (the root is protected). A pad not built yet takes the stored
+--- state on its first Apply.
+function Pad.Refold(id)
+    if not (pads[id] and pads[id].plan) then return false end
+    return NS.SendEngine.RunOrQueue("padFold:" .. tostring(id), function()
+        local inst = pads[id]
+        if inst and inst.plan then Pad.Apply(id, inst.plan) end
+    end)
 end
 
 --- The pads' half of Master controls' Reset position (spec §10.4): every pad back to its default

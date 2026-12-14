@@ -458,8 +458,8 @@ L["LOCKDOWN"] = "LOCKDOWN"
 L["TEST MODE"] = "TEST MODE"
 L["updates after combat"] = "updates after combat"
 -- the header's collapse toggle, its title-bar tooltip (SR-QC, smoke round 1 ruling 3)
-L["Collapse"] = "Collapse"
-L["Expand"] = "Expand"
+L["Minimize window"] = "Minimize window"
+L["Expand window"] = "Expand window"
 -- the settings mark on a window's title bar and on a pad's drag strip (AD-86-QC, LibKa0s#86)
 L["Open settings"] = "Open settings"
 -- a pad's close mark, on its drag strip and its header row, and the ways back its tooltip names (AF-STRIP-QC)
@@ -476,7 +476,7 @@ L["Drag to move. Right-click for settings."] = "Drag to move. Right-click for se
 L["Right-click for settings."] = "Right-click for settings."
 L["Right-click to edit this group."] = "Right-click to edit this group."
 L["Tabs switch after combat."] = "Tabs switch after combat."
-L["The pad can be collapsed or expanded after combat."] = "The pad can be collapsed or expanded after combat."
+L["The pad can be minimized or expanded after combat."] = "The pad can be minimized or expanded after combat."
 L["Pad positions reset."] = "Pad positions reset."
 L["Test mode"] = "Test mode"
 

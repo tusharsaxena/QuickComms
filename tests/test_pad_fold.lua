@@ -5,11 +5,15 @@
 --
 -- The characterization cases came first, green before the change: a fold hides every button and
 -- shrinks the root to its header, an expand gives the same box back, the saved point and the layout
--- are never written, the anchor stays on the growth edge, and combat refuses with one line.
+-- are never written, the anchor stays on the growth edge, and combat refuses with one line. The rest
+-- came with the change, each red before it: the mark is the library's stock `spec.minimize`, the state
+-- is the `pad.collapsed` profile row (a pad stored before it reads expanded), the face turns only on a
+-- change of state, and a `/qc set` in combat waits for its end. The pad has no resize grip: its size is
+-- PadLayout's, from its buttons, so there is no grip to hide.
 
 local T = _G.QUICKCOMMS_TEST
-local test, assertEqual, assertTrue, assertFalse =
-    T.test, T.assertEqual, T.assertTrue, T.assertFalse
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+    T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
 
 local MPLUS = { inInstance = true, instanceType = "party", difficultyID = 8, keystoneActive = true,
     keyLevel = 12, inGroup = true }
@@ -110,4 +114,86 @@ test("pad fold: a left click on the header row folds and expands; another button
     assertEqual(pulls(NS), 0, "a left click folds")
     inst.header:__fire("OnMouseUp", "LeftButton")
     assertTrue(pulls(NS) > 0, "and expands")
+end)
+
+-- ── the stock mark and the stored state (MIN-QC) ──────────────────────────────────────────────────
+
+test("pad fold: the header's minimize mark is the library's stock mark, and a click folds and expands", function()
+    local NS, _, inst = applied()
+    local hb = inst.header.headerButtons
+    -- red under: the "-" word extra keyed "collapse" (before MIN-QC)
+    assertTrue(hb.minimize ~= nil and hb.minimize == inst.header.qcCollapse, "spec.minimize's mark")
+    assertNil(hb.extras.collapse, "no word extra of the pad's own")
+    assertFalse(hb.minimize:GetMinimized(), "expanded: the minimize face")
+    hb.minimize:__fire("OnClick", "LeftButton")
+    assertEqual(pulls(NS), 0, "a click folds")
+    assertTrue(hb.minimize:GetMinimized(), "folded: the expand face")
+    hb.minimize:__fire("OnClick", "LeftButton")
+    assertTrue(pulls(NS) > 0, "a second click expands")
+    assertFalse(hb.minimize:GetMinimized())
+end)
+
+test("pad fold: the folded state is the pad.collapsed profile row, and a stored fold comes back folded", function()
+    local NS, _, inst = applied()
+    local pad = NS.db.profile.pads.p1
+    assertEqual(pad.collapsed, false, "a new pad is made expanded")
+    pad.collapsed = nil   -- a pad stored before the row: no key
+    assertFalse(NS.Pad.IsCollapsed("p1"), "no key reads expanded")
+    -- red under: the session table NS.State.padCollapsed (before MIN-QC)
+    assertTrue(NS.Pad.ToggleCollapsed("p1"))
+    assertEqual(pad.collapsed, true, "stored in the profile")
+    assertEqual(NS.SchemaRuntime.Get("pad.collapsed", "p1"), true, "through the seam")
+    -- a rebuild from the profile (a /reload, a profile switch) draws what is stored
+    assertTrue(NS.Pad.Apply("p1", planFor(NS)))
+    assertEqual(pulls(NS), 0, "still folded after a rebuild")
+    assertTrue(inst.header.qcCollapse:GetMinimized())
+    pad.collapsed = nil
+    assertTrue(NS.Pad.Apply("p1", planFor(NS)))
+    assertTrue(pulls(NS) > 0, "no key: expanded")
+    assertFalse(inst.header.qcCollapse:GetMinimized())
+end)
+
+test("pad fold: a fold writes the collapsed key alone, never the pad's size, point or look", function()
+    local NS = applied()
+    local pad = NS.db.profile.pads.p1
+    pad.point = { "TOP", "TOP", 0, -200 }
+    local before = {}
+    for k, v in pairs(pad) do
+        if k ~= "collapsed" then before[k] = type(v) == "table" and snapshot(v) or tostring(v) end
+    end
+    assertTrue(NS.Pad.ToggleCollapsed("p1"))
+    assertTrue(NS.Pad.ToggleCollapsed("p1"))
+    for k, v in pairs(before) do
+        local now = pad[k]
+        assertEqual(type(now) == "table" and snapshot(now) or tostring(now), v, k .. " untouched")
+    end
+end)
+
+test("pad fold: the mark's face turns only when the state changes, not on every rebuild", function()
+    local NS, _, inst = applied()
+    local c = inst.header.qcCollapse
+    local set, calls = c.SetMinimized, 0
+    c.SetMinimized = function(self, on)
+        calls = calls + 1
+        return set(self, on)
+    end
+    for _ = 1, 3 do assertTrue(NS.Pad.Apply("p1", planFor(NS))) end
+    -- red under: PaintHeader calling SetMinimized on every pass
+    assertEqual(calls, 0, "three rebuilds, no repaint of the mark")
+    assertTrue(NS.Pad.ToggleCollapsed("p1"))
+    assertEqual(calls, 1, "a fold turns it once")
+    assertTrue(NS.Pad.Apply("p1", planFor(NS)))
+    assertEqual(calls, 1, "a rebuild after it, none")
+end)
+
+test("pad fold: /qc set pad.collapsed in combat is stored and laid out when combat ends", function()
+    local NS, m = applied()
+    combat(m, true)
+    assertTrue(NS.SchemaRuntime.Set("pad.collapsed", true, "p1"))
+    assertEqual(NS.db.profile.pads.p1.collapsed, true, "stored at once")
+    assertTrue(pulls(NS) > 0, "the protected root waits")
+    assertEqual(#m.blocked, 0)
+    combat(m, false)
+    assertEqual(pulls(NS), 0, "folded when combat ends")
+    assertEqual(#m.blocked, 0)
 end)

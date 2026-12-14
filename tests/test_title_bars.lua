@@ -10,7 +10,7 @@
 --   - the Preview window: its close X (Core.MakeCloseButton, the owner's);
 --   - the modal window the callout popup is built in: its close X, the template's ClosePanelButton
 --     skinned by S.CloseButton, or Core.MakeCloseButton's on a client without the template;
---   - a Comms Pad's header row: its collapse toggle ("-" / "+").
+--   - a Comms Pad's header row: its minimize mark (the library's stock mark since MIN-QC).
 -- Since AD-86-QC (LibKa0s#86) every one of them is W.HeaderButtons' (the header strip, at the end of
 -- this file), the Preview window gains a settings mark, and a pad's drag strip the drag handle's.
 -- The library's own windows (the debug console, the copy window, the perf and sim panels, the skin
@@ -235,27 +235,28 @@ end
 
 local function collapseOf(NS) return NS.Pad.Instance("p1").header.qcCollapse end
 
-test("title bars: a pad header's collapse toggle shows its tooltip, Collapse or Expand", function()
+-- Re-pinned at MIN-QC: the stock minimize mark's two tooltips, Minimize window / Expand window.
+test("title bars: a pad header's minimize mark shows its tooltip, Minimize window or Expand window", function()
     local NS, m = livePad()
-    local said = checkTips(NS, m, { { "collapse", collapseOf(NS) } }, "the pad header")
-    assertEqual(said.collapse, "Collapse")
+    local said = checkTips(NS, m, { { "minimize", collapseOf(NS) } }, "the pad header")
+    assertEqual(said.minimize, "Minimize window")
     assertTrue(NS.Pad.ToggleCollapsed("p1"))
-    said = checkTips(NS, m, { { "collapse", collapseOf(NS) } }, "the pad header (collapsed)")
-    assertEqual(said.collapse, "Expand")
+    said = checkTips(NS, m, { { "minimize", collapseOf(NS) } }, "the pad header (folded)")
+    assertEqual(said.minimize, "Expand window")
 end)
 
-test("title bars: a pad header's collapse toggle rests in icon.tint and hovers in text.link", function()
+test("title bars: a pad header's minimize mark rests in icon.tint and hovers in text.link", function()
     local NS, _, Skin = livePad()
     for _, key in ipairs(SKINS) do
         Skin:SetChoice(OWNER, "ka0s", key)
         NS.Surfaces.ApplyAll("test")
         local b = collapseOf(NS)
-        -- red under: the "-" in the header's own font color (gold under Ka0s Default)
-        assertRGB(rawget(b.qcText, "__color"), tokenRGB(Skin, key, "icon.tint"), "rest under " .. key)
+        local art = rawget(b, "icon") or rawget(b, "label")
+        assertRGB(rawget(art, "__color"), tokenRGB(Skin, key, "icon.tint"), "rest under " .. key)
         b:__fire("OnEnter")
-        assertRGB(rawget(b.qcText, "__color"), tokenRGB(Skin, key, "text.link"), "hovered under " .. key)
+        assertRGB(rawget(art, "__color"), tokenRGB(Skin, key, "text.link"), "hovered under " .. key)
         b:__fire("OnLeave")
-        assertRGB(rawget(b.qcText, "__color"), tokenRGB(Skin, key, "icon.tint"), "back at rest under " .. key)
+        assertRGB(rawget(art, "__color"), tokenRGB(Skin, key, "icon.tint"), "back at rest under " .. key)
     end
 end)
 
@@ -265,7 +266,7 @@ end)
 -- settings · close: the Preview window settings · close (settings opening this addon's settings
 -- through the opener its launcher registered); the callout popup's modal window close alone, opted out
 -- with its reason (a modal opened from a settings row, the panel beneath it); a Comms Pad's header row
--- collapse · lock · settings · close (AF-HDR-QC). A Comms Pad's drag strip carries the drag handle's
+-- lock · minimize · settings · close (AF-HDR-QC; the stock minimize mark since MIN-QC). A Comms Pad's drag strip carries the drag handle's
 -- ? · settings · close (DragHandle minor 15, AF-STRIP-QC; tests/test_pad_close.lua has their wiring).
 
 --- Count NS.addon:OpenSettings calls from here on (the launcher's registered opener calls it).
@@ -351,19 +352,20 @@ test("header strip: the modal fallback's close is the strip's, a companion with 
     assertFalse(Pop.IsOpen(), "the close still cancels the popup")
 end)
 
-test("header strip: a pad header's marks are the strip's, collapse · lock · settings · close", function()
+test("header strip: a pad header's marks are the strip's, lock · minimize · settings · close", function()
     local NS = livePad()
     local header = NS.Pad.Instance("p1").header
     local hb = header.headerButtons
     -- red under: the collapse toggle built and placed by hand
     assertTrue(type(hb) == "table", "the header row's marks are W.HeaderButtons'")
     -- red under: close = false, settings = false (the AD-86-QC opt-out, before AF-HDR-QC)
-    assertEqual(table.concat(hb.order, ","), "collapse,lock,settings,close")
-    assertTrue(hb.extras.collapse == collapseOf(NS), "the collapse toggle is the strip's extra")
+    -- Re-pinned at MIN-QC: the stock minimize mark, inward of settings, the lock an extra beside it
+    assertEqual(table.concat(hb.order, ","), "lock,minimize,settings,close")
+    assertTrue(hb.minimize == collapseOf(NS), "the minimize mark is the strip's stock mark")
     assertTrue(hb.close ~= nil and hb.settings ~= nil and hb.extras.lock ~= nil, "close, settings and lock")
     assertTrue(hb.optOut == nil, "no opt-out")
     collapseOf(NS):__fire("OnClick", "LeftButton")
-    assertEqual(collapseOf(NS).qcText:GetText(), "+", "a click still collapses the pad")
+    assertTrue(collapseOf(NS):GetMinimized(), "a click still folds the pad")
 end)
 
 test("title bars: a pad header's lock, settings and close show their tooltips", function()

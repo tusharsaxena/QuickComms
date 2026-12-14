@@ -79,6 +79,7 @@ return {
     ["pad.layout.scale"] = "number|1|0.5|2|0.05|nil|false",
     ["pad.layout.spacing"] = "number|4|0|20|1|nil|false",
     ["pad.point"] = "point|false|nil|nil|nil|nil|false",
+    ["pad.collapsed"] = "bool|false|nil|nil|nil|nil|false",
     ["dial.name"] = "string|nil|nil|nil|nil|nil|false",
     ["dial.enabled"] = "bool|true|nil|nil|nil|nil|false",
     ["dial.mode"] = "string|\"categories\"|nil|nil|nil|[\"categories\",\"flat\"]|false",

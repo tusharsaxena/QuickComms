@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2231%2F2231_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2260%2F2260_passing-green)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif)
 
@@ -63,7 +63,9 @@ Supports Retail and WoW Forever.
 
 Step into a dungeon, a key, a raid, an arena or a battleground and the Comms Pad shows the callouts for
 it. Click one to send it. To move the pad, type `/qc unlock`, drag the strip on its edge, then
-`/qc lock`. The pad's header carries a lock, a gear for its settings and an X; the drag strip has the
+`/qc lock`. The pad's header carries a lock, a minimize button, a gear for its settings and an X; the
+minimize button (or a left click on the header) folds the pad to its header, and it stays folded across a
+`/reload` until you expand it. The drag strip has the
 gear, the X and a `?`, and right-clicking the strip also opens the settings. The X hides that one pad;
 `/qc show`, Show window on the minimap menu, or Show this pad on its settings page brings it back.
 `/qc toggle`, or the Toggle Comms Pads key, hides every pad until you bring them back.

@@ -703,8 +703,8 @@ are `pad.header.*`, Section titles' `pad.section.*`. The Header defaults are the
 was 18), Ka0s Prototype at 16 points, gold, outlined, with its shadow, over no background and no edge
 (its edge color white, for when a thickness is set). The header's text starts at the section titles' left
 edge (`PadLayout.PAD`) in every growth direction; the LOCKDOWN tag and the stale hint take the
-header's face, size, flags and shadow and keep their own red and gray, and the collapse button is two
-points larger in the header's color. The section titles take the Section titles tab's Font block (it
+header's face, size, flags and shadow and keep their own red and gray. The minimize mark is the
+library's stock art (MIN-QC), painted in the skin's colors like the lock beside it. The section titles take the Section titles tab's Font block (it
 was the Window tab's Section titles block, `pad.look.font*`); by default (the owner's, 2026-10-20) 12
 points, gold, outlined, with their shadow. Section title height 0 is automatic, the height a title row
 always had (grown with its font); above 0 every title row is that tall, its text centered in it. The

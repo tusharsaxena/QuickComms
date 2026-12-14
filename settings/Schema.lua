@@ -206,7 +206,7 @@ local S = Settings.SchemaLib:New{
     -- default only so a named `/qc reset` restores them; a page's Defaults (a bracketed sweep) keeps
     -- them. So is the thank toast's dragged spot (settings/AutoThank.lua).
     resetExempt  = { [MINIMAP_PATH] = true, ["callout.icon"] = true, ["callout.iconColor"] = true,
-        ["group.icon"] = true, ["group.iconColor"] = true, ["group.parent"] = true, ["pad.point"] = true,
+        ["group.icon"] = true, ["group.iconColor"] = true, ["group.parent"] = true, ["pad.point"] = true, ["pad.collapsed"] = true,
         ["dial.point"] = true, ["thank.position"] = true },
 }
 NS.SchemaRuntime = S

@@ -1043,7 +1043,9 @@ local SURFACE_DEFAULTS = {
     -- as the stored key). Its border and background rows default to the Ka0s skin a pad has always
     -- worn: a flat 1px black edge ("None" is no border art) and the 0.06, 0.06, 0.08, 0.92 body (spec
     -- §10.1). The section titles' font moved to `section` (2026-10-20).
-    pad = { groupsAs = "sections", layout = { orientation = "grid", columns = 4, growth = "right",
+    -- collapsed: the pad folded to its header row behind the stock minimize mark (MIN-QC, ruling D1 B),
+    -- stored like Lock; false is expanded, and a pad stored before it has no key and reads expanded.
+    pad = { groupsAs = "sections", collapsed = false, layout = { orientation = "grid", columns = 4, growth = "right",
         style = "iconLabel", scale = 1.0, spacing = 4 },
         look = { visibility = "always", fade = "none", fadeAlpha = 0.4,
             borderStyle = "None", borderSize = 1, borderColor = { r = 0, g = 0, b = 0, a = 1 },
@@ -1075,7 +1077,7 @@ Lib.TEMPLATES = {
         ping = false, marker = false, cooldown = false, macro = false },
     group = { name = "", icon = false, iconColor = false, enabled = true, when = {},
         parent = false, inheritWhen = true },
-    pad = { name = "", enabled = true, groupsAs = SURFACE_DEFAULTS.pad.groupsAs, point = false,
+    pad = { name = "", enabled = true, groupsAs = SURFACE_DEFAULTS.pad.groupsAs, point = false, collapsed = false,
         layout = copyTable(SURFACE_DEFAULTS.pad.layout), look = copyTable(SURFACE_DEFAULTS.pad.look),
         icon = copyTable(SURFACE_DEFAULTS.pad.icon), header = copyTable(SURFACE_DEFAULTS.pad.header),
         section = copyTable(SURFACE_DEFAULTS.pad.section), button = copyTable(SURFACE_DEFAULTS.pad.button) },

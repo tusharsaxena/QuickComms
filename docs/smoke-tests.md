@@ -22,7 +22,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
 | SEND-1..10 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key, the callout cooldown (QC-3): out of combat, per callout, and in combat by client |
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
-| PAD-1..29 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback |
+| PAD-1..33 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback, the header's stock minimize mark and the fold kept in the profile (MIN-QC) |
 | EDIT-1..38 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it |
 | PREVIEW-1..16 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row; {me} drawn as the sample "you" |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
@@ -445,7 +445,8 @@ Result: 2026-10-25, pass (the owner's run; client build not recorded).
 Result: 2026-10-25, pass (the owner's run; client build not recorded).
 
 **PAD-18. The collapse toggle is the header strip's (2026-11-17, AD-86-QC, LibKa0s#86; rewritten 2026-11-19,
-AF-HDR-QC).** On any pad, the header row's "-" is the leftmost of its four marks (PAD-22), in an 18-pixel
+AF-HDR-QC; superseded 2026-12-14 by PAD-30 to PAD-33, MIN-QC: the "-" word is now the library's minimize
+mark, so the face, tooltip and order below no longer apply).** On any pad, the header row's "-" is the leftmost of its four marks (PAD-22), in an 18-pixel
 slot, still in the Header tab's face, on the row's middle. At rest it is the skin's icon color; under the
 pointer it lights the skin's link color (orange under Ka0s Default) and a one-line tooltip above it says
 **Collapse**. A click collapses the pad and the mark reads "+", its tooltip **Expand**; a click on the row
@@ -491,10 +492,11 @@ the closed pad. Fail: a way back that does nothing, the pad back somewhere else 
 ticked while no pad shows.
 Result: owed
 
-**PAD-22. The pad header's lock, settings and close (2026-11-19, AF-HDR-QC).** On any pad, the header
-row's right end reads, left to right, "-" · a padlock · the settings gear · an X, packed at one pitch with
+**PAD-22. The pad header's lock, settings and close (2026-11-19, AF-HDR-QC; the order re-read 2026-12-14 at
+MIN-QC, PAD-30).** On any pad, the header row's right end reads, left to right, a padlock · the minimize mark
+· the settings gear · an X, packed at one pitch with
 the X in the corner and the situation text never running under them (try a long situation, such as a
-battleground). Each rests in the skin's icon color; the "-", the padlock and the gear light the link color
+battleground). Each rests in the skin's icon color; the minimize mark, the padlock and the gear light the link color
 under the pointer and the X lights red, each with a one-line tooltip above it. With the pads unlocked the
 padlock shows open and says **Lock the pads**; click it → the pads lock (the drag strips go), chat says
 `locked = true`, and the padlock shows closed and says **Unlock the pads**. `/qc unlock`, the Lock frame
@@ -572,6 +574,42 @@ off, Preview as → any dungeon → click a callout button → the same flash an
 Fail: no flash, a glow on another button, a guard dim, or any
 line sent.
 Result: pass (owner-marked 2026-12-10).
+
+**PAD-30. The pad header's minimize mark is the library's (2026-12-14, MIN-QC, ruling D1 B, LibKa0s v1.133.0).**
+On any pad, the header row's right end reads, left to right, a padlock · the minimize mark · the settings gear
+· an X, at one pitch, the X in the corner. The minimize mark is the same art as the Multi Meters and debug
+console windows' minimize button (a short bar), resting in the skin's icon color and lighting the link color
+under the pointer, with a one-line tooltip above it: **Minimize window**. Click it → the pad folds to its
+header row (no buttons, the band and its edge only), the mark turns to the expand art and its tooltip says
+**Expand window**. Click again → the pad comes back exactly as it was. A left click anywhere else on the header
+row does the same. Repeat under Obsidian and WoW Default; set Header height to 14: every mark stays inside the
+row. Fail: a "-" or "+" word instead of the art, the order otherwise, a tooltip that does not change with the
+state, or a mark running past the row.
+Result:
+
+**PAD-31. A folded pad keeps its place and size (2026-12-14, MIN-QC).** `/qc unlock`, drag a pad somewhere
+recognizable, `/qc lock`. Fold it with the minimize mark → the header stays exactly where it was (for a pad
+growing up, the header is its bottom row and stays put). Expand → the pad is the same size and in the same
+place. Pad → Layout: the X and Y boxes read the same before, during and after the fold. Set the pad to grow up
+and repeat. Fail: the header jumping when folding or expanding, a different size after expanding, or the X/Y
+changing.
+Result:
+
+**PAD-32. The fold survives a reload and follows the profile (2026-12-14, MIN-QC).** Fold one pad, leave a
+second pad expanded, `/reload` → the first comes back folded, the second expanded, and the first's mark shows
+the expand art. Profiles: make a new profile → its pads start expanded. Switch back → the first pad is folded
+again. Pad page → Defaults with the folded pad picked → it stays folded (as its position stays). `/qc reset
+pad.collapsed` with that pad picked → it expands. A pad from before this version starts expanded. Fail: a fold
+lost on reload, a fold that leaks into another profile, or Defaults expanding the pad.
+Result:
+
+**PAD-33. The pad does not fold or expand in combat (2026-12-14, MIN-QC).** In combat (a target dummy), click a
+pad's minimize mark → nothing changes, and chat says once: `The pad can be minimized or expanded after combat.`
+Its buttons still send. Fold it out of combat, enter combat and click the expand mark → the same line, the pad
+stays folded. Expand it out of combat, then in combat type `/qc set pad.collapsed true` (the pad picked on
+the Pad page, or the first pad) → nothing moves until combat ends, then the pad folds. No "action blocked" error at any point. Fail: a fold or expand in
+combat, more than one chat line per click, or a blocked-action error.
+Result:
 
 ## Editors
 

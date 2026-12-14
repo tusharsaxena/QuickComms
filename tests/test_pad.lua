@@ -220,7 +220,7 @@ test("pad: collapse hides the buttons out of combat and is refused, with one lin
     local NS, m = applied()
     assertTrue(NS.Pad.ToggleCollapsed("p1"))
     assertEqual(#NS.Pad.ButtonsFor("p1", T.seeded(NS, "bi.mplus.pull")), 0)
-    assertEqual(NS.Pad.Instance("p1").header.qcCollapse.qcText:GetText(), "+")
+    assertTrue(NS.Pad.Instance("p1").header.qcCollapse:GetMinimized(), "the mark's expand face (MIN-QC)")
     assertTrue(NS.Pad.ToggleCollapsed("p1"))
     combat(m, true)
     m.prints = {}

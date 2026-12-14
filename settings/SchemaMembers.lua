@@ -397,6 +397,16 @@ local ROWS = {
       page = "pads", group = L["Layout"], label = L["Position"],
       desc = L["Where the pad sits. Drag it while unlocked, or type an offset."],
       validate = check(Lib.ValidPoint) },
+    -- Minimized (MIN-QC, ruling D1 B; standalone-windows, *The minimize mark*, v2.132.0): the pad
+    -- folded to its header row, stored in the profile like Lock. The header's stock minimize mark
+    -- writes it (modules/Pad.lua Pad.ToggleCollapsed), so the page draws no control (`skipRender`); it
+    -- stays a row so `/qc get|set|reset pad.collapsed` reach it. A page's Defaults keeps it
+    -- (settings/Schema.lua resetExempt), as it keeps the position. Its onChange re-lays this pad
+    -- alone (Pad.Refold, below), never every surface.
+    { path = "pad.collapsed", instance = "pad", type = "bool", default = T.pad.collapsed,
+      page = "pads", group = L["Layout"], skipRender = true, label = L["Minimized"],
+      desc = L["Folded to its header row. The minimize mark on the pad's header folds and expands it; its position and layout are kept."],
+      validate = check(function(v) return type(v) == "boolean", "badChoice" end) },
 
     -- Dial page (spec §11, §13.1). Relaxed is the only interaction in v1.0.0, so there is no
     -- interaction, delay or tap-action row (Quick mode brings them with the C7 upgrade), and no depth
@@ -1053,6 +1063,9 @@ local ICON_ROWS = { ["callout.icon"] = true, ["group.icon"] = true }
 for _, row in ipairs(ROWS) do
     local kind, path = row.instance, row.path
     row.onChange = function(_, id) Lib.Touch(kind, id, path) end
+    if path == "pad.collapsed" then
+        row.onChange = function(_, id) return NS.Pad.Refold(id) end
+    end
     if path == "group.parent" then
         row.onChange = function(_, id)
             Lib.Batch(function()

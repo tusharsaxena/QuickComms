@@ -87,10 +87,14 @@ the settings pages and the library's own windows.
     companion (`companion = true`, WidgetsHeader minor 2, LibKa0s v1.112.0; standalone-windows *A
     companion window carries no settings mark*, v2.119.0), a modal opened only from a settings row,
     bound to that row's callout, with the settings panel already beneath it, under its catcher.
-  - **A Comms Pad's header row:** collapse · lock · settings · close (AF-HDR-QC; standalone-windows
+  - **A Comms Pad's header row:** lock · minimize · settings · close (AF-HDR-QC; standalone-windows
     *Which marks a window owes*, v2.115.0: the pads are this addon's primary display, so their header
-    carries close, settings and lock). The collapse toggle is a word mark ("-" / "+") in the Header
-    tab's face, its tooltip Collapse / Expand (`__tip`, set by `PaintHeader`). The lock is the catalog's
+    carries close, settings and lock). The minimize mark is the library's stock `spec.minimize`
+    (WidgetsHeader minor 5; MIN-QC, ruling D1 B; standalone-windows *The minimize mark*, v2.132.0): the
+    catalog's minimize art while expanded and its expand art while folded, its tooltip Minimize window /
+    Expand window. The fold stays the pad's own (`Pad.ToggleCollapsed`, PadLayout's box by the growth
+    edge, refused in combat because the buttons are secure), so the mark takes `onClick` and no `Fold`;
+    `PaintHeader` turns its face with `SetMinimized` only when the state changes. The lock is the catalog's
     `lock` while the pads are locked and `unlock` while they are not, its tooltip Unlock the pads / Lock
     the pads, and its click the one lock seam (`SlashVerbs.ToggleLock`, as `/qc lock`, the Lock frame row
     and the launcher's Locked entry); `Pad.ApplyLock`, run on every `locked` change and rebuild,
@@ -99,12 +103,11 @@ the settings pages and the library's own windows.
     is built through Core's `MakeCloseButton` with the owner and hides this pad on this character,
     keeping its settings (`SlashVerbs.ClosePad`, the drag strip's X's twin); its one-line tooltip is
     Hide this pad: /qc show or Show window brings it back. The marks sit at the strip's 18 px slots, 6
-    px apart and 6 px in (`NS.HEADER`); `HeaderMinWidth` keeps the run from the collapse toggle to the
+    px apart and 6 px in (`NS.HEADER`); `HeaderMinWidth` keeps the run from the innermost mark (the lock) to the
     corner clear (`qcMarksW`). Their height is the slot's, or the row's where the row is shorter
-    (`PadRender.FitCollapse`, from `sizeRoot`), so at Header height 14 no mark overhangs the row. The library fonts the word on a recorded skin paint (the body face);
-    `buildCollapse` drops that record (`NS.SkinUntrack`), so a skin switch in combat, whose pad
-    rebuild waits, leaves the word in the Header tab's face (`R.ApplyHeaderLook`) as the rest of the
-    header. Its rest and hover colors still follow the skin.
+    (`PadRender.FitCollapse`, from `sizeRoot`), so at Header height 14 no mark overhangs the row. Until
+    MIN-QC the collapse toggle was a word mark ("-" / "+") kept in the Header tab's face; only a load
+    without the library still draws that plain toggle.
   - **A Comms Pad's drag strip** carries all three marks, `?` · settings · close left to right
     (DragHandle minor 15, LibKa0s v1.107.0; standalone-windows *The drag strip's marks*, v2.115.0;
     AF-STRIP-QC). The settings mark opens this pad's own page with the pad picked (`Pad.OpenSettings`,

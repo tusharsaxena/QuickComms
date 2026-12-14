@@ -33,7 +33,7 @@ combat, through `RunOrQueue` (rebuilds, which also re-anchor it from the active 
 drag, Reset position). A rebuild asked for in combat is filed in SendEngine's keyed combat-end queue
 (one entry per key, the last write winning) and drained at `PLAYER_REGEN_ENABLED`, which
 `Restrictions` owns and hands to `SendEngine.Drain`, and on any later `RESTRICTION_CHANGED` out of
-combat. Tabs and collapse are refused in combat.
+combat. Tabs and the pad's fold (its minimize mark, MIN-QC) are refused in combat.
 
 A released button or wedge is parked armed: the pool hides it, so it takes no click. After a rebuild
 places its buttons, and after `Pad.Release` / `Dial.Release`, every button the pool did not take back

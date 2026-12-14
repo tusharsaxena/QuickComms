@@ -165,7 +165,8 @@ test("render: the header shows the lockdown chip and the stale hint on demand; n
     NS.PadRender.PaintHeader(header, { situation = "M+", stale = true, collapsed = true })
     assertFalse(header.qcLockdown:IsShown())
     assertTrue(header.qcStale:IsShown())
-    assertEqual(header.qcCollapse.qcText:GetText(), "+")
+    -- Re-pinned at MIN-QC: the library's stock minimize mark, its face turned by SetMinimized.
+    assertTrue(header.qcCollapse:GetMinimized(), "folded: the expand face")
     header.qcCollapse:__fire("OnClick")
     assertEqual(collapsed, 1)
     -- a left click anywhere on the row toggles it too; another button does not
