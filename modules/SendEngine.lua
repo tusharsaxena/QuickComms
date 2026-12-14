@@ -701,7 +701,8 @@ local function press(b)
     -- previewed press prints what every action would do and never acts.
     if meta.echo then
         if previewCooling(meta) then return end
-        printEcho(meta.echo)
+        -- TS-3: a previewed callout with several wordings echoes a fresh pick at each click.
+        printEcho(meta.echoFresh and meta.echoFresh() or meta.echo)
         -- The send feedback a player tunes (TS-4): the surface's sent flash and After sending glow on
         -- this button alone. Insecure paint; no SEND_RESULT, no guard stamp.
         if b.qcPreviewSent then b.qcPreviewSent(b) end

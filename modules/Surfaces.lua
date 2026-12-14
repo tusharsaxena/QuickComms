@@ -381,14 +381,27 @@ end
 --- the groups the previewed snapshot resolves to. Every slot keeps its line for the tooltip and is
 --- disarmed by the pad, so a previewed button sends nothing; its click prints its `echo` (QC-07,
 --- NS.Preview.SlotEcho: the line with missing tokens mocked, or why it sends nothing). A slot that
---- picked one of several wordings (QC-1) echoes that wording, the one it baked.
+--- picked one of several wordings (QC-1) echoes that wording, the one it baked, and carries `echoFresh`
+--- (TS-3): each click echoes a fresh pick, never the last, as a live press re-picks
+--- (Variants.PreviewChoose, a memory apart from the live picks).
 function S.MarkPreview(plan, key)
     plan.test, plan.preview = true, key
+    local V = NS.Variants
     S.EachSlot(plan, function(slot)
         slot.preview = true
-        local callout = NS.Library.Callout(slot.calloutId)
-        if callout and slot.wording then callout = NS.Variants.With(callout, slot.wording) end
+        local stored = NS.Library.Callout(slot.calloutId)
+        local callout = stored
+        if callout and slot.wording then callout = V.With(callout, slot.wording) end
         slot.echo = NS.Preview.SlotEcho(slot, callout, plan.snapshot)
+        if stored and (slot.wordings or 0) >= 2 then
+            local from
+            for i, s in ipairs(V.List(stored)) do
+                if s == slot.wording then from = i break end
+            end
+            slot.echoFresh = function()
+                return NS.Preview.SlotEcho(slot, (V.PreviewChoose(slot.calloutId, stored, from)), plan.snapshot)
+            end
+        end
     end)
     return plan
 end

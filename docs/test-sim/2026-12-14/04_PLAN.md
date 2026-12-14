@@ -33,6 +33,13 @@ The calls recorded in `03_FIX_LIST.md` (*Claude's calls*) stand. Made during exe
   click never comes in combat). A rebuild while a preview runs repaints a running preview sweep
   (`Cooldown.AttachPreview` from `SendEngine.Disarm`). `Preview`'s announce clears the stamps at every start and
   end of a flavor, and the stand-down clears them too.
+- **TS-3, a read of the live memory.** `Variants.LastPick(id)` reads the live last pick, so the case can show
+  that previewed clicks leave it alone. The case stubs `math.random` (rawset, restored) so that eleven clicks
+  never end on the live pick by chance, which makes its red-under deterministic. The first previewed click avoids
+  the wording the preview's plan baked (`from`), and the tooltip keeps that baked wording.
+- **TS-3, side finding (left alone).** The preview plan's own bake (`Surfaces.Slot` → `Variants.Choose`) still
+  writes the live last pick, as it did before this run. Each start of a preview therefore moves the live
+  memory once. That is a code-review item, not test data.
 - **TS-1, the faces are gated by `BI.Ships`.** Both clients ship Raid marks and Pings today; a client that ever
   skips one simply walks on.
 
@@ -46,7 +53,7 @@ The calls recorded in `03_FIX_LIST.md` (*Claude's calls*) stand. Made during exe
 | ID | Status | Commit | Gate (luacheck; Retail; Forever) |
 |---|---|---|---|
 | TS-1 | Done | 0891b92 | 0/0; 2261 passed, 0 failed, 1 skipped; the same |
-| TS-2 | Done | this commit (`TS-2: ...`) | 0/0; 2263 passed, 0 failed, 1 skipped; the same |
-| TS-3 | Pending | | |
+| TS-2 | Done | 95af94e | 0/0; 2263 passed, 0 failed, 1 skipped; the same |
+| TS-3 | Done | this commit (`TS-3: ...`) | 0/0; 2264 passed, 0 failed, 1 skipped; the same |
 | TS-4 | Pending | | |
 | TS-5 | Pending | | |

@@ -1058,6 +1058,15 @@ the wordings and nothing is sent. Fail: the same wording twice in a row out of c
 never comes up, a change of wording in combat, a Lua error, or a preview that sends.
 Result:
 
+**EDIT-41. A preview shows the random pick at every click (2026-12-14, TS-3, test/sim re-look).** Retail, then
+Forever. With EDIT-39's `GG` (three wordings) on a pad, `/qc preview world` and click its button about six
+times → chat prints a mix of `/s gg`, `/s Thanks all` and `/s ty!`, never the same line twice in a row, and
+nothing is said. Do the same on dial 1 if the group is on it. Hover the button → its tooltip keeps the
+wording baked with the preview. End the preview and press the button live several times → still never the
+same wording twice in a row. Fail: one fixed wording on every preview click, a repeat in a row, a line sent,
+or a Lua error.
+Result:
+
 ## Preview window
 
 The "Preview as…" selector window (`modules/PreviewWindow.lua`, 2026-10-23): a small window titled

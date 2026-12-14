@@ -503,7 +503,7 @@ Total.
 - bake: [CA-M2-2] nothing bakes: the Line's reason when it had one, else the first action's
 - bake: [CA-M2-2] solo with the self fallback: the Line gives no macro line and the other actions arm
 
-### test_variants.lua (15)
+### test_variants.lua (16)
 
 - variants: List is the text then each variant; no Line, no wordings
 - variants: Pick is uniform and never repeats the last pick
@@ -514,6 +514,7 @@ Total.
 - variants: a pad button arms one wording and re-picks at each press, never twice in a row
 - variants: in combat the wording armed at the pull holds and nothing is written
 - variants: a preview echoes the wording the slot picked
+- variants: [TS-3] each previewed click echoes a fresh wording, never the last one, and leaves the live pick alone
 - variants: the preview lines keep the first wording's row, then list every wording
 - variants: /qc check lists every wording
 - variants: the popup's Text box holds every wording and Save writes text and variants
@@ -2603,7 +2604,7 @@ Total.
 | test_channels.lua | 18 |
 | test_emotes.lua | 21 |
 | test_bake.lua | 27 |
-| test_variants.lua | 15 |
+| test_variants.lua | 16 |
 | test_resolver.lua | 13 |
 | test_builtins.lua | 51 |
 | test_gameids.lua | 6 |
@@ -2685,4 +2686,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2263** |
+| **Total** | **2264** |

@@ -18,7 +18,11 @@ local _, NS = ...
 -- THE EDITOR: one multi-line box, one wording per line (settings/CalloutPopup.lua): V.Join fills it
 -- and V.Split reads it back. Each wording is held to the Line's 255-byte limit on its own.
 --
--- Pure apart from `last`, the session's last pick per callout id.
+-- THE PREVIEW (TS-3, 2026-12-14 test/sim re-look): a previewed button sends nothing, so each of its
+-- clicks echoes a fresh pick (V.PreviewChoose) from a memory of its own, `previewLast`: previewing
+-- never changes which wording the next live press avoids.
+--
+-- Pure apart from `last` and `previewLast`, the session's last live and previewed pick per callout id.
 
 NS.Variants = NS.Variants or {}
 local V = NS.Variants
@@ -26,8 +30,9 @@ local V = NS.Variants
 --- The most wordings one callout holds, its text included.
 V.MAX = 10
 
--- The last pick per callout id, this session (never saved).
+-- The last pick per callout id, this session (never saved); a preview's own beside it (TS-3).
 local last = {}
+local previewLast = {}
 
 local function isLine(s) return type(s) == "string" and s:find("[^%s%c]") ~= nil end
 
@@ -108,6 +113,18 @@ function V.Choose(id, c)
     return V.With(c, list[i]), i, #list
 end
 
+--- Callout `id`'s wording for one previewed click (TS-3): as V.Choose, but remembered apart from the
+--- live picks. `from` (optional) is the pick the preview's plan baked, avoided by its first click.
+--- @return table callout to echo, number|nil pick
+function V.PreviewChoose(id, c, from)
+    local list = V.List(c)
+    if #list < 2 then return c, nil end
+    local prev = id ~= nil and previewLast[id] or from
+    local i = V.Pick(#list, prev)
+    if id ~= nil then previewLast[id] = i end
+    return V.With(c, list[i]), i
+end
+
 --- The editor's box text for fields `c`: the text, then each variant, one per line.
 function V.Join(c)
     local out = { type(c) == "table" and type(c.text) == "string" and c.text or "" }
@@ -146,7 +163,12 @@ function V.Set(id, list)
     return true
 end
 
+--- The session's last live pick for callout `id` (1-based), or nil: what its next live pick avoids.
+function V.LastPick(id)
+    return last[id]
+end
+
 --- Forget the last picks (a test's fresh start).
 function V.Reset()
-    last = {}
+    last, previewLast = {}, {}
 end
