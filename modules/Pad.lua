@@ -258,9 +258,11 @@ local function arm(btn, slot)
         echoFresh = preview and slot.echoFresh or nil,
         lockText = (not preview) and function(lock) return lock and (R.LOCK_TEXT[lock] or tostring(lock)) end or nil }
     -- TS-2: a previewed slot plays its callout's cooldown as a preview sweep at its click, a test
-    -- placeholder the profile's Callout cooldown (none at 0, as live); SendEngine's echo branch.
+    -- placeholder the profile's Callout cooldown (none at 0, as live); SendEngine's echo branch. Only
+    -- a previewed slot that would arm live (an action baked) sweeps: one that would send nothing never
+    -- starts a cooldown live, so its preview plays none either (TS-REV).
     if preview then
-        meta.previewCooldown = slot.cooldown
+        if slot.line and slot.actions and #slot.actions > 0 then meta.previewCooldown = slot.cooldown end
     elseif slot.reason == "testMode" then
         meta.previewCooldown = NS.Cooldown.For(nil)
     end

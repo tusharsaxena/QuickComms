@@ -415,6 +415,30 @@ test("cooldown: [TS-2] a test placeholder sweeps for the profile's Callout coold
     assertEqual(#m.blocked, 0)
 end)
 
+test("cooldown: [TS-REV] a previewed callout that would send nothing plays no preview sweep, as live it starts none", function()
+    local NS, m = pad()
+    recordSweeps(m)
+    local Lib = NS.Library
+    local cid = Lib.CreateCallout({ name = "Inc", text = "Incoming", channel = "smartGroup", cooldown = 10 })
+    Lib.AddGroupToSurface("pad", "p1", Lib.CreateGroup({ name = "Solo", callouts = { cid } }), 1)
+    assertTrue(NS.Preview.SetPreviewAs("world"))
+    local b = button(NS, cid)
+    assertTrue(b ~= nil, "previewed")
+    m.__now = 400
+    m.prints = {}
+    m.__click(b)
+    assertTrue(m.prints[1]:find("nothing sent", 1, true) ~= nil, tostring(m.prints[1]))
+    -- red under: every previewed slot carrying its cooldown, baked or not (a solo smart-group line
+    -- arms nothing live, so its press never stamps a cooldown)
+    assertTrue(b.qcSweep == nil or not b.qcSweep:IsShown(), "no sweep for a press that would send nothing")
+    m.__now = 401
+    m.prints = {}
+    m.__click(b)
+    assertTrue(m.prints[1]:find("still cooling down", 1, true) == nil, "never held: " .. tostring(m.prints[1]))
+    assertEqual(#m.sentMacros, 0)
+    NS.Preview.SetPreviewAs(nil)
+end)
+
 -- ── the popup ───────────────────────────────────────────────────────────────────────────────
 
 local function popup()

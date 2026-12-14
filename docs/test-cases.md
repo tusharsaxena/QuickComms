@@ -1120,7 +1120,7 @@ Total.
 - send: [QCS-14] a press with logging off never joins its chat types for the debug line
 - send: [QCS-14] a Thank click with logging off reads no attribute for the debug trail
 
-### test_cooldown.lua (19)
+### test_cooldown.lua (20)
 
 - cooldown: Valid takes none, the default and whole seconds 0 to 60; For reads own, else the profile's
 - cooldown: the profile row clamps into 0-60 whole seconds, and the callout row takes -1 as the default
@@ -1139,6 +1139,7 @@ Total.
 - cooldown: a dial wedge has a round sweep, and its callout's cooldown refuses a second send
 - cooldown: [TS-2] a previewed click sweeps every previewed button of that callout for its own cooldown, holds a second click with one line, and stamps no live cooldown
 - cooldown: [TS-2] a test placeholder sweeps for the profile's Callout cooldown, and none at 0
+- cooldown: [TS-REV] a previewed callout that would send nothing plays no preview sweep, as live it starts none
 - cooldown: the popup's Cooldown shows Profile default, and Save writes a pick and the default back
 - cooldown: Add saves the cooldown picked, None as 0
 
@@ -2626,7 +2627,7 @@ Total.
 | test_reports.lua | 7 |
 | test_send_guard.lua | 13 |
 | test_sendengine.lua | 51 |
-| test_cooldown.lua | 19 |
+| test_cooldown.lua | 20 |
 | test_macro.lua | 16 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
@@ -2687,4 +2688,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2265** |
+| **Total** | **2266** |
