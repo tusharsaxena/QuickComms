@@ -311,6 +311,7 @@ Kit.run{
         "test_pad_looks",
         "test_pad_header",
         "test_pad",
+        "test_pad_fold",
         "test_pad_close",
         "test_pad_place",
         "test_dial",

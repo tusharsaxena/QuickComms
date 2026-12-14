@@ -1620,6 +1620,13 @@ Total.
 - pad: [F-006] a rebuild that moved no line rewrites no button's type or macrotext
 - pad: [F-006] after a rebuild, every button outside the active set carries no type and is not armed
 
+### test_pad_fold.lua (4)
+
+- pad fold: a fold hides every button and leaves the header; an expand gives the same box back
+- pad fold: a fold writes no saved point and no layout, and the anchor stays on the growth edge
+- pad fold: combat refuses a fold and an expand with one line and touches no protected frame
+- pad fold: a left click on the header row folds and expands; another button does not
+
 ### test_pad_close.lua (21)
 
 - pad close: a pad's drag strip carries all three marks, [?][settings][close]
@@ -2628,6 +2635,7 @@ Total.
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
 | test_pad.lua | 47 |
+| test_pad_fold.lua | 4 |
 | test_pad_close.lua | 21 |
 | test_pad_place.lua | 4 |
 | test_dial.lua | 43 |
@@ -2669,4 +2677,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2251** |
+| **Total** | **2255** |
