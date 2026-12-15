@@ -897,11 +897,11 @@ local function placeEverywhere(p, ids, notify)
 end
 
 -- The seeded sets a new pad or dial holds: each set this client ships (BuiltIns.Seeded, QFE-F3) whose
--- group is a top-level group, in shipped order, library sets too (QC-23b).
+-- group is a top-level group, in shipped order, library sets too (QC-23b), not a library-only one (R8).
 local function seededTops(p)
     local out = {}
     for _, top in ipairs(NS.BuiltIns.Seeded()) do
-        local id = byOrigin(p.groups, top)
+        local id = not NS.BuiltIns.LibraryOnly(top) and byOrigin(p.groups, top)
         if id and not isChild(id) then out[#out + 1] = id end
     end
     return out
@@ -974,7 +974,8 @@ local function seedNew(p, result)
     for _, top in ipairs(NS.BuiltIns.Seeded()) do
         if not p.seededSets[top] then
             local id = seedSet(p, top)
-            if result.seeded or NS.BuiltIns.Placed(top) then placed[#placed + 1] = id end
+            local onSurfaces = result.seeded or NS.BuiltIns.Placed(top)   -- never a library-only set (R8)
+            if onSurfaces and not NS.BuiltIns.LibraryOnly(top) then placed[#placed + 1] = id end
         end
     end
     seedNewNodes(p)
@@ -1026,7 +1027,7 @@ function Lib.RestoreBuiltins()
                     n.callouts = n.callouts + restoreCallouts(p, set, top)
                 else
                     set = seed(top)
-                    placed[#placed + 1] = set
+                    if not NS.BuiltIns.LibraryOnly(top) then placed[#placed + 1] = set end
                 end
                 for _, child in ipairs(NS.BuiltIns.groups[top].children or {}) do
                     local node = byOrigin(p.groups, child)

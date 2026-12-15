@@ -2,8 +2,8 @@ local _, NS = ...
 -- defaults/BuiltIns_Status.lua — the Loot and status set (R8-QC2, owner feedback round 8): a roll, a
 -- tiebreak roll that says so first, and the player's own status toggles, each a Macro action (QC-8)
 -- the addon ships. A button with no chat line is channel None with empty text. Always available (an
--- empty When) and a library set (`placed = false`): on a fresh profile's pad and dial, a stored profile
--- gains it in its library only (schema step 25). A shipped id is stable once shipped.
+-- empty When) and library-only (`libraryOnly = true`): seeding never puts it on a pad or dial; it
+-- waits in the library (a stored profile's too, schema step 25). A shipped id is stable once shipped.
 
 local BI, L = NS.BuiltIns, NS.L
 local C = BI.COLOR
@@ -26,7 +26,7 @@ end
 
 BI.Group(ID, {
     name = L["Loot and status"], glyph = "ph:dice-five", color = C.gold,
-    when = {}, placed = false,
+    when = {}, placed = false, libraryOnly = true,
     callouts = callouts,
 })
 

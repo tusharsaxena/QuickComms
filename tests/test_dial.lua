@@ -239,9 +239,10 @@ test("dial: [QC-23b] a fresh dial's ring of groups ends with Raid marks, World m
     local titles = {}
     for _, w in ipairs(NS.Dial.RingWedges("d2", 1)) do titles[#titles + 1] = w.qcItem and w.qcItem.title end
     -- red under: seedNew leaving the library sets off a fresh profile's dial (QC-23)
-    assertEqual(table.concat(titles, ","),
-        "Dungeon,In Group,Raid marks,World markers,Pings,Leader tools,Loot and status,Focus and assist",
-        "the always-available three, then the R8-QC2 library sets; Social (R8-QC3), the ninth, on page 2")
+    -- red under: a library-only set (R8-QC2/QC3: Leader tools, Loot and status, Focus and assist, Social)
+    -- placed on a fresh dial
+    assertEqual(table.concat(titles, ","), "Dungeon,In Group,Raid marks,World markers,Pings",
+        "five groups, the always-available three last (World markers: R8-QC1)")
     pick(NS, m, "Raid marks")
     assertEqual(ringTitle(NS), "Raid marks")
     assertEqual(#NS.Dial.RingWedges("d2", NS.Dial.ShownRing("d2")), 9, "Star to Skull, then Clear mark")

@@ -63,11 +63,12 @@ ground; Clear all is `/cwm`) and the World markers set, shipped as Raid marks is
 on WoW Forever it waits on an in-game probe (WM-F1). R8-QC2 adds three library sets of shipped macros
 (owner ruling 2026-12-15: a shipped macro may use `/run`): Leader tools (ready check, pull timers, role
 check, convert to raid, everyone assist), Loot and status (rolls, AFK, DND, the stopwatch) and Focus and
-assist; each goes on a fresh profile's pad and dial after Pings and into a stored profile's library (step
-25), and the Raid set's Pull in 10 gains `/countdown 10` where the copy is unedited. Forever ships them all,
+assist. They are library-only (`libraryOnly`, coordinator ruling 2026-12-15): seeding puts them on no pad
+or dial, a fresh profile's, a new surface's and Restore's included, and a stored profile gains them in its
+library (step 25); the player adds them to a surface. The the Raid set's Pull in 10 gains `/countdown 10` where the copy is unedited. Forever ships them all,
 pending probe MS-F1. R8-QC3 gives eight In Group callouts and Solo's Thanks and Invite me further wordings
 (the first never changes; a stored copy gains them only where unedited, step 26) and adds the Social set
-(eight friendly lines, each with several wordings, most with an emote), shipped the same way.
+(eight friendly lines, each with several wordings, most with an emote), library-only the same way.
 Test mode and the previews show the batch (the 2026-12-14 test/sim re-look). Test group 4 wears the Raid marks
 and Pings faces, a placeholder or previewed click plays the cooldown sweep without sending, and each previewed
 click of a callout with several wordings echoes a fresh pick.

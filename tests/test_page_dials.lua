@@ -156,23 +156,17 @@ end)
 
 test("dials page: Ring map lists the rings wedge by wedge, marking the one the dial opens on", function()
     local NS, _, P = open(AB)
-    -- Social (R8-QC3) off: a ninth group would page the ring, and this case reads one page's winds
-    assertTrue(NS.SchemaRuntime.Set("group.enabled", false, T.seeded(NS, "bi.social")))
-    NS.Situation.RefreshNow("test")
     local w = P.tab("dials", "preview")
     -- dial rework: In Group is active in a battleground too, so the dial opens on the groups (Auto: N
-    -- first, clockwise, evenly spaced: eight groups are eighths); Raid marks, World markers (R8-QC1),
-    -- Pings (QC-23b), then the R8-QC2 library sets active in a battleground group
-    local lines = table.concat(NS.addon.Settings.Dials.PreviewLines("d2"), "\n")
-    assertTrue(P.hasText(w, "Comms Dial (opens here)"), lines)
-    assertTrue(P.hasText(w, "  1 N: Arathi Basin, opens a ring"), lines)
+    -- first, clockwise, evenly spaced: six groups are sixths); Raid marks, World markers (R8-QC1) and
+    -- Pings last (QC-23b)
+    assertTrue(P.hasText(w, "Comms Dial (opens here)"), table.concat(NS.addon.Settings.Dials.PreviewLines("d2"), "\n"))
+    assertTrue(P.hasText(w, "  1 N: Arathi Basin, opens a ring"))
     assertTrue(P.hasText(w, "  2 NE: Battleground, opens a ring"))
-    assertTrue(P.hasText(w, "  3 E: In Group, opens a ring"))
-    assertTrue(P.hasText(w, "  4 SE: Raid marks, opens a ring"))
-    assertTrue(P.hasText(w, "  5 S: World markers, opens a ring"))
-    assertTrue(P.hasText(w, "  6 SW: Pings, opens a ring"))
-    assertTrue(P.hasText(w, "  7 W: Leader tools, opens a ring"))
-    assertTrue(P.hasText(w, "  8 NW: Loot and status, opens a ring"))
+    assertTrue(P.hasText(w, "  3 SE: In Group, opens a ring"))
+    assertTrue(P.hasText(w, "  4 S: Raid marks, opens a ring"))
+    assertTrue(P.hasText(w, "  5 SW: World markers, opens a ring"))
+    assertTrue(P.hasText(w, "  6 NW: Pings, opens a ring"))
     -- the set's own map-wide callouts take the first wedge (groups polish), then the nodes A-Z, one
     -- slice each (2026-10-25: no longer pinned to eight winds)
     assertTrue(P.hasText(w, "  2 NE: Blacksmith, opens a ring"))

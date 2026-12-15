@@ -5,7 +5,8 @@
 -- When, and the schema steps that touch only the copies a player left as shipped.
 
 local T = _G.QUICKCOMMS_TEST
-local test, assertEqual, assertTrue, assertNil = T.test, T.assertEqual, T.assertTrue, T.assertNil
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+    T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
 
 -- The shipped rows of set `id`, as "short|name|channel|text|macro|glyph|color" lines.
 local function rows(BI, id)
@@ -118,18 +119,46 @@ test("round 8: [R8-QC2] seeding carries the macro; an import still strips it", f
     assertNil(NS.Library.ForImport(seededCallout(NS, "bi.lead.roles")).macro, "ForImport is unchanged")
 end)
 
-test("round 8: [R8-QC2] a fresh profile holds the macro sets after Pings; step 25 gives a stored one the library only", function()
+local ROUND8 = { "bi.lead", "bi.status", "bi.focus", "bi.social" }
+
+-- Whether surface list `groups` holds the seeded group of any ROUND8 set (and which).
+local function holdsRound8(NS, groups)
+    local where = {}
+    for _, gid in ipairs(groups) do where[gid] = true end
+    for _, origin in ipairs(ROUND8) do
+        if where[T.seeded(NS, origin)] then return origin end
+    end
+end
+
+test("round 8: the four round 8 sets are library-only: in a fresh library, on no seeded pad or dial", function()
+    local NS = T.enableAddon()
+    local BI, Lib, p = NS.BuiltIns, NS.Library, NS.db.profile
+    for _, origin in ipairs(ROUND8) do
+        assertTrue(BI.LibraryOnly(origin) and not BI.Placed(origin), origin .. " flagged")
+        assertTrue(T.seeded(NS, origin) ~= nil, origin .. " in the library")
+    end
+    assertFalse(BI.LibraryOnly("bi.wmarks"), "World markers stays placed as Raid marks (R8-QC1)")
+    -- red under: seedNew placing a library-only set on a fresh profile's surfaces
+    assertNil(holdsRound8(NS, p.pads[p.padOrder[1]].groups), "the fresh pad")
+    assertNil(holdsRound8(NS, p.dials[p.dialOrder[1]].groups), "the fresh dial")
+    assertTrue(T.seeded(NS, "bi.wmarks") ~= nil and table.concat(p.pads[p.padOrder[1]].groups, ","):find(T.seeded(NS, "bi.wmarks"), 1, true),
+        "World markers on the fresh pad")
+    -- red under: seededTops listing a library-only set for a new pad or dial
+    local pid, did = Lib.CreateSurface("pad", "New pad"), Lib.CreateSurface("dial", "New dial")
+    assertNil(holdsRound8(NS, p.pads[pid].groups), "a new pad")
+    assertNil(holdsRound8(NS, p.dials[did].groups), "a new dial")
+    -- red under: RestoreBuiltins placing a library-only set it brings back
+    for _, origin in ipairs(ROUND8) do Lib.DeleteGroup(T.seeded(NS, origin)) end
+    Lib.RestoreBuiltins()
+    for _, origin in ipairs(ROUND8) do assertTrue(T.seeded(NS, origin) ~= nil, origin .. " restored") end
+    for _, id in ipairs(p.padOrder) do assertNil(holdsRound8(NS, p.pads[id].groups), "Restore's pad " .. id) end
+    for _, id in ipairs(p.dialOrder) do assertNil(holdsRound8(NS, p.dials[id].groups), "Restore's dial " .. id) end
+end)
+
+test("round 8: [R8-QC2] step 25 gives a stored profile the macro sets in its library only", function()
     local NS = T.enableAddon()
     local db, Lib = NS.addon.db, NS.Library
     local p = db.profile
-    local list = p.pads[p.padOrder[1]].groups
-    local function at(origin)
-        local id = T.seeded(NS, origin)
-        for i, gid in ipairs(list) do if gid == id then return i end end
-    end
-    assertEqual(at("bi.lead"), at("bi.pings") + 1)
-    assertEqual(at("bi.status"), at("bi.pings") + 2)
-    assertEqual(at("bi.focus"), at("bi.pings") + 3)
     for _, origin in ipairs({ "bi.lead", "bi.status", "bi.focus" }) do
         Lib.DeleteGroup(T.seeded(NS, origin))
         p.seededSets[origin] = nil

@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2302%2F2302_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2303%2F2303_passing-green)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif)
 
@@ -179,12 +179,13 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
   Everyone assist; in any group), **Loot and status** (Roll, Tiebreak roll, AFK, DND, Stopwatch; always)
   and **Focus and assist** (Focus target, Clear focus, Target focus, Assist focus, Mark focus skull; in
   dungeons, raids and arenas). The Raid group's Pull in 10 also starts the game's pull timer. Each
-  button's command is an ordinary macro you can edit. A new profile has these groups on its pad and dial
-  after Pings; an older profile gets them in your groups only.
+  button's command is an ordinary macro you can edit. These groups wait in your groups list, on no pad
+  or dial, until you add them to one.
 - The built-in **Social** group (Welcome, Nice job, Sorry, Next time, Thanks, One sec, Congrats, Bye; in
   any group) says each line in one of several wordings, picked at random, most with a fitting emote. The
   In Group callouts Hello, tyff, Ready, GLHF, ggty, ggnt, brb and Summon, and Solo's Thanks and Invite me,
-  have extra wordings too; on an older profile they arrive only where you never edited the callout.
+  have extra wordings too; on an older profile they arrive only where you never edited the callout. Like
+  the three above, Social waits in your groups list until you add it to a pad or dial.
 - After a press every button dims for about a second. On a boss the game quietly drops lines sent
   faster than that, so if one never arrives you get a note in chat.
 - Text that starts with a slash command is refused: a callout's text is only ever chat. Slash commands

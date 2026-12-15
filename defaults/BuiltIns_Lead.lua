@@ -4,11 +4,11 @@ local _, NS = ...
 -- use /run; docs/ARCHITECTURE.md, Documented deviations, anti-pattern #20). A button with something to
 -- say sends it on Smart lead (raid warning for the leader or an assistant, raid chat otherwise) before
 -- its macro; one with no chat line is channel None with empty text, as the Raid marks set's are. A
--- library set (`placed = false`, BuiltIns.Placed): on a fresh profile's pad and dial, a stored profile
--- gains it in its library only (schema step 25). /countdown, InitiateRolePoll, SetEveryoneIsAssistant
--- and C_PartyInfo.ConvertToRaid are in WoW Forever's globals list (the kit's client_globals_forever.lua
--- removes none of them) but unverified in game there: probes in docs/forever-probes.md. A shipped id
--- is stable once shipped.
+-- library-only set (`libraryOnly = true`, BuiltIns.LibraryOnly): seeding never puts it on a pad or
+-- dial, a fresh profile's included; it waits in the library (a stored profile's too, schema step 25).
+-- /countdown, InitiateRolePoll, SetEveryoneIsAssistant and C_PartyInfo.ConvertToRaid are in WoW
+-- Forever's globals list (the kit's client_globals_forever.lua removes none of them) but unverified in
+-- game there: probes in docs/forever-probes.md. A shipped id is stable once shipped.
 
 local BI, L = NS.BuiltIns, NS.L
 local C = BI.COLOR
@@ -33,7 +33,7 @@ end
 
 BI.Group(ID, {
     name = L["Leader tools"], glyph = "ph:crown", color = C.gold,
-    when = { group = { party = true, raid = true, instance = true } }, placed = false,
+    when = { group = { party = true, raid = true, instance = true } }, placed = false, libraryOnly = true,
     callouts = callouts,
 })
 

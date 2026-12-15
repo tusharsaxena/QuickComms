@@ -1179,14 +1179,15 @@ Total.
 - world markers: a fresh profile's pad holds World markers between Raid marks and Pings
 - world markers: schema step 24 gives a stored profile the set in its library only, once
 
-### test_round8_sets.lua (12)
+### test_round8_sets.lua (13)
 
 - round 8: [R8-QC2] Leader tools: seven leader chores as shipped macros, a library set in any group
 - round 8: [R8-QC2] Loot and status: roll, tiebreak, AFK, DND and the stopwatch, always available
 - round 8: [R8-QC2] Focus and assist: dungeons, keys, raids and arenas on Retail; dungeons and raids on WoW Forever
 - round 8: [R8-QC2] every macro callout is valid, bakes its line then its macro, within 255 bytes
 - round 8: [R8-QC2] seeding carries the macro; an import still strips it
-- round 8: [R8-QC2] a fresh profile holds the macro sets after Pings; step 25 gives a stored one the library only
+- round 8: the four round 8 sets are library-only: in a fresh library, on no seeded pad or dial
+- round 8: [R8-QC2] step 25 gives a stored profile the macro sets in its library only
 - round 8: [R8-QC2] step 25 gives Pull in 10 its /countdown only where the copy is as shipped
 - round 8: [R8-QC3] In Group and Solo callouts ship their further wordings, the first unchanged
 - round 8: [R8-QC3] Social: eight friendly lines on Smart group, each with wordings and its emote
@@ -2675,7 +2676,7 @@ Total.
 | test_cooldown.lua | 20 |
 | test_macro.lua | 16 |
 | test_world_markers.lua | 14 |
-| test_round8_sets.lua | 12 |
+| test_round8_sets.lua | 13 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
 | test_sample_names.lua | 9 |
@@ -2736,4 +2737,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2302** |
+| **Total** | **2303** |

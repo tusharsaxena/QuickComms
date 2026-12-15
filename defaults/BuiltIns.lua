@@ -95,6 +95,14 @@ function BI.Placed(id)
     return not (def and def.placed == false)
 end
 
+--- Whether shipped top-level set `id` lives in the library alone (`libraryOnly = true`, BI.Group;
+--- owner feedback round 8's sets, R8-QC2/QC3): seeding never puts it on a pad or dial, not on a fresh
+--- profile's, a new pad's or dial's, nor Restore's; the player adds it to a surface. Implies `placed = false`.
+function BI.LibraryOnly(id)
+    local def = BI.groups[id]
+    return def ~= nil and def.libraryOnly == true
+end
+
 --- The top-level sets this client seeds, in BI.order's order (BI.Ships).
 --- @return string[]
 function BI.Seeded()

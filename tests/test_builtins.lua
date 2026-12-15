@@ -901,8 +901,8 @@ test("builtins: [QC-23b] a fresh profile's pad and dial hold Raid marks, World m
         -- red under: no World markers set (R8-QC1) between them
         assertEqual(listedAt(NS, s.groups, "bi.wmarks"), group + 2, "then World markers")
         assertEqual(listedAt(NS, s.groups, "bi.pings"), group + 3, "then Pings")
-        -- then the R8-QC2 library sets and Social (R8-QC3)
-        assertEqual(#s.groups, group + 7, "the last seven")
+        -- red under: a library-only set (R8-QC2/QC3) placed on a fresh surface
+        assertEqual(#s.groups, group + 3, "the last three")
     end
     assertEqual(#p.groups[T.seeded(NS, "bi.marks")].callouts, 9)
     assertEqual(#p.groups[T.seeded(NS, "bi.pings")].callouts, 4)

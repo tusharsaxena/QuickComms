@@ -2,10 +2,11 @@ local _, NS = ...
 -- defaults/BuiltIns_Focus.lua — the Focus and assist set (R8-QC2, owner feedback round 8): setting,
 -- clearing, targeting and assisting the focus, and marking it, each a Macro action (QC-8) the addon
 -- ships; Focus target and Mark focus skull say so to the group first ({target}, {skull} and {focus}
--- are QuickComms' tokens). Its When is dungeons (keys included, as the Dungeon set's), raids and arenas;
--- WoW Forever, which has neither keys nor arenas, seeds it with dungeons and raids alone (NS.GameIds.BUILTIN_WHEN, as the Dungeon set's). A library set
--- (`placed = false`): on a fresh profile's pad and dial, a stored profile gains it in its library only
--- (schema step 25). A shipped id is stable once shipped.
+-- are QuickComms' tokens). Its When is dungeons (keys included, as the Dungeon set's), raids and
+-- arenas; WoW Forever, which has neither keys nor arenas, seeds it with dungeons and raids alone
+-- (NS.GameIds.BUILTIN_WHEN). Library-only (`libraryOnly = true`): seeding never puts it on a pad or
+-- dial; it waits in the library (a stored profile's too, schema step 25). A shipped id is stable once
+-- shipped.
 
 local BI, L = NS.BuiltIns, NS.L
 local C = BI.COLOR
@@ -28,7 +29,7 @@ end
 
 BI.Group(ID, {
     name = L["Focus and assist"], glyph = "ph:user-focus", color = C.purple,
-    when = { content = { dungeon = true, mythicPlus = true, raid = true, arena = true } }, placed = false,
+    when = { content = { dungeon = true, mythicPlus = true, raid = true, arena = true } }, placed = false, libraryOnly = true,
     callouts = callouts,
 })
 

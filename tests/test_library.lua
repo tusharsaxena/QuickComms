@@ -1012,7 +1012,8 @@ test("library: [restore] a new pad holds the seeded sets still top-level, in shi
     local want = {}
     for _, top in ipairs(NS.BuiltIns.order) do
         local gid = T.seeded(NS, top)
-        if gid and not Lib.IsChild(gid) then want[#want + 1] = gid end
+        -- a library-only set (round 8) goes on no new surface
+        if gid and not Lib.IsChild(gid) and not NS.BuiltIns.LibraryOnly(top) then want[#want + 1] = gid end
     end
     assertEqual(#want, T.placedSets(NS) - 2)
     assertEqual(table.concat(p.pads[id].groups, ","), table.concat(want, ","))

@@ -3,8 +3,8 @@ local _, NS = ...
 -- group trades (welcome, well played, sorry, next time, thanks, one moment, congratulations, goodbye),
 -- each with several wordings (QC-1: a send picks one at random, so a line pressed often does not read
 -- like a bot) and, all but Next time, a game emote that fits. Smart group sends each to the group it is
--- in. A library set (`placed = false`): on a fresh profile's pad and dial, a stored profile gains it in
--- its library only (schema step 26). A shipped id is stable once shipped.
+-- in. A library-only set (`libraryOnly = true`): never placed on a pad or dial by seeding,
+-- a fresh profile's included; it waits in the library (schema step 26). A shipped id is stable once shipped.
 
 local BI, L = NS.BuiltIns, NS.L
 local C = BI.COLOR
@@ -41,7 +41,7 @@ end
 
 BI.Group(ID, {
     name = L["Social"], glyph = "ph:chat-circle-dots", color = C.sky,
-    when = { group = { party = true, raid = true, instance = true } }, placed = false,
+    when = { group = { party = true, raid = true, instance = true } }, placed = false, libraryOnly = true,
     callouts = callouts,
 })
 
