@@ -1,0 +1,7 @@
+FF review (independent, 2026-12-15): PASS_AFTER_FIX
+- Gate: retail 2276 passed / 0 failed / 1 skipped; forever same; luacheck 0/0; libs/LibKa0s code and tests/_kit blob-identical to LibKa0s v1.134.0 (media/sounds prune unchanged from master).
+- Routing checked: Preview as window (in/out, reversal, logical IsShown and bus receivers), pad roots (secure, fade-in only to Pad.RestAlpha, FadeShow only when DriverShows, nothing in combat), callout popup catcher (in only, closes at once); dial, drag strip, pooled parts and toasts rightly left out.
+- Window tab on General after Behavior, before Skin/Keybindings; labels, paths, defaults 0.2 s, clamp; mutation (Pad FadeShow removed) turns test_fade red.
+- No W.Fold and no hand-built folded word (FF-3 empty commit correct; strip-as-marker is the standard's named exception).
+- Fixed (b98ef96): settings-panel.md and smoke-tests.md named a sim step panel QuickComms never opens.
+- Smoke FADE-1..8 Results blank; badge/test-cases counts 2276 match.
