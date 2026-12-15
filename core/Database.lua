@@ -113,6 +113,13 @@ NS.MIGRATIONS = {
     -- 23 -> 24 (R8-QC1, owner feedback round 8): the World markers set comes to every stored profile
     -- once, in its library only, as step 23's sets did. One deleted, or given already, stays so.
     { to = 24, perProfile = true, run = function(_, profile) NS.Library.MigrateLibrarySets(profile) end },
+    -- 24 -> 25 (R8-QC2, owner feedback round 8): the Leader tools, Loot and status, and Focus and assist
+    -- sets come to every stored profile's library only, as step 23's sets did, and the Raid set's Pull in
+    -- 10 gains its /countdown 10 macro where the player left the copy unedited.
+    { to = 25, perProfile = true, run = function(_, profile)
+        NS.Library.MigrateLibrarySets(profile)
+        NS.Library.MigrateShippedMacros(profile)
+    end },
 }
 
 -- The runner's target: the highest step's `to`.

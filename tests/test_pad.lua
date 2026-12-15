@@ -49,7 +49,8 @@ test("pad: the default pad shows the M+ callouts, each button armed with its bak
     assertTrue(inst.root:IsShown())
     local _, active = NS.Pool.Counts(inst.buttons)
     -- Raid marks' nine and Pings' four after them: always available, on a fresh profile's pad (QC-23b)
-    assertEqual(active, 46, "Dungeon's twelve and In Group's twelve (owner, 2026-11-14), Raid marks', World markers' (R8-QC1), Pings'")
+    -- and the R8-QC2 library sets active in a key: Leader tools' seven, Loot and status' five, Focus and assist's five
+    assertEqual(active, 63, "Dungeon's twelve and In Group's twelve (owner, 2026-11-14), Raid marks', World markers' (R8-QC1), Pings', R8-QC2's")
     local button = pull(NS)
     assertEqual(button:GetAttribute("type"), "macro")
     assertEqual(button:GetAttribute("macrotext"), "/p Pulling next pack")
@@ -119,7 +120,7 @@ test("pad: a rebuild with fewer buttons parks the rest, disarmed, for the next",
     NS.Pad.Apply("p1", planFor(NS))
     local free, active = NS.Pool.Counts(inst.buttons)
     assertEqual(active, 0)
-    assertEqual(free, 46, "the buttons Dungeon, In Group, Raid marks, World markers and Pings drew, parked")
+    assertEqual(free, 63, "the buttons Dungeon, In Group, Raid marks, World markers, Pings and the R8-QC2 sets drew, parked")
     assertEqual(#NS.SendEngine.ArmedButtons(), 0)
     NS.SchemaRuntime.Set("group.enabled", true, T.seeded(NS, "bi.mplus"))
     NS.Pad.Apply("p1", planFor(NS))

@@ -10,7 +10,8 @@ local ID = "bi.raid"
 local function lead(rows) return BI.Callouts(ID, "smartLead", rows) end
 
 local raid = lead({
-    { "pull10",    L["Pull in 10"],  L["Pull in 10"], "gi:stopwatch-lorc", C.gold },
+    -- R8-QC2: the game's pull timer too (a stored copy left unedited gains it, schema step 25)
+    { "pull10",    L["Pull in 10"],  L["Pull in 10"], "gi:stopwatch-lorc", C.gold, { macro = "/countdown 10" } },
     { "lust",      L["Lust"],        L["Lust now!"], "gi:enrage", C.red },
     { "brez",      L["Battle rez"],  L["Battle rez used on {target}"], "gi:angel-wings", C.green },
 })

@@ -262,7 +262,14 @@ markers set (`bi.wmarks`) comes to every stored profile that Prepare has run on 
 it, into the library only, as step 23's sets did. A profile given it already, or whose player deleted it,
 gains nothing. Idempotent. A fresh profile's Prepare puts it on its first pad and dial, between Raid marks
 and Pings.
-`NS.SCHEMA_VERSION` is 24.
+Step 25 (R8-QC2, owner feedback round 8, `perProfile`): `Library.MigrateLibrarySets` gives every stored
+prepared profile the Leader tools (`bi.lead`), Loot and status (`bi.status`) and Focus and assist
+(`bi.focus`) sets in its library only, as step 23 did; then `Library.MigrateShippedMacros` gives each stored
+copy of the Raid set's Pull in 10 (`bi.raid.pull10`) its shipped `macro`, `/countdown 10`, where the copy is
+still as shipped (its frozen `R8_MACROS` row: the same channel and text, no emote, ping, marker, world
+marker, variants or macro; name and icon not compared). An edited copy, a copy with no origin and a deleted
+one gain nothing. Idempotent.
+`NS.SCHEMA_VERSION` is 25.
 No schema step for the bg buttons (2026-10-20, owner ruling: the addon is unreleased, so a profile is
 reset rather than migrated): In Group and Silvershard Mines' and Temple of Kotmogu's groups reach a
 stored profile through `Library.Prepare`'s seeding as any newly shipped set or node (In Group at the

@@ -121,6 +121,11 @@ defaults\BuiltIns_Marks.lua
 defaults\BuiltIns_WorldMarks.lua
 # LOAD-BEARING (b): Pings (QC-24) after Raid marks, last on a fresh pad and dial; a library set too.
 defaults\BuiltIns_Pings.lua
+# LOAD-BEARING (b): Leader tools, Loot and status, Focus and assist (R8-QC2) after Pings: library sets,
+# after every placed set, so they move no seeded set's place.
+defaults\BuiltIns_Lead.lua
+defaults\BuiltIns_Status.lua
+defaults\BuiltIns_Focus.lua
 # LOAD-BEARING: publishes NS.IconDefaults, which modules\Library.lua reads at load (SURFACE_DEFAULTS).
 defaults\Icons.lua
 # LOAD-BEARING: publishes NS.PadDefaults, which modules\Library.lua reads at load (SURFACE_DEFAULTS).

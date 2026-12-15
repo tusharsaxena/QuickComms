@@ -147,7 +147,9 @@ G.BY_CLIENT = {
         SKIP_BUILTINS = set({ "bi.arena" }),
         -- the Dungeon set (bi.mplus) matches the content kind dungeon alone: Forever has no Mythic+ and
         -- no key level (the lead's call C7)
-        BUILTIN_WHEN = { ["bi.mplus"] = { content = { dungeon = true } } },
+        BUILTIN_WHEN = { ["bi.mplus"] = { content = { dungeon = true } },
+            -- the Focus and assist set (R8-QC2) without the key and arena kinds Forever does not have
+            ["bi.focus"] = { content = { dungeon = true, raid = true } } },
         -- Warsong Gulch, Arathi Basin and Alterac Valley, with the ids and callouts Retail's sets carry
         BATTLEGROUND_SETS = set({ "wsg", "ab", "av" }),
         THANK_RAID_BUFFS = set(FOREVER_RAID_BUFFS),

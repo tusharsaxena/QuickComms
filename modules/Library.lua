@@ -844,7 +844,8 @@ local function seedCallout(p, cid)
     local c = NS.BuiltIns.callouts[cid]
     local id = takeId(p, "c")
     p.callouts[id] = { name = c.name, text = c.text, channel = c.channel, icon = c.icon, iconColor = c.iconColor,
-        emote = c.emote, ping = c.ping, marker = c.marker, worldMarker = c.worldMarker, origin = cid }
+        emote = c.emote, ping = c.ping, marker = c.marker, worldMarker = c.worldMarker, macro = c.macro,
+        variants = NS.Variants.Copy(c.variants), origin = cid }
     return id
 end
 

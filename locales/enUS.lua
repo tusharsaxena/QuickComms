@@ -785,3 +785,34 @@ L["would place the %s world marker %s where you click"] = "would place the %s wo
 L["would clear every world marker"] = "would clear every world marker"
 L["%s: you need leader or assist to place world markers in a raid."] =
     "%s: you need leader or assist to place world markers in a raid."
+
+-- R8-QC2: defaults/BuiltIns_Lead.lua, the Leader tools set ("Pull in 10" is the Raid set's, above)
+L["Leader tools"] = "Leader tools"
+L["Ready check"] = "Ready check"
+L["Pull in 5"] = "Pull in 5"
+L["Pulling in 10"] = "Pulling in 10"
+L["Pulling in 5"] = "Pulling in 5"
+L["Cancel pull"] = "Cancel pull"
+L["Pull canceled, hold!"] = "Pull canceled, hold!"
+L["Role check"] = "Role check"
+L["Convert to raid"] = "Convert to raid"
+L["Everyone assist"] = "Everyone assist"
+L["Everyone has assist"] = "Everyone has assist"
+
+-- R8-QC2: defaults/BuiltIns_Status.lua, the Loot and status set
+L["Loot and status"] = "Loot and status"
+L["Roll"] = "Roll"
+L["Tiebreak roll"] = "Tiebreak roll"
+L["AFK"] = "AFK"
+L["DND"] = "DND"
+L["Stopwatch"] = "Stopwatch"
+
+-- R8-QC2: defaults/BuiltIns_Focus.lua, the Focus and assist set
+L["Focus and assist"] = "Focus and assist"
+L["Focus target"] = "Focus target"
+L["Focusing {target}"] = "Focusing {target}"
+L["Clear focus"] = "Clear focus"
+L["Target focus"] = "Target focus"
+L["Assist focus"] = "Assist focus"
+L["Mark focus skull"] = "Mark focus skull"
+L["Kill {skull} {focus}"] = "Kill {skull} {focus}"

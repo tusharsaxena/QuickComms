@@ -171,10 +171,11 @@ _G.QUICKCOMMS_TEST = Kit.expose{
     placedSets  = function(NS)
         return #NS.BuiltIns.order
     end,
-    -- Turn off the Raid marks and Pings sets (QC-23b): always available and on a fresh profile's pad and
-    -- dial, so a test that counts one situation's buttons or rings leaves them out.
+    -- Turn off the Raid marks, World markers and Pings sets (QC-23b, R8-QC1) and the R8-QC2 library sets:
+    -- on a fresh profile's pad and dial and active in most situations, so a test that counts one
+    -- situation's buttons or rings leaves them out.
     alwaysOff   = function(NS)
-        for _, origin in ipairs({ "bi.marks", "bi.wmarks", "bi.pings" }) do
+        for _, origin in ipairs({ "bi.marks", "bi.wmarks", "bi.pings", "bi.lead", "bi.status", "bi.focus" }) do
             NS.SchemaRuntime.Set("group.enabled", false, _G.QUICKCOMMS_TEST.seeded(NS, origin))
         end
     end,
@@ -295,6 +296,7 @@ Kit.run{
         "test_cooldown",
         "test_macro",
         "test_world_markers",
+        "test_round8_sets",
         "test_autothank",
         "test_autothank_testmode",
         "test_sample_names",

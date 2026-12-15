@@ -151,7 +151,8 @@ local function addOwnCallouts(profile)
                     local c, id = NS.BuiltIns.callouts[origin], takeCalloutId(profile)
                     profile.callouts[id] = { name = c.name, text = c.text, channel = c.channel, icon = c.icon,
                         iconColor = c.iconColor, emote = c.emote, ping = c.ping, marker = c.marker,
-                        worldMarker = c.worldMarker, origin = origin }
+                        worldMarker = c.worldMarker, macro = c.macro, variants = NS.Variants.Copy(c.variants),
+                        origin = origin }
                     g.callouts[#g.callouts + 1] = id
                 end
             end
@@ -637,4 +638,33 @@ function Lib.MigrateComboCallouts(profile)
     if not comboReady(profile) then return end
     addComboEmotes(profile.callouts)
     addComboRows(profile)
+end
+
+-- ── Owner feedback round 8 (R8-QC2, R8-QC3) ─────────────────────────────────────────────────────
+
+-- Whether stored callout `c` is still as shipped: `channel`, the (localized) `text` and `emote` (nil for
+-- none) as given, and no ping, marker, world marker, variants or macro set. Step 20's `unedited` with the
+-- emote compared rather than absent; name, icon and icon color not compared (F4a).
+local function asShipped(c, channel, text, emote)
+    return type(c) == "table" and c.channel == channel and c.text == text and c.emote == emote
+        and not c.ping and not c.marker and not c.worldMarker and not c.variants and not c.macro
+end
+
+-- Step 25's input, frozen as COMBO_EMOTES is: each shipped callout that gains a macro, its channel and
+-- (localized) text as stored, and the macro.
+local R8_MACROS = {
+    { "bi.raid.pull10", "smartLead", L["Pull in 10"], "/countdown 10" },
+}
+
+--- Step 25 (R8-QC2): each stored copy of a R8_MACROS callout still as shipped gains its macro. A copy
+--- the player edited, a copy with no origin and a deleted one gain nothing. Idempotent: one with a macro
+--- is no longer as shipped.
+function Lib.MigrateShippedMacros(profile)
+    if not comboReady(profile) then return end
+    local byOrigin = {}
+    for _, r in ipairs(R8_MACROS) do byOrigin[r[1]] = r end
+    for _, c in pairs(profile.callouts) do
+        local r = type(c) == "table" and byOrigin[c.origin]
+        if r and asShipped(c, r[2], r[3], nil) then c.macro = r[4] end
+    end
 end

@@ -49,7 +49,9 @@ test("surfaces: in a key the default pad's plan is the M+ set, baked to /p", fun
     -- and Pings, always available and on a fresh profile's pad (QC-23b)
     assertEqual(table.concat(plan.order, ","), T.seeded(NS, "bi.mplus") .. "," .. T.seeded(NS, "bi.group")
         .. "," .. T.seeded(NS, "bi.marks") .. "," .. T.seeded(NS, "bi.wmarks")
-        .. "," .. T.seeded(NS, "bi.pings"))
+        .. "," .. T.seeded(NS, "bi.pings")
+        -- then the R8-QC2 library sets active in a key
+        .. "," .. T.seeded(NS, "bi.lead") .. "," .. T.seeded(NS, "bi.status") .. "," .. T.seeded(NS, "bi.focus"))
     assertTrue(plan.hasActive)
     assertEqual(plan.sections[1].title, "Dungeon")
     assertEqual(plan.sections[2].title, "In Group")
@@ -78,9 +80,9 @@ test("surfaces: a node battleground gives one section per node, baked to /i", fu
     -- In Group, then Raid marks, World markers (R8-QC1) and Pings (QC-23b) last: the battleground's own set stays first (D9)
     assertEqual(table.concat(plan.order, ","), T.seeded(NS, "bi.bg.ab") .. "," .. T.seeded(NS, "bi.bg")
         .. "," .. T.seeded(NS, "bi.group") .. "," .. T.seeded(NS, "bi.marks") .. "," .. T.seeded(NS, "bi.wmarks")
-        .. "," .. T.seeded(NS, "bi.pings"))
+        .. "," .. T.seeded(NS, "bi.pings") .. "," .. T.seeded(NS, "bi.lead") .. "," .. T.seeded(NS, "bi.status"))
     -- the set's own map-wide callouts first (groups polish), then a section per node
-    assertEqual(#plan.sections, 11)
+    assertEqual(#plan.sections, 13)   -- 11 -> 13 by R8-QC2 (Leader tools, Loot and status)
     assertEqual(plan.sections[1].title, "Arathi Basin")
     -- red under: the nodes in made order (Stables, Lumber Mill, ...; until 2026-10-25)
     assertEqual(plan.sections[2].title, "Blacksmith")

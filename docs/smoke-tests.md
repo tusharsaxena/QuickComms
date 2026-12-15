@@ -50,6 +50,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | PING-1..9 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown; the built-in Pings set (QC-24): last on a fresh profile's pad and dial (QC-23b), a stored profile's library only, each ping with no chat line, text optional |
 | MARK-1..12 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter; the built-in Raid marks set (QC-23): on a fresh profile's pad and dial (QC-23b), a stored profile's library only, Clear mark, text optional; the dial with both sets always available |
 | WM-1..6, WM-F1 | [World markers](#world-markers) | R8-QC1 (owner feedback round 8): a callout's World marker action (`/wm`, then a click on the ground; Clear all is `/cwm`), the popup's World marker row, the Groups row, What it sends, /qc check, the preview echo, the raid-rights note; the built-in World markers set on a fresh profile's pad and dial and a stored profile's library (step 24); the WoW Forever probe WM-F1 |
+| MS-1..5, MS-F1 | [Macro sets](#macro-sets) | R8-QC2 (owner feedback round 8): the built-in Leader tools, Loot and status and Focus and assist sets (shipped macros, a line first where they say something), on a fresh profile's pad and dial after Pings and a stored profile's library (step 25); the Raid set's Pull in 10 gaining `/countdown 10` on unedited copies; the WoW Forever probe MS-F1 |
 | FADE-1..8 | [Fade](#fade) | The window fade (LibKa0s#98, FF-2): General → Window's three rows; the Preview as window fading in and out, reversed by a double toggle, at 0 s and with the fade off; a pad fading in and hiding at once, ending at Master alpha; the callout popup fading in and closing at once; the library's windows following the setting; Retail, then Forever |
 | SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 
@@ -3391,6 +3392,63 @@ nothing and its tooltip reads `No world marker: World markers are not on this cl
 not a regression): the commands exist but a press does nothing, or errors.
 Result:
 
+## Macro sets
+
+**Client: Retail, then WoW Forever (MS-F1 first there)** (R8-QC2, owner feedback round 8: Leader tools, Loot
+and status, Focus and assist, and the Raid set's Pull in 10 starting the game's pull timer). **Code:**
+`defaults/BuiltIns_Lead.lua`, `defaults/BuiltIns_Status.lua`, `defaults/BuiltIns_Focus.lua`,
+`defaults/BuiltIns_Raid.lua`, `defaults/GameIds_Clients.lua` (Forever's Focus and assist When),
+`modules/Library_Migrate.lua` (`MigrateShippedMacros`), `core/Database.lua` (step 25). Each button bakes its
+chat line, when it has one, then its macro; a button with no chat line is channel None.
+
+**MS-1. A fresh profile's macro sets (2026-12-15, R8-QC2).** Retail. Reset the profile (or a new one): the
+pad and dial list Leader tools, Loot and status and Focus and assist after Pings, each shown only where its
+When holds (Leader tools in any group, Loot and status always, Focus and assist in dungeons, keys, raids and
+arenas). Groups lists Leader tools' seven (Ready check, Pull in 10, Pull in 5, Cancel pull, Role check,
+Convert to raid, Everyone assist), Loot and status' five (Roll, Tiebreak roll, AFK, DND, Stopwatch) and Focus
+and assist's five (Focus target, Clear focus, Target focus, Assist focus, Mark focus skull), each with its
+command in the Macro box. Fail: a set missing, out of place or shown out of its When; a wrong button or icon.
+Result:
+
+**MS-2. Leader tools in a party you lead (2026-12-15, R8-QC2).** Retail, in a party you lead, out of
+combat. Ready check → the game's ready check starts, nothing said. Pull in 10 → raid warning `Pulling in 10`
+(party: `/rw`), then the game's 10-second pull timer counts down; Pull in 5 the same with 5; Cancel pull →
+`Pull canceled, hold!` and the timer stops. Role check → the role poll opens for everyone. Convert to raid →
+the party becomes a raid. In the raid, Everyone assist → `Everyone has assist` and the raid's Everyone is
+assistant box is ticked. Repeat Pull in 10 as a raid member without lead or assist → the line goes to raid
+chat (Smart lead) and the timer either starts or the game refuses it (record which). Fail: a command that
+does nothing while you lead, an "interface action blocked", or a Lua error.
+Result:
+
+**MS-3. Loot and status (2026-12-15, R8-QC2).** Retail, solo and in a party. Roll → `/roll` (1-100) in chat;
+Tiebreak roll → `Tiebreak roll` to the group (solo, as your solo fallback setting says), then a 1-1000
+roll. AFK and DND
+toggle your status on and off (a second press clears it); Stopwatch opens and closes the game's stopwatch.
+Fail: a wrong roll range, a status that does not toggle, no stopwatch, or a Lua error.
+Result:
+
+**MS-4. Focus and assist (2026-12-15, R8-QC2).** Retail, in a dungeon with a target. Focus target →
+`Focusing <target's name>` to the group, then the target becomes your focus. Clear focus clears it; Target
+focus targets it (nothing with no focus); Assist focus targets your focus's target. Mark focus skull →
+`Kill {skull} <focus's name>` (the skull icon in chat) and the skull lands on your focus (in a raid, with
+lead or assist). In an arena the set is listed too. Fail: a wrong unit, a mark on your target rather than
+the focus, a blocked action, or a Lua error.
+Result:
+
+**MS-5. A stored profile gains the macro sets in its library only; Pull in 10 gains its timer (2026-12-15,
+R8-QC2).** Retail, with a profile saved before this build (schema 24), one Pull in 10 copy left as shipped
+and one with its text edited. Log in → Groups lists Leader tools, Loot and status and Focus and assist, but no
+pad or dial gained them. The unedited Pull in 10's Macro box reads `/countdown 10`; the edited one's is
+empty. Fail: a surface changed, the edited copy gaining the macro, or the unedited one not.
+Result:
+
+**MS-F1. WoW Forever probe: the macro sets' commands (2026-12-15, R8-QC2, `docs/forever-probes.md`).** WoW
+Forever, in a party you lead: press Pull in 10, Cancel pull, Role check, Convert to raid, Everyone assist and
+Stopwatch, and record for each whether it works, errors or does nothing. The code ships them all on Forever:
+Forever's globals list carries InitiateRolePoll, SetEveryoneIsAssistant and C_PartyInfo.ConvertToRaid, and
+`/countdown` and `/stopwatch` are unmeasured. Fail (a finding, not a regression): a command that errors.
+Result:
+
 ## Macro action
 
 A callout's fifth action (QC-8, QuickComms#8; owner ruling 2026-12-13): the player's own macro lines,
@@ -3811,6 +3869,7 @@ Owed from the 2026-12-14 test/sim re-look (`docs/test-sim/2026-12-14/`): PAD-34 
 Owed from the fade run (2026-12-15, FF-2, LibKa0s#98, `docs/revendor/2026-12-15-v1.134.0/`): FADE-1 to FADE-8, new, each owed on Retail, then Forever.
 
 Owed from owner feedback round 8 (R8-QC1, world markers, Ka0sAddonsCommonTasks `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`): WM-1 to WM-6 and the WoW Forever probe WM-F1, new, each owed; MARK-8 and MARK-12 amended for the World markers set between Raid marks and Pings, still owed.
+R8-QC2 (the macro sets): MS-1 to MS-5 and the WoW Forever probe MS-F1, new, each owed.
 
 ## Help glyph (2026-11-27)
 

@@ -60,7 +60,12 @@ no chat line) ships the same way. A new profile has both on its pad and dial (QC
 2026-12-14); a stored profile gains them in its library only, and the player adds them to a surface.
 Owner feedback round 8 (R8-QC1, 2026-12-15) adds the World marker action (`/wm`, the player clicks the
 ground; Clear all is `/cwm`) and the World markers set, shipped as Raid marks is, between it and Pings;
-on WoW Forever it waits on an in-game probe (WM-F1).
+on WoW Forever it waits on an in-game probe (WM-F1). R8-QC2 adds three library sets of shipped macros
+(owner ruling 2026-12-15: a shipped macro may use `/run`): Leader tools (ready check, pull timers, role
+check, convert to raid, everyone assist), Loot and status (rolls, AFK, DND, the stopwatch) and Focus and
+assist; each goes on a fresh profile's pad and dial after Pings and into a stored profile's library (step
+25), and the Raid set's Pull in 10 gains `/countdown 10` where the copy is unedited. Forever ships them all,
+pending probe MS-F1.
 Test mode and the previews show the batch (the 2026-12-14 test/sim re-look). Test group 4 wears the Raid marks
 and Pings faces, a placeholder or previewed click plays the cooldown sweep without sending, and each previewed
 click of a callout with several wordings echoes a fresh pick.

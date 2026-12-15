@@ -319,7 +319,7 @@ test("world markers: schema step 24 gives a stored profile the set in its librar
     db.global.schemaVersion = 23
     NS.addon:RunMigrations()
     -- red under: no step 24 in core/Database.lua
-    assertEqual(db.global.schemaVersion, 24)
+    assertEqual(db.global.schemaVersion, NS.SCHEMA_VERSION, "every step after 23 ran")
     local gid = T.seeded(NS, "bi.wmarks")
     assertTrue(gid ~= nil, "seeded into the library")
     assertEqual(#p.groups[gid].callouts, 9)

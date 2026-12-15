@@ -958,6 +958,12 @@ end)
 
 test("skin fix: the Preview window's tooltip titles take gtip.title, locked and at rest", function()
     local NS, m, Skin = painted()
+    -- The R8-QC2 library sets off: active in an arena, they widen the preview's dial past the slices
+    -- live() built, and a slice made after mock_paint.lua is installed is a recorder region with no
+    -- AddMaskTexture (a kit gap, reported to LibKa0s); this case reads tooltip titles, not slices.
+    for _, origin in ipairs({ "bi.lead", "bi.status", "bi.focus" }) do
+        NS.SchemaRuntime.Set("group.enabled", false, T.seeded(NS, origin))
+    end
     local moved = skinWhere(Skin, "gtip.title")
     Skin:SetChoice(OWNER, "ka0s", moved)
     assertTrue(NS.Preview.SetPreviewAs("arena"))
