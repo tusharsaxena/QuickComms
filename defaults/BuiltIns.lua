@@ -26,8 +26,10 @@ BI.COLOR = { red = "ff4040", green = "40d040", blue = "4da6ff", gold = "ffd100",
 --- drawn here) and `color` tints it ("rrggbb", where the color carries meaning). The catalog name is
 --- kept as `glyph` for the integrity tests; seeding copies `icon` (its texture path) and `iconColor`.
 --- Without the library the icon is nil, and so is the color, which only a glyph takes. `extra`
---- (optional) carries the callout's other actions (spec §2): `emote`, `ping` and `marker`, each
---- copied in as given (none is nil). `extra.texture` (QC-23) is a game texture path for the face in
+--- (optional) carries the callout's other actions (spec §2): `emote`, `ping`, `marker`,
+--- `worldMarker` (R8-QC1) and `macro` (R8-QC2: macro lines the addon ships, owner ruling 2026-12-15),
+--- each copied in as given (none is nil), and `variants` (R8-QC3: the further wordings beside `text`,
+--- which stays wording 1; Variants.Valid's shape). `extra.texture` (QC-23) is a game texture path for the face in
 --- place of a glyph (a raid target marker's own art), drawn untinted: no glyph and no color.
 --- @return string id
 function BI.Callout(groupId, short, name, text, channel, glyph, color, extra)
@@ -36,7 +38,8 @@ function BI.Callout(groupId, short, name, text, channel, glyph, color, extra)
     local c = { name = name, text = text, channel = channel, icon = icon, glyph = glyph,
         iconColor = icon and color or nil }
     if extra then
-        c.emote, c.ping, c.marker = extra.emote, extra.ping, extra.marker
+        c.emote, c.ping, c.marker, c.worldMarker = extra.emote, extra.ping, extra.marker, extra.worldMarker
+        c.macro, c.variants = extra.macro, extra.variants
         if extra.texture then c.icon, c.glyph, c.iconColor = extra.texture, nil, nil end
     end
     BI.callouts[id] = c
@@ -90,6 +93,14 @@ end
 function BI.Placed(id)
     local def = BI.groups[id]
     return not (def and def.placed == false)
+end
+
+--- Whether shipped top-level set `id` lives in the library alone (`libraryOnly = true`, BI.Group;
+--- owner feedback round 8's sets, R8-QC2/QC3): seeding never puts it on a pad or dial, not on a fresh
+--- profile's, a new pad's or dial's, nor Restore's; the player adds it to a surface. Implies `placed = false`.
+function BI.LibraryOnly(id)
+    local def = BI.groups[id]
+    return def ~= nil and def.libraryOnly == true
 end
 
 --- The top-level sets this client seeds, in BI.order's order (BI.Ships).

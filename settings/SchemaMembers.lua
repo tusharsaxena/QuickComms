@@ -33,6 +33,7 @@ local WHY = {
     badEmote  = L["An emote is the game's emote token, such as POINT, or empty for none."],
     badPing   = L["A ping is attack, warning, onmyway or assist, or none."],
     badMarker = L["A marker is a number from 1 (star) to 8 (skull), 0 to clear the mark, or -1 for none."],
+    badWorldMarker = L["A world marker is a number from 1 to 8 (as /wm numbers them), 0 to clear them all, or -1 for none."],
     badMacro  = L["A macro is text: one or more macro lines."],
     macroTooLong = L["Too long: the whole macro holds 255 bytes."],
     badCooldown = L["A cooldown is a whole number of seconds from 0 to 60, or -1 for the profile's default."],
@@ -140,6 +141,13 @@ for _, v in ipairs(Lib.PING_TYPES) do PINGS[#PINGS + 1] = { value = v, text = PI
 local MARKERS = { { value = -1, text = L["None"] }, { value = 0, text = L["Clear mark"] } }
 for n = 1, 8 do
     MARKERS[#MARKERS + 1] = { value = n, text = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_" .. n .. ":0|t" }
+end
+
+-- callout.worldMarker's choices (R8-QC1): none (-1, read as false, as markerValue reads it), Clear all
+-- (0), then /wm's 1 to 8, each drawn as its marker's art (core/Constants.lua WORLD_MARKERS).
+local WORLD_MARKERS = { { value = -1, text = L["None"] }, { value = 0, text = L["Clear all"] } }
+for n = 1, 8 do
+    WORLD_MARKERS[#WORLD_MARKERS + 1] = { value = n, text = "|T" .. NS.Constants.WorldMarkerArt(n) .. ":0|t" }
 end
 
 -- A callout's cooldown (QC-3): -1, the Profile default choice, is false (the profile's default, a
@@ -272,6 +280,15 @@ local ROWS = {
       desc = L["The raid target marker this callout puts on your target, from star to skull. Clear mark takes your target's mark off. None marks nothing."],
       normalize = markerValue,
       validate = check(keepsAction("marker", function(v) return Lib.ValidMarker(markerValue(v)), "badMarker" end,
+          markerValue)) },
+    -- A world marker (R8-QC1), one of a callout's actions: /wm's 1 to 8, placed where the player clicks
+    -- the ground, or 0, Clear all (/cwm all). Its default is false, none; the none choice is -1, read as
+    -- false, as callout.marker's is. Not reset-exempt (D11).
+    { path = "callout.worldMarker", instance = "callout", type = "number", default = false, values = WORLD_MARKERS,
+      page = "callouts", group = GENERAL, label = L["World marker"],
+      desc = L["The world marker this callout places: press, then click the ground where it goes. Clear all takes every world marker off. None places none. In a raid it needs leader or assist."],
+      normalize = markerValue,
+      validate = check(keepsAction("worldMarker", function(v) return Lib.ValidWorldMarker(markerValue(v)), "badWorldMarker" end,
           markerValue)) },
     -- The Macro action (QC-8, QuickComms#8, owner ruling 2026-12-13): the player's own macro lines, baked
     -- last and raw (no tokens) into what the other actions leave of the 255 bytes. Its default is false,

@@ -40,7 +40,8 @@ local function braced(list)
     return table.concat(out, ", ")
 end
 
--- A ping or a marker action (combined actions §7): its line and bytes, or why it does not bake.
+-- A ping, a marker or a world marker action (combined actions §7, R8-QC1): its line and bytes, or why it
+-- does not bake.
 local function targetActionLines(id, a)
     if not a.line then return { L["%s -> not sent here (%s)"]:format(id, tostring(a.reason)) } end
     return { ("%s -> %s"):format(id, a.line), L["  action: %s, %d of 255 bytes"]:format(a.kind, a.length) }
@@ -96,7 +97,9 @@ local function checkBody(id, callout, snap, soloFallback)
     local _, _, actions = NS.Bake.BakeActions(callout, snap, { soloFallback = soloFallback })
     if #actions.actions > 1 then return combinedLines(id, actions) end
     local first = actions.actions[1]
-    if first and (first.kind == "ping" or first.kind == "marker") then return targetActionLines(id, first) end
+    if first and (first.kind == "ping" or first.kind == "marker" or first.kind == "worldMarker") then
+        return targetActionLines(id, first)
+    end
     -- a macro alone (QC-8): the combined shape, one row with its lines under it
     if first and first.kind == "macro" then return combinedLines(id, actions) end
     local line, reason, info = NS.Bake.Bake(callout, snap, { soloFallback = soloFallback })

@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2276%2F2276_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2303%2F2303_passing-green)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif)
 
@@ -160,14 +160,32 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
   after the other groups, as does a pad or dial you add later. A profile you had before it shipped gets it
   in your groups only, so add it to the pads and dials where you want it. Give a callout text to say
   something as you mark ("Kill {skull} first").
+- A callout can also place a **world marker** on the ground (the eight colored markers, or Clear all,
+  which takes every world marker off). Press the button, then click the ground where it goes. In a raid
+  it needs leader or assist. The built-in **World markers** group holds all eight, from the yellow star to
+  the white skull, then Clear all, with no chat line. It comes after Raid marks on a new profile's pad and
+  dial, and waits in your groups on an older profile until you add it. On WoW Forever, world markers are
+  not yet checked in game: where the client has none, the button says so and does nothing.
 - The built-in **Pings** group holds Attack, Warning, On my way and Assist: one press pings your target,
   with no chat line. Like Raid marks it is always available, sits last on a new profile's pad and dial,
   and waits in your groups on an older profile until you add it. A callout given text says it as it pings.
-  Because both are always available, the dial always has at least two groups to show, so it opens on
+  Because these groups are always available, the dial always has at least two groups to show, so it opens on
   its ring of groups rather than straight on one group's callouts.
   Both go through the game's own `/ping` and `/tm` commands on the same secure button, and work in
   combat too, on Retail and WoW Forever. With no target nothing is pinged or marked and the press
   tells you why; in a raid, marking needs leader or assist.
+- Three built-in groups run a game command on each button, some saying something to the group first:
+  **Leader tools** (Ready check, Pull in 10, Pull in 5, Cancel pull, Role check, Convert to raid,
+  Everyone assist; in any group), **Loot and status** (Roll, Tiebreak roll, AFK, DND, Stopwatch; always)
+  and **Focus and assist** (Focus target, Clear focus, Target focus, Assist focus, Mark focus skull; in
+  dungeons, raids and arenas). The Raid group's Pull in 10 also starts the game's pull timer. Each
+  button's command is an ordinary macro you can edit. These groups wait in your groups list, on no pad
+  or dial, until you add them to one.
+- The built-in **Social** group (Welcome, Nice job, Sorry, Next time, Thanks, One sec, Congrats, Bye; in
+  any group) says each line in one of several wordings, picked at random, most with a fitting emote. The
+  In Group callouts Hello, tyff, Ready, GLHF, ggty, ggnt, brb and Summon, and Solo's Thanks and Invite me,
+  have extra wordings too; on an older profile they arrive only where you never edited the callout. Like
+  the three above, Social waits in your groups list until you add it to a pad or dial.
 - After a press every button dims for about a second. On a boss the game quietly drops lines sent
   faster than that, so if one never arrives you get a note in chat.
 - Text that starts with a slash command is refused: a callout's text is only ever chat. Slash commands

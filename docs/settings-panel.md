@@ -453,6 +453,7 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
          [Emote (optional)              v ]   the emote dropdown (a cascading menu), across both
                                               columns, always shown
          [Ping          ] [Raid marker   ]   the callout.ping and callout.marker rows
+         [World marker  ]                    the callout.worldMarker row (R8-QC1), left column
          [Macro                           ]   the callout.macro row (QC-8), a multi-line box
                                               across both columns
          [Cooldown      ]                    the callout.cooldown row (QC-3), left column

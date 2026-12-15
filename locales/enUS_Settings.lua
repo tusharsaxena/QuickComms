@@ -952,3 +952,16 @@ L["a macro of %d lines"] = "a macro of %d lines"
 L["Runs this macro:"] = "Runs this macro:"
 L["macro"] = "macro"
 L["  %s: %d lines, %d of 255 bytes"] = "  %s: %d lines, %d of 255 bytes"
+
+-- R8-QC1: the World marker action (settings/SchemaMembers.lua callout.worldMarker, the popup, the Groups
+-- rows and What it sends).
+L["World marker"] = "World marker"
+L["The world marker this callout places: press, then click the ground where it goes. Clear all takes every world marker off. None places none. In a raid it needs leader or assist."] =
+    "The world marker this callout places: press, then click the ground where it goes. Clear all takes every world marker off. None places none. In a raid it needs leader or assist."
+L["A world marker is a number from 1 to 8 (as /wm numbers them), 0 to clear them all, or -1 for none."] =
+    "A world marker is a number from 1 to 8 (as /wm numbers them), 0 to clear them all, or -1 for none."
+L["Clear world markers"] = "Clear world markers"
+L["world marker %s"] = "world marker %s"
+L["clear the world markers"] = "clear the world markers"
+L["World marker: %s"] = "World marker: %s"
+L["Click the ground to place the world marker when pressed."] = "Click the ground to place the world marker when pressed."

@@ -37,6 +37,8 @@
 --   everyoneAssist IsEveryoneAssistant()'s answer (false)
 --   __unitExists   (the base's) [unit] = UnitExists's answer; a T.secret answer is handed back as is
 --   SLASH_PING1, SLASH_TARGET_MARKER1  "/ping" and "/tm"; a case sets either nil to drop the command
+--   SLASH_WORLD_MARKER1, SLASH_CLEAR_WORLD_MARKER1, ALL  "/wm", "/cwm" and "All" (R8-QC1)
+--   worldMarkersEnabled  IsRaidMarkerSystemEnabled()'s answer (true); a case sets the function nil
 --   sentLines(i)   the lines of sentMacros[i] (default the newest), split on "\n"; {} when none
 --   auras          [auraInstanceID] = the player's aura data (C_UnitAuras.GetAuraDataByAuraInstanceID)
 --   auraCasters    [auraInstanceID] = the caster's GUID (C_UnitAuras.GetAuraCasterGUID)
@@ -263,6 +265,10 @@ local function build()
     }
     M.SLASH_PING1          = "/ping"
     M.SLASH_TARGET_MARKER1 = "/tm"
+    -- World markers (R8-QC1): /wm and /cwm, /cwm's localized "all", and whether the system is on.
+    M.SLASH_WORLD_MARKER1, M.SLASH_CLEAR_WORLD_MARKER1, M.ALL = "/wm", "/cwm", "All"
+    M.worldMarkersEnabled = true
+    M.IsRaidMarkerSystemEnabled = function() return M.worldMarkersEnabled end
     M.raidTargetable = true
     M.CanBeRaidTarget = function() return M.raidTargetable end
     M.isLeader, M.isAssist, M.everyoneAssist = false, false, false

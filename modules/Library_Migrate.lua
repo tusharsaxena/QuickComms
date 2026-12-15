@@ -151,6 +151,7 @@ local function addOwnCallouts(profile)
                     local c, id = NS.BuiltIns.callouts[origin], takeCalloutId(profile)
                     profile.callouts[id] = { name = c.name, text = c.text, channel = c.channel, icon = c.icon,
                         iconColor = c.iconColor, emote = c.emote, ping = c.ping, marker = c.marker,
+                        worldMarker = c.worldMarker, macro = c.macro, variants = NS.Variants.Copy(c.variants),
                         origin = origin }
                     g.callouts[#g.callouts + 1] = id
                 end
@@ -514,6 +515,7 @@ Lib.MigrateEmotesSet = Lib.MigrateNewSets
 --- Pings sets come to every stored profile once, in the library only (library sets: no pad or dial
 --- gains them). Step 19's
 --- seeding (Lib.MigrateNewSets): a profile given it already, or whose player deleted it, gains nothing.
+--- Step 24 (R8-QC1) runs it again for the World markers set, a library set too.
 Lib.MigrateLibrarySets = Lib.MigrateNewSets
 
 -- Step 20's input, frozen here so a later change to BuiltIns cannot change what it recognizes
@@ -636,4 +638,73 @@ function Lib.MigrateComboCallouts(profile)
     if not comboReady(profile) then return end
     addComboEmotes(profile.callouts)
     addComboRows(profile)
+end
+
+-- ── Owner feedback round 8 (R8-QC2, R8-QC3) ─────────────────────────────────────────────────────
+
+-- Whether stored callout `c` is still as shipped: `channel`, the (localized) `text` and `emote` (nil for
+-- none) as given, and no ping, marker, world marker, variants or macro set. Step 20's `unedited` with the
+-- emote compared rather than absent; name, icon and icon color not compared (F4a).
+local function asShipped(c, channel, text, emote)
+    return type(c) == "table" and c.channel == channel and c.text == text and c.emote == emote
+        and not c.ping and not c.marker and not c.worldMarker and not c.variants and not c.macro
+end
+
+-- Step 25's input, frozen as COMBO_EMOTES is: each shipped callout that gains a macro, its channel and
+-- (localized) text as stored, and the macro.
+local R8_MACROS = {
+    { "bi.raid.pull10", "smartLead", L["Pull in 10"], "/countdown 10" },
+}
+
+--- Step 25 (R8-QC2): each stored copy of a R8_MACROS callout still as shipped gains its macro. A copy
+--- the player edited, a copy with no origin and a deleted one gain nothing. Idempotent: one with a macro
+--- is no longer as shipped.
+function Lib.MigrateShippedMacros(profile)
+    if not comboReady(profile) then return end
+    local byOrigin = {}
+    for _, r in ipairs(R8_MACROS) do byOrigin[r[1]] = r end
+    for _, c in pairs(profile.callouts) do
+        local r = type(c) == "table" and byOrigin[c.origin]
+        if r and asShipped(c, r[2], r[3], nil) then c.macro = r[4] end
+    end
+end
+
+-- Step 26's input, frozen: each shipped callout that gained wordings (R8-QC3), the channels a stored
+-- copy as shipped may hold (Solo's asks moved from General to Say, owner 2026-11-14, with no step, so
+-- an older copy is still on General), its (localized) text and emote as shipped, and its wordings.
+local R8_VARIANTS = {
+    { "bi.group.hello",  { "smartGroup" }, L["Hello!"], "WAVE",
+        { L["Hi all!"], L["Hey everyone!"], L["Heya!"], L["Hi there, ready when you are."] } },
+    { "bi.group.tyff",   { "smartGroup" }, L["tyff"], "THANK",
+        { L["Thanks for the food!"], L["ty for the feast"], L["Food much appreciated, ty."] } },
+    { "bi.group.ready",  { "smartGroup" }, L["Ready"], "READY", { L["Ready to go"], L["Good to go"], L["All set."] } },
+    { "bi.group.glhf",   { "smartGroup" }, L["GLHF!"], "CHEER",
+        { L["Good luck, have fun!"], L["Good luck all!"], L["Let's do this!"], L["Have fun everyone!"] } },
+    { "bi.group.ggty",   { "smartGroup" }, L["ggty"], "THANK",
+        { L["gg, thanks all!"], L["Thanks for the group, gg!"], L["gg wp, ty!"], L["Great run, thanks!"] } },
+    { "bi.group.ggnt",   { "smartGroup" }, L["ggnt"], "BYE",
+        { L["gg, have a good night!"], L["Thanks all, good night!"], L["gg, take care!"], L["Night all, gg!"] } },
+    { "bi.group.brb",    { "smartGroup" }, L["brb"], nil, { L["brb, one sec"], L["Back in a minute"], L["brb, 2 min"] } },
+    { "bi.group.summon", { "smartGroup" }, L["Summon please!"], nil,
+        { L["Could I get a summon?"], L["Summon please, when you can."] } },
+    { "bi.world.thanks", { "say", "general" }, L["Thanks for the help!"], "THANK",
+        { L["Thanks, much appreciated!"], L["Thank you, kind stranger!"], L["ty for the help!"] } },
+    { "bi.world.invite", { "say", "general" }, L["Invite please"], nil, { L["Inv please"], L["Could I get an invite?"] } },
+}
+
+--- Step 26 (R8-QC3): each stored copy of a R8_VARIANTS callout still as shipped gains its wordings, its
+--- text kept as wording 1. A copy the player edited, a copy with no origin and a deleted one gain
+--- nothing. Idempotent: one with variants is no longer as shipped.
+function Lib.MigrateShippedVariants(profile)
+    if not comboReady(profile) then return end
+    local byOrigin = {}
+    for _, r in ipairs(R8_VARIANTS) do byOrigin[r[1]] = r end
+    for _, c in pairs(profile.callouts) do
+        local r = type(c) == "table" and byOrigin[c.origin]
+        if r then
+            for _, channel in ipairs(r[2]) do
+                if asShipped(c, channel, r[3], r[4]) then c.variants = NS.Variants.Copy(r[5]) break end
+            end
+        end
+    end
 end

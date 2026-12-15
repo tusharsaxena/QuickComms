@@ -158,13 +158,15 @@ test("dials page: Ring map lists the rings wedge by wedge, marking the one the d
     local NS, _, P = open(AB)
     local w = P.tab("dials", "preview")
     -- dial rework: In Group is active in a battleground too, so the dial opens on the groups (Auto: N
-    -- first, clockwise, evenly spaced: five groups are fifths); Raid marks and Pings last (QC-23b)
+    -- first, clockwise, evenly spaced: six groups are sixths); Raid marks, World markers (R8-QC1) and
+    -- Pings last (QC-23b)
     assertTrue(P.hasText(w, "Comms Dial (opens here)"), table.concat(NS.addon.Settings.Dials.PreviewLines("d2"), "\n"))
     assertTrue(P.hasText(w, "  1 N: Arathi Basin, opens a ring"))
-    assertTrue(P.hasText(w, "  2 E: Battleground, opens a ring"))
+    assertTrue(P.hasText(w, "  2 NE: Battleground, opens a ring"))
     assertTrue(P.hasText(w, "  3 SE: In Group, opens a ring"))
-    assertTrue(P.hasText(w, "  4 SW: Raid marks, opens a ring"))
-    assertTrue(P.hasText(w, "  5 W: Pings, opens a ring"))
+    assertTrue(P.hasText(w, "  4 S: Raid marks, opens a ring"))
+    assertTrue(P.hasText(w, "  5 SW: World markers, opens a ring"))
+    assertTrue(P.hasText(w, "  6 NW: Pings, opens a ring"))
     -- the set's own map-wide callouts take the first wedge (groups polish), then the nodes A-Z, one
     -- slice each (2026-10-25: no longer pinned to eight winds)
     assertTrue(P.hasText(w, "  2 NE: Blacksmith, opens a ring"))

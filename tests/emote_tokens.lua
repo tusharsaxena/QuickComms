@@ -26,6 +26,11 @@ return {
         READY = 127,
         LAUGH = 61,
         BYE = 19,
+        -- R8-QC3: the Social set's
+        WELCOME = 103,
+        APPLAUD = 5,
+        APOLOGIZE = 4,
+        CONGRATULATE = 26,
     },
     forever = {
         INCOMING = 157,
@@ -48,6 +53,11 @@ return {
         READY = 127,
         LAUGH = 61,
         BYE = 19,
+        -- R8-QC3: the Social set's
+        WELCOME = 103,
+        APPLAUD = 5,
+        APOLOGIZE = 4,
+        CONGRATULATE = 26,
     },
     -- EMOTEn_CMD1 by index (WoW Forever enUS; the indices are the same on both clients)
     commands = {
@@ -71,6 +81,11 @@ return {
         [127] = "/ready",
         [61] = "/laugh",
         [19] = "/bye",
+        -- R8-QC3 (taken as the token lowercased, as the rest; not read from a GlobalStrings)
+        [103] = "/welcome",
+        [5] = "/applaud",
+        [4] = "/apologize",
+        [26] = "/congratulate",
     },
     -- TextEmoteSpeechList (both clients, before the faction emote is appended)
     speech = { "HELPME", "INCOMING", "CHARGE", "FLEE", "ATTACKMYTARGET", "OOM", "FOLLOW", "WAIT", "HEALME",

@@ -117,8 +117,17 @@ defaults\BuiltIns_Group.lua
 # content set and In Group (QC-23b) and a content set stays the first active group (D9). A library set
 # (BuiltIns.Placed): a schema step gives a stored profile it on no pad or dial.
 defaults\BuiltIns_Marks.lua
+# LOAD-BEARING (b): World markers (R8-QC1) after Raid marks and before Pings; a library set too.
+defaults\BuiltIns_WorldMarks.lua
 # LOAD-BEARING (b): Pings (QC-24) after Raid marks, last on a fresh pad and dial; a library set too.
 defaults\BuiltIns_Pings.lua
+# LOAD-BEARING (b): Leader tools, Loot and status, Focus and assist (R8-QC2) after Pings: library sets,
+# after every placed set, so they move no seeded set's place.
+defaults\BuiltIns_Lead.lua
+defaults\BuiltIns_Status.lua
+defaults\BuiltIns_Focus.lua
+# LOAD-BEARING (b): the Social set (R8-QC3) last, a library set after the R8-QC2 ones.
+defaults\BuiltIns_Social.lua
 # LOAD-BEARING: publishes NS.IconDefaults, which modules\Library.lua reads at load (SURFACE_DEFAULTS).
 defaults\Icons.lua
 # LOAD-BEARING: publishes NS.PadDefaults, which modules\Library.lua reads at load (SURFACE_DEFAULTS).

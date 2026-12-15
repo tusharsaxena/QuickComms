@@ -167,14 +167,18 @@ _G.QUICKCOMMS_TEST = Kit.expose{
         return nil
     end,
     -- How many of BuiltIns.order's sets go on a fresh profile's pad and dial: every one, the library
-    -- sets (BuiltIns.Placed) too since QC-23b.
+    -- sets (BuiltIns.Placed) too since QC-23b, but no library-only set (BuiltIns.LibraryOnly, round 8).
     placedSets  = function(NS)
-        return #NS.BuiltIns.order
+        local n = 0
+        for _, top in ipairs(NS.BuiltIns.order) do
+            if not NS.BuiltIns.LibraryOnly(top) then n = n + 1 end
+        end
+        return n
     end,
     -- Turn off the Raid marks and Pings sets (QC-23b): always available and on a fresh profile's pad and
     -- dial, so a test that counts one situation's buttons or rings leaves them out.
     alwaysOff   = function(NS)
-        for _, origin in ipairs({ "bi.marks", "bi.pings" }) do
+        for _, origin in ipairs({ "bi.marks", "bi.wmarks", "bi.pings" }) do
             NS.SchemaRuntime.Set("group.enabled", false, _G.QUICKCOMMS_TEST.seeded(NS, origin))
         end
     end,
@@ -294,6 +298,8 @@ Kit.run{
         "test_sendengine",
         "test_cooldown",
         "test_macro",
+        "test_world_markers",
+        "test_round8_sets",
         "test_autothank",
         "test_autothank_testmode",
         "test_sample_names",

@@ -1,8 +1,8 @@
 local _, NS = ...
 -- modules/Bake.lua — a callout + a snapshot -> its macro: one line of at most 255 bytes per set
 -- action (spec §8.3; combined actions §3). PURE. B.Bake bakes the Line action (prefix included), a
--- game emote (QFE-E2) is the client's own command (BakeEmote), and a ping or a marker is the
--- client's own command on the target. B.BakeActions bakes every set action and joins the lines.
+-- game emote (QFE-E2) is the client's own command (BakeEmote), a ping or a marker is the
+-- client's own command on the target, and a world marker (R8-QC1) the client's /wm or /cwm. B.BakeActions bakes every set action and joins the lines.
 -- Anti-pattern #20: callout TEXT is chat text, never a command. The sanitizer flattens control
 -- characters (so the Line's data never makes a second macro line), refuses a leading "/", and escapes "|"
 -- before tokens expand, and Tokens does the same to every baked value ({me}, {spec}, ...), so only
@@ -155,7 +155,8 @@ function B.ValidMacro(v)
     return true
 end
 
--- ── The five actions (combined actions §3): line, emote, ping, marker, macro, in that fixed order (D1) ──
+-- ── The six actions (combined actions §3): line, emote, ping, marker, world marker (R8-QC1), macro, in that
+-- fixed order (D1) ──
 
 -- The ping's numeric keyword: the same in every locale (D12, pingNameToTypeTable).
 local PING_NUM = { attack = "1", warning = "2", onmyway = "3", assist = "4" }
@@ -193,6 +194,21 @@ local function markerArg(n)
     return nil
 end
 
+-- A world marker (R8-QC1): "/wm N" for 1 to 8, bare (no @target: the player clicks the ground where it
+-- goes), and "/cwm all" for 0, which clears every world marker. Both commands are the client's own,
+-- localized; one this client lacks, or a world-marker system that is off, drops only this action.
+local function worldMarkerEntry(n)
+    local C = NS.Compat
+    local cmd
+    if n == 0 then cmd = C.ClearWorldMarkerCommand() else cmd = C.WorldMarkerCommand() end
+    if not cmd then return { kind = "worldMarker", reason = "noWorldMarker", value = n } end
+    if n ~= 0 and not (type(n) == "number" and n >= 1 and n <= 8 and n % 1 == 0) then
+        return { kind = "worldMarker", reason = "badWorldMarker", value = n }
+    end
+    local line = n == 0 and cmd or cmd .. " " .. n
+    return { kind = "worldMarker", line = line, length = #line, value = n }
+end
+
 --- Whether callout fields `f` carry a Line (the one rule Bake and Library share): a channel other
 --- than the no-line gameEmote (D10), and text that is not empty after B.CleanText (whitespace or
 --- control characters alone are no Line; a leading "/" still is: its bake refuses it and says why).
@@ -209,8 +225,8 @@ local function macroEntry(callout)
     return { kind = "macro", line = text, length = #text, value = text }
 end
 
--- Hold the Line to what the macro has left (D13): the emote, ping and marker bake first, and the Line
--- gets min(MAX_BYTES, MAX_MACRO - their lengths - the one newline each puts between it and them). A
+-- Hold the Line to what the macro has left (D13): the emote, ping, marker and world marker (R8-QC1)
+-- bake first, and the Line gets min(MAX_BYTES, MAX_MACRO - their lengths - the one newline each puts between it and them). A
 -- Line over it alone fails "tooLong"; the others still bake. The Macro action (QC-8) is not counted:
 -- it takes what the rest leave (holdMacro).
 local function holdLine(list)
@@ -263,6 +279,7 @@ function B.BakeActions(callout, s, opts)
         list[#list + 1] = targetEntry("marker", NS.Compat.MarkerCommand(), markerArg(callout.marker), "noMarker",
             callout.marker)
     end
+    if callout.worldMarker then list[#list + 1] = worldMarkerEntry(callout.worldMarker) end
     if B.HasMacro(callout) then list[#list + 1] = macroEntry(callout) end
     holdLine(list)
     holdMacro(list)

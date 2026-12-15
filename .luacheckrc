@@ -83,6 +83,8 @@ files["core/Compat.lua"] = {
     -- pings and raid target markers (CA-M1-2): the localized commands, the ping state and marking
     -- rights, each guarded for absence at call time
     "C_Ping", "CanBeRaidTarget", "IsEveryoneAssistant", "SLASH_PING1", "SLASH_TARGET_MARKER1",
+    -- world markers (R8-QC1): /wm and /cwm, /cwm's localized "all", and whether the system is on
+    "SLASH_WORLD_MARKER1", "SLASH_CLEAR_WORLD_MARKER1", "ALL", "IsRaidMarkerSystemEnabled",
     -- auto-thank (CA-M4-2): an aura's caster, the player's helpful auras, the caster's name and
     -- whether a friend or guildmate cast it, each guarded for absence at call time
     "C_UnitAuras", "C_PartyInfo", "C_FriendList", "GetPlayerInfoByGUID", "IsGuildMember",

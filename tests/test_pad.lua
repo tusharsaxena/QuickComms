@@ -49,7 +49,8 @@ test("pad: the default pad shows the M+ callouts, each button armed with its bak
     assertTrue(inst.root:IsShown())
     local _, active = NS.Pool.Counts(inst.buttons)
     -- Raid marks' nine and Pings' four after them: always available, on a fresh profile's pad (QC-23b)
-    assertEqual(active, 37, "Dungeon's twelve and In Group's twelve (owner, 2026-11-14), Raid marks', Pings'")
+    -- red under: a library-only set (R8-QC2/QC3) placed on a fresh pad
+    assertEqual(active, 46, "Dungeon's twelve and In Group's twelve (owner, 2026-11-14), Raid marks', World markers' (R8-QC1), Pings'")
     local button = pull(NS)
     assertEqual(button:GetAttribute("type"), "macro")
     assertEqual(button:GetAttribute("macrotext"), "/p Pulling next pack")
@@ -119,7 +120,7 @@ test("pad: a rebuild with fewer buttons parks the rest, disarmed, for the next",
     NS.Pad.Apply("p1", planFor(NS))
     local free, active = NS.Pool.Counts(inst.buttons)
     assertEqual(active, 0)
-    assertEqual(free, 37, "the buttons Dungeon, In Group, Raid marks and Pings drew, parked")
+    assertEqual(free, 46, "the buttons Dungeon, In Group, Raid marks, World markers and Pings drew, parked")
     assertEqual(#NS.SendEngine.ArmedButtons(), 0)
     NS.SchemaRuntime.Set("group.enabled", true, T.seeded(NS, "bi.mplus"))
     NS.Pad.Apply("p1", planFor(NS))
@@ -1024,6 +1025,10 @@ end
 
 test("pad: [F-006] a rebuild that moved no line rewrites no button's type or macrotext", function()
     local NS = live()
+    -- one wording each: a callout with several re-picks its line at every bake (QC-1), and the shipped
+    -- In Group callouts carry several since R8-QC3, so this case settles them first
+    for _, c in pairs(NS.db.profile.callouts) do c.variants = nil end
+    assertTrue(NS.SchemaRuntime.Set("pad.layout.spacing", 5, "p1"))
     local before = pull(NS):GetAttribute("macrotext")
     local writes = writesDuring(NS, { type = true, macrotext = true }, function()
         assertTrue(NS.SchemaRuntime.Set("pad.layout.spacing", 6, "p1"))

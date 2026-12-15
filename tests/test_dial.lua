@@ -207,7 +207,8 @@ test("dial: [exit] on a raid boss the dial opens and a click on a wedge sends, w
     local w = NS.Dial.RingWedges("d2", NS.Dial.ShownRing("d2"))[1]
     m.__click(w)
     -- Pull in 10 leads the owner's Raid set (2026-11-14); Smart lead is raid chat without lead or assist
-    assertEqual(m.sentMacros[#m.sentMacros].text, "/raid Pull in 10")
+    -- R8-QC2: the Raid set's Pull in 10 starts the game's pull timer too
+    assertEqual(m.sentMacros[#m.sentMacros].text, "/raid Pull in 10\n/countdown 10")
     assertFalse(NS.Dial.IsOpen("d2"))
     assertEqual(#m.blocked, 0)
 end)
@@ -231,14 +232,17 @@ test("dial: [exit] the Categories two-stroke: a group wedge opens its ring, a ca
     assertEqual(NS.Dial.ShownRing("d2"), 1, "the hub goes back to the groups")
 end)
 
-test("dial: [QC-23b] a fresh dial's ring of groups ends with Raid marks and Pings; a mark wedge marks the target", function()
+test("dial: [QC-23b] a fresh dial's ring of groups ends with Raid marks, World markers and Pings; a mark wedge marks the target", function()
     local NS, m = live()
     bindG(NS, m)
     m.__pressKey("G")
     local titles = {}
     for _, w in ipairs(NS.Dial.RingWedges("d2", 1)) do titles[#titles + 1] = w.qcItem and w.qcItem.title end
     -- red under: seedNew leaving the library sets off a fresh profile's dial (QC-23)
-    assertEqual(table.concat(titles, ","), "Dungeon,In Group,Raid marks,Pings", "four groups, the always-available two last")
+    -- red under: a library-only set (R8-QC2/QC3: Leader tools, Loot and status, Focus and assist, Social)
+    -- placed on a fresh dial
+    assertEqual(table.concat(titles, ","), "Dungeon,In Group,Raid marks,World markers,Pings",
+        "five groups, the always-available three last (World markers: R8-QC1)")
     pick(NS, m, "Raid marks")
     assertEqual(ringTitle(NS), "Raid marks")
     assertEqual(#NS.Dial.RingWedges("d2", NS.Dial.ShownRing("d2")), 9, "Star to Skull, then Clear mark")

@@ -23,7 +23,7 @@ test("diagnostics: the report names the schema, the profile, the holds and the l
     local NS = T.enableAddon()
     local text = report(NS)
     -- re-pinned 20 -> 21 by AD-92-QC (step 21, the dial's tooltip side), 22 -> 23 by QC-23 (Raid marks)
-    assertTrue(text:find("schema stored=23 code=23", 1, true) ~= nil, "identity")
+    assertTrue(text:find("schema stored=26 code=26", 1, true) ~= nil, "identity")
     assertTrue(text:find("profile=Default", 1, true) ~= nil, text)
     assertTrue(text:find("feature events registered=true", 1, true) ~= nil, "registration")
     assertTrue(text:find("launcher: registered=true", 1, true) ~= nil, "integrations")

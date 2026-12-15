@@ -1012,7 +1012,8 @@ test("library: [restore] a new pad holds the seeded sets still top-level, in shi
     local want = {}
     for _, top in ipairs(NS.BuiltIns.order) do
         local gid = T.seeded(NS, top)
-        if gid and not Lib.IsChild(gid) then want[#want + 1] = gid end
+        -- a library-only set (round 8) goes on no new surface
+        if gid and not Lib.IsChild(gid) and not NS.BuiltIns.LibraryOnly(top) then want[#want + 1] = gid end
     end
     assertEqual(#want, T.placedSets(NS) - 2)
     assertEqual(table.concat(p.pads[id].groups, ","), table.concat(want, ","))
@@ -1148,7 +1149,7 @@ test("library: [CA-M1-3] a seam write that takes away a callout's last action is
     local line = Lib.CreateCallout({ name = "Line", text = "Kick", channel = "party" })
     local ok, _, why = NS.SchemaRuntime.Set("callout.text", "", line)
     assertFalse(ok)
-    assertEqual(why, "Set at least one action: a line, an emote, a ping, a marker or a macro.")
+    assertEqual(why, "Set at least one action: a line, an emote, a ping, a marker, a world marker or a macro.")
     assertEqual(p.callouts[line].text, "Kick", "nothing written")
     assertFalse((NS.SchemaRuntime.Set("callout.channel", "gameEmote", line)), "no line channel, no emote")
     assertTrue((NS.SchemaRuntime.Set("callout.text", "Kick now", line)), "a line that stays a line")

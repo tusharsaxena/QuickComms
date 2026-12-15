@@ -151,7 +151,10 @@ test("client data: [QFE-F3] a fresh profile seeds the client's sets: no Arena se
     else
         assertEqual(#bgs, 14, "every battleground set")
     end
-    assertEqual(#p.pads[p.padOrder[1]].groups, #BI.Seeded(), "the pad holds each seeded set, the library sets too (QC-23b)")
+    local placed = 0
+    for _, top in ipairs(BI.Seeded()) do if not BI.LibraryOnly(top) then placed = placed + 1 end end
+    assertEqual(#p.pads[p.padOrder[1]].groups, placed,
+        "the pad holds each seeded set, the library sets too (QC-23b), but no library-only one (round 8)")
     -- Restore brings back what the client ships and nothing else
     local n = NS.Library.RestoreBuiltins()
     assertEqual(n.groups, 0, "nothing missing")

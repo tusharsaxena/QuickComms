@@ -49,6 +49,9 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | THANK-1..15 | [Auto-thank](#auto-thank) | Retail, then Forever: a stranger's buff toasted and thanked (#19), whether the caster reads, the whisper and the emote at a cross-realm caster, a buff mid-fight, a burst throttled, raid buffs only, where it stays quiet, combat with a toast up, a right-click, the spam guard, the mute modes, the skinned toast, `/qc test`'s sample toast and its library sample caster |
 | PING-1..9 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown; the built-in Pings set (QC-24): last on a fresh profile's pad and dial (QC-23b), a stored profile's library only, each ping with no chat line, text optional |
 | MARK-1..12 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter; the built-in Raid marks set (QC-23): on a fresh profile's pad and dial (QC-23b), a stored profile's library only, Clear mark, text optional; the dial with both sets always available |
+| WM-1..6, WM-F1 | [World markers](#world-markers) | R8-QC1 (owner feedback round 8): a callout's World marker action (`/wm`, then a click on the ground; Clear all is `/cwm`), the popup's World marker row, the Groups row, What it sends, /qc check, the preview echo, the raid-rights note; the built-in World markers set on a fresh profile's pad and dial and a stored profile's library (step 24); the WoW Forever probe WM-F1 |
+| MS-1..5, MS-F1 | [Macro sets](#macro-sets) | R8-QC2 (owner feedback round 8): the built-in Leader tools, Loot and status and Focus and assist sets (shipped macros, a line first where they say something), library-only: on no seeded pad or dial, in a fresh and a stored profile's library (step 25); the Raid set's Pull in 10 gaining `/countdown 10` on unedited copies; the WoW Forever probe MS-F1 |
+| SW-1..4 | [Social and wordings](#social-and-wordings) | R8-QC3 (owner feedback round 8): the built-in Social set (eight friendly lines on Smart group, several wordings each, most with an emote), library-only: on no seeded pad or dial, in a fresh and a stored profile's library (step 26); the In Group and Solo callouts' new wordings, on unedited stored copies only |
 | FADE-1..8 | [Fade](#fade) | The window fade (LibKa0s#98, FF-2): General → Window's three rows; the Preview as window fading in and out, reversed by a double toggle, at 0 s and with the fade off; a pad fading in and hiding at once, ending at Master alpha; the callout popup fading in and closing at once; the library's windows following the setting; Retail, then Forever |
 | SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 
@@ -3268,7 +3271,7 @@ rewritten for QC-23b, owner ruling 2026-12-14).** Retail, then WoW Forever. Prof
 `SmokeMarks` and switch to it. Settings → Groups lists **Raid marks** (a gold crosshair) as a top-level
 group with nine callouts: Star, Circle, Diamond, Triangle, Moon, Square, Cross and Skull, each drawn as
 the marker's own art (untinted), then Clear mark (a white eraser). Its When is empty (always available).
-Pads → Groups and Dials → Groups each list it right after In Group, then Pings. Solo in the open world
+Pads → Groups and Dials → Groups each list it right after In Group, then World markers (R8-QC1), then Pings. Solo in the open world
 the Comms Pad shows its nine buttons with their marker faces, after the World and Emotes buttons. A New
 pad and a New dial list it too. Fail: the set missing, not on the fresh pad or dial (or not after In
 Group), missing from a new pad or dial, a blank or tinted marker face, or a Lua error.
@@ -3307,16 +3310,180 @@ Result:
 
 **MARK-12. The fresh dial with Raid marks and Pings always available (2026-12-14, QC-23b, owner ruling
 2026-12-14).** Retail, then WoW Forever, on the `SmokeMarks` profile of MARK-8. Bind the dial's key. Solo
-in the open world, press it → the dial opens on its ring of groups: World, Emotes, Raid marks, Pings
-(four wedges, the two always-available ones last). In a Mythic+ key or a party dungeon → Dungeon, In
-Group, Raid marks, Pings. In a battleground → its own set first, then Battleground, In Group, Raid marks,
-Pings (five wedges, no paging at Auto). Pick Raid marks → its ring shows the nine markers; Skull marks the
+in the open world, press it → the dial opens on its ring of groups: World, Emotes, Raid marks, World
+markers, Pings (five wedges, the three always-available ones last; World markers since R8-QC1). In a
+Mythic+ key or a party dungeon → Dungeon, In Group, Raid marks, World markers, Pings. In a battleground →
+its own set first, then Battleground, In Group, Raid marks, World markers, Pings (six wedges, no paging at
+Auto). Pick Raid marks → its ring shows the nine markers; Skull marks the
 target and the dial closes; reopen, pick Raid marks, click the hub → it goes back to the groups. Turn
 World and Emotes off (Groups → each → Enabled), solo in the open world → the key still opens the dial, on
 a ring of the two groups, where before this build it opened nothing. Record (the visible consequence the owner accepted): the dial never opens straight on one
 group's callouts any more while both sets are on it, and the Comms Pad carries thirteen more buttons
 (nine marks, four pings) everywhere. Fail: the dial does not open, opens on Raid marks or Pings instead
 of the ring of groups, a content set not first, a wedge with no face, or a Lua error.
+Result:
+
+## World markers
+
+**Client: Retail; WoW Forever only through WM-F1** (R8-QC1, owner feedback round 8: "Add support for world
+markers (the same way you did for raid markers). Also create default set."). **Code:** `modules/Bake.lua`
+(`B.BakeActions`: a bare `/wm <n>`, or `/cwm <ALL>` for Clear all), `core/Compat.lua`
+(`WorldMarkerCommand`, `ClearWorldMarkerCommand`, `MarkerRights`), `modules/SendEngine.lua`
+(`SE.PressNotes`), `settings/CalloutPopup.lua`, `settings/Groups.lua`, `settings/Callouts.lua`,
+`modules/Preview.lua`, `settings/SlashVerbs.lua` and `defaults/BuiltIns_WorldMarks.lua`. `/wm` numbers the
+markers in its own order: 1 blue square, 2 green triangle, 3 purple diamond, 4 red cross, 5 yellow star,
+6 orange circle, 7 silver moon, 8 white skull.
+
+**WM-1. The popup's World marker row, the Groups row and /qc check (2026-12-15, R8-QC1).** Retail. Groups →
+a group of yours → Add callout: under Ping and Raid marker the popup draws **World marker** in the left
+column, a dropdown of None, Clear all, then the eight marker icons in `/wm`'s order (blue square first).
+Name it `Star here`, Channel None, World marker the yellow star (the fifth icon), Save → accepted with no
+text (no "Set at least one action" note). Its Groups row reads `+ World marker` and the yellow star icon; a
+callout set to Clear all reads `+ Clear world markers`. What it sends reads `World marker: Yellow star` and
+`Click the ground to place the world marker when pressed.` `/qc check <id>` → `<id> -> /wm 5` and
+`action: worldMarker, 5 of 255 bytes`. Fail: the row missing or out of place, a wrong icon order, a refused
+save, or a Lua error.
+Result:
+
+**WM-2. A press places the marker where you click; Clear all clears them (2026-12-15, R8-QC1).** Retail,
+with the World markers set on a pad. In a party, out of combat, press **Yellow star** → the cursor turns
+into the ground-targeting circle; click the ground → the yellow star world marker lands there, nothing is
+said in chat and no "interface action blocked" shows. Press **Blue square** and place it the same way.
+Press **Clear all** → every world marker comes off at once. Repeat in combat, and on a key press of a dial
+wedge. Record: whether the targeting circle appears (the bare `/wm`) or the marker lands under the cursor
+at once; and what solo does (UNVERIFIED: whether world markers need a group). Fail: no marker, a marker on
+the wrong spot, Clear all leaving one, a blocked-action error, or a Lua error.
+Result:
+
+**WM-3. In a raid without assist, the press says so (2026-12-15, R8-QC1).** Retail. In a raid without
+leader or assist (Everyone is assistant off), press Yellow star → `[QC] Yellow star: you need leader or
+assist to place world markers in a raid.` prints and no marker can be placed. Given assist → no note, and it
+places. Fail: no note without rights, a note with them, or a Lua error.
+Result:
+
+**WM-4. A fresh profile's World markers set (2026-12-15, R8-QC1).** Retail, then WoW Forever (where WM-F1
+says whether its buttons work). Profiles → create `SmokeWorldMarks` and switch to it. Settings → Groups
+lists **World markers** (a gold map pin) with nine callouts: Yellow star, Orange circle, Purple diamond,
+Green triangle, Silver moon, Blue square, Red cross, White skull, each drawn as the marker's own art
+(untinted), then Clear all (a white broom). Its When is empty. Pads → Groups and Dials → Groups list it
+right after Raid marks and before Pings; the dial's ring of groups shows it as a wedge. Fail: the set
+missing or out of place, a blank or tinted face, or a Lua error.
+Result:
+
+**WM-5. An existing profile gains World markers once, in its library only (2026-12-15, R8-QC1, step 24).**
+Retail. On a profile from before this build, log in → Groups lists World markers; every pad and dial lists
+exactly the groups it did before. Delete it, `/reload` → it stays gone. Restore built-in groups → it comes
+back with nine callouts, at the end of every pad and dial. Fail: a stored pad or dial that gained it at
+login, a deleted set that came back on its own, or a Lua error.
+Result:
+
+**WM-6. The preview echo and test mode (2026-12-15, R8-QC1).** Retail. With **Preview as... → Party** on,
+click Yellow star → one `[QC] would place the Yellow star world marker` line with the star icon and
+`where you click`; Clear all → `[QC] would clear every world marker`; nothing is placed. `/qc test` → pad
+Test group 4 shows the Raid marks faces, the four ping glyphs, then the broom, then two callout names.
+Fail: a marker placed by a preview click, a wrong name or icon, or a Lua error.
+Result:
+
+**WM-F1. WoW Forever probe: are world markers on the client? (2026-12-15, R8-QC1, `docs/forever-probes.md`).**
+WoW Forever. `/run print(IsRaidMarkerSystemEnabled and IsRaidMarkerSystemEnabled())` and
+`/run print(SLASH_WORLD_MARKER1, SLASH_CLEAR_WORLD_MARKER1, ALL)` → record the four answers. Then, in a party
+and in a raid (with assist), press Yellow star and click the ground, then Clear all → record whether each
+lands. The code's safe default: with no `/wm` or `/cwm`, or the system answering false, each button bakes
+nothing and its tooltip reads `No world marker: World markers are not on this client.` Fail (a finding,
+not a regression): the commands exist but a press does nothing, or errors.
+Result:
+
+## Macro sets
+
+**Client: Retail, then WoW Forever (MS-F1 first there)** (R8-QC2, owner feedback round 8: Leader tools, Loot
+and status, Focus and assist, and the Raid set's Pull in 10 starting the game's pull timer). **Code:**
+`defaults/BuiltIns_Lead.lua`, `defaults/BuiltIns_Status.lua`, `defaults/BuiltIns_Focus.lua`,
+`defaults/BuiltIns_Raid.lua`, `defaults/GameIds_Clients.lua` (Forever's Focus and assist When),
+`modules/Library_Migrate.lua` (`MigrateShippedMacros`), `core/Database.lua` (step 25). Each button bakes its
+chat line, when it has one, then its macro; a button with no chat line is channel None. The sets are library-only:
+MS-2 to MS-4 and MS-F1 need them added to a pad first (MS-1).
+
+**MS-1. A fresh profile's macro sets (2026-12-15, R8-QC2).** Retail. Reset the profile (or a new one): the
+pad and dial list none of Leader tools, Loot and status and Focus and assist (library-only); New pad, New
+dial and Restore built-in groups put none of them on a surface either. Groups lists Leader tools' seven (Ready check, Pull in 10, Pull in 5, Cancel pull, Role check,
+Convert to raid, Everyone assist), Loot and status' five (Roll, Tiebreak roll, AFK, DND, Stopwatch) and Focus
+and assist's five (Focus target, Clear focus, Target focus, Assist focus, Mark focus skull), each with its
+command in the Macro box. Add each set to a pad → it shows only where its When holds (Leader tools in any
+group, Loot and status always, Focus and assist in dungeons, keys, raids and arenas). Fail: a set missing
+from Groups or seeded onto a surface, shown out of its When, or a wrong button or icon.
+Result:
+
+**MS-2. Leader tools in a party you lead (2026-12-15, R8-QC2).** Retail, in a party you lead, out of
+combat. Ready check → the game's ready check starts, nothing said. Pull in 10 → raid warning `Pulling in 10`
+(party: `/rw`), then the game's 10-second pull timer counts down; Pull in 5 the same with 5; Cancel pull →
+`Pull canceled, hold!` and the timer stops. Role check → the role poll opens for everyone. Convert to raid →
+the party becomes a raid. In the raid, Everyone assist → `Everyone has assist` and the raid's Everyone is
+assistant box is ticked. Repeat Pull in 10 as a raid member without lead or assist → the line goes to raid
+chat (Smart lead) and the timer either starts or the game refuses it (record which). Fail: a command that
+does nothing while you lead, an "interface action blocked", or a Lua error.
+Result:
+
+**MS-3. Loot and status (2026-12-15, R8-QC2).** Retail, solo and in a party. Roll → `/roll` (1-100) in chat;
+Tiebreak roll → `Tiebreak roll` to the group (solo, as your solo fallback setting says), then a 1-1000
+roll. AFK and DND
+toggle your status on and off (a second press clears it); Stopwatch opens and closes the game's stopwatch.
+Fail: a wrong roll range, a status that does not toggle, no stopwatch, or a Lua error.
+Result:
+
+**MS-4. Focus and assist (2026-12-15, R8-QC2).** Retail, in a dungeon with a target. Focus target →
+`Focusing <target's name>` to the group, then the target becomes your focus. Clear focus clears it; Target
+focus targets it (nothing with no focus); Assist focus targets your focus's target. Mark focus skull →
+`Kill {skull} <focus's name>` (the skull icon in chat) and the skull lands on your focus (in a raid, with
+lead or assist). In an arena the set is listed too. Fail: a wrong unit, a mark on your target rather than
+the focus, a blocked action, or a Lua error.
+Result:
+
+**MS-5. A stored profile gains the macro sets in its library only; Pull in 10 gains its timer (2026-12-15,
+R8-QC2).** Retail, with a profile saved before this build (schema 24), one Pull in 10 copy left as shipped
+and one with its text edited. Log in → Groups lists Leader tools, Loot and status and Focus and assist, but no
+pad or dial gained them. The unedited Pull in 10's Macro box reads `/countdown 10`; the edited one's is
+empty. Fail: a surface changed, the edited copy gaining the macro, or the unedited one not.
+Result:
+
+**MS-F1. WoW Forever probe: the macro sets' commands (2026-12-15, R8-QC2, `docs/forever-probes.md`).** WoW
+Forever, in a party you lead: press Pull in 10, Cancel pull, Role check, Convert to raid, Everyone assist and
+Stopwatch, and record for each whether it works, errors or does nothing. The code ships them all on Forever:
+Forever's globals list carries InitiateRolePoll, SetEveryoneIsAssistant and C_PartyInfo.ConvertToRaid, and
+`/countdown` and `/stopwatch` are unmeasured. Fail (a finding, not a regression): a command that errors.
+Result:
+
+## Social and wordings
+
+**Client: Retail, then WoW Forever** (R8-QC3, owner feedback round 8: random wordings on In Group and Solo,
+and a Social set). **Code:** `defaults/BuiltIns_Social.lua`, `defaults/BuiltIns_Group.lua`,
+`defaults/BuiltIns_World.lua`, `modules/Library_Migrate.lua` (`MigrateShippedVariants`), `core/Database.lua`
+(step 26). A send picks one wording at random, never the last one twice running (QC-1).
+
+**SW-1. A fresh profile's Social set (2026-12-15, R8-QC3).** Retail, in a party. Reset the profile: no pad or
+dial lists Social (library-only); add it to the pad. Groups → Social holds Welcome, Nice job, Sorry, Next time,
+Thanks, One sec, Congrats and Bye on Smart group, each with its wordings in the editor. Press each a few
+times → a different wording each press, then the emote: /welcome, /applaud, /apologize, /thank, /wait,
+/congratulate, /bye (Next time has none). Fail: a missing callout, the same wording twice running, a wrong
+or missing emote, or a Lua error.
+Result:
+
+**SW-2. In Group and Solo wordings (2026-12-15, R8-QC3).** Retail. In a party, press Hello, tyff, Ready,
+GLHF, ggty, ggnt, brb and Summon a few times each → each says its first wording (unchanged: `Hello!`,
+`tyff`, ...) or one of its new ones, with its emote as before. Solo in the open world, press Thanks and
+Invite me → Say gets `Thanks for the help!` or a new wording (then /thank), and `Invite please`, `Inv please`
+or `Could I get an invite?`. Fail: a first wording changed, an emote lost, or a Lua error.
+Result:
+
+**SW-3. A stored profile gains Social in its library and wordings only where unedited (2026-12-15,
+R8-QC3).** Retail, with a profile saved before this build (schema 25 or earlier) where Hello is left as
+shipped and brb's text is edited. Log in → Groups lists Social, but no pad or dial gained it. Hello's editor
+lists its five wordings; brb keeps only your text. Fail: a surface changed, an edited callout gaining
+wordings, or an unedited one not.
+Result:
+
+**SW-4. WoW Forever (2026-12-15, R8-QC3).** WoW Forever, in a party: SW-1 and SW-2's presses. The emote
+tokens are the same indices on both clients (Blizzard's ChatEmoteConstants.lua). Fail: an emote missing on
+Forever, or a Lua error.
 Result:
 
 ## Macro action
@@ -3737,6 +3904,10 @@ Owed from the 2026-12-13 issue batch (QC-23b, the owner's ruling of 2026-12-14: 
 Owed from the 2026-12-14 test/sim re-look (`docs/test-sim/2026-12-14/`): PAD-34 (TS-1), SEND-11 (TS-2), EDIT-41 (TS-3) and PAD-35 (TS-4), new, each owed on Retail, then Forever.
 
 Owed from the fade run (2026-12-15, FF-2, LibKa0s#98, `docs/revendor/2026-12-15-v1.134.0/`): FADE-1 to FADE-8, new, each owed on Retail, then Forever.
+
+Owed from owner feedback round 8 (R8-QC1, world markers, Ka0sAddonsCommonTasks `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`): WM-1 to WM-6 and the WoW Forever probe WM-F1, new, each owed; MARK-8 and MARK-12 amended for the World markers set between Raid marks and Pings, still owed.
+R8-QC2 (the macro sets): MS-1 to MS-5 and the WoW Forever probe MS-F1, new, each owed.
+R8-QC3 (Social and wordings): SW-1 to SW-4, new, each owed.
 
 ## Help glyph (2026-11-27)
 

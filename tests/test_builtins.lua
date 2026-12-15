@@ -35,14 +35,23 @@ test("builtins: the expected top-level sets exist in order", function()
     assertEqual(BI.order[6], "bi.bg.ab")
     -- the generic battleground set after every battleground's own, and In Group after it (bg
     -- buttons): in a battleground the map's own set is the first active group (D9)
-    assertEqual(BI.order[#BI.order - 3], "bi.bg")
-    assertEqual(BI.order[#BI.order - 2], "bi.group")
+    -- the library sets after Pings (R8-QC2): Leader tools, Loot and status, Focus and assist; then
+    -- Social (R8-QC3)
+    local LIB = 4
+    assertEqual(BI.order[#BI.order - 4 - LIB], "bi.bg")
+    assertEqual(BI.order[#BI.order - 3 - LIB], "bi.group")
     -- red under: no defaults/BuiltIns_Marks.lua after BuiltIns_Group.lua in the TOC (QC-23): a library
     -- set, after the placed sets, so it moves no seeded set's place
-    assertEqual(BI.order[#BI.order - 1], "bi.marks")
-    -- red under: no defaults/BuiltIns_Pings.lua after BuiltIns_Marks.lua in the TOC (QC-24), likewise
-    assertEqual(BI.order[#BI.order], "bi.pings")
-    for i = 6, #BI.order - 4 do assertTrue(BI.order[i]:match("^bi%.bg%.") ~= nil, BI.order[i]) end
+    assertEqual(BI.order[#BI.order - 2 - LIB], "bi.marks")
+    -- red under: no defaults/BuiltIns_WorldMarks.lua between BuiltIns_Marks.lua and BuiltIns_Pings.lua in
+    -- the TOC (R8-QC1), likewise
+    assertEqual(BI.order[#BI.order - 1 - LIB], "bi.wmarks")
+    -- red under: no defaults/BuiltIns_Pings.lua after BuiltIns_WorldMarks.lua in the TOC (QC-24), likewise
+    assertEqual(BI.order[#BI.order - LIB], "bi.pings")
+    -- red under: the R8-QC2 and R8-QC3 files missing from the TOC, or out of this order
+    assertEqual(table.concat({ BI.order[#BI.order - 3], BI.order[#BI.order - 2], BI.order[#BI.order - 1],
+        BI.order[#BI.order] }, ","), "bi.lead,bi.status,bi.focus,bi.social")
+    for i = 6, #BI.order - 5 - LIB do assertTrue(BI.order[i]:match("^bi%.bg%.") ~= nil, BI.order[i]) end
     assertTrue(#BI.order >= 20, "generic sets plus one per battleground")
 end)
 
@@ -231,9 +240,9 @@ test("builtins: [QF-05] the owner's edits are the shipped look, with no schema s
     -- adds the new Emotes set (QFE-E3). Step 20 does touch prebuilts (combined actions §8): it gives
     -- unedited shipped callouts their emote and adds the two Heal me rows, not these colors or At Stone.
     -- Step 21 (AD-92-QC) moves only a dial's tooltip side and offset, step 22 (QCS-4) only the probe
-    -- store's name. Step 23 (QC-23) only seeds the new Raid marks set into the library. Re-pinned
-    -- 20 -> 21 -> 22 -> 23.
-    assertEqual(NS.MIGRATIONS[#NS.MIGRATIONS].to, 23)
+    -- store's name. Step 23 (QC-23) only seeds the new Raid marks set into the library, and step 24
+    -- (R8-QC1) the World markers set. Re-pinned 20 -> 21 -> 22 -> 23 -> 24.
+    assertEqual(NS.MIGRATIONS[#NS.MIGRATIONS].to, 26)   -- 24 -> 25 by R8-QC2 (the macro sets), 25 -> 26 by R8-QC3
 end)
 
 test("builtins: [polish] every battleground node set has map-wide callouts of its own", function()
@@ -695,7 +704,8 @@ test("builtins: [CA-M3-1] thirteen shipped callouts carry an emote beside their 
     local _, BI = bi()
     local got = {}
     for cid, c in pairs(BI.callouts) do
-        if c.emote and not cid:match("^bi%.emotes%.") and not cid:match("%.healme$") then
+        -- the Social set's (R8-QC3) are pinned in tests/test_round8_sets.lua
+        if c.emote and not cid:match("^bi%.emotes%.") and not cid:match("^bi%.social%.") and not cid:match("%.healme$") then
             got[#got + 1] = cid .. "=" .. c.emote
         end
     end
@@ -736,7 +746,10 @@ test("builtins: [CA-M3-1] #20: Hello in a party sends its line, then its wave, o
     local lines = m.sentLines()
     -- red under: bi.group.hello shipped without its emote
     assertEqual(#lines, 2)
-    assertEqual(lines[1], "/p Hello!")
+    -- one of its wordings (R8-QC3: Hello! is wording 1 of five)
+    local said = {}
+    for _, text in ipairs(NS.Variants.List(NS.BuiltIns.callouts["bi.group.hello"])) do said["/p " .. text] = true end
+    assertTrue(said[lines[1]], lines[1])
     assertEqual(lines[2], EMOTES.commands[EMOTES[CLIENT].WAVE])
 end)
 
@@ -878,15 +891,18 @@ end
 
 -- QC-23b (owner ruling 2026-12-14, "i want them as a new group on new profiles"): a fresh profile's
 -- pad and dial hold Raid marks and Pings, after In Group, as every other seeded set is placed.
-test("builtins: [QC-23b] a fresh profile's pad and dial hold Raid marks then Pings, last, after In Group", function()
+test("builtins: [QC-23b] a fresh profile's pad and dial hold Raid marks, World markers, then Pings, last, after In Group", function()
     local NS = T.enableAddon()
     local p = NS.db.profile
     for _, s in ipairs({ p.pads[p.padOrder[1]], p.dials[p.dialOrder[1]] }) do
         local group = listedAt(NS, s.groups, "bi.group")
         -- red under: seedNew placing only BuiltIns.Placed sets on a fresh profile (QC-23)
         assertEqual(listedAt(NS, s.groups, "bi.marks"), group + 1, "Raid marks right after In Group")
-        assertEqual(listedAt(NS, s.groups, "bi.pings"), group + 2, "then Pings")
-        assertEqual(#s.groups, group + 2, "the last two")
+        -- red under: no World markers set (R8-QC1) between them
+        assertEqual(listedAt(NS, s.groups, "bi.wmarks"), group + 2, "then World markers")
+        assertEqual(listedAt(NS, s.groups, "bi.pings"), group + 3, "then Pings")
+        -- red under: a library-only set (R8-QC2/QC3) placed on a fresh surface
+        assertEqual(#s.groups, group + 3, "the last three")
     end
     assertEqual(#p.groups[T.seeded(NS, "bi.marks")].callouts, 9)
     assertEqual(#p.groups[T.seeded(NS, "bi.pings")].callouts, 4)

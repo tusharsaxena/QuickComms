@@ -149,6 +149,7 @@ R.REASON_TEXT = {
     noAction = L["This callout has no action."],
     noPing = L["Pings are not on this client."],
     noMarker = L["Raid markers are not on this client."],
+    noWorldMarker = L["World markers are not on this client."],
     macroTooLong = L["Too long: the whole macro holds 255 bytes."],
 }
 
@@ -195,11 +196,12 @@ end
 -- A skipped action's row, by its kind, with why (the tooltip's, and the editor's preview's).
 R.SKIPPED_TEXT = {
     line = L["No line: %s"], emote = L["No emote: %s"], ping = L["No ping: %s"], marker = L["No mark: %s"],
-    macro = L["No macro: %s"],
+    macro = L["No macro: %s"], worldMarker = L["No world marker: %s"],
 }
 
--- The fixed order of a callout's actions (D1): the Line, the emote, the ping, the marker, the macro (QC-8).
-local ACTION_ORDER = { line = 1, emote = 2, ping = 3, marker = 4, macro = 5 }
+-- The fixed order of a callout's actions (D1): the Line, the emote, the ping, the marker, the world
+-- marker (R8-QC1), the macro (QC-8).
+local ACTION_ORDER = { line = 1, emote = 2, ping = 3, marker = 4, worldMarker = 5, macro = 6 }
 
 --- The Macro action's lines (QC-8) as text a tooltip or chat draws literally: one entry per line, each
 --- "|" doubled, so a typed escape sequence is shown, never run by the font string.

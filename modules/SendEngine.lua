@@ -774,14 +774,21 @@ local function markerNotes(out, name, C)
     end
 end
 
+-- A world marker (R8-QC1) needs no target; in a raid it needs leader or assist, as a mark does.
+local function worldMarkerNotes(out, name, C)
+    if C.MarkerRights() == "noRights" then
+        out[#out + 1] = L["%s: you need leader or assist to place world markers in a raid."]:format(name)
+    end
+end
+
 local function pingNotes(out, name, C)
     if C.TargetExists() == false then out[#out + 1] = L["%s: no target to ping."]:format(name) end
     local note = PING_NOTE[C.PingState()]
     if note then out[#out + 1] = note:format(name) end
 end
 
---- Why a press's baked pings and marks cannot land (D15): no target, a target that cannot be marked,
---- no marking rights in a raid, pings off or cooling down. Plain Compat reads only, safe in combat;
+--- Why a press's baked pings, marks and world markers cannot land (D15): no target, a target that
+--- cannot be marked, no marking rights in a raid (a world marker's too, R8-QC1), pings off or cooling down. Plain Compat reads only, safe in combat;
 --- an unknown (secret) answer gives no note. Reads, never writes an attribute.
 --- @param meta table the button's meta (actions, name)
 --- @return table|nil notes, each text named with meta.name; nil when there is nothing to say
@@ -790,7 +797,8 @@ function SE.PressNotes(meta)
     local C, name, out = NS.Compat, tostring(meta.name), {}
     for _, a in ipairs(meta.actions) do
         if a.kind == "ping" then pingNotes(out, name, C)
-        elseif a.kind == "marker" then markerNotes(out, name, C) end
+        elseif a.kind == "marker" then markerNotes(out, name, C)
+        elseif a.kind == "worldMarker" then worldMarkerNotes(out, name, C) end
     end
     return out[1] and out or nil
 end

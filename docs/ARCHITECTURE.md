@@ -36,10 +36,10 @@ Comms Pads and the Comms Dials, and the player edits groups (with their When, th
 optional parent group, one level deep), pads (with their Window, Header, Section titles, Buttons and Icons styling) and dials on the Groups, Comms Pad and Comms Dial
 pages, and auto-thank on the Auto-thank page. The shipped built-in sets are seed data: each
 profile is given them once as ordinary groups, a battleground's nodes as groups inside its set, and
-Restore built-in groups brings back any the player deleted. A library set (the Raid marks set, QC-23, and the
-Pings set, QC-24, each `placed = false`) goes on a fresh profile's pad and dial, on a new pad or dial and back
+Restore built-in groups brings back any the player deleted. A library set (the Raid marks set, QC-23, the
+World markers set, R8-QC1, and the Pings set, QC-24, each `placed = false`) goes on a fresh profile's pad and dial, on a new pad or dial and back
 on every surface by Restore, as any set does (QC-23b, the owner's ruling of 2026-12-14), but a profile
-prepared before it shipped gains it in the library only (schema step 23); "Preview as…" draws the surfaces in another
+prepared before it shipped gains it in the library only (schema steps 23 and 24); "Preview as…" draws the surfaces in another
 situation and "Why is this showing?" explains them. A dial opens on its
 key in Relaxed mode: click a wedge to send. The key is WoW's own binding of the dial's `Bindings.xml`
 entry (Open Comms Dial 1-4, the dial's place in the order), set in Options →
@@ -132,9 +132,10 @@ Master controls rows (`enabled`, `visibility`, `scale`, `alpha` and `locked`, de
 `settings/SchemaRows.lua`, with the eight `skin.*` rows the Skin tab draws), then the member rows (`callout.*`, `group.*`, `pad.*`, `dial.*`,
 `settings/SchemaMembers.lua`), each addressed through `Library.Member`. A callout's actions are its
 Line (`callout.channel` and `callout.text`), `callout.emote` (the game emote it performs, after its line
-if it has one), `callout.ping` (none, attack, warning, onmyway or assist) and `callout.marker` (none,
-or 1 star to 8 skull). A write that would take away a callout's last action is refused (`noAction`,
-`Library.KeepsAction`); a callout holds up to four, one per kind (#16). Auto-thank's rows are `thank.*`
+if it has one), `callout.ping` (none, attack, warning, onmyway or assist), `callout.marker` (none,
+or 1 star to 8 skull, or 0 to clear), `callout.worldMarker` (R8-QC1: none, `/wm`'s 1 to 8, or 0 to clear
+them all) and `callout.macro` (QC-8). A write that would take away a callout's last action is refused (`noAction`,
+`Library.KeepsAction`); a callout holds one action per kind (#16). Auto-thank's rows are `thank.*`
 (`settings/AutoThank.lua`, the Auto-thank page): `enabled`, `send` (emote, line or both), `text`, `mute`,
 `raidBuffsOnly`, one `thank.content.<kind>` per content kind, and `position`, the toast's dragged spot,
 which a page's Defaults keeps; every one's `onChange` re-runs `AutoThank.Rewire`. Every module reads a setting
@@ -247,10 +248,10 @@ insecure and cannot cancel a click, so the spam guard is soft. The Comms Dial is
 per dial whose restricted snippets alone act in combat, with one secure catcher per ring and a
 full-screen catcher on a key open. The settings panel, the callout popup and the icon browser are
 refused or locked in combat. A ping and a raid marker are the client's own `/ping` and `/tm` lines in
-that macro, run by Blizzard's code on the untainted click: no addon code calls `C_Ping.SendMacroPing`
+that macro (a world marker its `/wm` or `/cwm`, R8-QC1), run by Blizzard's code on the untainted click: no addon code calls `C_Ping.SendMacroPing`
 or `SetRaidTarget`, and none reads `GetRaidTargetIndex` (`/tm !N` makes the read Blizzard's). The
-`PreClick` hook also reads the press-time notes (no target, no marking rights, pings off or cooling
-down) before the macro runs, in and out of combat; it reads plain Compat answers and writes no
+`PreClick` hook also reads the press-time notes (no target, no marking rights for a mark or a world
+marker, pings off or cooling down) before the macro runs, in and out of combat; it reads plain Compat answers and writes no
 attribute. Auto-thank's toast carries a secure child, its Thank button (`SE.NewThankButton`, left
 click only, so the toast's right-click dismiss never runs it), so the toast is never shown, moved or
 hidden in combat: every Show waits for the end of combat, and a toast on screen at the pull is held
@@ -324,7 +325,7 @@ them get no row each.
 | `compat-layer.md` | Present | `core/Compat.lua` publishes three or more shims (the count and its grep are in the page) |
 | `taint.md` | Present | The hub's Taint Notes passed ~60 lines (documentation-§3 spill) |
 | `known-limitations.md` | Present | The hub's Known Limitations passed ~60 lines (documentation-§3 spill) |
-| `forever-probes.md` | Not applicable | No WoW Forever probe is unanswered (forever-quirks-§1): the four the code once assumed, PING-3, MARK-6, THANK-2 and THANK-7, each passed in game as a smoke check (owner, 2026-11-13) |
+| `forever-probes.md` | Present | A WoW Forever probe is unanswered (forever-quirks-§1): WM-F1, whether Forever has world markers (R8-QC1, 2026-12-15). The four the code once assumed, PING-3, MARK-6, THANK-2 and THANK-7, each passed in game as a smoke check (owner, 2026-11-13) |
 | `message-bus.md` | Not applicable | 9 messages are defined, not more than ten; the table is in this page's Message Bus section |
 
 ### Verification and record (documentation-§3)
@@ -357,7 +358,7 @@ deviation not in this table is not ratified.
 
 | Rule | What differs | Why | Decided | Re-check trigger |
 |---|---|---|---|---|
-| `anti-patterns` #20 (user-supplied Lua execution) | A callout's Macro action (QC-8, `callout.macro`) is macro text the player types, baked raw into the send button's secure `type=macro` `macrotext` and run by the client on the player's click, so its lines may include `/run` and `/script`, as the game's own macro window allows. No addon code compiles or runs it (no `loadstring`, no `RunScript`): the client's macro handler does. A callout that comes from outside the profile (a share or an import, #12) passes through `Library.ForImport`, which strips its macro, so a string someone else wrote never runs on this player's click | The owner ruled for "any macro text" (QuickComms#8, 2026-12-13 issue batch): a callout that also casts, uses or targets is the point of the action, and a `/run` filter would be a blocklist the game's own macros do not have. The risk the rule guards against, code from someone else, is closed by the import policy. The owner ratified this deviation and kept `/run` allowed on 2026-12-14 | 2026-12-14 (QC-8) | The standard ruling on whether the player's own macro text counts as user-supplied Lua; a share or import path (#12) landing, which must call `Library.ForImport`; any other path that writes `callout.macro` from data the player did not type |
+| `anti-patterns` #20 (user-supplied Lua execution) | A callout's Macro action (QC-8, `callout.macro`) is macro text the player types, or a macro constant the addon ships in a built-in set (R8-QC2: Leader tools, Loot and status, Focus and assist, the Raid set's Pull in 10; seeded as the player's own copy, then editable), baked raw into the send button's secure `type=macro` `macrotext` and run by the client on the player's click, so its lines may include `/run` and `/script`, as the game's own macro window allows. No addon code compiles or runs it (no `loadstring`, no `RunScript`): the client's macro handler does. A callout that comes from outside the profile (a share or an import, #12) passes through `Library.ForImport`, which strips its macro, so a string someone else wrote never runs on this player's click | The owner ruled for "any macro text" (QuickComms#8, 2026-12-13 issue batch): a callout that also casts, uses or targets is the point of the action, and a `/run` filter would be a blocklist the game's own macros do not have. The risk the rule guards against, code from someone else, is closed by the import policy. The owner ratified this deviation and kept `/run` allowed on 2026-12-14, and on 2026-12-15 (owner feedback round 8, R8-QC2) ruled that the addon's own shipped macros may use `/run` too (Leader tools' Role check, Convert to raid and Everyone assist): they are fixed strings in `defaults/`, reviewed like code, never built from data | 2026-12-14 (QC-8); widened 2026-12-15 (R8-QC2) | The standard ruling on whether the player's own macro text counts as user-supplied Lua; a share or import path (#12) landing, which must call `Library.ForImport`; any other path that writes `callout.macro` from data the player did not type |
 | `standalone-windows`, `library-stack-§8` | One wrapper, and every close control goes through it: the callout popup (`settings/ModalWindow.lua`, since 2026-10-18), and the icon browser built from the same template by LibKa0s-IconBrowser-1.0 (`IconBrowserWindow.lua`, since LibKa0s v1.86.0), close with the X of Blizzard's `SettingsFrameTemplate` (`ClosePanelButton`), not with `NS.MakeCloseButton`; its click is a Cancel. The wrapper stays in `core/CoreSetup.lua`, because the same section requires it, and the fallback window (a client without the template) still draws the shared mark through it, so `grep -rn 'MakeCloseButton(' --include='*.lua' \| grep -v '/libs/'` returns the wrapper's definition and calls to `NS.MakeCloseButton` (the fallback window in `settings/ModalWindow.lua` and `tests/test_setup.lua`), and nothing else | The popup is built from Blizzard's `SettingsFrameTemplate`, and that template brings its own close (painted in the skin's colors under every skin since LibKa0s v1.81.0 retired the stock look, R-2); the browser reuses the popup's chrome; decided by the owner | 2026-10-17 | The standard ruling on Blizzard-template windows, or the popup and the browser leaving the template |
 | `standalone-windows` | The window edge: the callout popup's edge and frame, and the icon browser's (the same window, lifted into LibKa0s-IconBrowser-1.0's `IconBrowserWindow.lua` at v1.86.0), are BUILT from Blizzard's `SettingsFrameTemplate` (its NineSlice and `Bg`), not from the Ka0s window edge through `ApplySkin`. Every part is painted through the owner's facade (QC-02, DECISIONS X10), and since LibKa0s v1.81.0 retired the stock look (R-2; Ka0sAddonsCommonTasks D-06, superseding X10's "stock under Ka0s Default") it is the skin's window under every skin, Ka0s Default included, and under EllesmereUI: the template's art is faded under the skin's fill and edge. On a client without the template, the fallback window is the owner's `Shell`. Both wear Shell's title band (R5-WIN, smoke round 5), with the title and close on its middle and the page under it | Built from Blizzard's settings template, as the owner asked; the browser reuses the popup's chrome (icon browser spec); decided by the owner 2026-10-18, its look under Ka0s Default ruled by the owner's R-2 on 2026-10-30 | 2026-10-18 | The standard ruling on Blizzard-template or modal windows, or the popup and the browser leaving the template |
 | `testing` (the vendored kit owns the AceDB fake) | `tests/run.lua` wraps the kit's AceDB fake once per load to add AceDB's `char` section (`db.char`, the SavedVariables root's `char["Tester - Realm"]`, filled from the `char` defaults), and `bootAddon` takes `opts.sv` to replay a saved root as a /reload would | The kit's fake (`tests/_kit/mock_record.lua`) models only `profile` and `global`, and the Comms Pads' hidden state is genuinely per-character (`db.char.padsHidden`); `tests/_kit/` is never edited here | 2026-10-21 | A kit revision whose AceDB fake models `char` (then drop the shim and re-vendor) |

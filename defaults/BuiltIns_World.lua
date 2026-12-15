@@ -21,8 +21,11 @@ BI.Group(ID, {
 })
 for _, id in ipairs(BI.Callouts(ID, "say", {
     { "quest",  L["Group quest"],   L["Anyone want to group up for this quest?"], "gi:scroll-unfurled", C.gold },
-    { "invite", L["Invite me"],     L["Invite please"], "gi:envelope", C.blue },
-    { "thanks", L["Thanks"],        L["Thanks for the help!"], "gi:shaking-hands", C.green, { emote = "THANK" } },
+    -- R8-QC3: further wordings, the text wording 1 (a stored copy left as shipped gains them, step 26)
+    { "invite", L["Invite me"],     L["Invite please"], "gi:envelope", C.blue,
+        { variants = { L["Inv please"], L["Could I get an invite?"] } } },
+    { "thanks", L["Thanks"],        L["Thanks for the help!"], "gi:shaking-hands", C.green,
+        { emote = "THANK", variants = { L["Thanks, much appreciated!"], L["Thank you, kind stranger!"], L["ty for the help!"] } } },
 })) do table.insert(BI.groups[ID].callouts, id) end
 
 BI.SNAPSHOTS[ID] = { content = "openWorld", group = "solo", instanceGroup = false, general = true, lockdown = {} }

@@ -37,6 +37,23 @@ C.THANK = {
     FADE = 2,            -- the last seconds over which an unclicked toast fades (D26)
 }
 
+-- World markers (R8-QC1): /wm's numbers 1 to 8, each the raid target marker art it is drawn with
+-- (Interface\TargetingFrame\UI-RaidTargetingIcon_<art>) and its name. /wm numbers them in its own
+-- order, not the raid target markers' (1 is the blue square, 5 the yellow star).
+local L = NS.L
+C.WORLD_MARKERS = {
+    { art = 6, name = L["Blue square"] }, { art = 4, name = L["Green triangle"] },
+    { art = 3, name = L["Purple diamond"] }, { art = 7, name = L["Red cross"] },
+    { art = 1, name = L["Yellow star"] }, { art = 2, name = L["Orange circle"] },
+    { art = 5, name = L["Silver moon"] }, { art = 8, name = L["White skull"] },
+}
+
+--- World marker `n`'s art path (R8-QC1), or nil for a number that is no world marker (0, Clear all).
+function C.WorldMarkerArt(n)
+    local m = C.WORLD_MARKERS[n]
+    return m and ("Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. m.art) or nil
+end
+
 -- ── LAYERS (frame-layering, standard v2.88.0) ───────────────────────────────────────────────────
 -- Every strata and frame level the addon sets, named once. Every SetFrameStrata and SetFrameLevel in
 -- core/, modules/ and settings/ reads this table (tests/test_layers.lua greps for a literal), and every

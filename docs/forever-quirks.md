@@ -324,7 +324,12 @@ None measured on WoW Forever alone. The ping, marker and aura entries in `docs/m
 section were read in both clients' source (Retail 12.1.5 and Forever build 1.60.1.70888), are marked
 *Client:* Retail and Forever, and stay there as one copy.
 
-No Forever probe is open, so there is no `docs/forever-probes.md`: the four the code assumed (PING-3,
-whether Forever's servers deliver a ping; MARK-6, `/tm` as its marker command; THANK-2, a stranger's
-caster readable; THANK-7, the per-rank raid-buff ids) each passed in game as a smoke check (owner,
-2026-11-13, `docs/smoke-tests.md`).
+The four probes the code once assumed (PING-3, whether Forever's servers deliver a ping; MARK-6, `/tm` as
+its marker command; THANK-2, a stranger's caster readable; THANK-7, the per-rank raid-buff ids) each passed
+in game as a smoke check (owner, 2026-11-13, `docs/smoke-tests.md`).
+
+**World markers are unverified on WoW Forever (R8-QC1, 2026-12-15).** The World marker action and the World
+markers set bake `/wm <n>` and `/cwm <ALL>`. Forever's globals list has no `IsRaidMarkerSystemEnabled`, and
+whether the client registers `/wm` and `/cwm` is not measured. The code ships a runtime gate (no command, or
+the system answering false, drops the action as `noWorldMarker`). The open probe is WM-F1 in
+[`docs/forever-probes.md`](forever-probes.md).

@@ -9,7 +9,7 @@ local addonName, NS = ...
 --              line, QC-1), with an info glyph beside the Text label
 --              whose tooltip lists the tokens; then the emote picker across both columns, then
 --              Ping and Raid marker side by side (combined actions §7, CA-M2-7: a callout's
---              four action slots); then Macro across both columns (QC-8: the fifth action, a
+--              four action slots); then World marker in the left column (R8-QC1); then Macro across both columns (QC-8: the fifth action, a
 --              multi-line box of macro lines); then Cooldown in the left column (QC-3: the callout's own
 --              cooldown, or Profile default); then the icon under its "Icon" label (the icon as
 --              drawn, Choose icon…, which opens the icon browser over the popup, and a glyph's color
@@ -73,14 +73,15 @@ local Pop = Settings.CalloutPopup
 
 -- The member rows the popup draws, in order, and every field the draft carries (the icon and its
 -- color are drawn by the icon chooser, not as rows: the callout.icon row stays, for /qc).
-local FIELDS = { "name", "channel", "text", "ping", "marker", "macro", "cooldown" }
+local FIELDS = { "name", "channel", "text", "ping", "marker", "worldMarker", "macro", "cooldown" }
 Pop.FIELDS = FIELDS
-local DRAFT = { "name", "text", "channel", "emote", "ping", "marker", "macro", "cooldown", "icon", "iconColor" }
+local DRAFT = { "name", "text", "channel", "emote", "ping", "marker", "worldMarker", "macro", "cooldown", "icon",
+    "iconColor" }
 Pop.DRAFT = DRAFT
 -- The draft fields whose none is nil in the draft and false in the profile (a cooldown's none is the
 -- profile's default, QC-3; its 0 is a cooldown of none and stays 0).
-local NONE_NIL = { icon = true, iconColor = true, emote = true, ping = true, marker = true, macro = true,
-    cooldown = true }
+local NONE_NIL = { icon = true, iconColor = true, emote = true, ping = true, marker = true, worldMarker = true,
+    macro = true, cooldown = true }
 local WIDTH, HEIGHT = 560, 640   -- HEIGHT until the first fit
 -- The page's body starts this far under the panel's top: the library's header (HEADER_HEIGHT, 54)
 -- plus its 8 (Options.lua, CreatePanel). The laid-out body sits CHROME_GAP under that, as a page's
@@ -276,7 +277,7 @@ local function checkChoice(field)
     end
 end
 local checkPing, checkMarker, checkCooldown = checkChoice("ping"), checkChoice("marker"), checkChoice("cooldown")
-local checkMacro = checkChoice("macro")
+local checkMacro, checkWorldMarker = checkChoice("macro"), checkChoice("worldMarker")
 
 local function checkActions(d)
     if not NS.Library.HasAction(d) then return "noAction", nil, NS.Library.ACTION_WHY.noAction end
@@ -308,7 +309,8 @@ local function checkIcon(d)
     return nil
 end
 
-local CHECKS = { checkName, checkLine, checkEmote, checkPing, checkMarker, checkMacro, checkCooldown, checkActions,
+local CHECKS = { checkName, checkLine, checkEmote, checkPing, checkMarker, checkWorldMarker, checkMacro, checkCooldown,
+    checkActions,
     checkChannel, checkIcon }
 
 -- Check the draft. Answers the field that failed, its label and why, or nil.
@@ -570,6 +572,11 @@ local function renderFields(h, rows)
     out.marker = h.RenderField(ctx, rows.marker, fourth, h.BUTTON_PAIR_REL)
     if out.ping and out.marker then split(fourth, out.marker) end
     ctx.scroll:AddChild(fourth)
+    h.AddSpacer(ctx.scroll, h.ROW_VSPACER)
+    -- The World marker action (R8-QC1), alone in the left column, under Raid marker's row.
+    local worldLine = line(h)
+    out.worldMarker = h.RenderField(ctx, rows.worldMarker, worldLine, h.BUTTON_PAIR_REL)
+    ctx.scroll:AddChild(worldLine)
     h.AddSpacer(ctx.scroll, h.ROW_VSPACER)
     -- The Macro action (QC-8), across both columns.
     local macroLine = line(h)
@@ -876,7 +883,7 @@ function Pop.Open(groupId, calloutId)
     else
         baseline = nil
         draft = { name = "", text = "", channel = "smartGroup", emote = nil, ping = nil, marker = nil,
-            cooldown = nil, icon = nil, iconColor = nil }
+            worldMarker = nil, cooldown = nil, icon = nil, iconColor = nil }
     end
     local title = calloutId and L["Edit callout"] or L["New callout"]
     ctx.panel.title:SetText(title)
@@ -896,7 +903,7 @@ end
 local function seamValue(field, value)
     if not NONE_NIL[field] then return value end
     if value == nil then return false end
-    if field == "marker" or field == "cooldown" then return value end
+    if field == "marker" or field == "worldMarker" or field == "cooldown" then return value end
     return tostring(value)
 end
 
