@@ -147,17 +147,26 @@ end)
 test("surfaces: test mode's placeholders wear the built-in callouts' names and icons", function()
     local NS = live()
     local BI, seen = NS.BuiltIns, {}
+    -- Every built-in callout per name: a name may be shared (Pings' Attack and the battleground
+    -- sets' Attack, TS-1), so a placeholder matches the one whose face it wears.
     local byName = {}
-    for _, c in pairs(BI.callouts) do byName[c.name] = c end
+    for _, c in pairs(BI.callouts) do
+        byName[c.name] = byName[c.name] or {}
+        table.insert(byName[c.name], c)
+    end
+    local function wearing(slot)
+        for _, c in ipairs(byName[slot.name] or {}) do
+            if c.icon == slot.icon and c.iconColor == slot.iconColor then return c end
+        end
+    end
     for _, plan in ipairs({ NS.Surfaces.TestPlan("p1"), NS.Surfaces.TestDialPlan("d2", NS.db.profile.dials.d2) }) do
         local n = 0
         NS.Surfaces.EachSlot(plan, function(slot)
             n = n + 1
             -- red under: "Callout N" placeholders with no icon
-            local c = byName[slot.name]
-            assertTrue(c ~= nil, tostring(slot.name) .. ": a built-in callout's name")
-            assertEqual(slot.icon, c.icon, slot.name .. ": its icon")
-            assertEqual(slot.iconColor, c.iconColor, slot.name .. ": its icon color")
+            assertTrue(byName[slot.name] ~= nil, tostring(slot.name) .. ": a built-in callout's name")
+            assertTrue(slot.icon ~= nil, slot.name .. ": an icon")
+            assertTrue(wearing(slot) ~= nil, slot.name .. ": a built-in callout's own icon and icon color")
             assertTrue(slot.calloutId:find("^test%.") ~= nil, slot.name .. ": a placeholder id, no library callout")
             assertNil(slot.line, slot.name .. ": sends nothing")
             if plan.kind ~= "dial" then
@@ -190,6 +199,41 @@ test("surfaces: [TS-5] test mode's placeholders wear only the sets this client s
     end)
     assertEqual(n, 40)
     NS.GameIds.UseClient("retail")
+end)
+
+test("surfaces: [TS-1] Test group 4 wears the Raid marks then the Pings faces, pad and dial", function()
+    local NS = live()
+    local BI = NS.BuiltIns
+    local want = {}
+    for _, id in ipairs({ "bi.marks", "bi.pings" }) do
+        for _, cid in ipairs(BI.groups[id].callouts) do want[#want + 1] = BI.callouts[cid] end
+    end
+    assertEqual(#want, 13, "nine Raid marks, then four Pings")
+    for _, plan in ipairs({ NS.Surfaces.TestPlan("p1"), NS.Surfaces.TestDialPlan("d2", NS.db.profile.dials.d2) }) do
+        local group4, total = {}, 0
+        NS.Surfaces.EachSlot(plan, function(slot)
+            total = total + 1
+            local n = tonumber(slot.calloutId:match("^test%.4%.(%d+)$"))
+            if n then group4[n] = slot end
+        end)
+        local kind = plan.kind or "pad"
+        for i, c in ipairs(want) do
+            local slot = group4[i]
+            -- red under: the plain seed walk, whose Test group 4 wears the open-world and In Group
+            -- callouts (Event here, Group quest, ...) and never a marker's art or a ping glyph
+            assertTrue(slot ~= nil, kind .. ": slot " .. i)
+            assertEqual(slot.name, c.name, kind .. ": slot " .. i .. "'s name")
+            assertEqual(slot.icon, c.icon, kind .. ": " .. c.name .. "'s face")
+            assertEqual(slot.iconColor, c.iconColor, kind .. ": " .. c.name .. "'s tint")
+            assertNil(slot.line, kind .. ": " .. c.name .. " sends nothing")
+        end
+        assertTrue(group4[1].icon:find("UI%-RaidTargetingIcon_1$") ~= nil, kind .. ": Star is the marker's own art")
+        assertNil(group4[1].iconColor, kind .. ": a marker's art is untinted")
+        for i = 14, 16 do
+            assertTrue(group4[i] ~= nil and group4[i].name ~= nil, kind .. ": slot " .. i .. " continues the seed walk")
+        end
+        assertEqual(total, 40, kind .. ": still 4 + 8 + 12 + 16 placeholders")
+    end
 end)
 
 test("surfaces: test mode's dial holds the four test groups", function()

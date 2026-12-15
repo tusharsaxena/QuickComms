@@ -309,6 +309,136 @@ test("cooldown: a dial wedge has a round sweep, and its callout's cooldown refus
     combat(m, false)
 end)
 
+-- ── the preview sweep (TS-2, 2026-12-14 test/sim re-look) ─────────────────────────────────────
+
+-- Every Cooldown frame made from here on records what its sweep was last set to: a disarmed button's
+-- sweep is made at its first previewed click, so it cannot be watched beforehand (watchSweep).
+local function recordSweeps(m)
+    local made = m.CreateFrame
+    m.CreateFrame = function(kind, ...)
+        local f = made(kind, ...)
+        if kind == "Cooldown" and f then
+            rawset(f, "SetCooldown", function(self, start, duration) self.__cd = { start, duration } return self end)
+        end
+        return f
+    end
+end
+
+-- A button that already has a sweep (a pooled one, armed live before) records on it as well.
+local function recordOn(...)
+    for _, b in ipairs({ ... }) do
+        if b.qcSweep then
+            rawset(b.qcSweep, "SetCooldown", function(self, start, duration) self.__cd = { start, duration } return self end)
+        end
+    end
+end
+
+test("cooldown: [TS-2] a previewed click sweeps every previewed button of that callout for its own cooldown, holds a second click with one line, and stamps no live cooldown", function()
+    local NS, m, own, _, plain = pad()
+    NS.Library.AddGroupToSurface("dial", "d2", NS.db.profile.pads.p1.groups[1], 1)
+    recordSweeps(m)
+    assertTrue(NS.Preview.SetPreviewAs("world"))
+    local b = button(NS, own)
+    local w = NS.Dial.WedgesFor("d2", own)[1]
+    assertTrue(b ~= nil and w ~= nil, "the callout is previewed on the pad and on the dial")
+    assertNil(b:GetAttribute("qc-cd"), "a previewed button carries no secure cooldown")
+    recordOn(b, w)
+    m.__now = 200
+    m.prints = {}
+    m.__click(b)
+    assertEqual(#m.sentMacros, 0, "nothing sent")
+    -- red under: the echo branch returning before any sweep (a previewed click shows no cooldown)
+    assertTrue(b.qcSweep ~= nil and b.qcSweep:IsShown(), "the pad button sweeps")
+    assertEqual(b.qcSweep.__cd[1], 200)
+    assertEqual(b.qcSweep.__cd[2], 10, "for the callout's own cooldown")
+    assertTrue(w.qcSweep ~= nil and w.qcSweep:IsShown(), "the wedge of the same callout sweeps too")
+    assertEqual(w.qcSweep.__cd[2], 10)
+    assertEqual(w.qcSweep:GetWidth(), NS.DialLayout.WEDGE, "round, the wedge's size")
+    assertNil(NS.State.calloutCooldowns and NS.State.calloutCooldowns[own], "no live stamp")
+    assertNil(b:GetAttribute("qc-cd"), "no attribute written")
+    assertEqual(#m.prints, 1, "the echo")
+    -- a second click inside the preview cooldown: one held line, no echo
+    m.__now = 204
+    m.prints = {}
+    m.__click(w)
+    assertEqual(#m.prints, 1)
+    assertTrue(m.prints[1]:find("would send nothing: still cooling down", 1, true) ~= nil, m.prints[1])
+    -- a callout with no cooldown never sweeps or holds
+    local p = button(NS, plain)
+    m.__click(p)
+    m.__click(p)
+    assertTrue(p.qcSweep == nil or not p.qcSweep:IsShown(), "no cooldown, no sweep")
+    -- ending the preview clears every preview stamp, and a live press right after is not held
+    assertTrue(NS.Preview.SetPreviewAs(nil))
+    assertNil(next(NS.State.previewCooldowns or {}), "the preview stamps are gone")
+    m.__now = 205
+    m.__click(button(NS, own))
+    assertEqual(#m.sentMacros, 1, "a live press right after the preview sends")
+    assertEqual(#m.blocked, 0)
+end)
+
+test("cooldown: [TS-2] a test placeholder sweeps for the profile's Callout cooldown, and none at 0", function()
+    local NS, m = pad()
+    recordSweeps(m)
+    assertTrue(NS.Preview.SetTestMode(true))
+    local b = button(NS, "test.1.1")
+    assertTrue(b ~= nil, "a placeholder")
+    m.__now = 300
+    m.__click(b)
+    assertTrue(b.qcSweep == nil or not b.qcSweep:IsShown(), "Callout cooldown 0 (the default): no sweep")
+    m.__click(b)
+    assertEqual(#m.sentMacros, 0)
+    NS.Preview.SetTestMode(false)
+    NS.SchemaRuntime.Set("behavior.calloutCooldown", 5)
+    assertTrue(NS.Preview.SetTestMode(true))
+    b = button(NS, "test.1.1")
+    recordOn(b)
+    m.__now = 310
+    m.prints = {}
+    m.__click(b)
+    -- red under: a placeholder baking no preview cooldown (only a live slot carries one)
+    assertTrue(b.qcSweep ~= nil and b.qcSweep:IsShown(), "the placeholder sweeps")
+    assertEqual(b.qcSweep.__cd[2], 5, "for the profile's Callout cooldown")
+    assertTrue(m.prints[1]:find("test-mode placeholder", 1, true) ~= nil, tostring(m.prints[1]))
+    m.__now = 312
+    m.prints = {}
+    m.__click(b)
+    assertEqual(#m.prints, 1)
+    assertTrue(m.prints[1]:find("still cooling down", 1, true) ~= nil, m.prints[1])
+    m.__now = 315.5
+    m.prints = {}
+    m.__click(b)
+    assertTrue(m.prints[1]:find("test-mode placeholder", 1, true) ~= nil, "it echoes again once the sweep ends")
+    NS.Preview.SetTestMode(false)
+    assertNil(next(NS.State.previewCooldowns or {}))
+    assertEqual(#m.sentMacros, 0)
+    assertEqual(#m.blocked, 0)
+end)
+
+test("cooldown: [TS-REV] a previewed callout that would send nothing plays no preview sweep, as live it starts none", function()
+    local NS, m = pad()
+    recordSweeps(m)
+    local Lib = NS.Library
+    local cid = Lib.CreateCallout({ name = "Inc", text = "Incoming", channel = "smartGroup", cooldown = 10 })
+    Lib.AddGroupToSurface("pad", "p1", Lib.CreateGroup({ name = "Solo", callouts = { cid } }), 1)
+    assertTrue(NS.Preview.SetPreviewAs("world"))
+    local b = button(NS, cid)
+    assertTrue(b ~= nil, "previewed")
+    m.__now = 400
+    m.prints = {}
+    m.__click(b)
+    assertTrue(m.prints[1]:find("nothing sent", 1, true) ~= nil, tostring(m.prints[1]))
+    -- red under: every previewed slot carrying its cooldown, baked or not (a solo smart-group line
+    -- arms nothing live, so its press never stamps a cooldown)
+    assertTrue(b.qcSweep == nil or not b.qcSweep:IsShown(), "no sweep for a press that would send nothing")
+    m.__now = 401
+    m.prints = {}
+    m.__click(b)
+    assertTrue(m.prints[1]:find("still cooling down", 1, true) == nil, "never held: " .. tostring(m.prints[1]))
+    assertEqual(#m.sentMacros, 0)
+    NS.Preview.SetPreviewAs(nil)
+end)
+
 -- ── the popup ───────────────────────────────────────────────────────────────────────────────
 
 local function popup()

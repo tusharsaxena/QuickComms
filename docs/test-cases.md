@@ -503,7 +503,7 @@ Total.
 - bake: [CA-M2-2] nothing bakes: the Line's reason when it had one, else the first action's
 - bake: [CA-M2-2] solo with the self fallback: the Line gives no macro line and the other actions arm
 
-### test_variants.lua (15)
+### test_variants.lua (16)
 
 - variants: List is the text then each variant; no Line, no wordings
 - variants: Pick is uniform and never repeats the last pick
@@ -514,6 +514,7 @@ Total.
 - variants: a pad button arms one wording and re-picks at each press, never twice in a row
 - variants: in combat the wording armed at the pull holds and nothing is written
 - variants: a preview echoes the wording the slot picked
+- variants: [TS-3] each previewed click echoes a fresh wording, never the last one, and leaves the live pick alone
 - variants: the preview lines keep the first wording's row, then list every wording
 - variants: /qc check lists every wording
 - variants: the popup's Text box holds every wording and Save writes text and variants
@@ -1119,7 +1120,7 @@ Total.
 - send: [QCS-14] a press with logging off never joins its chat types for the debug line
 - send: [QCS-14] a Thank click with logging off reads no attribute for the debug trail
 
-### test_cooldown.lua (17)
+### test_cooldown.lua (20)
 
 - cooldown: Valid takes none, the default and whole seconds 0 to 60; For reads own, else the profile's
 - cooldown: the profile row clamps into 0-60 whole seconds, and the callout row takes -1 as the default
@@ -1136,6 +1137,9 @@ Total.
 - cooldown: a pad bakes each callout's cooldown, and the profile's default reaches the rest
 - cooldown: a pad press is refused inside the cooldown and a rebuild keeps the sweep running
 - cooldown: a dial wedge has a round sweep, and its callout's cooldown refuses a second send
+- cooldown: [TS-2] a previewed click sweeps every previewed button of that callout for its own cooldown, holds a second click with one line, and stamps no live cooldown
+- cooldown: [TS-2] a test placeholder sweeps for the profile's Callout cooldown, and none at 0
+- cooldown: [TS-REV] a previewed callout that would send nothing plays no preview sweep, as live it starts none
 - cooldown: the popup's Cooldown shows Profile default, and Save writes a pick and the default back
 - cooldown: Add saves the cooldown picked, None as 0
 
@@ -1461,7 +1465,7 @@ Total.
 - dial layout: [autofit] automatic icon size scales with the ring and clamps
 - dial layout: [autofit] auto cap reads the automatic reach and icon size
 
-### test_surfaces.lua (37)
+### test_surfaces.lua (38)
 
 - surfaces: in a key the default pad's plan is the M+ set, baked to /p
 - surfaces: [review 5] a refused callout is a slot with its reason and no line
@@ -1473,6 +1477,7 @@ Total.
 - surfaces: the test plan is placeholder buttons that carry no line
 - surfaces: test mode's placeholders wear the built-in callouts' names and icons
 - surfaces: [TS-5] test mode's placeholders wear only the sets this client seeds
+- surfaces: [TS-1] Test group 4 wears the Raid marks then the Pings faces, pad and dial
 - surfaces: test mode's dial holds the four test groups
 - surfaces: test mode writes nothing to the profile
 - surfaces: the first situation read builds the default pad, armed and shown
@@ -1620,7 +1625,7 @@ Total.
 - pad: [F-006] a rebuild that moved no line rewrites no button's type or macrotext
 - pad: [F-006] after a rebuild, every button outside the active set carries no type and is not armed
 
-### test_pad_fold.lua (9)
+### test_pad_fold.lua (10)
 
 - pad fold: a fold hides every button and leaves the header; an expand gives the same box back
 - pad fold: a fold writes no saved point and no layout, and the anchor stays on the growth edge
@@ -1631,6 +1636,7 @@ Total.
 - pad fold: a fold writes the collapsed key alone, never the pad's size, point or look
 - pad fold: the mark's face turns only when the state changes, not on every rebuild
 - pad fold: /qc set pad.collapsed in combat is stored and laid out when combat ends
+- pad fold: [TS-4] a folded pad keeps the TEST MODE handle label in test mode and PREVIEW under Preview as, shows no placeholder, and test mode writes no pad.collapsed
 
 ### test_pad_close.lua (21)
 
@@ -2600,7 +2606,7 @@ Total.
 | test_channels.lua | 18 |
 | test_emotes.lua | 21 |
 | test_bake.lua | 27 |
-| test_variants.lua | 15 |
+| test_variants.lua | 16 |
 | test_resolver.lua | 13 |
 | test_builtins.lua | 51 |
 | test_gameids.lua | 6 |
@@ -2621,7 +2627,7 @@ Total.
 | test_reports.lua | 7 |
 | test_send_guard.lua | 13 |
 | test_sendengine.lua | 51 |
-| test_cooldown.lua | 17 |
+| test_cooldown.lua | 20 |
 | test_macro.lua | 16 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
@@ -2635,12 +2641,12 @@ Total.
 | test_master.lua | 6 |
 | test_pad_layout.lua | 21 |
 | test_dial_layout.lua | 31 |
-| test_surfaces.lua | 37 |
+| test_surfaces.lua | 38 |
 | test_pad_render.lua | 28 |
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
 | test_pad.lua | 47 |
-| test_pad_fold.lua | 9 |
+| test_pad_fold.lua | 10 |
 | test_pad_close.lua | 21 |
 | test_pad_place.lua | 4 |
 | test_dial.lua | 43 |
@@ -2682,4 +2688,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2260** |
+| **Total** | **2266** |

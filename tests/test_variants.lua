@@ -183,6 +183,41 @@ test("variants: a preview echoes the wording the slot picked", function()
     assertTrue(m ~= nil)
 end)
 
+test("variants: [TS-3] each previewed click echoes a fresh wording, never the last one, and leaves the live pick alone", function()
+    local NS, m, gg = live()
+    assertTrue(NS.Preview.SetPreviewAs("world"))
+    local b = button(NS, gg)
+    assertTrue(b:GetAttribute("macrotext") == nil, "disarmed")
+    local livePick = NS.Variants.LastPick(gg)
+    assertTrue(livePick ~= nil, "the plan's bake made a live pick")
+    -- Deterministic: rand(n) answers n, so Pick alternates between the two wordings it may take, and
+    -- an odd number of clicks never ends on the live pick (a click steering the live memory shows).
+    local rand = math.random
+    rawset(math, "random", function(n) return n or 1 end)
+    local echoes = {}
+    for i = 1, 11 do
+        m.prints = {}
+        m.__click(b)
+        echoes[i] = m.prints[#m.prints]
+    end
+    rawset(math, "random", rand)
+    local seen = {}
+    for i, e in ipairs(echoes) do
+        local word = tostring(e):gsub("^" .. NS.PREFIX:gsub("%p", "%%%0") .. " ", "")
+        assertTrue(WORDS[word], tostring(e))
+        -- red under: the echo fixed at MarkPreview (every click prints the one baked wording)
+        if i > 1 then assertTrue(e ~= echoes[i - 1], "never the same wording twice in a row: " .. tostring(e)) end
+        seen[word] = true
+    end
+    local n = 0
+    for _ in pairs(seen) do n = n + 1 end
+    assertTrue(n >= 2, "the clicks show more than one wording")
+    -- red under: the preview re-pick reading and writing the live pick memory
+    assertEqual(NS.Variants.LastPick(gg), livePick, "a preview never changes which wording a live press avoids")
+    assertEqual(#m.sentMacros, 0, "nothing sent")
+    assertEqual(#m.blocked, 0)
+end)
+
 -- ── what it sends and /qc check: every wording ───────────────────────────────────────────────
 
 test("variants: the preview lines keep the first wording's row, then list every wording", function()

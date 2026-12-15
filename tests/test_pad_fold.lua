@@ -197,3 +197,45 @@ test("pad fold: /qc set pad.collapsed in combat is stored and laid out when comb
     assertEqual(pulls(NS), 0, "folded when combat ends")
     assertEqual(#m.blocked, 0)
 end)
+
+-- ── test mode and the previews (TS-4, 2026-12-14 test/sim re-look) ─────────────────────────────────
+
+-- A characterization case: it passed on arrival. Its red-under was checked by planting each break named
+-- below in modules/Pad.lua and seeing it fail (docs/test-sim/2026-12-14/04_PLAN.md).
+test("pad fold: [TS-4] a folded pad keeps the TEST MODE handle label in test mode and PREVIEW under Preview as, shows no placeholder, and test mode writes no pad.collapsed", function()
+    local NS, m, inst = applied()
+    local pad = NS.db.profile.pads.p1
+    local function placeholders() return #NS.Pad.ButtonsFor("p1", "test.1.1") end
+    -- expanded: test mode draws its placeholders and leaves the fold alone
+    assertTrue(NS.Preview.SetTestMode(true))
+    assertTrue(placeholders() > 0, "expanded: the placeholders drawn")
+    assertEqual(pad.collapsed, false, "test mode writes no fold")
+    assertTrue(NS.Preview.SetTestMode(false))
+    -- folded, then test mode
+    assertTrue(NS.Pad.ToggleCollapsed("p1"))
+    assertTrue(NS.Preview.SetTestMode(true))
+    -- red under: finishApply skipping the handle's label while the pad is folded
+    assertTrue(inst.handle.label:GetText():find("TEST MODE", 1, true) ~= nil, inst.handle.label:GetText())
+    -- red under: a test plan laying out its buttons whatever the fold says
+    assertEqual(placeholders(), 0, "folded: no placeholder")
+    -- red under: SetTestMode expanding the pad (writing pad.collapsed = false)
+    assertEqual(pad.collapsed, true, "the fold stays stored")
+    assertTrue(inst.header.qcCollapse:GetMinimized(), "the mark shows the expand face")
+    -- expanding under test mode shows the four test groups, and the player's fold is what is stored
+    assertTrue(NS.Pad.ToggleCollapsed("p1"))
+    assertTrue(placeholders() > 0, "expanded under test mode: the placeholders")
+    assertTrue(NS.Pad.ToggleCollapsed("p1"))
+    assertTrue(NS.Preview.SetTestMode(false))
+    assertEqual(pad.collapsed, true, "test mode off: the fold the player left")
+    -- folded under Preview as: the PREVIEW mark, no previewed button
+    assertTrue(NS.Preview.SetPreviewAs("world"))
+    assertTrue(inst.handle.label:GetText():find("PREVIEW", 1, true) ~= nil, inst.handle.label:GetText())
+    local shown = 0
+    for _, cid in pairs(NS.db.profile.groups[NS.db.profile.pads.p1.groups[1]].callouts or {}) do
+        shown = shown + #NS.Pad.ButtonsFor("p1", cid)
+    end
+    assertEqual(shown, 0, "folded: no previewed button")
+    assertTrue(NS.Preview.SetPreviewAs(nil))
+    assertEqual(pad.collapsed, true)
+    assertEqual(#m.blocked, 0)
+end)

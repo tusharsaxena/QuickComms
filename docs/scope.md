@@ -58,6 +58,9 @@ mark, and the Raid marks set (Star to Skull, then Clear mark, no chat line) is s
 profile, always available; the Pings set (QC-24, #24: Attack, Warning, On my way and Assist, ping-only,
 no chat line) ships the same way. A new profile has both on its pad and dial (QC-23b, owner ruling
 2026-12-14); a stored profile gains them in its library only, and the player adds them to a surface.
+Test mode and the previews show the batch (the 2026-12-14 test/sim re-look). Test group 4 wears the Raid marks
+and Pings faces, a placeholder or previewed click plays the cooldown sweep without sending, and each previewed
+click of a callout with several wordings echoes a fresh pick.
 
 ## What it deliberately does not do
 

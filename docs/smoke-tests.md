@@ -20,10 +20,10 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | COMBAT-1..2 | Combat | The settings panel in combat; a delete or Reset all confirmation accepted in combat (LibKa0s v1.130.0) |
 | DIAG-1..4 | Diagnostics | The debug console, the report, perf, the report verbs (`why`, `check`, `probe`, `preview list`) in the console with one chat line, the press and Thank debug lines with logging on |
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
-| SEND-1..10 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key, the callout cooldown (QC-3): out of combat, per callout, and in combat by client |
+| SEND-1..11 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key, the callout cooldown (QC-3): out of combat, per callout, and in combat by client; its sweep in test mode and the previews (TS-2) |
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
-| PAD-1..33 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback, the header's stock minimize mark and the fold kept in the profile (MIN-QC) |
-| EDIT-1..38 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it |
+| PAD-1..35 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback, the header's stock minimize mark and the fold kept in the profile (MIN-QC); test mode's Raid marks and Pings faces (TS-1); a folded pad in test mode and under Preview as (TS-4) |
+| EDIT-1..41 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it; a callout's several wordings (QC-1) and a preview's fresh pick at each click (TS-3) |
 | PREVIEW-1..16 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row; {me} drawn as the sample "you" |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
 | DIAL-1..46 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge; a preview flavor's strip |
@@ -315,6 +315,17 @@ sweep starts again at the second (the advisory sweep: in combat the cooldown can
 either case no "interface action blocked" error, the pad still works after combat, and an out-of-combat
 press during a sweep is still held. Fail: a blocked-action error, a button that stops sending after
 combat, or `restrictedClock=true` with a second send in combat.
+Result:
+
+**SEND-11. The callout cooldown's sweep in test mode and the previews (2026-12-14, TS-2, test/sim re-look).**
+Retail, then Forever. Set *Callout cooldown* (General → Behavior) to 5, `/qc test`, click any placeholder on
+the pad → its echo line, and a square sweep over that button for about five seconds; nothing is sent. Click it
+again inside the sweep → one line, `would send nothing: still cooling down`, no echo and no flash. Set
+*Callout cooldown* back to 0 → a placeholder click plays no sweep. Turn test mode off; give a callout that sits
+on both a pad and dial 1 its own *10 s* cooldown and `/qc preview world` → click it on the pad: the pad button
+sweeps square and its dial wedge sweeps round, both for ten seconds. End the preview → every sweep is gone, and
+a live press of that callout right away sends (it is not held). Fail: no sweep, a sweep on another callout, a
+line sent, a held live press after the preview, or an "action blocked" error.
 Result:
 
 ## Tokens
@@ -609,6 +620,24 @@ Its buttons still send. Fold it out of combat, enter combat and click the expand
 stays folded. Expand it out of combat, then in combat type `/qc set pad.collapsed true` (the pad picked on
 the Pad page, or the first pad) → nothing moves until combat ends, then the pad folds. No "action blocked" error at any point. Fail: a fold or expand in
 combat, more than one chat line per click, or a blocked-action error.
+Result:
+
+**PAD-34. Test mode draws the Raid marks and Pings faces (2026-12-14, TS-1, test/sim re-look).** Retail, then
+Forever. `/qc test` → on the pad, Test group 4 starts with the eight raid target markers in their own colors
+(Star, Circle, Diamond, Triangle, Moon, Square, Cross, Skull: the game's marker art, untinted), then Clear
+mark's white eraser, then the four ping glyphs (Attack red, Warning orange, On my way cyan, Assist green),
+then three more callout names; groups 1 to 3 are as before. Open dial 1 → its Test group 4 ring pages and shows
+the same faces. Click any of them → chat prints `<name> (test-mode placeholder: nothing sent)`, and nothing is
+marked or pinged. Fail: a blank or question-mark icon, a tinted marker, a missing face on either surface, or a
+mark or ping placed.
+Result:
+
+**PAD-35. A folded pad in test mode and under Preview as (2026-12-14, TS-4, test/sim re-look).** Retail, then
+Forever. Fold a pad with its minimize mark, then `/qc test` → the pad stays folded, its handle reads
+`<name>  TEST MODE`, and no buttons show. Expand it → the four test groups. Fold it again, turn test mode off,
+`/reload` → the pad is folded, as you left it. Repeat with `/qc preview world`: folded, the handle reads
+`<name>  PREVIEW`, and no buttons show. Fail: the pad unfolding when test mode or the preview starts, a handle
+without its TEST MODE or PREVIEW mark while folded, buttons drawn on a folded pad, or a fold the modes changed.
 Result:
 
 ## Editors
@@ -1035,6 +1064,15 @@ at the pull: a documented limit), with no error; leave combat and press again �
 again. Repeat once from the Comms Dial. `/qc preview world` → click the button → chat prints one of
 the wordings and nothing is sent. Fail: the same wording twice in a row out of combat, a wording that
 never comes up, a change of wording in combat, a Lua error, or a preview that sends.
+Result:
+
+**EDIT-41. A preview shows the random pick at every click (2026-12-14, TS-3, test/sim re-look).** Retail, then
+Forever. With EDIT-39's `GG` (three wordings) on a pad, `/qc preview world` and click its button about six
+times → chat prints a mix of `/s gg`, `/s Thanks all` and `/s ty!`, never the same line twice in a row, and
+nothing is said. Do the same on dial 1 if the group is on it. Hover the button → its tooltip keeps the
+wording baked with the preview. End the preview and press the button live several times → still never the
+same wording twice in a row. Fail: one fixed wording on every preview click, a repeat in a row, a line sent,
+or a Lua error.
 Result:
 
 ## Preview window
@@ -3631,6 +3669,8 @@ Owed from the 2026-12-13 issue batch (QC-24, QuickComms#24, the Pings set): PING
 Owed from the 2026-12-13 issue batch (QC-8, QuickComms#8, the Macro action): MACRO-1 to MACRO-5, new, each owed.
 
 Owed from the 2026-12-13 issue batch (QC-23b, the owner's ruling of 2026-12-14: Raid marks and Pings on a fresh profile's pad and dial): MARK-8, MARK-9, PING-6 and PING-7 rewritten, MARK-12 new, each owed.
+
+Owed from the 2026-12-14 test/sim re-look (`docs/test-sim/2026-12-14/`): PAD-34 (TS-1), SEND-11 (TS-2), EDIT-41 (TS-3) and PAD-35 (TS-4), new, each owed on Retail, then Forever.
 
 ## Help glyph (2026-11-27)
 

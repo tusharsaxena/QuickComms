@@ -284,16 +284,53 @@ local function testSamples()
     return samples
 end
 
--- Test mode's placeholder slots for group s: they carry no line and send nothing. Each wears the
--- next shipped callout's name and icon (group 1 the first four, group 2 the next eight, and so on);
--- past the seed table's end, "Callout N" with no icon. No channel (`concrete`, TS-2): a placeholder
--- has no line, so no tooltip row or lock reads one.
-local function testSlots(surfaceId, s)
+-- Test group 4's faces (TS-1, 2026-12-14 test/sim re-look): the Raid marks set (the eight markers'
+-- own art, untinted, then Clear mark's eraser) and the Pings set's four glyphs, which the seed walk
+-- never reaches inside 40 placeholders. Taken by id, not through the walk's name dedupe (Pings'
+-- Attack shares its name with the battleground callouts'), and only where this client seeds them.
+S.TEST_FACES_GROUP = 4
+local FACE_SETS = { "bi.marks", "bi.pings" }
+local faces
+local function testFaces()
+    if faces then return faces end
+    faces = {}
+    local BI = NS.BuiltIns or {}
+    for _, id in ipairs(FACE_SETS) do
+        local g = BI.groups and BI.groups[id]
+        if type(g) == "table" and (not BI.Ships or BI.Ships(id)) then
+            for _, cid in ipairs(g.callouts or {}) do faces[#faces + 1] = BI.callouts[cid] end
+        end
+    end
+    return faces
+end
+
+-- The callouts test group s wears: group 4 the faces first, then the seed walk on from where group 3
+-- ended; every other group the next of the seed walk.
+local function testWears(s)
     local pool, first = testSamples(), 0
     for k = 1, s - 1 do first = first + S.TEST_COUNTS[k] end
+    local out = {}
+    if s == S.TEST_FACES_GROUP then
+        for _, c in ipairs(testFaces()) do out[#out + 1] = c end
+    end
+    local j = first
+    while #out < S.TEST_COUNTS[s] and pool[j + 1] do
+        j = j + 1
+        out[#out + 1] = pool[j]
+    end
+    return out
+end
+
+-- Test mode's placeholder slots for group s: they carry no line and send nothing. Each wears the
+-- next shipped callout's name and icon (group 1 the first four, group 2 the next eight, and so on;
+-- group 4 the Raid marks and Pings faces first, testWears); past the seed table's end, "Callout N"
+-- with no icon. No channel (`concrete`, TS-2): a placeholder has no line, so no tooltip row or lock
+-- reads one.
+local function testSlots(surfaceId, s)
+    local wears = testWears(s)
     local slots = {}
     for i = 1, S.TEST_COUNTS[s] do
-        local c = pool[first + i]
+        local c = wears[i]
         slots[i] = { calloutId = ("test.%d.%d"):format(s, i), surfaceId = surfaceId,
             name = c and c.name or L["Callout %d"]:format(i), icon = c and c.icon, iconColor = c and c.iconColor,
             reason = "testMode" }
@@ -344,14 +381,27 @@ end
 --- the groups the previewed snapshot resolves to. Every slot keeps its line for the tooltip and is
 --- disarmed by the pad, so a previewed button sends nothing; its click prints its `echo` (QC-07,
 --- NS.Preview.SlotEcho: the line with missing tokens mocked, or why it sends nothing). A slot that
---- picked one of several wordings (QC-1) echoes that wording, the one it baked.
+--- picked one of several wordings (QC-1) echoes that wording, the one it baked, and carries `echoFresh`
+--- (TS-3): each click echoes a fresh pick, never the last, as a live press re-picks
+--- (Variants.PreviewChoose, a memory apart from the live picks).
 function S.MarkPreview(plan, key)
     plan.test, plan.preview = true, key
+    local V = NS.Variants
     S.EachSlot(plan, function(slot)
         slot.preview = true
-        local callout = NS.Library.Callout(slot.calloutId)
-        if callout and slot.wording then callout = NS.Variants.With(callout, slot.wording) end
+        local stored = NS.Library.Callout(slot.calloutId)
+        local callout = stored
+        if callout and slot.wording then callout = V.With(callout, slot.wording) end
         slot.echo = NS.Preview.SlotEcho(slot, callout, plan.snapshot)
+        if stored and (slot.wordings or 0) >= 2 then
+            local from
+            for i, s in ipairs(V.List(stored)) do
+                if s == slot.wording then from = i break end
+            end
+            slot.echoFresh = function()
+                return NS.Preview.SlotEcho(slot, (V.PreviewChoose(slot.calloutId, stored, from)), plan.snapshot)
+            end
+        end
     end)
     return plan
 end

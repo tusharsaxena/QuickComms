@@ -30,6 +30,8 @@ end
 
 -- Every flavor announces through TEST_MODE_CHANGED: `on` is true while any is on.
 local function announce()
+    -- TS-2: the preview sweeps' stamps last one flavor's run; every start and end forgets them.
+    NS.Cooldown.ClearPreview()
     NS.addon:SendMessage(NS.MSG.TEST_MODE_CHANGED,
         State.testMode == true or State.previewAs ~= nil or State.editPreview ~= nil)
     -- The selector window shows while Preview as or the edit preview is on (late-bound: it loads after
@@ -634,6 +636,7 @@ listen()
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     State.testMode, State.previewAs, State.editPreview, State.editPreviewDismissed = nil, nil, nil, nil
+    NS.Cooldown.ClearPreview()
     -- The stand-down announces nothing, so the selector window is told here.
     if NS.PreviewWindow then NS.PreviewWindow.Sync() end
     if receiver and not NS.Bus.tracked then receiver:UnregisterMessage(NS.MSG.RESTRICTION_CHANGED) end
