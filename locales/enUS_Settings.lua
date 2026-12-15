@@ -96,6 +96,18 @@ L["Skin picker seen"] = "Skin picker seen"
 L["Whether the first-run skin picker was closed on this profile."] =
     "Whether the first-run skin picker was closed on this profile."
 L["Behavior"] = "Behavior"
+
+-- General > Window: the fade (LibKa0s#98, settings/SchemaRows.lua; the library's WINDOW_STRINGS). The
+-- tab's name is the key the Pads page's Window tab already has, below.
+L["Fade windows and displays"] = "Fade windows and displays"
+L["Fade this addon's windows and displays in when they open and out when they close, instead of showing and hiding them at once."] =
+    "Fade this addon's windows and displays in when they open and out when they close, instead of showing and hiding them at once."
+L["Fade-in duration (s)"] = "Fade-in duration (s)"
+L["How long a window or display takes to fade in, in seconds. 0 shows it at once."] =
+    "How long a window or display takes to fade in, in seconds. 0 shows it at once."
+L["Fade-out duration (s)"] = "Fade-out duration (s)"
+L["How long a window or display takes to fade out, in seconds. 0 hides it at once."] =
+    "How long a window or display takes to fade out, in seconds. 0 hides it at once."
 L["When you are solo"] = "When you are solo"
 L["What a Smart group or Smart lead callout does when you are not in a group."] = "What a Smart group or Smart lead callout does when you are not in a group."
 L["Do nothing"] = "Do nothing"

@@ -58,6 +58,11 @@ NS.C = {
             position = false,
         },
 
+        -- The fade (LibKa0s#98; General > Window, FF-2): every own window and display fades in on show
+        -- and out on hide, these many seconds, 0 for none (the library's FADE_DEFAULTS). New keys with
+        -- defaults, so AceDB merges them into every existing profile and no step is owed.
+        window = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+
         -- The Preview as selector window's place (modules/PreviewWindow.lua), written on drag stop.
         previewWindow = { point = "TOP", relPoint = "TOP", x = 0, y = -140 },
 

@@ -6,7 +6,7 @@ eagerly at `OnEnable`; each page's body builds on its first show (options-ui-§1
 | Page | Covers |
 |---|---|
 | Ka0s Quick Comms (landing) | The logo, the TOC notes line and the slash command list, drawn by the library's `BuildLandingPage` |
-| General | `Master controls`, `Behavior`, `Skin`, `Keybindings` (last) |
+| General | `Master controls`, `Behavior`, `Window`, `Skin`, `Keybindings` (last) |
 | Groups | One group (a seeded built-in set is one too): `General`, `Callouts`, `When`, `What it sends` |
 | Pad | One pad (the Comms Pad page until the dial polish, 2026-10-21): `General`, `Groups`, `Layout`, `Window`, `Header`, `Section titles`, `Buttons`, `Icons` |
 | Dial | One dial (the Comms Dial page until the dial polish, 2026-10-21): `General`, `Groups`, `Layout and animation`, `Wheel`, `Paging`, `Text`, `Icons`, `Ring map` |
@@ -97,13 +97,32 @@ Put instance-specific groups first was *Promote specific groups*, Explain why gr
 was *Explain why groups show*, and Show the LOCKDOWN tag was *Show the lockdown tag*; the tooltips
 are unchanged.
 
+## General → Window
+
+The fade (LibKa0s#98; FF-2, 2026-12-15; options-ui's Window tab, standard v2.133.0). The library's three
+rows, `O.FadeRows{ base = "window" }` in this addon's words (`settings/SchemaRows.lua`), declared after
+Behavior's rows and before the skin rows, so the tab sits after Behavior and before Skin:
+
+| Row | Path | What it does |
+|---|---|---|
+| Fade windows and displays | `window.fade` (on) | every own window and display fades in on show and out on hide |
+| Fade-in duration (s) | `window.fadeIn` (0.2) | 0 to 1 in 0.05 steps; 0 shows at once; disabled while the fade is off |
+| Fade-out duration (s) | `window.fadeOut` (0.2) | the same range; 0 hides at once; disabled while the fade is off |
+
+What fades: the Preview as window (in and out, a show during the fade-out reverses it), each Comms Pad
+(in only: its root is protected, so a hide is immediate and nothing fades in combat), the callout popup
+(in only; it closes at once) and the library's own windows (debug console, perf panel, sim step panel,
+icon browser and skin picker), which read the same rows through `NS.RegisterFade`. The Comms Dial keeps
+its own Open and Close animations (Dial → Layout and animation) and does not use the fade. No `onChange`:
+the fader reads the profile at every show and hide.
+
 ## General → Skin
 
 The skin this addon wears (skinning-§2, §3; [`skins.md`](skins.md)). The
 tab is the library's (`O.AppearanceTab`, OptionsAppearance minor 3, keyed `Appearance` and labeled
 *Skin*), built in `settings/Panel.lua` with `{ owner, get = NS.SkinChoice, set = NS.WriteSkinChoice }`
 and handed to `RenderTabbedSchema`'s `opts.tabs` ahead of Keybindings, so the strip reads Master
-controls, Behavior, Skin, Keybindings. It draws:
+controls, Behavior, Window, Skin, Keybindings. It draws:
 
 | Heading | Rows |
 |---|---|

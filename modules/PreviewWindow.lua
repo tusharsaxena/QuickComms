@@ -267,22 +267,28 @@ end
 --- Show the window while a "Preview as…" preview or the edit preview is on (and the addon stands),
 --- hide it otherwise. Re-reads the menu, the selection and the title on every show, so the slash,
 --- the settings row and a group switch move it.
+---
+--- Both through the fader (LibKa0s#98, FF-2): it fades in on show and out on hide, a show during the
+--- fade-out reverses it (every show goes through NS.FadeShow, or the fade-out would still end in a
+--- Hide), and its onHide runs at the real Hide, when every preview is already off. Escape still hides
+--- it at once.
 function PW.Sync()
     local P = NS.Preview
     local want = (P.PreviewAs() ~= nil or P.EditGroup() ~= nil) and not NS.IsStoodDown()
     if not want then
-        if frame then frame:Hide() end
+        if frame then NS.FadeHide(frame) end
         return
     end
     if not (NS.HasWidget("Dropdown") and type(CreateFrame) == "function") then return end
     local f = ensure()
     fill(f)
     place()
-    f:Show()
+    NS.FadeShow(f)
 end
 
+--- Whether the window is LOGICALLY shown: false from the start of its fade-out.
 function PW.IsShown()
-    return frame ~= nil and frame:IsShown() and true or false
+    return frame ~= nil and NS.FadeShown(frame) and true or false
 end
 
 --- Test seam (the PerfPanel `__panel` idiom): the frame, or nil before the first show.
@@ -305,10 +311,10 @@ if NS.HasWidget("Dropdown") and NS.Bus.tracked then
     local receiver = NS.Bus:NewTarget()
     if receiver then
         receiver:RegisterMessage(NS.MSG.PROFILE_CHANGED, function()
-            if frame and frame:IsShown() then place() end
+            if frame and NS.FadeShown(frame) then place() end
         end)
         receiver:RegisterMessage(NS.MSG.LIBRARY_CHANGED, function()
-            if frame and frame:IsShown() and NS.Preview.EditGroup() ~= nil then fill(frame) end
+            if frame and NS.FadeShown(frame) and NS.Preview.EditGroup() ~= nil then fill(frame) end
         end)
     end
 end

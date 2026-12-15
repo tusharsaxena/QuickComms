@@ -309,7 +309,8 @@ test("skin seam: the Skin tab is the library's, after Behavior and before Keybin
     local NS, m = setup()
     local ctx, keys = openTab(NS, m, "Appearance")
     assertTrue(type(keys) == "table", "the strip was drawn")
-    assertEqual(table.concat(keys, ","), "Master controls,Behavior,Appearance,Keybindings")
+    -- General > Window (LibKa0s#98, FF-2; standard v2.133.0) sits after Behavior and before Skin.
+    assertEqual(table.concat(keys, ","), "Master controls,Behavior,Window,Appearance,Keybindings")
     assertEqual(ctx.activeTab, "Appearance")
     assertTrue(choiceNamed(NS, m, "Obsidian") ~= nil, "the tab drew no Obsidian choice")
 end)

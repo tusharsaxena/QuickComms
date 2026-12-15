@@ -881,9 +881,12 @@ function Pop.Open(groupId, calloutId)
     local title = calloutId and L["Edit callout"] or L["New callout"]
     ctx.panel.title:SetText(title)
     ctx.panel.titleText = title
-    Pop.catcher:Show()
+    -- The catcher is the popup's outermost frame (the window is its child), so it carries the fade
+    -- (LibKa0s#98, FF-2): in on Open, never out; close() hides it at once, as the library's icon
+    -- browser and skin picker close (a modal's Cancel is never delayed).
     Pop.frame:Show()
     ctx.panel:Show()
+    NS.FadeShow(Pop.catcher)
     render()
     return true
 end

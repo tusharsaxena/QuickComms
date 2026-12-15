@@ -1662,6 +1662,19 @@ Total.
 - pad close: deleting a closed pad drops it from the closed set
 - pad close: in test mode the X says the pad hides when test mode ends, and a second click says so too
 
+### test_fade.lua (10)
+
+- fade: General > Window carries the library's three rows on the profile, on at 0.2 s
+- fade: the profile's window table is this addon's fade config, read at every fade
+- fade: the Preview as window fades in from 0 to its resting alpha
+- fade: ending the preview fades the window out; it reads hidden at once and hides at the end
+- fade: a preview started during the fade-out reverses it; the window is never hidden
+- fade: 0 s and the setting off show and hide the Preview as window at once
+- fade: a pad shown again fades in to its resting alpha; hiding it is immediate
+- fade: a pad's fade-in ends at Master alpha, and an alpha change mid-fade does not snap it
+- fade: a pad that stays hidden is never shown for a frame, and nothing fades in combat
+- fade: the callout popup fades in on Open and closes at once
+
 ### test_pad_place.lua (4)
 
 - pad place: the strip is built on the place spec, its extent the pad's root, its side the growth's
@@ -2648,6 +2661,7 @@ Total.
 | test_pad.lua | 47 |
 | test_pad_fold.lua | 10 |
 | test_pad_close.lua | 21 |
+| test_fade.lua | 10 |
 | test_pad_place.lua | 4 |
 | test_dial.lua | 43 |
 | test_dial_catcher.lua | 13 |
@@ -2688,4 +2702,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2266** |
+| **Total** | **2276** |

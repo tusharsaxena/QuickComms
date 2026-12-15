@@ -433,6 +433,10 @@ local function build(id)
     -- its drag strip while it shows, so a body tooltip opens outside both, never beside one button.
     -- Each button and section title carries it (`qcTipGroup`) for PadRender's placement.
     inst.tipGroup = { main = root, panels = { inst.handle } }
+    -- The fade (LibKa0s#98, FF-2; C4): the root is protected (it carries the secure buttons), so it
+    -- fades IN only, to its resting alpha read live (Pad.RestAlpha: Master alpha times the pad's own
+    -- fade), and hides at once; in combat the fader does nothing. The driver still owns visibility.
+    NS.Fader(root, { secure = true, alpha = function() return Pad.RestAlpha(id) end })
     pads[id] = inst
     applyPoint(inst)
     NS.Debug(TAG, "built %s", id)
@@ -503,14 +507,17 @@ local function sizeRoot(inst, layout, box)
 end
 
 -- After the buttons: the strip's label and marker, the lock, the visibility driver and the alpha. The
--- driver hides the pad under `/qc toggle`'s hide and when this character closed it with its X.
+-- driver hides the pad under `/qc toggle`'s hide and when this character closed it with its X. A pad
+-- the driver is about to show from hidden fades in (LibKa0s#98, FF-2): the fader shows it at alpha 0
+-- before the driver is registered, which then keeps it shown; a pad that stays hidden is never shown.
 local function finishApply(inst, id, plan, look, hstate)
     inst.mark = hstate.mark
     if inst.handle then inst.handle:SetLabel(R.StripLabel(padName(id), hstate.mark)) end
     Pad.ApplyLock()
-    NS.SendEngine.SetVisibility(inst.root,
-        PL.VisibilityDriver(NS.Setting("visibility"), look.visibility, plan.hasActive, plan.test == true,
-            not NS.SlashVerbs.PadsShown() or NS.SlashVerbs.PadClosed(id)))
+    local driver = PL.VisibilityDriver(NS.Setting("visibility"), look.visibility, plan.hasActive, plan.test == true,
+        not NS.SlashVerbs.PadsShown() or NS.SlashVerbs.PadClosed(id))
+    if not inst.root:IsShown() and NS.SendEngine.DriverShows(driver) then NS.FadeShow(inst.root) end
+    NS.SendEngine.SetVisibility(inst.root, driver)
     Pad.ApplyAlpha(id)
 end
 
@@ -629,10 +636,22 @@ function Pad.ApplyLock()
     end
 end
 
+--- A pad's resting alpha now: Master alpha times the pad's own fade (out of combat, or until the
+--- mouse is over it). The fader's fade-in ends at it (build's NS.Fader spec).
+function Pad.RestAlpha(id)
+    local inst, pad = pads[id], profilePad(id)
+    if not (inst and pad) then return 1 end
+    return PL.Alpha(NS.Setting("alpha"), pad.look, NS.Restrictions.InCombat(), inst.hover > 0)
+end
+
+--- Paint a pad's resting alpha. While its fade-in runs the fader owns the alpha, and reads
+--- Pad.RestAlpha at every step, so a hover or a combat edge then moves where the fade ends instead of
+--- snapping it.
 function Pad.ApplyAlpha(id)
     local inst, pad = pads[id], profilePad(id)
     if not (inst and pad) then return end
-    inst.root:SetAlpha(PL.Alpha(NS.Setting("alpha"), pad.look, NS.Restrictions.InCombat(), inst.hover > 0))
+    if NS.FadeIsFading(inst.root) then return end
+    inst.root:SetAlpha(Pad.RestAlpha(id))
 end
 
 function Pad.SetHover(id, on)

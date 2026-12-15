@@ -284,6 +284,15 @@ function SE.SetVisibility(frame, expression)
     return true
 end
 
+--- Whether a visibility driver's `expression` shows its frame now: "show", or a conditional the
+--- client's own macro-option parser answers "show" for. Without the parser, only a plain "show". The
+--- pads' fade-in reads it before registering the driver (modules/Pad.lua finishApply, LibKa0s#98).
+function SE.DriverShows(expression)
+    if expression == "show" then return true end
+    if expression == "hide" or type(SecureCmdOptionParse) ~= "function" then return false end
+    return SecureCmdOptionParse(expression) == "show"
+end
+
 function SE.ClearVisibility(frame)
     if inCombat() then return false end
     if frame.qcDriver then

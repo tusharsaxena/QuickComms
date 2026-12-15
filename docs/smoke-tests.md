@@ -49,6 +49,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | THANK-1..15 | [Auto-thank](#auto-thank) | Retail, then Forever: a stranger's buff toasted and thanked (#19), whether the caster reads, the whisper and the emote at a cross-realm caster, a buff mid-fight, a burst throttled, raid buffs only, where it stays quiet, combat with a toast up, a right-click, the spam guard, the mute modes, the skinned toast, `/qc test`'s sample toast and its library sample caster |
 | PING-1..9 | [Pings](#pings) | Retail, then Forever: a callout's ping on the target (#17), solo and grouped, in combat, Forever's server delivery, an encounter lockdown, pings off and on cooldown; the built-in Pings set (QC-24): last on a fresh profile's pad and dial (QC-23b), a stored profile's library only, each ping with no chat line, text optional |
 | MARK-1..12 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter; the built-in Raid marks set (QC-23): on a fresh profile's pad and dial (QC-23b), a stored profile's library only, Clear mark, text optional; the dial with both sets always available |
+| FADE-1..8 | [Fade](#fade) | The window fade (LibKa0s#98, FF-2): General → Window's three rows; the Preview as window fading in and out, reversed by a double toggle, at 0 s and with the fade off; a pad fading in and hiding at once, ending at Master alpha; the callout popup fading in and closing at once; the library's windows following the setting; Retail, then Forever |
 | SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 
 ## Before you start
@@ -3531,6 +3532,69 @@ glyph then move off → the Tokens tooltip goes. Fail: a tooltip that blinks off
 one element to the next, or one left behind on empty screen.
 Result: owed
 
+## Fade
+
+The window fade (LibKa0s#98; Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, FF-2,
+2026-12-15). General → Window: *Fade windows and displays* (on), *Fade-in duration (s)* and *Fade-out
+duration (s)* (0.2 each, 0 to 1 in 0.05 steps, 0 for none). The Preview as window fades in and out; each
+Comms Pad fades in only (its root is protected, so a hide is immediate); the callout popup fades in only
+and closes at once; the library's windows (debug console, perf panel, sim step panel, icon browser, skin
+picker) follow the same setting. The Comms Dial keeps its own Open and Close animations and does not use
+the fade. Run each check on Retail, then on Forever.
+
+**FADE-1. The Window tab (2026-12-15, FF-2).** Settings → General: the tabs read Master controls,
+Behavior, Window, Skin, Keybindings. Window shows *Fade windows and displays* ticked and the two duration
+sliders at 0.2, 0 to 1 in 0.05 steps, each with its tooltip. Untick the box → both sliders gray out; tick
+it → they come back. `/qc get window.fadeIn` → 0.2. `/reload` → the values kept; switch to another
+profile → that profile's values. Fail: the tab missing or after Skin, a slider still live with the fade
+off, or a value that does not survive a `/reload`.
+Result:
+
+**FADE-2. The Preview as window fades in and out (2026-12-15, FF-2).** With the defaults, `/qc preview
+world` → the Preview window fades in over a fifth of a second rather than popping in. Click End preview →
+it fades out, then is gone; the pads are live again. Fail: the window popping in or vanishing at once,
+a flicker at the end of the fade, or the window left on screen at a low alpha.
+Result:
+
+**FADE-3. A double toggle reverses the fade (2026-12-15, FF-2).** Set Fade-out duration to 1. Start a
+preview, click End preview and, while the window is still fading out, run `/qc preview arena` → the
+window turns back and fades in from where it was, never vanishing, its dropdown on Arena. Do the same
+with a pad: `/qc toggle` twice quickly → the pad hides at once and fades back in. Fail: the window
+disappearing and re-appearing, or a toggle that leaves it hidden.
+Result:
+
+**FADE-4. 0 s and the fade off (2026-12-15, FF-2).** Set both durations to 0 → the Preview window, the
+pads (`/qc toggle` twice) and the callout popup show and hide at once, at full alpha. Set them back to
+0.2 and untick *Fade windows and displays* → the same: no fade anywhere. Tick it again → the fades come
+back. Fail: any fade at 0 s or with the box unticked.
+Result:
+
+**FADE-5. A pad fades in and hides at once (2026-12-15, FF-2).** Out of combat, `/qc toggle` → every pad
+hides at once (no fade-out: the pad's root is protected). `/qc toggle` again → each pad fades in. Close a
+pad with its X → it hides at once; *Show this pad* on its page → it fades in. Its drag strip (unlocked)
+shows at once beside the fading pad. In combat nothing fades: a pad shown by its visibility (In combat
+only) appears at once. Fail: a pad that fades out, a pad left at a low alpha, a button that cannot be
+clicked after the fade, or a Lua error in combat.
+Result:
+
+**FADE-6. A pad's fade-in ends at its own alpha (2026-12-15, FF-2).** Master controls → Alpha 0.5; a pad
+whose Window tab fades it out of combat to 0.4. `/qc toggle` twice → the pad fades in to its faded alpha
+(0.2 = 0.5 x 0.4), not to full; hover it during the fade → it ends at 0.5. Fail: a pad that ends at full
+alpha, or one that snaps when hovered mid-fade.
+Result:
+
+**FADE-7. The callout popup fades in and closes at once (2026-12-15, FF-2).** Settings → Groups → a group
+of yours → Add a callout → the popup and its dim fade in. Cancel → it closes at once. Open it again and
+press Escape → it closes at once. Fail: a popup that pops in, one that lingers after Cancel, or a click
+lost while it fades in.
+Result:
+
+**FADE-8. The library's windows follow the setting (2026-12-15, FF-1/FF-2).** With the defaults, `/qc
+debug` → the debug console fades in; `/qc debug` again → it fades out. `/qc perf` → the perf step panel
+fades in. Untick *Fade windows and displays* → both open and close at once. Escape on the console closes
+it at once. Fail: a library window that ignores the setting.
+Result:
+
 ## Pending sign-off
 
 The owner ran every check above on 2026-10-21 and reported all of them passed (the client build was
@@ -3671,6 +3735,8 @@ Owed from the 2026-12-13 issue batch (QC-8, QuickComms#8, the Macro action): MAC
 Owed from the 2026-12-13 issue batch (QC-23b, the owner's ruling of 2026-12-14: Raid marks and Pings on a fresh profile's pad and dial): MARK-8, MARK-9, PING-6 and PING-7 rewritten, MARK-12 new, each owed.
 
 Owed from the 2026-12-14 test/sim re-look (`docs/test-sim/2026-12-14/`): PAD-34 (TS-1), SEND-11 (TS-2), EDIT-41 (TS-3) and PAD-35 (TS-4), new, each owed on Retail, then Forever.
+
+Owed from the fade run (2026-12-15, FF-2, LibKa0s#98, `docs/revendor/2026-12-15-v1.134.0/`): FADE-1 to FADE-8, new, each owed on Retail, then Forever.
 
 ## Help glyph (2026-11-27)
 
