@@ -127,6 +127,9 @@ if not lib then
     -- options-ui-§2). Without the library there is no panel and no combat cover to refuse past, so
     -- nothing is refused: false, silent, as the live one answers out of combat.
     H.RefuseInCombat         = function() return false end
+    -- The Window tab's fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9, LibKa0s#98). Without
+    -- the library there is no fader to configure, so the tab declares no rows.
+    H.FadeRows               = function() return {} end
     H.CreateOptionsPanel   = function() sayAtLoad() end
     H.OpenOptionsPanel     = function() sayOnConfig() end
     return
