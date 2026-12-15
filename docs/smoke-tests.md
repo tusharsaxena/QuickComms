@@ -3538,7 +3538,7 @@ The window fade (LibKa0s#98; Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOL
 2026-12-15). General → Window: *Fade windows and displays* (on), *Fade-in duration (s)* and *Fade-out
 duration (s)* (0.2 each, 0 to 1 in 0.05 steps, 0 for none). The Preview as window fades in and out; each
 Comms Pad fades in only (its root is protected, so a hide is immediate); the callout popup fades in only
-and closes at once; the library's windows (debug console, perf panel, sim step panel, icon browser, skin
+and closes at once; the library's windows (debug console, perf panel, icon browser, skin
 picker) follow the same setting. The Comms Dial keeps its own Open and Close animations and does not use
 the fade. Run each check on Retail, then on Forever.
 

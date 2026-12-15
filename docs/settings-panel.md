@@ -111,7 +111,7 @@ Behavior's rows and before the skin rows, so the tab sits after Behavior and bef
 
 What fades: the Preview as window (in and out, a show during the fade-out reverses it), each Comms Pad
 (in only: its root is protected, so a hide is immediate and nothing fades in combat), the callout popup
-(in only; it closes at once) and the library's own windows (debug console, perf panel, sim step panel,
+(in only; it closes at once) and the library's own windows (debug console, perf panel,
 icon browser and skin picker), which read the same rows through `NS.RegisterFade`. The Comms Dial keeps
 its own Open and Close animations (Dial → Layout and animation) and does not use the fade. No `onChange`:
 the fader reads the profile at every show and hide.
