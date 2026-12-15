@@ -110,6 +110,9 @@ NS.MIGRATIONS = {
     -- profile once, in its library only, as the owner ruled: no stored pad or dial gains them (a fresh
     -- profile's do, through Prepare, QC-23b). One deleted, or given already, stays so.
     { to = 23, perProfile = true, run = function(_, profile) NS.Library.MigrateLibrarySets(profile) end },
+    -- 23 -> 24 (R8-QC1, owner feedback round 8): the World markers set comes to every stored profile
+    -- once, in its library only, as step 23's sets did. One deleted, or given already, stays so.
+    { to = 24, perProfile = true, run = function(_, profile) NS.Library.MigrateLibrarySets(profile) end },
 }
 
 -- The runner's target: the highest step's `to`.

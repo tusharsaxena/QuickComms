@@ -661,6 +661,30 @@ function Compat.MarkerCommand()
     return PlainString(_G.SLASH_TARGET_MARKER1)
 end
 
+-- Whether the client's world-marker system is on: false only when IsRaidMarkerSystemEnabled exists and
+-- plainly answers false (R8-QC1); a client without the function (WoW Forever is unverified) or a secret
+-- answer leaves it to the slash command's presence.
+local function worldMarkersOff()
+    return IsRaidMarkerSystemEnabled ~= nil and plainBool(IsRaidMarkerSystemEnabled()) == false
+end
+
+--- The client's localized /wm command (SLASH_WORLD_MARKER1), or nil when the client has none or its
+--- world-marker system is off (R8-QC1). It takes the marker's number and leaves the player to click the
+--- ground where it goes.
+function Compat.WorldMarkerCommand()
+    if worldMarkersOff() then return nil end
+    return PlainString(_G.SLASH_WORLD_MARKER1)
+end
+
+--- The client's localized /cwm command and its localized "all" argument (SLASH_CLEAR_WORLD_MARKER1
+--- and ALL, which /cwm compares lowercased), as "/cwm All", or nil, as WorldMarkerCommand (R8-QC1).
+function Compat.ClearWorldMarkerCommand()
+    if worldMarkersOff() then return nil end
+    local cmd, all = PlainString(_G.SLASH_CLEAR_WORLD_MARKER1), PlainString(_G.ALL)
+    if not (cmd and all) then return nil end
+    return cmd .. " " .. all
+end
+
 --- The client's localized /w command (SLASH_WHISPER1), or nil: the auto-thank whisper's (spec §9 D4).
 function Compat.WhisperCommand()
     return PlainString(_G.SLASH_WHISPER1)

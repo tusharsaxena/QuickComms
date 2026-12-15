@@ -1038,7 +1038,7 @@ test("popup: [CA-M1-11] the draft carries emote, ping and marker, after the emot
     local _, _, _, Pop = open()
     -- red under: DRAFT without ping and marker (a Save would never see them)
     -- QC-3 adds the cooldown after the marker; QC-8 the macro between them.
-    assertEqual(table.concat(Pop.DRAFT, ","), "name,text,channel,emote,ping,marker,macro,cooldown,icon,iconColor")
+    assertEqual(table.concat(Pop.DRAFT, ","), "name,text,channel,emote,ping,marker,worldMarker,macro,cooldown,icon,iconColor")
 end)
 
 test("popup: [CA-M1-11] a callout set to a ping by /qc set opens with it, and Save keeps it", function()
@@ -1133,7 +1133,7 @@ test("popup: [CA-M2-7] the member rows the popup binds: name, channel, text, pin
     local _, _, _, Pop = open()
     -- red under: FIELDS without ping and marker (no dropdown is bound to the draft)
     -- QC-3 adds the cooldown's dropdown last; QC-8 the Macro box before it.
-    assertEqual(table.concat(Pop.FIELDS, ","), "name,channel,text,ping,marker,macro,cooldown")
+    assertEqual(table.concat(Pop.FIELDS, ","), "name,channel,text,ping,marker,worldMarker,macro,cooldown")
 end)
 
 test("popup: [CA-M2-7] four slots: Name | Channel, Text, the emote, Ping | Marker, then the icon", function()
@@ -1331,7 +1331,7 @@ test("popup: [CA-M2-8] no action at all is refused by the check, naming the rule
     -- red under: leaving the rule to CreateCalloutIn (the check lets the draft through)
     assertEqual(asked, 0, "the check refuses it before any write")
     assertEqual(errorText(P, w, "Set at least one action"),
-        "Set at least one action: a line, an emote, a ping, a marker or a macro.", "the rule names itself, no field prefix")
+        "Set at least one action: a line, an emote, a ping, a marker, a world marker or a macro.", "the rule names itself, no field prefix")
     assertTrue(Pop.IsOpen())
     -- an empty Line on a chat channel is no Line either (Bake.HasLine)
     Pop.Draft().channel = "party"

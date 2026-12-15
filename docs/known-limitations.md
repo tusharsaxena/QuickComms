@@ -68,7 +68,9 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   flashes (D16): the flash is not a confirmation that the ping or the mark landed.
 - WoW Forever's servers deliver a ping (smoke PING-3), and a mark lands in combat and during an encounter
   on both clients (smoke MARK-7, `SetRaidTarget`'s restrictions): both passed in game (owner, 2026-11-13).
-  No Forever probe is open, so there is no `docs/forever-probes.md` (forever-quirks-§1).
+  World markers (R8-QC1) are unverified on WoW Forever: probe WM-F1 in `docs/forever-probes.md`
+  (forever-quirks-§1). Until it is answered, a client without `/wm` and `/cwm` drops the action and each
+  World markers button says why.
 
 ## Auto-thank (#19)
 

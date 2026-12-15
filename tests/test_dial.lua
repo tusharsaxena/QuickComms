@@ -231,14 +231,15 @@ test("dial: [exit] the Categories two-stroke: a group wedge opens its ring, a ca
     assertEqual(NS.Dial.ShownRing("d2"), 1, "the hub goes back to the groups")
 end)
 
-test("dial: [QC-23b] a fresh dial's ring of groups ends with Raid marks and Pings; a mark wedge marks the target", function()
+test("dial: [QC-23b] a fresh dial's ring of groups ends with Raid marks, World markers and Pings; a mark wedge marks the target", function()
     local NS, m = live()
     bindG(NS, m)
     m.__pressKey("G")
     local titles = {}
     for _, w in ipairs(NS.Dial.RingWedges("d2", 1)) do titles[#titles + 1] = w.qcItem and w.qcItem.title end
     -- red under: seedNew leaving the library sets off a fresh profile's dial (QC-23)
-    assertEqual(table.concat(titles, ","), "Dungeon,In Group,Raid marks,Pings", "four groups, the always-available two last")
+    assertEqual(table.concat(titles, ","), "Dungeon,In Group,Raid marks,World markers,Pings",
+        "five groups, the always-available three last (World markers: R8-QC1)")
     pick(NS, m, "Raid marks")
     assertEqual(ringTitle(NS), "Raid marks")
     assertEqual(#NS.Dial.RingWedges("d2", NS.Dial.ShownRing("d2")), 9, "Star to Skull, then Clear mark")

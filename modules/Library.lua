@@ -458,8 +458,12 @@ function Lib.ValidMarker(v)
     return type(v) == "number" and v >= 0 and v <= 8 and v == math.floor(v)
 end
 
+--- Whether `v` is a world marker as stored (R8-QC1): as a raid target marker, /wm's 1 to 8 or 0, which
+--- clears them all (/cwm), or none.
+Lib.ValidWorldMarker = Lib.ValidMarker
+
 --- Whether callout fields `f` carry at least one action (spec §2: a Line, an Emote, a Ping, a
---- Marker, a Macro (QC-8)), and how many. Not part of validCallout: a legacy callout with none stays editable.
+--- Marker, a World marker (R8-QC1), a Macro (QC-8)), and how many. Not part of validCallout: a legacy callout with none stays editable.
 --- @return boolean has, number count
 function Lib.HasAction(f)
     if type(f) ~= "table" then return false, 0 end
@@ -468,13 +472,14 @@ function Lib.HasAction(f)
     if f.emote then n = n + 1 end
     if f.ping then n = n + 1 end
     if f.marker then n = n + 1 end
+    if f.worldMarker then n = n + 1 end
     if NS.Bake.HasMacro(f) then n = n + 1 end
     return n > 0, n
 end
 
 --- The lines a refused action rule reads as (a /qc set error, the popup's check).
 Lib.ACTION_WHY = {
-    noAction = L["Set at least one action: a line, an emote, a ping, a marker or a macro."],
+    noAction = L["Set at least one action: a line, an emote, a ping, a marker, a world marker or a macro."],
 }
 
 -- The action rule for a whole callout: at least one (up to four, one per slot, by construction).
@@ -533,6 +538,7 @@ local function validCallout(f)
     if not Lib.ValidEmote(f.emote) then return false, "badEmote" end
     if not Lib.ValidPing(f.ping) then return false, "badPing" end
     if not Lib.ValidMarker(f.marker) then return false, "badMarker" end
+    if not Lib.ValidWorldMarker(f.worldMarker) then return false, "badWorldMarker" end
     local okMacro, whyMacro = NS.Bake.ValidMacro(f.macro)
     if not okMacro then return false, whyMacro end
     if not NS.Cooldown.Valid(f.cooldown) then return false, "badCooldown" end
@@ -542,7 +548,7 @@ local function validCallout(f)
 end
 
 --- Whether callout fields `f` pass the check every created callout passes (its name, text, variants
---- (QC-1), channel, emote, ping, marker, macro (QC-8), cooldown (QC-3), icon and color), and the reason when not. Seeded data skips it, so the
+--- (QC-1), channel, emote, ping, marker, world marker (R8-QC1), macro (QC-8), cooldown (QC-3), icon and color), and the reason when not. Seeded data skips it, so the
 --- shipped sets' integrity test (tests/test_builtins.lua) reads it here.
 --- @return boolean ok, string|nil reason
 Lib.ValidCallout = validCallout
@@ -576,7 +582,8 @@ function Lib.CreateCallout(fields)
     local id = Lib.NewId("c")
     P().callouts[id] = { name = fields.name, text = fields.text, channel = fields.channel, icon = fields.icon,
         iconColor = glyphColor(fields.icon, fields.iconColor), emote = fields.emote or nil,
-        ping = fields.ping or nil, marker = fields.marker or nil, variants = NS.Variants.Copy(fields.variants),
+        ping = fields.ping or nil, marker = fields.marker or nil, worldMarker = fields.worldMarker or nil,
+        variants = NS.Variants.Copy(fields.variants),
         cooldown = fields.cooldown or nil, macro = NS.Bake.CleanMacro(fields.macro) }
     announce("callout", id)
     return id
@@ -588,7 +595,8 @@ end
 -- lives in another group, or the player renames it), checked as any new callout is.
 local function copyCallout(src)
     return Lib.CreateCallout({ name = src.name, text = src.text, channel = src.channel, icon = src.icon,
-        iconColor = src.iconColor, emote = src.emote, ping = src.ping, marker = src.marker, variants = src.variants,
+        iconColor = src.iconColor, emote = src.emote, ping = src.ping, marker = src.marker,
+        worldMarker = src.worldMarker, variants = src.variants,
         cooldown = src.cooldown, macro = src.macro })
 end
 
@@ -836,7 +844,7 @@ local function seedCallout(p, cid)
     local c = NS.BuiltIns.callouts[cid]
     local id = takeId(p, "c")
     p.callouts[id] = { name = c.name, text = c.text, channel = c.channel, icon = c.icon, iconColor = c.iconColor,
-        emote = c.emote, ping = c.ping, marker = c.marker, origin = cid }
+        emote = c.emote, ping = c.ping, marker = c.marker, worldMarker = c.worldMarker, origin = cid }
     return id
 end
 
@@ -1074,7 +1082,7 @@ local SURFACE_DEFAULTS = {
 --- false, not nil, so the boot check can see the key: false is "none" and "the default place".
 Lib.TEMPLATES = {
     callout = { name = "", text = "", channel = "smartGroup", icon = false, iconColor = false, emote = false,
-        ping = false, marker = false, cooldown = false, macro = false },
+        ping = false, marker = false, worldMarker = false, cooldown = false, macro = false },
     group = { name = "", icon = false, iconColor = false, enabled = true, when = {},
         parent = false, inheritWhen = true },
     pad = { name = "", enabled = true, groupsAs = SURFACE_DEFAULTS.pad.groupsAs, point = false, collapsed = false,

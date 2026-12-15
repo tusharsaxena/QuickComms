@@ -93,6 +93,12 @@ local function markerName(n)
     return MARKER_NAMES[MARKER_BY_N[n] or ""] or tostring(n)
 end
 local function pingName(v) return NS.Preview.PING_NAME[v] or tostring(v) end
+-- A world marker by name (R8-QC1), /wm's numbering (core/Constants.lua WORLD_MARKERS); 0 is Clear all.
+local function worldMarkerName(n)
+    if n == 0 then return L["Clear all"] end
+    local m = NS.Constants.WORLD_MARKERS[n]
+    return m and m.name or tostring(n)
+end
 
 -- How many lines a baked macro (QC-8) runs.
 local function macroCount(a) return #NS.PadRender.MacroLines(a.line) end
@@ -107,6 +113,10 @@ local function short(a, callout)
     if a.kind == "emote" then return a.line end
     if a.kind == "ping" then return L["ping %s"]:format(pingName(a.value)) end
     if a.kind == "macro" then return L["a macro of %d lines"]:format(macroCount(a)) end
+    if a.kind == "worldMarker" then
+        if a.value == 0 then return L["clear the world markers"] end
+        return L["world marker %s"]:format(worldMarkerName(a.value))
+    end
     if a.value == 0 then return L["clear the mark"] end
     return L["mark %s"]:format(markerName(a.value))
 end
@@ -118,6 +128,7 @@ local function head(a)
     if a.kind == "line" then return L["Sends: %s"]:format(a.line) end
     if a.kind == "emote" then return L["Emotes: %s"]:format(a.line) end
     if a.kind == "ping" then return L["Pings: %s"]:format(pingName(a.value)) end
+    if a.kind == "worldMarker" then return L["World marker: %s"]:format(worldMarkerName(a.value)) end
     return L["Marks: %s"]:format(markerName(a.value))
 end
 
@@ -178,17 +189,20 @@ local function summary(info, reason, callout)
     return table.concat(parts, ", ")
 end
 
--- The Line's token notes, the target note for a ping or a marker, and the preview's situation.
+-- The Line's token notes, the target note for a ping or a marker, the click note for a world marker
+-- placed (R8-QC1), and the preview's situation.
 local function notes(out, info)
-    local target = false
+    local target, ground = false, false
     for _, a in ipairs(info.actions) do
         if a.unknown and #a.unknown > 0 then
             out[#out + 1] = L["Unknown tokens, sent as typed: %s"]:format(table.concat(a.unknown, ", "))
         end
         if a.missing and #a.missing > 0 then out[#out + 1] = L["Empty here: %s"]:format(table.concat(a.missing, ", ")) end
         target = target or ((a.kind == "ping" or a.kind == "marker") and a.line ~= nil)
+        ground = ground or (a.kind == "worldMarker" and a.line ~= nil and a.value ~= 0)
     end
     if target then out[#out + 1] = L["Needs a target when pressed."] end
+    if ground then out[#out + 1] = L["Click the ground to place the world marker when pressed."] end
     local key = NS.Preview.PreviewAs()
     if key then out[#out + 1] = L["Previewing: %s"]:format(NS.Preview.Label(key)) end
 end

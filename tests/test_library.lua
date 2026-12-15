@@ -1148,7 +1148,7 @@ test("library: [CA-M1-3] a seam write that takes away a callout's last action is
     local line = Lib.CreateCallout({ name = "Line", text = "Kick", channel = "party" })
     local ok, _, why = NS.SchemaRuntime.Set("callout.text", "", line)
     assertFalse(ok)
-    assertEqual(why, "Set at least one action: a line, an emote, a ping, a marker or a macro.")
+    assertEqual(why, "Set at least one action: a line, an emote, a ping, a marker, a world marker or a macro.")
     assertEqual(p.callouts[line].text, "Kick", "nothing written")
     assertFalse((NS.SchemaRuntime.Set("callout.channel", "gameEmote", line)), "no line channel, no emote")
     assertTrue((NS.SchemaRuntime.Set("callout.text", "Kick now", line)), "a line that stays a line")

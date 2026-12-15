@@ -486,8 +486,8 @@ L["Quick Comms: %s"] = "Quick Comms: %s"
 -- Library (modules/Library.lua)
 L[" (copy)"] = " (copy)"
 -- the action rule (spec §2): a callout sets at least one action, and up to four (#16)
-L["Set at least one action: a line, an emote, a ping, a marker or a macro."] =
-    "Set at least one action: a line, an emote, a ping, a marker or a macro."
+L["Set at least one action: a line, an emote, a ping, a marker, a world marker or a macro."] =
+    "Set at least one action: a line, an emote, a ping, a marker, a world marker or a macro."
 
 -- Member rows (settings/SchemaMembers.lua, settings/Schema.lua)
 L["Party"] = "Party"
@@ -766,3 +766,22 @@ L["Too long: the whole macro holds 255 bytes."] = "Too long: the whole macro hol
 L["No macro: %s"] = "No macro: %s"
 L["Macro:"] = "Macro:"
 L["would run your macro:"] = "would run your macro:"
+
+-- R8-QC1: the World marker action (/wm, /cwm) and the World markers set (defaults/BuiltIns_WorldMarks.lua).
+-- The eight names, in /wm's order, are core/Constants.lua WORLD_MARKERS'.
+L["Blue square"] = "Blue square"
+L["Green triangle"] = "Green triangle"
+L["Purple diamond"] = "Purple diamond"
+L["Red cross"] = "Red cross"
+L["Yellow star"] = "Yellow star"
+L["Orange circle"] = "Orange circle"
+L["Silver moon"] = "Silver moon"
+L["White skull"] = "White skull"
+L["World markers"] = "World markers"
+L["Clear all"] = "Clear all"
+L["World markers are not on this client."] = "World markers are not on this client."
+L["No world marker: %s"] = "No world marker: %s"
+L["would place the %s world marker %s where you click"] = "would place the %s world marker %s where you click"
+L["would clear every world marker"] = "would clear every world marker"
+L["%s: you need leader or assist to place world markers in a raid."] =
+    "%s: you need leader or assist to place world markers in a raid."

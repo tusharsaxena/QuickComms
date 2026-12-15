@@ -531,7 +531,8 @@ end
 P.PING_NAME = { attack = L["Attack"], warning = L["Warning"], onmyway = L["On my way"], assist = L["Assist"] }
 
 -- What one action would do: the Line re-baked, a game emote (QFE-E2) its command, a ping its name, a
--- marker its {rtN} (FillEcho draws the icon) or that it clears the mark (QC-23), a macro (QC-8) that it
+-- marker its {rtN} (FillEcho draws the icon) or that it clears the mark (QC-23), a world marker its name
+-- and icon or that it clears them all (R8-QC1), a macro (QC-8) that it
 -- would run, or a skipped action's reason. The macro's own lines follow it as entries of their own (SlotEcho).
 local function actionEcho(a, callout, snap)
     if not a.line then return nothingSent(a.reason) end
@@ -539,14 +540,20 @@ local function actionEcho(a, callout, snap)
     if a.kind == "line" then return lineEcho(callout, snap, a.line) end
     if a.kind == "emote" then return L["would emote %s"]:format(a.line) end
     if a.kind == "ping" then return L["would ping %s on your target"]:format(P.PING_NAME[a.value] or tostring(a.value)) end
+    if a.kind == "worldMarker" then
+        if a.value == 0 then return L["would clear every world marker"] end
+        local m = NS.Constants.WORLD_MARKERS[a.value]
+        return L["would place the %s world marker %s where you click"]:format(m and m.name or tostring(a.value),
+            m and ("{rt" .. m.art .. "}") or "")
+    end
     if a.value == 0 then return L["would clear the mark on your target"] end
     return L["would mark your target %s"]:format("{rt" .. tostring(a.value) .. "}")
 end
 
-local KIND_ORDER = { line = 1, emote = 2, ping = 3, marker = 4, macro = 5 }
+local KIND_ORDER = { line = 1, emote = 2, ping = 3, marker = 4, worldMarker = 5, macro = 6 }
 
 --- What a click on previewed `slot` prints (out of combat, with the plan), as a list with one entry
---- per action, baked or skipped, in the fixed order line, emote, ping, marker, macro (combined actions §4
+--- per action, baked or skipped, in the fixed order line, emote, ping, marker, world marker, macro (combined actions §4
 --- step 9): the Line re-baked with MOCK for the values missing here, "would emote /point", "would
 --- ping Attack on your target", "would mark your target {rt8}", or "(nothing sent: <reason>)" in the
 --- words the Groups page and the Callouts preview use (PadRender.REASON_TEXT). The press prints each

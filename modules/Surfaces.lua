@@ -288,17 +288,27 @@ end
 -- own art, untinted, then Clear mark's eraser) and the Pings set's four glyphs, which the seed walk
 -- never reaches inside 40 placeholders. Taken by id, not through the walk's name dedupe (Pings'
 -- Attack shares its name with the battleground callouts'), and only where this client seeds them.
+-- The World markers set (R8-QC1) wears the Raid marks' eight arts, so a face already worn is not worn
+-- again: it adds only its Clear all broom, after the Pings faces, and group 4's 16 placeholders still
+-- hold every face.
 S.TEST_FACES_GROUP = 4
-local FACE_SETS = { "bi.marks", "bi.pings" }
+local FACE_SETS = { "bi.marks", "bi.pings", "bi.wmarks" }
 local faces
 local function testFaces()
     if faces then return faces end
     faces = {}
-    local BI = NS.BuiltIns or {}
+    local BI, worn = NS.BuiltIns or {}, {}
     for _, id in ipairs(FACE_SETS) do
         local g = BI.groups and BI.groups[id]
         if type(g) == "table" and (not BI.Ships or BI.Ships(id)) then
-            for _, cid in ipairs(g.callouts or {}) do faces[#faces + 1] = BI.callouts[cid] end
+            for _, cid in ipairs(g.callouts or {}) do
+                local c = BI.callouts[cid]
+                local face = c and c.icon or cid
+                if not worn[face] then
+                    worn[face] = true
+                    faces[#faces + 1] = c
+                end
+            end
         end
     end
     return faces

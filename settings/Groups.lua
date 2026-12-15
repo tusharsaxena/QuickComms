@@ -252,13 +252,14 @@ local function summaryHead(c)
     local cmd = NS.Emotes.Command(c.emote)
     if cmd then return cmd end
     if c.emote then return L["%s (not on this client)"]:format(tostring(c.emote)) end
-    if c.ping or c.marker or NS.Bake.HasMacro(c) then return "" end
+    if c.ping or c.marker or c.worldMarker or NS.Bake.HasMacro(c) then return "" end
     return L["(no emote)"]
 end
 
 -- The callout's other actions (combined actions §7), each "+ " and its part, a space apart: the emote's
 -- command beside a Line, "ping" and the ping's name (QC-24: "ping Attack", so the Pings set's ping-only
--- rows read apart), "Mark" with the marker, or "Clear mark" with none (QC-23), and "macro" (QC-8). `paint`, when given, colors one part by
+-- rows read apart), "Mark" with the marker, or "Clear mark" with none (QC-23), "World marker" with its
+-- art or "Clear world markers" (R8-QC1), and "macro" (QC-8). `paint`, when given, colors one part by
 -- its kind and draws the marker; without it the parts are plain, the marker as its {rtN} token.
 local function summaryParts(c, paint)
     paint = paint or function(_, s) return s end
@@ -273,6 +274,12 @@ local function summaryParts(c, paint)
         parts[#parts + 1] = paint("marker", L["Clear mark"])
     elseif c.marker then
         parts[#parts + 1] = paint("marker", L["Mark"], c.marker)
+    end
+    if c.worldMarker == 0 then
+        parts[#parts + 1] = paint("marker", L["Clear world markers"])
+    elseif c.worldMarker then
+        local wm = NS.Constants.WORLD_MARKERS[c.worldMarker]
+        parts[#parts + 1] = paint("marker", L["World marker"], wm and wm.art)
     end
     if NS.Bake.HasMacro(c) then parts[#parts + 1] = paint("macro", L["macro"]) end
     return parts

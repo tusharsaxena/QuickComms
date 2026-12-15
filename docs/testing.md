@@ -90,7 +90,9 @@ and the AceGUI Icon and Label widgets' image texture with `SetVertexColor`, whic
 For pings and raid target markers (CA-M1-1) it adds `C_Ping` (`IsPingSystemEnabled`, answering
 `m.pingEnabled`, and `GetCooldownInfo`, whose `endTimeMs` is `m.pingCooldownEndMs` on `GetTime()*1000`'s
 base) with the `enablePings` cvar on, `SLASH_PING1` and `SLASH_TARGET_MARKER1` (`"/ping"` and `"/tm"`; a
-case sets either `nil` to drop the command), `CanBeRaidTarget` (`m.raidTargetable`), the player's marking
+case sets either `nil` to drop the command), the world markers' `SLASH_WORLD_MARKER1`,
+`SLASH_CLEAR_WORLD_MARKER1` and `ALL` (`"/wm"`, `"/cwm"`, `"All"`) and `IsRaidMarkerSystemEnabled`
+(answering `m.worldMarkersEnabled`, true; R8-QC1), `CanBeRaidTarget` (`m.raidTargetable`), the player's marking
 rights (`m.isLeader`, `m.isAssist`, `m.everyoneAssist`; `IsInRaid` reads the base's `__context.inRaid`),
 `UnitExists` over the base's `__unitExists` (a `T.secret` answer is handed back as is, so a reader's secret
 arm is reachable), and `m.sentLines(i)`, the lines of `m.sentMacros[i]` (the newest by default) split on
@@ -187,8 +189,9 @@ previewed button plays the sent flash and the After sending glow (TS-4). `test_p
 The 2026-12-13 batch's features in test mode and the previews come from the 2026-12-14 re-look
 ([`test-sim/2026-12-14/`](test-sim/2026-12-14/04_PLAN.md)):
 
-- Test group 4 wears the Raid marks' untinted marker art, Clear mark's eraser and the four ping glyphs before
-  three seed-walk names (TS-1, `test_surfaces`).
+- Test group 4 wears the Raid marks' untinted marker art, Clear mark's eraser, the four ping glyphs and the
+  World markers' Clear all broom (R8-QC1: its eight faces are the Raid marks' art, so a face is worn once)
+  before two seed-walk names (TS-1, `test_surfaces`).
 - A placeholder or previewed click plays the callout cooldown's sweep: the slot's own cooldown, or the
   profile's *Callout cooldown* on a placeholder, square on a button and round on a wedge. The sweep comes from
   session-only stamps that never reach the live ones, and a click inside it prints one held line (TS-2,

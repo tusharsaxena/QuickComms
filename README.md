@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2276%2F2276_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2290%2F2290_passing-green)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif)
 
@@ -160,10 +160,16 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
   after the other groups, as does a pad or dial you add later. A profile you had before it shipped gets it
   in your groups only, so add it to the pads and dials where you want it. Give a callout text to say
   something as you mark ("Kill {skull} first").
+- A callout can also place a **world marker** on the ground (the eight colored markers, or Clear all,
+  which takes every world marker off). Press the button, then click the ground where it goes. In a raid
+  it needs leader or assist. The built-in **World markers** group holds all eight, from the yellow star to
+  the white skull, then Clear all, with no chat line. It comes after Raid marks on a new profile's pad and
+  dial, and waits in your groups on an older profile until you add it. On WoW Forever, world markers are
+  not yet checked in game: where the client has none, the button says so and does nothing.
 - The built-in **Pings** group holds Attack, Warning, On my way and Assist: one press pings your target,
   with no chat line. Like Raid marks it is always available, sits last on a new profile's pad and dial,
   and waits in your groups on an older profile until you add it. A callout given text says it as it pings.
-  Because both are always available, the dial always has at least two groups to show, so it opens on
+  Because these groups are always available, the dial always has at least two groups to show, so it opens on
   its ring of groups rather than straight on one group's callouts.
   Both go through the game's own `/ping` and `/tm` commands on the same secure button, and work in
   combat too, on Retail and WoW Forever. With no target nothing is pinged or marked and the press

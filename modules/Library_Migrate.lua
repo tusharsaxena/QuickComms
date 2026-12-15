@@ -151,7 +151,7 @@ local function addOwnCallouts(profile)
                     local c, id = NS.BuiltIns.callouts[origin], takeCalloutId(profile)
                     profile.callouts[id] = { name = c.name, text = c.text, channel = c.channel, icon = c.icon,
                         iconColor = c.iconColor, emote = c.emote, ping = c.ping, marker = c.marker,
-                        origin = origin }
+                        worldMarker = c.worldMarker, origin = origin }
                     g.callouts[#g.callouts + 1] = id
                 end
             end
@@ -514,6 +514,7 @@ Lib.MigrateEmotesSet = Lib.MigrateNewSets
 --- Pings sets come to every stored profile once, in the library only (library sets: no pad or dial
 --- gains them). Step 19's
 --- seeding (Lib.MigrateNewSets): a profile given it already, or whose player deleted it, gains nothing.
+--- Step 24 (R8-QC1) runs it again for the World markers set, a library set too.
 Lib.MigrateLibrarySets = Lib.MigrateNewSets
 
 -- Step 20's input, frozen here so a later change to BuiltIns cannot change what it recognizes

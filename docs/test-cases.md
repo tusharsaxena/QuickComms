@@ -582,7 +582,7 @@ Total.
 - builtins: [CA-M3-2] a fresh profile seeds Raid's Heal me in place; no Auto dial gains a page
 - builtins: [QC-23] Raid marks is Star to Skull then Clear mark, marker-only, always available, a library set
 - builtins: [QC-23] each Raid marks callout bakes one /tm on the target: !N for a marker, 0 to clear
-- builtins: [QC-23b] a fresh profile's pad and dial hold Raid marks then Pings, last, after In Group
+- builtins: [QC-23b] a fresh profile's pad and dial hold Raid marks, World markers, then Pings, last, after In Group
 - builtins: [QC-23b] a new pad or dial holds Raid marks and Pings, as it holds every seeded set
 - builtins: [QC-23b] Restore puts a deleted Raid marks or Pings set back on every pad and dial
 - builtins: [QC-23b] an already-prepared profile that gains the sets gets them in the library only
@@ -1162,6 +1162,23 @@ Total.
 - macro: /qc check lists the macro's lines and bytes
 - macro: a callout row's summary names the macro
 
+### test_world_markers.lua (14)
+
+- world markers: Compat reads /wm and /cwm with the localized ALL, nil when absent, secret or switched off
+- world markers: 1 to 8 bake a bare /wm N (no @target: the player clicks the ground), 0 bakes /cwm All
+- world markers: Clear all bakes the client's localized ALL
+- world markers: the gate drops only this action, with noWorldMarker; a bad number is badWorldMarker
+- world markers: the order is line, emote, ping, marker, world marker, macro
+- world markers: the world marker counts against the Line's share of the 255-byte macro
+- world markers: Library checks the number, counts it as an action, creates, copies and seeds it
+- world markers: /qc set callout.worldMarker stores it, -1 clears it, and the last action is kept
+- world markers: the popup draws World marker with none, Clear all and 1 to 8 as icons; Save stores the pick
+- world markers: the tooltip, What it sends, the preview echo, /qc check and the Groups row name it
+- world markers: in a raid without leader or assist a press says so; in a party it says nothing
+- world markers: the set is the Raid marks' order with /wm's numbers, then Clear all, a library set
+- world markers: a fresh profile's pad holds World markers between Raid marks and Pings
+- world markers: schema step 24 gives a stored profile the set in its library only, once
+
 ### test_autothank.lua (70)
 
 - autothank: [CA-M4-4] Accept takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)
@@ -1696,7 +1713,7 @@ Total.
 - dial: [exit] in Arathi Basin the dial opens on the groups; the set, Lumber Mill, then INC sends
 - dial: [exit] on a raid boss the dial opens and a click on a wedge sends, with nothing blocked
 - dial: [exit] the Categories two-stroke: a group wedge opens its ring, a callout wedge sends
-- dial: [QC-23b] a fresh dial's ring of groups ends with Raid marks and Pings; a mark wedge marks the target
+- dial: [QC-23b] a fresh dial's ring of groups ends with Raid marks, World markers and Pings; a mark wedge marks the target
 - dial: test mode opens dial 1 with placeholder wedges that send nothing, and takes no key
 - dial: [TS-1] test mode docks the library's TestStrip on dial 1's top edge, outside it, and the hub drops TEST MODE
 - dial: [G-17] Preview as wears the amber strip naming the situation, and the hub drops PREVIEW
@@ -2642,6 +2659,7 @@ Total.
 | test_sendengine.lua | 51 |
 | test_cooldown.lua | 20 |
 | test_macro.lua | 16 |
+| test_world_markers.lua | 14 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
 | test_sample_names.lua | 9 |
@@ -2702,4 +2720,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2276** |
+| **Total** | **2290** |

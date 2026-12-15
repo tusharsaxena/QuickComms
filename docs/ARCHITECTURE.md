@@ -36,10 +36,10 @@ Comms Pads and the Comms Dials, and the player edits groups (with their When, th
 optional parent group, one level deep), pads (with their Window, Header, Section titles, Buttons and Icons styling) and dials on the Groups, Comms Pad and Comms Dial
 pages, and auto-thank on the Auto-thank page. The shipped built-in sets are seed data: each
 profile is given them once as ordinary groups, a battleground's nodes as groups inside its set, and
-Restore built-in groups brings back any the player deleted. A library set (the Raid marks set, QC-23, and the
-Pings set, QC-24, each `placed = false`) goes on a fresh profile's pad and dial, on a new pad or dial and back
+Restore built-in groups brings back any the player deleted. A library set (the Raid marks set, QC-23, the
+World markers set, R8-QC1, and the Pings set, QC-24, each `placed = false`) goes on a fresh profile's pad and dial, on a new pad or dial and back
 on every surface by Restore, as any set does (QC-23b, the owner's ruling of 2026-12-14), but a profile
-prepared before it shipped gains it in the library only (schema step 23); "Preview as…" draws the surfaces in another
+prepared before it shipped gains it in the library only (schema steps 23 and 24); "Preview as…" draws the surfaces in another
 situation and "Why is this showing?" explains them. A dial opens on its
 key in Relaxed mode: click a wedge to send. The key is WoW's own binding of the dial's `Bindings.xml`
 entry (Open Comms Dial 1-4, the dial's place in the order), set in Options →
@@ -132,9 +132,10 @@ Master controls rows (`enabled`, `visibility`, `scale`, `alpha` and `locked`, de
 `settings/SchemaRows.lua`, with the eight `skin.*` rows the Skin tab draws), then the member rows (`callout.*`, `group.*`, `pad.*`, `dial.*`,
 `settings/SchemaMembers.lua`), each addressed through `Library.Member`. A callout's actions are its
 Line (`callout.channel` and `callout.text`), `callout.emote` (the game emote it performs, after its line
-if it has one), `callout.ping` (none, attack, warning, onmyway or assist) and `callout.marker` (none,
-or 1 star to 8 skull). A write that would take away a callout's last action is refused (`noAction`,
-`Library.KeepsAction`); a callout holds up to four, one per kind (#16). Auto-thank's rows are `thank.*`
+if it has one), `callout.ping` (none, attack, warning, onmyway or assist), `callout.marker` (none,
+or 1 star to 8 skull, or 0 to clear), `callout.worldMarker` (R8-QC1: none, `/wm`'s 1 to 8, or 0 to clear
+them all) and `callout.macro` (QC-8). A write that would take away a callout's last action is refused (`noAction`,
+`Library.KeepsAction`); a callout holds one action per kind (#16). Auto-thank's rows are `thank.*`
 (`settings/AutoThank.lua`, the Auto-thank page): `enabled`, `send` (emote, line or both), `text`, `mute`,
 `raidBuffsOnly`, one `thank.content.<kind>` per content kind, and `position`, the toast's dragged spot,
 which a page's Defaults keeps; every one's `onChange` re-runs `AutoThank.Rewire`. Every module reads a setting
@@ -247,10 +248,10 @@ insecure and cannot cancel a click, so the spam guard is soft. The Comms Dial is
 per dial whose restricted snippets alone act in combat, with one secure catcher per ring and a
 full-screen catcher on a key open. The settings panel, the callout popup and the icon browser are
 refused or locked in combat. A ping and a raid marker are the client's own `/ping` and `/tm` lines in
-that macro, run by Blizzard's code on the untainted click: no addon code calls `C_Ping.SendMacroPing`
+that macro (a world marker its `/wm` or `/cwm`, R8-QC1), run by Blizzard's code on the untainted click: no addon code calls `C_Ping.SendMacroPing`
 or `SetRaidTarget`, and none reads `GetRaidTargetIndex` (`/tm !N` makes the read Blizzard's). The
-`PreClick` hook also reads the press-time notes (no target, no marking rights, pings off or cooling
-down) before the macro runs, in and out of combat; it reads plain Compat answers and writes no
+`PreClick` hook also reads the press-time notes (no target, no marking rights for a mark or a world
+marker, pings off or cooling down) before the macro runs, in and out of combat; it reads plain Compat answers and writes no
 attribute. Auto-thank's toast carries a secure child, its Thank button (`SE.NewThankButton`, left
 click only, so the toast's right-click dismiss never runs it), so the toast is never shown, moved or
 hidden in combat: every Show waits for the end of combat, and a toast on screen at the pull is held
@@ -324,7 +325,7 @@ them get no row each.
 | `compat-layer.md` | Present | `core/Compat.lua` publishes three or more shims (the count and its grep are in the page) |
 | `taint.md` | Present | The hub's Taint Notes passed ~60 lines (documentation-§3 spill) |
 | `known-limitations.md` | Present | The hub's Known Limitations passed ~60 lines (documentation-§3 spill) |
-| `forever-probes.md` | Not applicable | No WoW Forever probe is unanswered (forever-quirks-§1): the four the code once assumed, PING-3, MARK-6, THANK-2 and THANK-7, each passed in game as a smoke check (owner, 2026-11-13) |
+| `forever-probes.md` | Present | A WoW Forever probe is unanswered (forever-quirks-§1): WM-F1, whether Forever has world markers (R8-QC1, 2026-12-15). The four the code once assumed, PING-3, MARK-6, THANK-2 and THANK-7, each passed in game as a smoke check (owner, 2026-11-13) |
 | `message-bus.md` | Not applicable | 9 messages are defined, not more than ten; the table is in this page's Message Bus section |
 
 ### Verification and record (documentation-§3)
