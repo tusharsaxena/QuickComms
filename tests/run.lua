@@ -175,7 +175,7 @@ _G.QUICKCOMMS_TEST = Kit.expose{
     -- on a fresh profile's pad and dial and active in most situations, so a test that counts one
     -- situation's buttons or rings leaves them out.
     alwaysOff   = function(NS)
-        for _, origin in ipairs({ "bi.marks", "bi.wmarks", "bi.pings", "bi.lead", "bi.status", "bi.focus" }) do
+        for _, origin in ipairs({ "bi.marks", "bi.wmarks", "bi.pings", "bi.lead", "bi.status", "bi.focus", "bi.social" }) do
             NS.SchemaRuntime.Set("group.enabled", false, _G.QUICKCOMMS_TEST.seeded(NS, origin))
         end
     end,

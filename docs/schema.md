@@ -269,7 +269,13 @@ copy of the Raid set's Pull in 10 (`bi.raid.pull10`) its shipped `macro`, `/coun
 still as shipped (its frozen `R8_MACROS` row: the same channel and text, no emote, ping, marker, world
 marker, variants or macro; name and icon not compared). An edited copy, a copy with no origin and a deleted
 one gain nothing. Idempotent.
-`NS.SCHEMA_VERSION` is 25.
+Step 26 (R8-QC3, `perProfile`): `Library.MigrateLibrarySets` gives every stored prepared profile the Social
+set (`bi.social`) in its library only; then `Library.MigrateShippedVariants` gives each stored copy of the
+In Group callouts Hello, tyff, Ready, GLHF, ggty, ggnt, brb and Summon and of Solo's Thanks and Invite me its
+shipped `variants` where the copy is still as shipped (its frozen `R8_VARIANTS` row: the same text and
+emote, a channel the row allows (Solo's on Say, or General as an older profile stores it), no ping, marker,
+world marker, variants or macro). `text` stays wording 1. Idempotent.
+`NS.SCHEMA_VERSION` is 26.
 No schema step for the bg buttons (2026-10-20, owner ruling: the addon is unreleased, so a profile is
 reset rather than migrated): In Group and Silvershard Mines' and Temple of Kotmogu's groups reach a
 stored profile through `Library.Prepare`'s seeding as any newly shipped set or node (In Group at the

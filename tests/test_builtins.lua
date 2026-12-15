@@ -35,8 +35,9 @@ test("builtins: the expected top-level sets exist in order", function()
     assertEqual(BI.order[6], "bi.bg.ab")
     -- the generic battleground set after every battleground's own, and In Group after it (bg
     -- buttons): in a battleground the map's own set is the first active group (D9)
-    -- the library sets after Pings (R8-QC2): Leader tools, Loot and status, Focus and assist
-    local LIB = 3
+    -- the library sets after Pings (R8-QC2): Leader tools, Loot and status, Focus and assist; then
+    -- Social (R8-QC3)
+    local LIB = 4
     assertEqual(BI.order[#BI.order - 4 - LIB], "bi.bg")
     assertEqual(BI.order[#BI.order - 3 - LIB], "bi.group")
     -- red under: no defaults/BuiltIns_Marks.lua after BuiltIns_Group.lua in the TOC (QC-23): a library
@@ -47,9 +48,9 @@ test("builtins: the expected top-level sets exist in order", function()
     assertEqual(BI.order[#BI.order - 1 - LIB], "bi.wmarks")
     -- red under: no defaults/BuiltIns_Pings.lua after BuiltIns_WorldMarks.lua in the TOC (QC-24), likewise
     assertEqual(BI.order[#BI.order - LIB], "bi.pings")
-    -- red under: the R8-QC2 files missing from the TOC, or out of this order
-    assertEqual(table.concat({ BI.order[#BI.order - 2], BI.order[#BI.order - 1], BI.order[#BI.order] }, ","),
-        "bi.lead,bi.status,bi.focus")
+    -- red under: the R8-QC2 and R8-QC3 files missing from the TOC, or out of this order
+    assertEqual(table.concat({ BI.order[#BI.order - 3], BI.order[#BI.order - 2], BI.order[#BI.order - 1],
+        BI.order[#BI.order] }, ","), "bi.lead,bi.status,bi.focus,bi.social")
     for i = 6, #BI.order - 5 - LIB do assertTrue(BI.order[i]:match("^bi%.bg%.") ~= nil, BI.order[i]) end
     assertTrue(#BI.order >= 20, "generic sets plus one per battleground")
 end)
@@ -241,7 +242,7 @@ test("builtins: [QF-05] the owner's edits are the shipped look, with no schema s
     -- Step 21 (AD-92-QC) moves only a dial's tooltip side and offset, step 22 (QCS-4) only the probe
     -- store's name. Step 23 (QC-23) only seeds the new Raid marks set into the library, and step 24
     -- (R8-QC1) the World markers set. Re-pinned 20 -> 21 -> 22 -> 23 -> 24.
-    assertEqual(NS.MIGRATIONS[#NS.MIGRATIONS].to, 25)   -- 24 -> 25 by R8-QC2 (the macro sets)
+    assertEqual(NS.MIGRATIONS[#NS.MIGRATIONS].to, 26)   -- 24 -> 25 by R8-QC2 (the macro sets), 25 -> 26 by R8-QC3
 end)
 
 test("builtins: [polish] every battleground node set has map-wide callouts of its own", function()
@@ -703,7 +704,8 @@ test("builtins: [CA-M3-1] thirteen shipped callouts carry an emote beside their 
     local _, BI = bi()
     local got = {}
     for cid, c in pairs(BI.callouts) do
-        if c.emote and not cid:match("^bi%.emotes%.") and not cid:match("%.healme$") then
+        -- the Social set's (R8-QC3) are pinned in tests/test_round8_sets.lua
+        if c.emote and not cid:match("^bi%.emotes%.") and not cid:match("^bi%.social%.") and not cid:match("%.healme$") then
             got[#got + 1] = cid .. "=" .. c.emote
         end
     end
@@ -744,7 +746,10 @@ test("builtins: [CA-M3-1] #20: Hello in a party sends its line, then its wave, o
     local lines = m.sentLines()
     -- red under: bi.group.hello shipped without its emote
     assertEqual(#lines, 2)
-    assertEqual(lines[1], "/p Hello!")
+    -- one of its wordings (R8-QC3: Hello! is wording 1 of five)
+    local said = {}
+    for _, text in ipairs(NS.Variants.List(NS.BuiltIns.callouts["bi.group.hello"])) do said["/p " .. text] = true end
+    assertTrue(said[lines[1]], lines[1])
     assertEqual(lines[2], EMOTES.commands[EMOTES[CLIENT].WAVE])
 end)
 
@@ -896,8 +901,8 @@ test("builtins: [QC-23b] a fresh profile's pad and dial hold Raid marks, World m
         -- red under: no World markers set (R8-QC1) between them
         assertEqual(listedAt(NS, s.groups, "bi.wmarks"), group + 2, "then World markers")
         assertEqual(listedAt(NS, s.groups, "bi.pings"), group + 3, "then Pings")
-        -- then the R8-QC2 library sets
-        assertEqual(#s.groups, group + 6, "the last six")
+        -- then the R8-QC2 library sets and Social (R8-QC3)
+        assertEqual(#s.groups, group + 7, "the last seven")
     end
     assertEqual(#p.groups[T.seeded(NS, "bi.marks")].callouts, 9)
     assertEqual(#p.groups[T.seeded(NS, "bi.pings")].callouts, 4)

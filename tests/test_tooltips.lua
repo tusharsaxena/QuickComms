@@ -427,7 +427,7 @@ test("tooltips: [migration 21] the runner moves a stored schemaVersion 20 profil
     db.sv.profiles.other = { dials = { x = { label = { tooltipSide = "bottom", tooltipOffset = 30 } } } }
     db.global.schemaVersion = 20
     NS.addon:RunMigrations()
-    assertEqual(db.global.schemaVersion, 25)   -- re-pinned 21 -> 22 by QCS-4 (the probe store), 22 -> 23 by QC-23 (Raid marks), 23 -> 24 by R8-QC1, 24 -> 25 by R8-QC2
+    assertEqual(db.global.schemaVersion, 26)   -- re-pinned 21 -> 22 by QCS-4 (the probe store), 22 -> 23 by QC-23 (Raid marks), 23 -> 24 by R8-QC1, 24 -> 25 by R8-QC2, 25 -> 26 by R8-QC3
     assertEqual(l.tooltipSide .. "," .. l.tooltipOffset, "right,0", "the active profile")
     local o = db.sv.profiles.other.dials.x.label
     assertEqual(o.tooltipSide .. "," .. o.tooltipOffset, "right,30", "every stored profile, a chosen offset kept")

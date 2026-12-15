@@ -156,6 +156,9 @@ end)
 
 test("dials page: Ring map lists the rings wedge by wedge, marking the one the dial opens on", function()
     local NS, _, P = open(AB)
+    -- Social (R8-QC3) off: a ninth group would page the ring, and this case reads one page's winds
+    assertTrue(NS.SchemaRuntime.Set("group.enabled", false, T.seeded(NS, "bi.social")))
+    NS.Situation.RefreshNow("test")
     local w = P.tab("dials", "preview")
     -- dial rework: In Group is active in a battleground too, so the dial opens on the groups (Auto: N
     -- first, clockwise, evenly spaced: eight groups are eighths); Raid marks, World markers (R8-QC1),

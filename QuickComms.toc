@@ -126,6 +126,8 @@ defaults\BuiltIns_Pings.lua
 defaults\BuiltIns_Lead.lua
 defaults\BuiltIns_Status.lua
 defaults\BuiltIns_Focus.lua
+# LOAD-BEARING (b): the Social set (R8-QC3) last, a library set after the R8-QC2 ones.
+defaults\BuiltIns_Social.lua
 # LOAD-BEARING: publishes NS.IconDefaults, which modules\Library.lua reads at load (SURFACE_DEFAULTS).
 defaults\Icons.lua
 # LOAD-BEARING: publishes NS.PadDefaults, which modules\Library.lua reads at load (SURFACE_DEFAULTS).

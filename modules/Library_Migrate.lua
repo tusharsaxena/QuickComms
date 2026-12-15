@@ -668,3 +668,43 @@ function Lib.MigrateShippedMacros(profile)
         if r and asShipped(c, r[2], r[3], nil) then c.macro = r[4] end
     end
 end
+
+-- Step 26's input, frozen: each shipped callout that gained wordings (R8-QC3), the channels a stored
+-- copy as shipped may hold (Solo's asks moved from General to Say, owner 2026-11-14, with no step, so
+-- an older copy is still on General), its (localized) text and emote as shipped, and its wordings.
+local R8_VARIANTS = {
+    { "bi.group.hello",  { "smartGroup" }, L["Hello!"], "WAVE",
+        { L["Hi all!"], L["Hey everyone!"], L["Heya!"], L["Hi there, ready when you are."] } },
+    { "bi.group.tyff",   { "smartGroup" }, L["tyff"], "THANK",
+        { L["Thanks for the food!"], L["ty for the feast"], L["Food much appreciated, ty."] } },
+    { "bi.group.ready",  { "smartGroup" }, L["Ready"], "READY", { L["Ready to go"], L["Good to go"], L["All set."] } },
+    { "bi.group.glhf",   { "smartGroup" }, L["GLHF!"], "CHEER",
+        { L["Good luck, have fun!"], L["Good luck all!"], L["Let's do this!"], L["Have fun everyone!"] } },
+    { "bi.group.ggty",   { "smartGroup" }, L["ggty"], "THANK",
+        { L["gg, thanks all!"], L["Thanks for the group, gg!"], L["gg wp, ty!"], L["Great run, thanks!"] } },
+    { "bi.group.ggnt",   { "smartGroup" }, L["ggnt"], "BYE",
+        { L["gg, have a good night!"], L["Thanks all, good night!"], L["gg, take care!"], L["Night all, gg!"] } },
+    { "bi.group.brb",    { "smartGroup" }, L["brb"], nil, { L["brb, one sec"], L["Back in a minute"], L["brb, 2 min"] } },
+    { "bi.group.summon", { "smartGroup" }, L["Summon please!"], nil,
+        { L["Could I get a summon?"], L["Summon please, when you can."] } },
+    { "bi.world.thanks", { "say", "general" }, L["Thanks for the help!"], "THANK",
+        { L["Thanks, much appreciated!"], L["Thank you, kind stranger!"], L["ty for the help!"] } },
+    { "bi.world.invite", { "say", "general" }, L["Invite please"], nil, { L["Inv please"], L["Could I get an invite?"] } },
+}
+
+--- Step 26 (R8-QC3): each stored copy of a R8_VARIANTS callout still as shipped gains its wordings, its
+--- text kept as wording 1. A copy the player edited, a copy with no origin and a deleted one gain
+--- nothing. Idempotent: one with variants is no longer as shipped.
+function Lib.MigrateShippedVariants(profile)
+    if not comboReady(profile) then return end
+    local byOrigin = {}
+    for _, r in ipairs(R8_VARIANTS) do byOrigin[r[1]] = r end
+    for _, c in pairs(profile.callouts) do
+        local r = type(c) == "table" and byOrigin[c.origin]
+        if r then
+            for _, channel in ipairs(r[2]) do
+                if asShipped(c, channel, r[3], r[4]) then c.variants = NS.Variants.Copy(r[5]) break end
+            end
+        end
+    end
+end

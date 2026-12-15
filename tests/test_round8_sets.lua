@@ -179,3 +179,140 @@ test("round 8: [R8-QC2] step 25 gives Pull in 10 its /countdown only where the c
     Lib.MigrateShippedMacros(nil)
     Lib.MigrateShippedMacros({ seeded = true, callouts = "damaged" })
 end)
+
+-- ── R8-QC3: the random wordings ──────────────────────────────────────────────────────────────
+
+-- Each R8-QC3 callout's wordings, text first, as shipped.
+local WORDINGS = {
+    ["bi.group.hello"] = { "Hello!", "Hi all!", "Hey everyone!", "Heya!", "Hi there, ready when you are." },
+    ["bi.group.tyff"] = { "tyff", "Thanks for the food!", "ty for the feast", "Food much appreciated, ty." },
+    ["bi.group.ready"] = { "Ready", "Ready to go", "Good to go", "All set." },
+    ["bi.group.glhf"] = { "GLHF!", "Good luck, have fun!", "Good luck all!", "Let's do this!", "Have fun everyone!" },
+    ["bi.group.ggty"] = { "ggty", "gg, thanks all!", "Thanks for the group, gg!", "gg wp, ty!", "Great run, thanks!" },
+    ["bi.group.ggnt"] = { "ggnt", "gg, have a good night!", "Thanks all, good night!", "gg, take care!", "Night all, gg!" },
+    ["bi.group.brb"] = { "brb", "brb, one sec", "Back in a minute", "brb, 2 min" },
+    ["bi.group.summon"] = { "Summon please!", "Could I get a summon?", "Summon please, when you can." },
+    ["bi.world.thanks"] = { "Thanks for the help!", "Thanks, much appreciated!", "Thank you, kind stranger!", "ty for the help!" },
+    ["bi.world.invite"] = { "Invite please", "Inv please", "Could I get an invite?" },
+}
+
+local function wordings(c)
+    local out = { c.text }
+    for _, v in ipairs(c.variants or {}) do out[#out + 1] = v end
+    return table.concat(out, " / ")
+end
+
+test("round 8: [R8-QC3] In Group and Solo callouts ship their further wordings, the first unchanged", function()
+    local NS = T.newAddon()
+    local BI = NS.BuiltIns
+    for cid, want in pairs(WORDINGS) do
+        -- red under: a row with no variants, or a first wording changed
+        assertEqual(wordings(BI.callouts[cid]), table.concat(want, " / "), cid)
+        assertTrue(NS.Variants.Valid(BI.callouts[cid].variants), cid .. " within Variants.MAX")
+    end
+    assertEqual(BI.callouts["bi.world.thanks"].channel, "say")
+    assertEqual(BI.callouts["bi.world.thanks"].emote, "THANK", "the emote kept")
+    assertNil(BI.callouts["bi.group.stone"].variants, "At Stone has none")
+end)
+
+test("round 8: [R8-QC3] Social: eight friendly lines on Smart group, each with wordings and its emote", function()
+    local NS = T.newAddon()
+    local BI, C = NS.BuiltIns, NS.BuiltIns.COLOR
+    local g = BI.groups["bi.social"]
+    -- red under: no defaults/BuiltIns_Social.lua (or no TOC line for it)
+    assertTrue(g ~= nil, "the set")
+    assertEqual(g.name, "Social")
+    assertEqual(g.glyph, "ph:chat-circle-dots") assertEqual(g.iconColor, C.sky)
+    assertTrue(g.placed == false, "a library set")
+    assertTrue(g.when.group.party and g.when.group.raid and g.when.group.instance, "any group")
+    local out = {}
+    for i, cid in ipairs(g.callouts) do
+        local c = BI.callouts[cid]
+        assertEqual(c.channel, "smartGroup", cid)
+        assertTrue(NS.Library.ValidCallout(c), cid)
+        out[i] = table.concat({ cid:match("([^%.]+)$"), c.name, tostring(c.emote), c.glyph, c.iconColor, wordings(c) }, "|")
+    end
+    assertEqual(table.concat(out, "\n"), table.concat({
+        "welcome|Welcome|WELCOME|ph:user-plus|" .. C.green
+            .. "|Welcome! / Welcome to the group! / Hey, welcome aboard! / Welcome, glad to have you!",
+        "nice|Nice job|APPLAUD|gi:trophy|" .. C.gold
+            .. "|Nice job! / Well played! / Great work, everyone! / That was clean! / Nicely done!",
+        "sorry|Sorry|APOLOGIZE|ph:smiley-sad|" .. C.orange .. "|Sorry! / My bad, sorry / Oops, my fault / Sorry about that",
+        "next|Next time|nil|ph:arrows-clockwise|" .. C.cyan .. "|We'll get it next time / Close one, we've got this"
+            .. " / No worries, run it back / Almost had it, again! / Shake it off, next pull",
+        "thanks|Thanks|THANK|ph:hand-heart|" .. C.green .. "|Thanks! / Thank you! / Much appreciated! / ty! / Thanks a lot!",
+        "wait|One sec|WAIT|ph:hourglass|" .. C.cyan
+            .. "|One sec please / Hold on a moment / Give me a sec / Wait a moment please",
+        "grats|Congrats|CONGRATULATE|ph:confetti|" .. C.gold .. "|Congrats! / Grats! / Grats, well deserved! / Congratulations!",
+        "bye|Bye|BYE|ph:sign-out|" .. C.sky .. "|Bye all! / See you around! / Take care, all! / Cya!",
+    }, "\n"))
+    assertTrue(BI.Ships("bi.social"), "ships on this client")
+end)
+
+test("round 8: [R8-QC3] every wording of every R8-QC3 callout bakes within 255 bytes", function()
+    local NS = T.newAddon()
+    local BI = NS.BuiltIns
+    local ids = {}
+    for cid in pairs(WORDINGS) do ids[#ids + 1] = cid end
+    for _, cid in ipairs(BI.groups["bi.social"].callouts) do ids[#ids + 1] = cid end
+    for _, cid in ipairs(ids) do
+        local c = BI.callouts[cid]
+        local snap = BI.SNAPSHOTS[cid:match("^(bi%.%a+)")]
+        for _, text in ipairs(NS.Variants.List(c)) do
+            local one = {}
+            for k, v in pairs(c) do one[k] = v end
+            one.text, one.variants = text, nil
+            local line, reason, info = NS.Bake.Bake(one, snap, { ctx = { me = "Samplehunter" } })
+            assertTrue(line ~= nil, cid .. " " .. text .. ": " .. tostring(reason))
+            assertTrue(info.length <= NS.Bake.MAX_BYTES, cid .. " " .. text)
+        end
+    end
+end)
+
+test("round 8: [R8-QC3] seeding carries the wordings, a copy of its own", function()
+    local NS = T.enableAddon()
+    local c = seededCallout(NS, "bi.group.hello")
+    -- red under: seedCallout copying no variants
+    assertEqual(wordings(c), table.concat(WORDINGS["bi.group.hello"], " / "))
+    assertTrue(c.variants ~= NS.BuiltIns.callouts["bi.group.hello"].variants, "not the shipped table")
+    assertEqual(#seededCallout(NS, "bi.social.next").variants, 4)
+end)
+
+test("round 8: [R8-QC3] step 26 adds Social to a stored library and wordings only to copies left as shipped", function()
+    local NS = T.enableAddon()
+    local db = NS.addon.db
+    local p = db.profile
+    local Lib = NS.Library
+    Lib.DeleteGroup(T.seeded(NS, "bi.social"))
+    p.seededSets["bi.social"] = nil
+    local pad = table.concat(p.pads.p1.groups, ",")
+    -- the stored copies as a profile saved before R8-QC3 holds them
+    for cid in pairs(WORDINGS) do seededCallout(NS, cid).variants = nil end
+    local hello, brb, ready = seededCallout(NS, "bi.group.hello"), seededCallout(NS, "bi.group.brb"),
+        seededCallout(NS, "bi.group.ready")
+    local thanks, invite = seededCallout(NS, "bi.world.thanks"), seededCallout(NS, "bi.world.invite")
+    hello.name = "Hiya"                       -- a new name is no edit of what it sends
+    brb.text = "brb, coffee"                  -- edited
+    ready.emote = nil                         -- the shipped emote taken off: edited
+    thanks.channel = "general"                -- as an older profile stores it (Solo on General until 2026-11-14)
+    invite.ping = 1                           -- an action added: edited
+    local glhf = seededCallout(NS, "bi.group.glhf")
+    glhf.variants = { "My own" }              -- the player's own wordings
+    db.global.schemaVersion = 25
+    NS.addon:RunMigrations()
+    -- red under: no step 26 in core/Database.lua
+    assertTrue(T.seeded(NS, "bi.social") ~= nil, "Social in the library")
+    assertEqual(table.concat(p.pads.p1.groups, ","), pad, "no stored pad gains it")
+    -- red under: no Lib.MigrateShippedVariants in step 26
+    assertEqual(wordings(hello), table.concat(WORDINGS["bi.group.hello"], " / "))
+    assertEqual(wordings(thanks), table.concat(WORDINGS["bi.world.thanks"], " / "), "General or Say")
+    assertEqual(wordings(seededCallout(NS, "bi.group.ggnt")), table.concat(WORDINGS["bi.group.ggnt"], " / "))
+    assertNil(brb.variants, "edited text") assertNil(ready.variants, "emote off") assertNil(invite.variants, "a ping")
+    assertEqual(table.concat(glhf.variants, ","), "My own", "the player's own wordings kept")
+    assertEqual(hello.text, "Hello!", "the first wording never changes")
+    assertTrue(hello.variants ~= NS.BuiltIns.callouts["bi.group.hello"].variants, "a copy, not the frozen table")
+    Lib.MigrateShippedVariants(p)
+    assertEqual(#hello.variants, 4, "idempotent")
+    Lib.MigrateShippedVariants(nil)
+    Lib.MigrateShippedVariants({ seeded = true, callouts = "damaged" })
+end)

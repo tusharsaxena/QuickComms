@@ -667,7 +667,7 @@ test("database: [QC-23] step 23 seeds Raid marks into a stored profile's library
     NS.addon:RunMigrations()
     local p = db.sv.profiles.Old
     -- red under: no step 23 in core/Database.lua (re-pinned 23 -> 24 by R8-QC1, the World markers set)
-    assertEqual(db.global.schemaVersion, 25)   -- 24 -> 25 by R8-QC2 (the macro sets)
+    assertEqual(db.global.schemaVersion, 26)   -- 24 -> 25 by R8-QC2 (the macro sets), 25 -> 26 by R8-QC3
     assertEqual(originCount(p, "bi.marks"), 1, "the set, once")
     -- red under: Lib.MigrateNewSets placing a library set as it places Emotes (the owner's ruling)
     assertEqual(table.concat(p.pads.p1.groups, ","), "g1,g2", "the pad is left as it was")
@@ -974,7 +974,7 @@ test("database: [CA-M3-5] the runner from 19 runs step 20 on every stored profil
     db.global.schemaVersion = 19
     NS.addon:RunMigrations()
     -- red under: no step 20 in core/Database.lua NS.MIGRATIONS
-    assertEqual(db.global.schemaVersion, 25)   -- re-pinned 20 -> 21 by AD-92-QC (step 21), 21 -> 22 by QCS-4, 22 -> 23 by QC-23, 23 -> 24 by R8-QC1, 24 -> 25 by R8-QC2
+    assertEqual(db.global.schemaVersion, 26)   -- re-pinned 20 -> 21 by AD-92-QC (step 21), 21 -> 22 by QCS-4, 22 -> 23 by QC-23, 23 -> 24 by R8-QC1, 24 -> 25 by R8-QC2, 25 -> 26 by R8-QC3
     local old, heal = db.sv.profiles.Old, db.sv.profiles.Heal
     assertEqual(old.callouts.c1.emote, "WAVE", "part 1 on a stored profile")
     assertEqual(heal.callouts.c1.emote, "CHARGE", "Pulling next pack gains CHARGE")
@@ -1022,8 +1022,8 @@ test("database: [QCS-4] the runner from 21 runs step 22 once, moving the stored 
     db.global.schemaVersion = 21
     NS.addon:RunMigrations()
     -- red under: no step 22 in core/Database.lua NS.MIGRATIONS
-    assertEqual(db.global.schemaVersion, 25)   -- re-pinned 22 -> 23 by QC-23 (the Raid marks set), 23 -> 24 by R8-QC1 (World markers), 24 -> 25 by R8-QC2
-    assertEqual(NS.SCHEMA_VERSION, 25)   -- re-pinned 23 -> 24 by R8-QC1 (World markers), 24 -> 25 by R8-QC2
+    assertEqual(db.global.schemaVersion, 26)   -- re-pinned 22 -> 23 by QC-23 (the Raid marks set), 23 -> 24 by R8-QC1 (World markers), 24 -> 25 by R8-QC2, 25 -> 26 by R8-QC3
+    assertEqual(NS.SCHEMA_VERSION, 26)   -- re-pinned 23 -> 24 by R8-QC1 (World markers), 24 -> 25 by R8-QC2, 25 -> 26 by R8-QC3
     assertNil(db.global.probes)
     assertEqual(db.global.probe.retail[1].a, 1)
 end)

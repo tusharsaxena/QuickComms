@@ -336,8 +336,8 @@ test("anim style: the runner moves every stored profile once, and the stamp hold
     NS.addon:RunMigrations()
     -- Re-pinned 20 -> 21 by AD-92-QC (step 21, the dial's tooltip side), 21 -> 22 by QCS-4 (the probe
     -- store), 22 -> 23 by QC-23 (the Raid marks set), 23 -> 24 by R8-QC1 (the World markers set).
-    assertEqual(db.global.schemaVersion, 25)   -- 24 -> 25 by R8-QC2 (the macro sets)
-    assertEqual(NS.SCHEMA_VERSION, 25)   -- 24 -> 25 by R8-QC2 (the macro sets)
+    assertEqual(db.global.schemaVersion, 26)   -- 24 -> 25 by R8-QC2 (the macro sets), 25 -> 26 by R8-QC3
+    assertEqual(NS.SCHEMA_VERSION, 26)   -- 24 -> 25 by R8-QC2 (the macro sets), 25 -> 26 by R8-QC3
     assertEqual(a.openStyle, "rotateScale")
     assertEqual(a.closeDuration, 0.2)
     assertEqual(db.sv.profiles.other.dials.x.anim.openStyle, "rotateScale", "not only the active profile")

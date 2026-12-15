@@ -51,6 +51,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | MARK-1..12 | [Raid markers](#raid-markers) | Retail, then Forever: a callout's raid target marker on the target (#18), solo, in a party and in a raid with and without assist, a second press, no target and an unmarkable one, Forever's `/tm`, marking in combat and during an encounter; the built-in Raid marks set (QC-23): on a fresh profile's pad and dial (QC-23b), a stored profile's library only, Clear mark, text optional; the dial with both sets always available |
 | WM-1..6, WM-F1 | [World markers](#world-markers) | R8-QC1 (owner feedback round 8): a callout's World marker action (`/wm`, then a click on the ground; Clear all is `/cwm`), the popup's World marker row, the Groups row, What it sends, /qc check, the preview echo, the raid-rights note; the built-in World markers set on a fresh profile's pad and dial and a stored profile's library (step 24); the WoW Forever probe WM-F1 |
 | MS-1..5, MS-F1 | [Macro sets](#macro-sets) | R8-QC2 (owner feedback round 8): the built-in Leader tools, Loot and status and Focus and assist sets (shipped macros, a line first where they say something), on a fresh profile's pad and dial after Pings and a stored profile's library (step 25); the Raid set's Pull in 10 gaining `/countdown 10` on unedited copies; the WoW Forever probe MS-F1 |
+| SW-1..4 | [Social and wordings](#social-and-wordings) | R8-QC3 (owner feedback round 8): the built-in Social set (eight friendly lines on Smart group, several wordings each, most with an emote) on a fresh profile's pad and dial and a stored profile's library (step 26); the In Group and Solo callouts' new wordings, on unedited stored copies only |
 | FADE-1..8 | [Fade](#fade) | The window fade (LibKa0s#98, FF-2): General → Window's three rows; the Preview as window fading in and out, reversed by a double toggle, at 0 s and with the fade off; a pad fading in and hiding at once, ending at Master alpha; the callout popup fading in and closing at once; the library's windows following the setting; Retail, then Forever |
 | SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 
@@ -3449,6 +3450,41 @@ Forever's globals list carries InitiateRolePoll, SetEveryoneIsAssistant and C_Pa
 `/countdown` and `/stopwatch` are unmeasured. Fail (a finding, not a regression): a command that errors.
 Result:
 
+## Social and wordings
+
+**Client: Retail, then WoW Forever** (R8-QC3, owner feedback round 8: random wordings on In Group and Solo,
+and a Social set). **Code:** `defaults/BuiltIns_Social.lua`, `defaults/BuiltIns_Group.lua`,
+`defaults/BuiltIns_World.lua`, `modules/Library_Migrate.lua` (`MigrateShippedVariants`), `core/Database.lua`
+(step 26). A send picks one wording at random, never the last one twice running (QC-1).
+
+**SW-1. A fresh profile's Social set (2026-12-15, R8-QC3).** Retail, in a party. Reset the profile: the pad
+lists Social last, after Focus and assist (when active); the dial's ring of groups now has a second page
+(nine groups in a key: Social is on page 2). Groups → Social holds Welcome, Nice job, Sorry, Next time,
+Thanks, One sec, Congrats and Bye on Smart group, each with its wordings in the editor. Press each a few
+times → a different wording each press, then the emote: /welcome, /applaud, /apologize, /thank, /wait,
+/congratulate, /bye (Next time has none). Fail: a missing callout, the same wording twice running, a wrong
+or missing emote, or a Lua error.
+Result:
+
+**SW-2. In Group and Solo wordings (2026-12-15, R8-QC3).** Retail. In a party, press Hello, tyff, Ready,
+GLHF, ggty, ggnt, brb and Summon a few times each → each says its first wording (unchanged: `Hello!`,
+`tyff`, ...) or one of its new ones, with its emote as before. Solo in the open world, press Thanks and
+Invite me → Say gets `Thanks for the help!` or a new wording (then /thank), and `Invite please`, `Inv please`
+or `Could I get an invite?`. Fail: a first wording changed, an emote lost, or a Lua error.
+Result:
+
+**SW-3. A stored profile gains Social in its library and wordings only where unedited (2026-12-15,
+R8-QC3).** Retail, with a profile saved before this build (schema 25 or earlier) where Hello is left as
+shipped and brb's text is edited. Log in → Groups lists Social, but no pad or dial gained it. Hello's editor
+lists its five wordings; brb keeps only your text. Fail: a surface changed, an edited callout gaining
+wordings, or an unedited one not.
+Result:
+
+**SW-4. WoW Forever (2026-12-15, R8-QC3).** WoW Forever, in a party: SW-1 and SW-2's presses. The emote
+tokens are the same indices on both clients (Blizzard's ChatEmoteConstants.lua). Fail: an emote missing on
+Forever, or a Lua error.
+Result:
+
 ## Macro action
 
 A callout's fifth action (QC-8, QuickComms#8; owner ruling 2026-12-13): the player's own macro lines,
@@ -3870,6 +3906,7 @@ Owed from the fade run (2026-12-15, FF-2, LibKa0s#98, `docs/revendor/2026-12-15-
 
 Owed from owner feedback round 8 (R8-QC1, world markers, Ka0sAddonsCommonTasks `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`): WM-1 to WM-6 and the WoW Forever probe WM-F1, new, each owed; MARK-8 and MARK-12 amended for the World markers set between Raid marks and Pings, still owed.
 R8-QC2 (the macro sets): MS-1 to MS-5 and the WoW Forever probe MS-F1, new, each owed.
+R8-QC3 (Social and wordings): SW-1 to SW-4, new, each owed.
 
 ## Help glyph (2026-11-27)
 

@@ -23,7 +23,7 @@ test("diagnostics: the report names the schema, the profile, the holds and the l
     local NS = T.enableAddon()
     local text = report(NS)
     -- re-pinned 20 -> 21 by AD-92-QC (step 21, the dial's tooltip side), 22 -> 23 by QC-23 (Raid marks)
-    assertTrue(text:find("schema stored=25 code=25", 1, true) ~= nil, "identity")
+    assertTrue(text:find("schema stored=26 code=26", 1, true) ~= nil, "identity")
     assertTrue(text:find("profile=Default", 1, true) ~= nil, text)
     assertTrue(text:find("feature events registered=true", 1, true) ~= nil, "registration")
     assertTrue(text:find("launcher: registered=true", 1, true) ~= nil, "integrations")
@@ -143,7 +143,9 @@ test("diagnostics: [dial rework] the report names the pads' hidden state, each d
     assertTrue(text:find("d2 paging offset=6 arrow=24 gap=10 dot=8 pill=18 dotGap=6 back=true pad=4 border=2", 1, true) ~= nil, text)
     -- red under: drop the hub line or the group labels' show from modules/Diagnostics.lua dialLook
     assertTrue(text:find("d2 hub style=solid size=32 circle=24 line=4 border=1 groupLabels=true", 1, true) ~= nil, text)
-    assertTrue(text:find("d2 ring 1 Comms Dial page=1/1", 1, true) ~= nil, "the ring of groups, M+ and In Group")
+    -- page 1 of 2 since R8-QC3: M+, In Group, the three always-available sets and the four R8 library sets
+    -- are nine groups, one past a fresh dial's eight slices
+    assertTrue(text:find("d2 ring 1 Comms Dial page=1/2", 1, true) ~= nil, "the ring of groups, M+ and In Group")
 end)
 
 test("diagnostics: [debug] the log follows a dial open, a ring shown, a press and a close, once each", function()

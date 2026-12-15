@@ -120,6 +120,13 @@ NS.MIGRATIONS = {
         NS.Library.MigrateLibrarySets(profile)
         NS.Library.MigrateShippedMacros(profile)
     end },
+    -- 25 -> 26 (R8-QC3, owner feedback round 8): the Social set comes to every stored profile's library
+    -- only, and the In Group and Solo callouts that gained further wordings give them to each stored
+    -- copy the player left as shipped.
+    { to = 26, perProfile = true, run = function(_, profile)
+        NS.Library.MigrateLibrarySets(profile)
+        NS.Library.MigrateShippedVariants(profile)
+    end },
 }
 
 -- The runner's target: the highest step's `to`.
