@@ -16,12 +16,16 @@
 -- QC-3 (the callout cooldown, #3) adds behavior.calloutCooldown and callout.cooldown.
 -- QC-23 (the Raid marks set, #23) moves callout.marker's none choice from 0 to -1 and adds 0, Clear mark.
 -- QC-8 (macro text, #8) adds callout.macro, a callout's fifth action.
+-- FF-2 (the window fade, LibKa0s#98) adds window.fade, window.fadeIn and window.fadeOut, General > Window.
 local CLIENT_SKIN = dofile("tests/_kit/mock_client.lua").current() == "forever" and "forever" or "ka0s"
 return {
     ["enabled"] = "bool|true|nil|nil|nil|nil|false",
     ["visibility"] = "string|\"always\"|nil|nil|nil|[]|false",
     ["scale"] = "number|1|0.5|2|0.05|nil|false",
     ["alpha"] = "number|1|0|1|0.05|nil|false",
+    ["window.fade"] = "bool|true|nil|nil|nil|nil|false",
+    ["window.fadeIn"] = "number|0.2|0|1|0.05|nil|false",
+    ["window.fadeOut"] = "number|0.2|0|1|0.05|nil|false",
     ["locked"] = "bool|false|nil|nil|nil|nil|false",
     ["state.debugConsole"] = "bool|false|nil|nil|nil|nil|true",
     ["global.minimap.shown"] = "bool|true|nil|nil|nil|nil|false",

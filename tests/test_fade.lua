@@ -1,0 +1,245 @@
+-- tests/test_fade.lua — the window fade (LibKa0s#98; Ka0sAddonsCommonTasks
+-- docs/2026-12-15-FADE_AND_FOLDED_MARKER, item FF-2, calls C1-C5 and C8).
+--
+-- General > Window carries the library's three rows (Fade windows and displays, Fade-in and Fade-out
+-- duration) on the profile's `window` table, and this addon registers that table as its fade config,
+-- so the library's own windows (debug console, perf panel, sim step panel, icon browser) follow it
+-- too. Routed through the fader:
+--   the Preview as window (modules/PreviewWindow.lua)  fades in and out; PW.IsShown is LOGICAL
+--   each Comms Pad (modules/Pad.lua)                   fades IN only (a protected root, C4), to its own
+--                                                      resting alpha (Master alpha x the pad's fade)
+--   the callout popup (settings/CalloutPopup.lua)      fades in only; it closes at once (a modal, as the
+--                                                      library's icon browser and skin picker)
+-- The kit runs every fade instantly (LIBKA0S_FADE_MODE); each case that watches the ramp sets the
+-- library's live mode, steps it with W.FadeStep and restores the mode at the end.
+
+local T = _G.QUICKCOMMS_TEST
+local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+
+local MPLUS = { inInstance = true, instanceType = "party", difficultyID = 8, keystoneActive = true,
+    keyLevel = 12, inGroup = true }
+
+local function near(a, b, msg)
+    assertTrue(type(a) == "number" and math.abs(a - b) < 1e-6, (msg or "alpha") .. ": " .. tostring(a) .. " ~= " .. tostring(b))
+end
+
+local function live(inputs)
+    local NS, m = T.enableAddon()
+    NS.Situation.ReadInputs = function() return inputs or MPLUS end
+    NS.Situation.RefreshNow("test")
+    return NS, m, m.LibStub("LibKa0s-Widgets-1.0")
+end
+
+--- Run `fn` with the library's fades live (stepped by the case), then back to the kit's instant mode.
+local function stepped(W, fn)
+    W.FadeMode("live")
+    local ok, err = pcall(fn)
+    W.FadeFinish()
+    W.FadeMode(nil)
+    if not ok then error(err, 0) end
+end
+
+local function win(NS) return NS.PreviewWindow.__frame() end
+local function root(NS) return NS.Pad.Instance("p1").root end
+
+-- ── the Window tab ──────────────────────────────────────────────────────────────────────────
+
+test("fade: General > Window carries the library's three rows on the profile, on at 0.2 s", function()
+    local NS = live()
+    local L = NS.L
+    -- red under: no FadeRows in settings/SchemaRows.lua (no rows on the Window tab)
+    for _, key in ipairs({ "fade", "fadeIn", "fadeOut" }) do
+        local row = NS.SchemaRuntime.FindRow("window." .. key)
+        assertTrue(row ~= nil, "row window." .. key)
+        assertEqual(row.page, "general")
+        assertEqual(row.group, L["Window"])
+    end
+    assertEqual(NS.SchemaRuntime.FindRow("window.fade").label, L["Fade windows and displays"])
+    assertEqual(NS.SchemaRuntime.FindRow("window.fadeIn").label, L["Fade-in duration (s)"])
+    assertEqual(NS.SchemaRuntime.FindRow("window.fadeOut").label, L["Fade-out duration (s)"])
+    local row = NS.SchemaRuntime.FindRow("window.fadeIn")
+    assertEqual(row.min, 0)
+    assertEqual(row.max, 1)
+    assertEqual(row.step, 0.05)
+    -- Profile-scoped and additive (defaults/Profile.lua), so no schema step.
+    assertEqual(NS.db.profile.window.fade, true)
+    assertEqual(NS.db.profile.window.fadeIn, 0.2)
+    assertEqual(NS.db.profile.window.fadeOut, 0.2)
+end)
+
+test("fade: the profile's window table is this addon's fade config, read at every fade", function()
+    local NS, _, W = live()
+    -- red under: no NS.RegisterFade in OnInitialize (FadeConfig answers the library defaults)
+    NS.SchemaRuntime.Set("window.fadeIn", 0.5)
+    NS.SchemaRuntime.Set("window.fadeOut", 0)
+    local on, fin, fout = W.FadeConfig("QuickComms")
+    assertTrue(on)
+    near(fin, 0.5, "fade-in")
+    near(fout, 0, "fade-out")
+    NS.SchemaRuntime.Set("window.fade", false)
+    on = W.FadeConfig("QuickComms")
+    assertFalse(on, "off follows the row")
+end)
+
+-- ── the Preview as window ───────────────────────────────────────────────────────────────────
+
+test("fade: the Preview as window fades in from 0 to its resting alpha", function()
+    local NS, _, W = live()
+    stepped(W, function()
+        assertTrue(NS.Preview.SetPreviewAs("arena"))
+        local f = win(NS)
+        -- red under: PW.Sync's plain f:Show()
+        assertTrue(f:IsShown())
+        assertEqual(W.FadeIsFading(f), "in")
+        near(f:GetAlpha(), 0, "starts at 0")
+        W.FadeStep(0.1)
+        near(f:GetAlpha(), 0.5, "half way at 0.1 s of 0.2 s")
+        W.FadeStep(0.2)
+        assertEqual(W.FadeIsFading(f), nil)
+        near(f:GetAlpha(), 1, "resting")
+        assertTrue(NS.PreviewWindow.IsShown())
+    end)
+end)
+
+test("fade: ending the preview fades the window out; it reads hidden at once and hides at the end", function()
+    local NS, _, W = live()
+    NS.Preview.SetPreviewAs("arena")
+    local f = win(NS)
+    stepped(W, function()
+        NS.Preview.SetPreviewAs(NS.Preview.OFF)
+        -- red under: PW.Sync's plain frame:Hide() (hidden at once, no fade)
+        assertEqual(W.FadeIsFading(f), "out")
+        assertTrue(f:IsShown(), "still on screen while it fades")
+        -- red under: PW.IsShown reading frame:IsShown()
+        assertFalse(NS.PreviewWindow.IsShown(), "logically hidden from the start of the fade-out")
+        W.FadeStep(0.25)
+        assertFalse(f:IsShown(), "the real Hide at the end")
+        near(f:GetAlpha(), 1, "the resting alpha put back on the hidden frame")
+    end)
+end)
+
+test("fade: a preview started during the fade-out reverses it; the window is never hidden", function()
+    local NS, _, W = live()
+    NS.Preview.SetPreviewAs("arena")
+    local f = win(NS)
+    stepped(W, function()
+        NS.Preview.SetPreviewAs(NS.Preview.OFF)
+        W.FadeStep(0.1)
+        local mid = f:GetAlpha()
+        assertTrue(mid > 0 and mid < 1, "part way out")
+        NS.Preview.SetPreviewAs("world")
+        -- red under: PW.Sync's plain f:Show() (the fade-out still ends in a real Hide)
+        assertEqual(W.FadeIsFading(f), "in")
+        assertTrue(NS.PreviewWindow.IsShown())
+        W.FadeStep(0.3)
+        assertTrue(f:IsShown(), "never hidden")
+        near(f:GetAlpha(), 1)
+    end)
+end)
+
+test("fade: 0 s and the setting off show and hide the Preview as window at once", function()
+    local NS, _, W = live()
+    stepped(W, function()
+        NS.SchemaRuntime.Set("window.fadeIn", 0)
+        NS.Preview.SetPreviewAs("arena")
+        local f = win(NS)
+        -- red under: an unregistered config (the library's 0.2 s would fade it)
+        assertEqual(W.FadeIsFading(f), nil, "0 s: no fade-in")
+        near(f:GetAlpha(), 1)
+        NS.SchemaRuntime.Set("window.fade", false)
+        NS.Preview.SetPreviewAs(NS.Preview.OFF)
+        assertFalse(f:IsShown(), "off: hidden at once")
+        assertEqual(W.FadeIsFading(f), nil)
+    end)
+end)
+
+-- ── the Comms Pads (protected: fade in only) ────────────────────────────────────────────────
+
+test("fade: a pad shown again fades in to its resting alpha; hiding it is immediate", function()
+    local NS, _, W = live()
+    local r = root(NS)
+    assertTrue(r:IsShown(), "shown on a fresh addon")
+    stepped(W, function()
+        NS.SlashVerbs.TogglePads()
+        -- A protected root: no fade-out (C4), the driver hides it at once.
+        assertFalse(r:IsShown(), "hidden at once")
+        assertEqual(W.FadeIsFading(r), nil)
+        NS.SlashVerbs.TogglePads()
+        -- red under: finishApply's driver alone (the pad pops in at full alpha)
+        assertTrue(r:IsShown())
+        assertEqual(W.FadeIsFading(r), "in")
+        near(r:GetAlpha(), 0, "starts at 0")
+        W.FadeStep(0.3)
+        assertEqual(W.FadeIsFading(r), nil)
+        near(r:GetAlpha(), 1, "resting")
+    end)
+end)
+
+test("fade: a pad's fade-in ends at Master alpha, and an alpha change mid-fade does not snap it", function()
+    local NS, _, W = live()
+    NS.SchemaRuntime.Set("alpha", 0.5)
+    local r = root(NS)
+    near(r:GetAlpha(), 0.5, "the master alpha at rest")
+    stepped(W, function()
+        NS.SlashVerbs.TogglePads()
+        NS.SlashVerbs.TogglePads()
+        assertEqual(W.FadeIsFading(r), "in")
+        W.FadeStep(0.1)
+        near(r:GetAlpha(), 0.25, "half way to 0.5")
+        -- A hover repaints the pad's alpha: while the fade runs, the fader owns it.
+        -- red under: Pad.ApplyAlpha's SetAlpha during the fade (a jump to 0.5)
+        NS.Pad.SetHover("p1", true)
+        near(r:GetAlpha(), 0.25, "no snap mid-fade")
+        NS.Pad.SetHover("p1", false)
+        W.FadeStep(0.3)
+        -- red under: a fader with no `alpha` spec (it would end at 1)
+        near(r:GetAlpha(), 0.5, "ends at the master alpha")
+    end)
+end)
+
+test("fade: a pad that stays hidden is never shown for a frame, and nothing fades in combat", function()
+    local NS, m, W = live()
+    local r = root(NS)
+    stepped(W, function()
+        NS.SlashVerbs.ClosePad("p1")
+        assertFalse(r:IsShown())
+        local shows = 0
+        local show = r.Show
+        r.Show = function(self, ...)
+            shows = shows + 1
+            return show(self, ...)
+        end
+        NS.Surfaces.ApplyAll("test")
+        -- red under: a FadeShow ahead of every driver, whatever it says
+        assertEqual(shows, 0, "a hidden pad's re-apply never shows it")
+        NS.SlashVerbs.ShowPad("p1")
+        assertTrue(r:IsShown())
+        m.__setCombat(false)
+        m.__fire("PLAYER_REGEN_DISABLED")
+        m.__setCombat(true)
+        -- The library ends a secure frame's fade when combat starts (C4).
+        assertEqual(W.FadeIsFading(r), nil)
+        near(r:GetAlpha(), 1)
+    end)
+end)
+
+-- ── the callout popup (fade in only) ────────────────────────────────────────────────────────
+
+test("fade: the callout popup fades in on Open and closes at once", function()
+    local NS, m, W = live()
+    local P = dofile("tests/page_helpers.lua")(NS, m)
+    m.SettingsPanel:Show()
+    local Pop = NS.addon.Settings.CalloutPopup
+    local gid = NS.Library.CreateGroup({ name = "Mine" })
+    stepped(W, function()
+        P.during(function() assertTrue(Pop.Open(gid)) end)
+        -- red under: Pop.Open's plain catcher Show
+        assertEqual(W.FadeIsFading(Pop.catcher), "in")
+        near(Pop.catcher:GetAlpha(), 0, "starts at 0")
+        W.FadeStep(0.3)
+        near(Pop.catcher:GetAlpha(), 1)
+        Pop.Cancel()
+        assertFalse(Pop.catcher:IsShown(), "closed at once")
+        assertEqual(W.FadeIsFading(Pop.catcher), nil)
+    end)
+end)

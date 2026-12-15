@@ -313,6 +313,7 @@ Kit.run{
         "test_pad",
         "test_pad_fold",
         "test_pad_close",
+        "test_fade",
         "test_pad_place",
         "test_dial",
         "test_dial_catcher",

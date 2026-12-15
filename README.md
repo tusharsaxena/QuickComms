@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2266%2F2266_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2276%2F2276_passing-green)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif)
 
@@ -104,6 +104,10 @@ Editing a group on the Groups page previews just that group. To see why a group 
 pad's header or the dial's middle, or type `/qc why`. That and the other read-outs (`/qc check` with a
 callout's id, `/qc probe`, `/qc preview list`) write to the debug window, where **Copy** lets you share
 them.
+
+The pads, the Preview as window, the callout editor and the debug window fade in when they open,
+and the Preview as window and the debug window fade out when they close. General → Window sets how
+long each fade takes, or turns them off; the dial keeps its own open and close animation.
 
 Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc help` (or
 `/quickcomms help`) lists the commands.

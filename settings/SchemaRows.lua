@@ -118,6 +118,32 @@ NS.SchemaRuntime.AddRows({ roleRow })
 
 -- Preview as… (spec §13.3) is not here: it is General › Master controls' extra (settings/Panel.lua).
 
+-- ── General ▸ Window: the fade (LibKa0s#98, FF-2; options-ui, *The Window tab*, standard v2.133.0) ──
+-- The library's three rows (O.FadeRows, OptionsAppearance minor 9): Fade windows and displays, then
+-- the Fade-in and Fade-out durations, 0 to 1 s in 0.05 s steps, 0 for none; the sliders are disabled
+-- while the fade is off (the library reads this addon's config, registered in OnInitialize). On the
+-- profile's `window` table, profile-scoped and additive (defaults/Profile.lua, no schema step). Added
+-- after Behavior's rows and before the Skin rows, so the tab sits after Behavior and before Skin and
+-- Keybindings. No onChange: the fader reads the table at every show and hide. The words are this
+-- addon's locale (the "(s)" in the two labels is the standard's ratified exception, options-ui-§21).
+local WINDOW_DEFAULTS = NS.C.PROFILE.window
+local fadeRows = NS.addon.Settings.Helpers.FadeRows({ base = "window", page = "general", group = L["Window"],
+    strings = { TAB = L["Window"], FADE = L["Fade windows and displays"],
+        FADE_TIP = L["Fade this addon's windows and displays in when they open and out when they close, instead of showing and hiding them at once."],
+        FADE_IN = L["Fade-in duration (s)"],
+        FADE_IN_TIP = L["How long a window or display takes to fade in, in seconds. 0 shows it at once."],
+        FADE_OUT = L["Fade-out duration (s)"],
+        FADE_OUT_TIP = L["How long a window or display takes to fade out, in seconds. 0 hides it at once."] } })
+for _, row in ipairs(fadeRows) do
+    -- The default from defaults/Profile.lua (savedvariables-§2), the same figures as the library's.
+    row.default = WINDOW_DEFAULTS[row.key]
+    if row.type == "number" then
+        row.validate = isNumber
+        row.normalize = function(v) return math.max(row.min, math.min(row.max, v)) end
+    end
+end
+NS.SchemaRuntime.AddRows(fadeRows)
+
 -- ── General ▸ Skin (skinning-§2, §3) ──
 -- The skin this addon wears, per profile (core/SkinSetup.lua). The tab is the library's
 -- O.AppearanceTab (key "Appearance", labeled "Skin"; settings/Panel.lua), which draws every row

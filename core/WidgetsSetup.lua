@@ -7,6 +7,13 @@ local addonName, NS = ...
 -- emote menu, the library's one shared menu) and NS.MakeReorderList (an editor page's
 -- drag-to-reorder rows). NS.HasWidget says whether the library offers one.
 --
+-- THE FADE (LibKa0s#98, WidgetsFade minor 1; Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER,
+-- FF-2): NS.RegisterFade points the library at this addon's config (the profile's `window` table, the
+-- General > Window rows), so the library's own windows follow it too; NS.FadeShow / NS.FadeHide show and
+-- hide an own window through the fader, NS.FadeShown reads the LOGICAL state (false from the start of a
+-- fade-out), NS.Fader attaches one with a spec (a pad's resting alpha and its protected root) and
+-- NS.FadeIsFading says whether one runs. DEGRADED: the plain Show and Hide, IsShown, and no fader.
+--
 -- A seam, nothing else (library-stack-§7), shaped like DropWatcher core/WidgetsSetup.lua: one file
 -- leases the major, and the help mark's art arrives resolved from the addon's media seam
 -- (core/MediaSetup.lua), because a vendored library cannot know its folder. The strip is born
@@ -94,6 +101,51 @@ function NS.OpenContextMenu(anchor, rows, opts)
     opts = opts or {}
     opts.owner = addonName
     return W.ContextMenu(anchor, rows, opts)
+end
+
+-- ── the fade (LibKa0s#98) ───────────────────────────────────────────────────────────────────
+
+--- Register this addon's fade config: `source` is a table, or fn() answering one, holding `fade`,
+--- `fadeIn` and `fadeOut`. Read at every show and hide, so a write or a profile switch needs nothing.
+function NS.RegisterFade(source)
+    if W and W.RegisterFade then W.RegisterFade(addonName, source) end
+end
+
+--- Show `frame` with a fade-in (or reverse its fade-out). The plain Show without the library.
+function NS.FadeShow(frame)
+    if W and W.FadeShow then return W.FadeShow(frame, addonName) end
+    frame:Show()
+    return true
+end
+
+--- Hide `frame` with a fade-out (the real Hide at its end). The plain Hide without the library.
+function NS.FadeHide(frame)
+    if W and W.FadeHide then return W.FadeHide(frame, addonName) end
+    frame:Hide()
+    return true
+end
+
+--- Whether `frame` is LOGICALLY shown: shown and not fading out. Its own IsShown without the library.
+--- @return boolean
+function NS.FadeShown(frame)
+    if W and W.FadeShown then return W.FadeShown(frame) end
+    return frame ~= nil and frame:IsShown() == true
+end
+
+--- Attach (or update) `frame`'s fader with `spec` (alpha, secure, host), this addon as its owner.
+--- Nil without the library.
+--- @return table|nil
+function NS.Fader(frame, spec)
+    if not (W and W.Fader) then return nil end
+    spec = spec or {}
+    spec.owner = addonName
+    return W.Fader(frame, spec)
+end
+
+--- "in" or "out" while `frame` fades, else nil (always nil without the library).
+function NS.FadeIsFading(frame)
+    if W and W.FadeIsFading then return W.FadeIsFading(frame) end
+    return nil
 end
 
 --- Close the library's one shared menu (a Dropdown's list or a ContextMenu), if it is open.

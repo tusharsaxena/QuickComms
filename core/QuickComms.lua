@@ -136,6 +136,9 @@ function QC:OnInitialize()
     -- migrations exist: the owner registered at file load, before AceDB, and has worn Ka0s Default
     -- since. Before any page, pad or dial is built, so the first paint is the profile's.
     NS.ApplySkinChoice()
+    -- The fade's config (LibKa0s#98): the profile's `window` table, read live at every show and hide,
+    -- so a write or a profile switch needs nothing more. The library's own windows follow it too.
+    NS.RegisterFade(function() return NS.db and NS.db.profile and NS.db.profile.window end)
 
     if self.db.RegisterCallback then
         self.db.RegisterCallback(self, "OnProfileChanged", function(...) self:OnProfileChanged(...) end)
