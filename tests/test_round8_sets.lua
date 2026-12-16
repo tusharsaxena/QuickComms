@@ -2,7 +2,8 @@
 -- tools, Loot and status, Focus and assist, and the Raid set's Pull in 10 gaining /countdown 10), and
 -- R8-QC3, the random wordings (the In Group and Solo variants, the Social set). Seeding carries a shipped
 -- callout's macro and variants, each set's contents, every bake within the 255-byte macro, the per-client
--- When, and the schema steps that touch only the copies a player left as shipped.
+-- When, and the schema steps that touch only the copies a player left as shipped. Since the 2026-12-16
+-- test/sim re-look (TS-3, TS-4), what a preview echoes of them: the wordings' fresh pick and every macro.
 
 local T = _G.QUICKCOMMS_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =

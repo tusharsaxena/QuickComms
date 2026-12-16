@@ -66,6 +66,13 @@ as each row lands.
   both, and MS-6 reads `/rw Pull in 10`. The case places the three library-only sets on the pad (C1) and
   previews the menu's first raid. It checks all 18 shipped macro callouts: each prints its line (if it has one)
   with every token mocked, then `would run your macro:` and `"  " .. macro`. Nothing is sent.
+- **TS-5.**
+  1. `finishApply` skipping its `FadeShow` for a test plan (`modules/Pad.lua`). Red: `TEST MODE: fades in
+     (expected in, got nil)`.
+  2. The strip built with `ignoreParentAlpha = false`. Red: `TEST MODE: the strip is drawn at full alpha`.
+
+  The case boots with the kit's layer survey (`tests/_kit/mock_layers.lua`), as `test_layers` does, so the
+  strip's `ignoreParentAlpha` can be read.
 
 ## Rows left for later
 
@@ -81,6 +88,6 @@ as each row lands.
 | TS-1 | Done | 57e5fb4 | 0/0; 2304 passed, 0 failed, 1 skipped; the same |
 | TS-2 | Done | 60cde1c | 0/0; 2305 passed, 0 failed, 1 skipped; the same |
 | TS-3 | Done | 3d8d0b6 | 0/0; 2306 passed, 0 failed, 1 skipped; the same |
-| TS-4 | Done | this commit (`TS2-4: ...`) | 0/0; 2307 passed, 0 failed, 1 skipped; the same |
-| TS-5 | Pending | | |
+| TS-4 | Done | 95cd410 | 0/0; 2307 passed, 0 failed, 1 skipped; the same |
+| TS-5 | Done | this commit (`TS2-5: ...`) | 0/0; 2308 passed, 0 failed, 1 skipped; the same |
 | TS-6 | Pending | | |

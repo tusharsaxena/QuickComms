@@ -2,7 +2,8 @@
 -- feedback round 8: "Add support for world markers (the same way you did for raid markers). Also create
 -- default set."): Compat's commands and their gate, Bake's /wm and /cwm lines, their order and budget,
 -- Library's check and seeding copy, the member row, the popup, the previews, the tooltip, /qc check,
--- the press note, the Groups row, the shipped set and schema step 24.
+-- the press note, the Groups row, the shipped set and schema step 24; since the 2026-12-16 test/sim
+-- re-look (TS-2), the shipped set's previewed buttons on both branches of the client's answer.
 
 local T = _G.QUICKCOMMS_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =

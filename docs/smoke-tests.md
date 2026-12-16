@@ -3796,6 +3796,15 @@ fades in. Untick *Fade windows and displays* → both open and close at once. Es
 it at once. Fail: a library window that ignores the setting.
 Result: pass (owner-marked 2026-12-16)
 
+**FADE-9. Test mode and Preview as fade in a hidden pad (2026-12-16, TS-5, test/sim re-look).** Retail, then
+WoW Forever, with the defaults and the pads unlocked. Out of combat, set a pad's Visibility (its Window tab) to
+*In combat only* → the pad hides. `/qc test` → the pad fades in over a fifth of a second, and its drag strip
+reads `<name>  TEST MODE` at full strength from the first frame, never faded with the pad. `/qc test` again →
+the pad hides at once, with no fade-out. `/qc preview world` → the same fade-in, the strip reading
+`<name>  PREVIEW`; End preview → the pad hides at once. Fail: the pad popping in at full alpha, a strip that
+fades with the pad, a pad that fades out or stays on screen after the mode ends, or a Lua error.
+Result:
+
 ## Pending sign-off
 
 The owner ran every check above on 2026-10-21 and reported all of them passed (the client build was
