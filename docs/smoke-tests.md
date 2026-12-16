@@ -297,7 +297,7 @@ in a group on the Comms Dial too: send it from the pad, open the dial → its we
 round and on the wedge, and a pick during it sends nothing. Another callout is never held up by this
 one. Set the setting back to 0 → no sweep and no hold. Fail: a send during the sweep, a sweep on the
 wrong button or a square sweep that spills off a wedge, a Lua error, or a blocked-action error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **SEND-9. A callout's own cooldown (2026-12-14, QC-3).** Retail, then WoW Forever. With *Callout
 cooldown* at 0, open a callout in the popup → under Ping and Raid marker a *Cooldown* dropdown reads
@@ -307,7 +307,7 @@ while callouts on *Profile default* sweep for five. Reopen the first callout, pi
 Save → it follows the five seconds again. `/qc set callout.cooldown <id> 99` → refused with the
 0-to-60 line. Fail: a callout ignoring its own value, *None* still sweeping, or a value that does not
 survive a `/reload`.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **SEND-10. The callout cooldown in combat: which client keeps time (2026-12-14, QC-3).** Retail, then
 WoW Forever. First type `/qc diagnostics` and find the report's `Cooldown`
@@ -319,7 +319,7 @@ sweep starts again at the second (the advisory sweep: in combat the cooldown can
 either case no "interface action blocked" error, the pad still works after combat, and an out-of-combat
 press during a sweep is still held. Fail: a blocked-action error, a button that stops sending after
 combat, or `restrictedClock=true` with a second send in combat.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **SEND-11. The callout cooldown's sweep in test mode and the previews (2026-12-14, TS-2, test/sim re-look).**
 Retail, then Forever. Set *Callout cooldown* (General → Behavior) to 5, `/qc test`, click any placeholder on
@@ -330,7 +330,7 @@ on both a pad and dial 1 its own *10 s* cooldown and `/qc preview world` → cli
 sweeps square and its dial wedge sweeps round, both for ten seconds. End the preview → every sweep is gone, and
 a live press of that callout right away sends (it is not held). Fail: no sweep, a sweep on another callout, a
 line sent, a held live press after the preview, or an "action blocked" error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Tokens
 
@@ -600,7 +600,7 @@ header row (no buttons, the band and its edge only), the mark turns to the expan
 row does the same. Repeat under Obsidian and WoW Default; set Header height to 14: every mark stays inside the
 row. Fail: a "-" or "+" word instead of the art, the order otherwise, a tooltip that does not change with the
 state, or a mark running past the row.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **PAD-31. A folded pad keeps its place and size (2026-12-14, MIN-QC).** `/qc unlock`, drag a pad somewhere
 recognizable, `/qc lock`. Fold it with the minimize mark → the header stays exactly where it was (for a pad
@@ -608,7 +608,7 @@ growing up, the header is its bottom row and stays put). Expand → the pad is t
 place. Pad → Layout: the X and Y boxes read the same before, during and after the fold. Set the pad to grow up
 and repeat. Fail: the header jumping when folding or expanding, a different size after expanding, or the X/Y
 changing.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **PAD-32. The fold survives a reload and follows the profile (2026-12-14, MIN-QC).** Fold one pad, leave a
 second pad expanded, `/reload` → the first comes back folded, the second expanded, and the first's mark shows
@@ -616,7 +616,7 @@ the expand art. Profiles: make a new profile → its pads start expanded. Switch
 again. Pad page → Defaults with the folded pad picked → it stays folded (as its position stays). `/qc reset
 pad.collapsed` with that pad picked → it expands. A pad from before this version starts expanded. Fail: a fold
 lost on reload, a fold that leaks into another profile, or Defaults expanding the pad.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **PAD-33. The pad does not fold or expand in combat (2026-12-14, MIN-QC).** In combat (a target dummy), click a
 pad's minimize mark → nothing changes, and chat says once: `The pad can be minimized or expanded after combat.`
@@ -624,7 +624,7 @@ Its buttons still send. Fold it out of combat, enter combat and click the expand
 stays folded. Expand it out of combat, then in combat type `/qc set pad.collapsed true` (the pad picked on
 the Pad page, or the first pad) → nothing moves until combat ends, then the pad folds. No "action blocked" error at any point. Fail: a fold or expand in
 combat, more than one chat line per click, or a blocked-action error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **PAD-34. Test mode draws the Raid marks and Pings faces (2026-12-14, TS-1, test/sim re-look).** Retail, then
 Forever. `/qc test` → on the pad, Test group 4 starts with the eight raid target markers in their own colors
@@ -634,7 +634,7 @@ then three more callout names; groups 1 to 3 are as before. Open dial 1 → its 
 the same faces. Click any of them → chat prints `<name> (test-mode placeholder: nothing sent)`, and nothing is
 marked or pinged. Fail: a blank or question-mark icon, a tinted marker, a missing face on either surface, or a
 mark or ping placed.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **PAD-35. A folded pad in test mode and under Preview as (2026-12-14, TS-4, test/sim re-look).** Retail, then
 Forever. Fold a pad with its minimize mark, then `/qc test` → the pad stays folded, its handle reads
@@ -642,7 +642,7 @@ Forever. Fold a pad with its minimize mark, then `/qc test` → the pad stays fo
 `/reload` → the pad is folded, as you left it. Repeat with `/qc preview world`: folded, the handle reads
 `<name>  PREVIEW`, and no buttons show. Fail: the pad unfolding when test mode or the preview starts, a handle
 without its TEST MODE or PREVIEW mark while folded, buttons drawn on a folded pad, or a fold the modes changed.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Editors
 
@@ -1055,7 +1055,7 @@ line longer than 255 characters and Save → the popup stays open and names `Tex
 Remove every line but `gg` and Save → `/qc check <id>` (its id from `/qc list callouts`) shows one line
 and no wordings list. Fail: a one-line box, Enter saving or closing the popup, a blank line saved as a
 wording, a long wording saved, or a wordings list for a callout with one wording.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **EDIT-40. Each press sends one wording at random, never the same twice in a row (2026-12-14, QC-1).**
 Give the `GG` callout of EDIT-39 its three wordings again and put its group on a pad. Out of combat,
@@ -1068,7 +1068,7 @@ at the pull: a documented limit), with no error; leave combat and press again �
 again. Repeat once from the Comms Dial. `/qc preview world` → click the button → chat prints one of
 the wordings and nothing is sent. Fail: the same wording twice in a row out of combat, a wording that
 never comes up, a change of wording in combat, a Lua error, or a preview that sends.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **EDIT-41. A preview shows the random pick at every click (2026-12-14, TS-3, test/sim re-look).** Retail, then
 Forever. With EDIT-39's `GG` (three wordings) on a pad, `/qc preview world` and click its button about six
@@ -1077,7 +1077,7 @@ nothing is said. Do the same on dial 1 if the group is on it. Hover the button �
 wording baked with the preview. End the preview and press the button live several times → still never the
 same wording twice in a row. Fail: one fixed wording on every preview click, a repeat in a row, a line sent,
 or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Preview window
 
@@ -1222,7 +1222,7 @@ nothing is sent. Repeat from the Groups page's edit preview → the same. On WoW
 Sampleself Mockmirror**. End the preview and click the live button → the line it sends names your own
 character. Fail: your character's name or realm in a previewed tooltip or echo, or a live press that
 sends the sample name.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Dial
 
@@ -3201,7 +3201,7 @@ empty (always available). Pads → Groups and Dials → Groups each list it last
 Solo in the open world the Comms Pad shows its four buttons with their glyphs, after Raid marks. A New pad
 and a New dial list it too, in the same place. Fail: the set missing, not on the fresh pad or dial (or
 not last), missing from a new pad or dial, a blank face, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **PING-7. An existing profile gains Pings once, its pads and dials untouched (2026-12-14, QC-24;
 Restore rewritten for QC-23b).** Retail, then WoW Forever. On a profile from before this build, log in →
@@ -3210,7 +3210,7 @@ Delete Pings, `/reload` → it stays gone. Groups → General → **Restore buil
 with all four callouts, at the end of every pad and dial, as any restored set does. Fail: a stored pad or
 dial that gained it at login, a deleted set that came back on its own, a restored set missing from a pad
 or dial, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **PING-8. Each Pings callout pings the target, no chat line, in combat too (2026-12-14, QC-24).**
 Retail, then WoW Forever, with Pings added to a pad and to a dial. In a party, target an enemy and press
@@ -3221,7 +3221,7 @@ lands with no "interface action blocked" error. `/qc check <Attack's id>` reads
 With **Preview as... → World** on, clicking Warning prints `[QC] would ping Warning on your target` and
 pings nothing. Fail: a chat line, a ping that does not land or is the wrong type, a blocked-action error,
 or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **PING-9. Text is optional: a line added to a Pings callout sends with the ping (2026-12-14, QC-24).**
 Retail, then WoW Forever. Open Pings → Attack in the callout popup: Channel reads None (no chat line), and
@@ -3229,7 +3229,7 @@ Save with no text and no emote is accepted (no "Set at least one action" note). 
 Text to `Attack {target}`, Save → the Groups row reads the line, then `+ ping Attack`. In a party, press it
 with a target → the line is sent to party naming the target and the Attack ping lands, on one press. Fail:
 a missing-action or missing-text error on a ping-only callout, a line without its ping, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Raid markers
 
@@ -3275,7 +3275,7 @@ Pads → Groups and Dials → Groups each list it right after In Group, then Wor
 the Comms Pad shows its nine buttons with their marker faces, after the World and Emotes buttons. A New
 pad and a New dial list it too. Fail: the set missing, not on the fresh pad or dial (or not after In
 Group), missing from a new pad or dial, a blank or tinted marker face, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MARK-9. An existing profile gains Raid marks once, its pads and dials untouched (2026-12-14, QC-23;
 Restore rewritten for QC-23b).** Retail, then WoW Forever. On a profile from before this build, log in →
@@ -3285,7 +3285,7 @@ callouts, at the end of every pad and dial, as any restored set does. Add a New 
 (and Pings), as it lists every built-in group the profile still has. Fail: a stored pad or dial that gained
 it at login, a deleted set that came back on its own, a restored set or a new pad without it, or a Lua
 error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MARK-10. Each Raid marks callout marks or clears the target, no chat line, in combat too (2026-12-14,
 QC-23).** Retail, then WoW Forever, with Raid marks added to a pad and to a dial. In a party, target an
@@ -3296,7 +3296,7 @@ lands with no "interface action blocked" error. `/qc check <Clear mark's id>` re
 `[QC] would clear the mark on your target` and marks nothing. In a raid without assist → the
 "you need leader or assist to mark in a raid" note prints. Fail: a chat line, a mark that does not
 land or does not clear, a blocked-action error, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MARK-11. Text is optional: a line added to a Raid marks callout sends with the mark (2026-12-14,
 QC-23).** Retail, then WoW Forever. Open Raid marks → Skull in the callout popup: Channel reads None (no
@@ -3306,7 +3306,7 @@ it with a target → the line is sent to party and the skull lands, on one press
 marker** dropdown lists None, Clear mark, then the eight marker icons; a callout set to Clear mark reads
 `+ Clear mark` on its Groups row (no icon). Fail: a missing-action or missing-text error on a marker-only callout, a line
 without its mark, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MARK-12. The fresh dial with Raid marks and Pings always available (2026-12-14, QC-23b, owner ruling
 2026-12-14).** Retail, then WoW Forever, on the `SmokeMarks` profile of MARK-8. Bind the dial's key. Solo
@@ -3321,7 +3321,7 @@ a ring of the two groups, where before this build it opened nothing. Record (the
 group's callouts any more while both sets are on it, and the Comms Pad carries thirteen more buttons
 (nine marks, four pings) everywhere. Fail: the dial does not open, opens on Raid marks or Pings instead
 of the ring of groups, a content set not first, a wedge with no face, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## World markers
 
@@ -3343,7 +3343,7 @@ callout set to Clear all reads `+ Clear world markers`. What it sends reads `Wor
 `Click the ground to place the world marker when pressed.` `/qc check <id>` → `<id> -> /wm 5` and
 `action: worldMarker, 5 of 255 bytes`. Fail: the row missing or out of place, a wrong icon order, a refused
 save, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **WM-2. A press places the marker where you click; Clear all clears them (2026-12-15, R8-QC1).** Retail,
 with the World markers set on a pad. In a party, out of combat, press **Yellow star** → the cursor turns
@@ -3353,13 +3353,13 @@ Press **Clear all** → every world marker comes off at once. Repeat in combat, 
 wedge. Record: whether the targeting circle appears (the bare `/wm`) or the marker lands under the cursor
 at once; and what solo does (UNVERIFIED: whether world markers need a group). Fail: no marker, a marker on
 the wrong spot, Clear all leaving one, a blocked-action error, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **WM-3. In a raid without assist, the press says so (2026-12-15, R8-QC1).** Retail. In a raid without
 leader or assist (Everyone is assistant off), press Yellow star → `[QC] Yellow star: you need leader or
 assist to place world markers in a raid.` prints and no marker can be placed. Given assist → no note, and it
 places. Fail: no note without rights, a note with them, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **WM-4. A fresh profile's World markers set (2026-12-15, R8-QC1).** Retail, then WoW Forever (where WM-F1
 says whether its buttons work). Profiles → create `SmokeWorldMarks` and switch to it. Settings → Groups
@@ -3368,21 +3368,21 @@ Green triangle, Silver moon, Blue square, Red cross, White skull, each drawn as 
 (untinted), then Clear all (a white broom). Its When is empty. Pads → Groups and Dials → Groups list it
 right after Raid marks and before Pings; the dial's ring of groups shows it as a wedge. Fail: the set
 missing or out of place, a blank or tinted face, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **WM-5. An existing profile gains World markers once, in its library only (2026-12-15, R8-QC1, step 24).**
 Retail. On a profile from before this build, log in → Groups lists World markers; every pad and dial lists
 exactly the groups it did before. Delete it, `/reload` → it stays gone. Restore built-in groups → it comes
 back with nine callouts, at the end of every pad and dial. Fail: a stored pad or dial that gained it at
 login, a deleted set that came back on its own, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **WM-6. The preview echo and test mode (2026-12-15, R8-QC1).** Retail. With **Preview as... → Party** on,
 click Yellow star → one `[QC] would place the Yellow star world marker` line with the star icon and
 `where you click`; Clear all → `[QC] would clear every world marker`; nothing is placed. `/qc test` → pad
 Test group 4 shows the Raid marks faces, the four ping glyphs, then the broom, then two callout names.
 Fail: a marker placed by a preview click, a wrong name or icon, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **WM-F1. WoW Forever probe: are world markers on the client? (2026-12-15, R8-QC1, `docs/forever-probes.md`).**
 WoW Forever. `/run print(IsRaidMarkerSystemEnabled and IsRaidMarkerSystemEnabled())` and
@@ -3391,7 +3391,7 @@ and in a raid (with assist), press Yellow star and click the ground, then Clear 
 lands. The code's safe default: with no `/wm` or `/cwm`, or the system answering false, each button bakes
 nothing and its tooltip reads `No world marker: World markers are not on this client.` Fail (a finding,
 not a regression): the commands exist but a press does nothing, or errors.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Macro sets
 
@@ -3411,7 +3411,7 @@ and assist's five (Focus target, Clear focus, Target focus, Assist focus, Mark f
 command in the Macro box. Add each set to a pad → it shows only where its When holds (Leader tools in any
 group, Loot and status always, Focus and assist in dungeons, keys, raids and arenas). Fail: a set missing
 from Groups or seeded onto a surface, shown out of its When, or a wrong button or icon.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MS-2. Leader tools in a party you lead (2026-12-15, R8-QC2).** Retail, in a party you lead, out of
 combat. Ready check → the game's ready check starts, nothing said. Pull in 10 → raid warning `Pulling in 10`
@@ -3421,14 +3421,14 @@ the party becomes a raid. In the raid, Everyone assist → `Everyone has assist`
 assistant box is ticked. Repeat Pull in 10 as a raid member without lead or assist → the line goes to raid
 chat (Smart lead) and the timer either starts or the game refuses it (record which). Fail: a command that
 does nothing while you lead, an "interface action blocked", or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MS-3. Loot and status (2026-12-15, R8-QC2).** Retail, solo and in a party. Roll → `/roll` (1-100) in chat;
 Tiebreak roll → `Tiebreak roll` to the group (solo, as your solo fallback setting says), then a 1-1000
 roll. AFK and DND
 toggle your status on and off (a second press clears it); Stopwatch opens and closes the game's stopwatch.
 Fail: a wrong roll range, a status that does not toggle, no stopwatch, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MS-4. Focus and assist (2026-12-15, R8-QC2).** Retail, in a dungeon with a target. Focus target →
 `Focusing <target's name>` to the group, then the target becomes your focus. Clear focus clears it; Target
@@ -3436,21 +3436,21 @@ focus targets it (nothing with no focus); Assist focus targets your focus's targ
 `Kill {skull} <focus's name>` (the skull icon in chat) and the skull lands on your focus (in a raid, with
 lead or assist). In an arena the set is listed too. Fail: a wrong unit, a mark on your target rather than
 the focus, a blocked action, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MS-5. A stored profile gains the macro sets in its library only; Pull in 10 gains its timer (2026-12-15,
 R8-QC2).** Retail, with a profile saved before this build (schema 24), one Pull in 10 copy left as shipped
 and one with its text edited. Log in → Groups lists Leader tools, Loot and status and Focus and assist, but no
 pad or dial gained them. The unedited Pull in 10's Macro box reads `/countdown 10`; the edited one's is
 empty. Fail: a surface changed, the edited copy gaining the macro, or the unedited one not.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MS-F1. WoW Forever probe: the macro sets' commands (2026-12-15, R8-QC2, `docs/forever-probes.md`).** WoW
 Forever, in a party you lead: press Pull in 10, Cancel pull, Role check, Convert to raid, Everyone assist and
 Stopwatch, and record for each whether it works, errors or does nothing. The code ships them all on Forever:
 Forever's globals list carries InitiateRolePoll, SetEveryoneIsAssistant and C_PartyInfo.ConvertToRaid, and
 `/countdown` and `/stopwatch` are unmeasured. Fail (a finding, not a regression): a command that errors.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Social and wordings
 
@@ -3465,26 +3465,26 @@ Thanks, One sec, Congrats and Bye on Smart group, each with its wordings in the 
 times → a different wording each press, then the emote: /welcome, /applaud, /apologize, /thank, /wait,
 /congratulate, /bye (Next time has none). Fail: a missing callout, the same wording twice running, a wrong
 or missing emote, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **SW-2. In Group and Solo wordings (2026-12-15, R8-QC3).** Retail. In a party, press Hello, tyff, Ready,
 GLHF, ggty, ggnt, brb and Summon a few times each → each says its first wording (unchanged: `Hello!`,
 `tyff`, ...) or one of its new ones, with its emote as before. Solo in the open world, press Thanks and
 Invite me → Say gets `Thanks for the help!` or a new wording (then /thank), and `Invite please`, `Inv please`
 or `Could I get an invite?`. Fail: a first wording changed, an emote lost, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **SW-3. A stored profile gains Social in its library and wordings only where unedited (2026-12-15,
 R8-QC3).** Retail, with a profile saved before this build (schema 25 or earlier) where Hello is left as
 shipped and brb's text is edited. Log in → Groups lists Social, but no pad or dial gained it. Hello's editor
 lists its five wordings; brb keeps only your text. Fail: a surface changed, an edited callout gaining
 wordings, or an unedited one not.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **SW-4. WoW Forever (2026-12-15, R8-QC3).** WoW Forever, in a party: SW-1 and SW-2's presses. The emote
 tokens are the same indices on both clients (Blizzard's ChatEmoteConstants.lua). Fail: an emote missing on
 Forever, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Macro action
 
@@ -3500,7 +3500,7 @@ says nothing in braces is filled in and a shared or imported callout never bring
 lines (any blank lines and trailing spaces gone). The Groups row reads `... + macro`. Empty the box,
 Save → the macro is gone and the row loses `+ macro`. Fail: no box, the lines lost or changed, or a Lua
 error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MACRO-2. A macro runs on the press, out of combat and in combat (2026-12-14, QC-8).** Give a callout
 with a party line the macro `/cast <an instant spell or ability you know>` on one line and
@@ -3509,7 +3509,7 @@ line is sent, then the spell is cast, then "macro ran" is said, all on one press
 the same, with no "interface action blocked" error. Hover the button → its tooltip lists *Macro:* and
 the two lines. Fail: the macro does not run, runs before the line, a blocked-action error, or a Lua
 error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MACRO-3. A macro-only callout (2026-12-14, QC-8).** Add a callout with Channel None, no emote, ping
 or marker, and the macro `/cast [@focus] <an interrupt>` → Save is accepted (no "Set at least one
@@ -3517,7 +3517,7 @@ action" note). Set a focus, press it → the interrupt goes at the focus. `/qc c
 `macro: 1 lines, N of 255 bytes` with the line under it. With **Preview as... → World** on, clicking it
 prints `[QC] would run your macro:` and the line, and casts nothing. Fail: Save refused, the spell not
 cast, a preview press that casts, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MACRO-4. The 255-byte budget: the macro is left out, the rest still goes (2026-12-14, QC-8).** Give
 a party callout a long line (about 200 characters) and a macro of about 60 characters (`/say ` and
@@ -3526,7 +3526,7 @@ what is left (e.g. `66 of 51 bytes`). Save is accepted. Press it in a party → 
 nothing from the macro is said. Paste a macro longer than 255 characters on its own → Save is refused
 and names the Macro field. Fail: a macro that runs past 255 bytes, a line dropped in its place, or a Lua
 error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **MACRO-5. Lua and pipes in a macro (2026-12-14, QC-8).** Give a callout the macro
 `/run print("QC macro " .. 1 + 1)` → pressing it prints `QC macro 2` in chat, as the same line in the
@@ -3534,7 +3534,7 @@ game's own macro window would. The tooltip and What it sends show any `|` typed 
 (doubled on screen, never as a color code). Fail: the line does not run, a `|` drawn as an escape, or a
 Lua error. (Owner call: QuickComms records the Macro action as a documented deviation from
 anti-pattern #20; the owner ratified it and kept `/run` allowed on 2026-12-14.)
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Auto-thank
 
@@ -3715,26 +3715,26 @@ sliders at 0.2, 0 to 1 in 0.05 steps, each with its tooltip. Untick the box → 
 it → they come back. `/qc get window.fadeIn` → 0.2. `/reload` → the values kept; switch to another
 profile → that profile's values. Fail: the tab missing or after Skin, a slider still live with the fade
 off, or a value that does not survive a `/reload`.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **FADE-2. The Preview as window fades in and out (2026-12-15, FF-2).** With the defaults, `/qc preview
 world` → the Preview window fades in over a fifth of a second rather than popping in. Click End preview →
 it fades out, then is gone; the pads are live again. Fail: the window popping in or vanishing at once,
 a flicker at the end of the fade, or the window left on screen at a low alpha.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **FADE-3. A double toggle reverses the fade (2026-12-15, FF-2).** Set Fade-out duration to 1. Start a
 preview, click End preview and, while the window is still fading out, run `/qc preview arena` → the
 window turns back and fades in from where it was, never vanishing, its dropdown on Arena. Do the same
 with a pad: `/qc toggle` twice quickly → the pad hides at once and fades back in. Fail: the window
 disappearing and re-appearing, or a toggle that leaves it hidden.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **FADE-4. 0 s and the fade off (2026-12-15, FF-2).** Set both durations to 0 → the Preview window, the
 pads (`/qc toggle` twice) and the callout popup show and hide at once, at full alpha. Set them back to
 0.2 and untick *Fade windows and displays* → the same: no fade anywhere. Tick it again → the fades come
 back. Fail: any fade at 0 s or with the box unticked.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **FADE-5. A pad fades in and hides at once (2026-12-15, FF-2).** Out of combat, `/qc toggle` → every pad
 hides at once (no fade-out: the pad's root is protected). `/qc toggle` again → each pad fades in. Close a
@@ -3742,25 +3742,25 @@ pad with its X → it hides at once; *Show this pad* on its page → it fades in
 shows at once beside the fading pad. In combat nothing fades: a pad shown by its visibility (In combat
 only) appears at once. Fail: a pad that fades out, a pad left at a low alpha, a button that cannot be
 clicked after the fade, or a Lua error in combat.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **FADE-6. A pad's fade-in ends at its own alpha (2026-12-15, FF-2).** Master controls → Alpha 0.5; a pad
 whose Window tab fades it out of combat to 0.4. `/qc toggle` twice → the pad fades in to its faded alpha
 (0.2 = 0.5 x 0.4), not to full; hover it during the fade → it ends at 0.5. Fail: a pad that ends at full
 alpha, or one that snaps when hovered mid-fade.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **FADE-7. The callout popup fades in and closes at once (2026-12-15, FF-2).** Settings → Groups → a group
 of yours → Add a callout → the popup and its dim fade in. Cancel → it closes at once. Open it again and
 press Escape → it closes at once. Fail: a popup that pops in, one that lingers after Cancel, or a click
 lost while it fades in.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **FADE-8. The library's windows follow the setting (2026-12-15, FF-1/FF-2).** With the defaults, `/qc
 debug` → the debug console fades in; `/qc debug` again → it fades out. `/qc perf` → the perf step panel
 fades in. Untick *Fade windows and displays* → both open and close at once. Escape on the console closes
 it at once. Fail: a library window that ignores the setting.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Pending sign-off
 
