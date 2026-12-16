@@ -2,11 +2,13 @@
 
 ## The green commit gate
 
-All four MUST pass before every commit (testing-§4):
+All six MUST pass before every commit (testing-§4):
 
 ```sh
 lua tests/run.lua      # the headless suite, Lua 5.1
 KA0S_KIT_CLIENT=forever lua tests/run.lua   # the same under the kit's forever profile (clients-§6)
+lua tests/run.lua --jobs auto   # sharded on purpose: every suite stands on its own (Suite order and --jobs)
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto   # and under the forever profile
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # 0 warnings / 0 errors; loads no kit, so it runs through the bounded runner (testing-§15)
 python3 -m pytest -q tools/seeds   # the seed-validation tool's offline tests (validate-seeds.md, ## Gate)
 ```
@@ -125,6 +127,28 @@ shows one made-up person, test mode's sample toast caster, and it is the library
 `Sim.SampleCrowd`'s seeded crowd (FB2-QC-01, LibKa0s#104); test mode's pad and dial placeholders are the
 shipped callouts of the sets the client seeds (TS-5). `test_sample_names` holds the toast to the crowd and scans the shipped code for any
 `Sample*`/`Mock*` name typed by hand.
+
+### Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`, which `tests/run.lua` also asks for by default) fans
+the suites out to N child runs, each with `--shard I/N`. Every shard loads every suite file, so what a
+suite or `tests/run.lua` publishes at load time (the factories, `Kit.setSurfaceSource`, the kit
+suites' consumer facts) is there in each one, but a shard runs only its own contiguous slice of the
+`suites` list. `auto` picks N from the machine and its free memory, so the slice boundaries move
+from one machine, and one load, to the next, and **every suite has to stand on its own**: it may not
+lean on state an earlier suite left behind, and it must not leave state that breaks a later one.
+The kit's only hook is `afterSuite`; there is no before-suite hook.
+
+This suite gets that from the factories: every case builds its own instance with `T.newAddon`,
+`T.bootAddon` or `T.enableAddon` (and the diagnostics contract's `reset` builds a fresh, enabled one
+per case), so no case reads an addon an earlier suite stood up, and no helper was needed. A case that
+changes something outside its instance (a global, a library table the mock shares) must put it
+back itself. The single-suite shard sweep of 2026-12-17 (each of the 105 suites alone, both profiles) and
+`--jobs` 2, 3, 4, 5, 7 and `auto` all ran green.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
+number of entries in the `suites` list in `tests/run.lua` and I the suite's place in it. The green
+gate's `--jobs auto` lines are what catch a new order dependency; `--jobs 1` runs the list serially.
 
 `lua tests/run.lua --list` prints the case inventory; it is committed as
 [`test-cases.md`](test-cases.md), and its Total is the README's `[tests]` badge. Regenerate both in
