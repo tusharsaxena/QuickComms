@@ -39,7 +39,10 @@ profile is given them once as ordinary groups, a battleground's nodes as groups 
 Restore built-in groups brings back any the player deleted. A library set (the Raid marks set, QC-23, the
 World markers set, R8-QC1, and the Pings set, QC-24, each `placed = false`) goes on a fresh profile's pad and dial, on a new pad or dial and back
 on every surface by Restore, as any set does (QC-23b, the owner's ruling of 2026-12-14), but a profile
-prepared before it shipped gains it in the library only (schema steps 23 and 24); "Preview as…" draws the surfaces in another
+prepared before it shipped gains it in the library only (schema steps 23 and 24). A library-only set (Leader
+tools, Loot and status, Focus and assist, R8-QC2, and Social, R8-QC3, each `libraryOnly = true`) goes on no
+pad or dial at all, a fresh profile's included, and reaches a stored profile's library by schema steps 25
+and 26; "Preview as…" draws the surfaces in another
 situation and "Why is this showing?" explains them. A dial opens on its
 key in Relaxed mode: click a wedge to send. The key is WoW's own binding of the dial's `Bindings.xml`
 entry (Open Comms Dial 1-4, the dial's place in the order), set in Options →
@@ -63,7 +66,7 @@ lists the toolchain):
 | Env | `core/EnvSetup.lua` | the addon's own TOC metadata and version |
 | Pool | `core/PoolSetup.lua` | the frame pool (one array pool per pad for its buttons; per dial, one for its ring containers and one per container for its wedges) |
 | Glow | `core/GlowSetup.lua` | the stateless LibCustomGlow-1.0 driver (`NS.GlowLib`): `modules/Glow.lua` starts and stops the icon and button glows through it under its two keys |
-| Widgets | `core/WidgetsSetup.lua` | the one file that leases the major: the drag strip (`NS.MakeDragHandle`) on each pad's growth edge, placed by the library's DragHandle place spec (WidgetsDragPlace, LibKa0s#120, PS-QC), every own window's title-bar marks (`NS.HeaderButtons`, `W.HeaderButtons` with this owner, and `NS.HEADER`, the strip's figures), the reorder lists on the editor pages (`NS.MakeReorderList`), the icon browser's Wowhead address window (`NS.MakeCopyWindow`, the library's `CopyWindow`), the Preview as window's dropdown (`NS.MakeDropdown`), the callout popup's emote menu (`NS.OpenContextMenu`, `NS.CloseMenu`) and the dial's amber test strip (`NS.MakeTestStrip`, the library's `TestStrip`, the marker of test mode and of each preview flavor); `NS.HasWidget` asks whether one is there; the fade (WidgetsFade, LibKa0s#98): `NS.RegisterFade` (the profile's `window` table, General → Window), `NS.FadeShow` / `NS.FadeHide` / `NS.FadeShown` / `NS.Fader` for the Preview as window, the pads (fade in only) and the callout popup (fade in only) ([`settings-panel.md`](settings-panel.md#general--window)) |
+| Widgets | `core/WidgetsSetup.lua` | the one file that leases the major: the drag strip (`NS.MakeDragHandle`) on each pad's growth edge, placed by the library's DragHandle place spec (WidgetsDragPlace, LibKa0s#120, PS-QC), every own window's title-bar marks (`NS.HeaderButtons`, `W.HeaderButtons` with this owner, and `NS.HEADER`, the strip's figures), the reorder lists on the editor pages (`NS.MakeReorderList`), the icon browser's Wowhead address window (`NS.MakeCopyWindow`, the library's `CopyWindow`), the Preview as window's dropdown (`NS.MakeDropdown`), the callout popup's emote menu (`NS.OpenContextMenu`, `NS.CloseMenu`) and the dial's amber test strip (`NS.MakeTestStrip`, the library's `TestStrip`, the marker of test mode and of each preview flavor); `NS.HasWidget` asks whether one is there; the fade (WidgetsFade, LibKa0s#98): `NS.RegisterFade` (the profile's `window` table, General → Window), `NS.FadeShow` / `NS.FadeHide` / `NS.FadeShown` / `NS.Fader` / `NS.FadeIsFading` for the Preview as window, the pads (fade in only) and the callout popup (fade in only) ([`settings-panel.md`](settings-panel.md#general--window)) |
 | Tooltip | `core/TooltipSetup.lua` | the one file that leases `LibKa0s-Tooltip-1.0` (AD-92-QC, LibKa0s#92): where every tooltip the addon places itself opens, `NS.Tip.Beside` for a body element and `NS.Tip.Attached` for a chrome element (the library's `T.PlaceOr`, Tooltip minor 2, RV124A-QC), `NS.Tip.ShowLines` for a titled tooltip of plain lines (`T.ShowLines`) and `NS.Tip.HideFor` for every leave (`T.HideFor`) ([`tooltip-placement.md`](tooltip-placement.md)); no stub, since each seam degrades inline to a plain attach above the element (`tests/test_tooltips.lua` holds every other file off the major) |
 | Bus | `core/Bus.lua` | the strict message catalog and the tracked receivers |
 | Lifecycle | `core/LifecycleSetup.lua` | the stand-down latch |
@@ -80,7 +83,8 @@ lists the toolchain):
 crowd (`Sim.SampleCrowd`) that names test mode's sample toast caster (`modules/AutoThank_Toast.lua`
 `TH.SampleName`, FB2-QC-01, LibKa0s#104), and this addon runs no sim; `LibKa0s-Role-1.0` is wired in `core/Compat.lua` too (the role and the class's specializations, QFE-F4, each with a library-absent fallback); `LibKa0s-Item-1.0` is vendored and not wired; and of the Widgets major
 `DragHandle`, `HeaderButtons`, `ReorderList`, `CopyWindow`, `Dropdown`, `ContextMenu` (the callout popup's emote menu),
-`CloseMenu` and `TestStrip` (the dial's test and preview marker) are used, every one through `core/WidgetsSetup.lua` (`tests/test_setup.lua` holds every other
+`CloseMenu`, `TestStrip` (the dial's test and preview marker) and the fade (`RegisterFade`, `FadeShow`,
+`FadeHide`, `FadeShown`, `FadeIsFading`, `Fader`) are used, every one through `core/WidgetsSetup.lua` (`tests/test_setup.lua` holds every other
 file off the major). Each
 setup file holds a descriptor and a degradation stub, and `tests/test_surface_parity.lua` holds every
 stub to the live surface.
@@ -101,7 +105,9 @@ not a TOC line: the client reads it there, and the standard allows it (layout-§
 (standard v2.80.0)).
 
 The modules come in a few kinds. Pure ones (`Tokens`, `Channels`, `Emotes`, `Bake`, `Resolver`, `Pad_Layout`,
-`Dial_Layout`, `SendEngine_Guard`) take inputs and return answers. Edges read the client or the
+`Dial_Layout`, `SendEngine_Guard`) take inputs and return answers; `Variants` (a callout's wordings, QC-1)
+is pure apart from the session's last pick per callout, and `Cooldown` (the callout cooldown, QC-3) apart
+from the session's send stamps and its sweep frames. Edges read the client or the
 registry and announce a change: `Restrictions`, `Situation` and `Surfaces`, which plans every pad and
 dial and owns the one rebuild request. `Library` is the one registry writer. `SendEngine` is the one
 secure writer, and `Dial_Secure` holds the dial's restricted snippets as text and asks SendEngine for
@@ -163,15 +169,15 @@ tracked registration down and replay it.
 
 | `NS.MSG` key | Wire suffix | Sender | Payload | Consumers |
 |---|---|---|---|---|
-| `PROFILE_CHANGED` | `ProfileChanged` | `core/QuickComms.lua` `reloadProfile` (every AceDB profile event) | none | Surfaces (`Request`, after dropping the queued `surfaces` and `positions` entries; a held drag's stop stays); the editor pages (`settings/Editors.lua`, one deferred repaint); the icon browser (closes as Cancel); AutoThank (`AT.Rewire`: the unit-filter frame on or off for the new profile) |
-| `SITUATION_CHANGED` | `SituationChanged` | `modules/Situation.lua`, only when the signature moves | snapshot, previous | Surfaces (`Request`); the editor pages (`settings/Editors.lua`, one deferred repaint); AutoThank (`AT.Rewire`: the unit-filter frame on or off for the content kind) |
+| `PROFILE_CHANGED` | `ProfileChanged` | `core/QuickComms.lua` `reloadProfile` (every AceDB profile event) | none | Surfaces (`Request`, after dropping the queued `surfaces` and `positions` entries; a held drag's stop stays); the editor pages (`settings/Editors.lua`, one deferred repaint); the icon browser (closes as Cancel); AutoThank (`AT.Rewire`: the unit-filter frame on or off for the new profile); the Preview as window (`modules/PreviewWindow.lua`, re-placed at the new profile's spot while shown); the callout popup (`settings/CalloutPopup.lua`, drops its draft as Cancel) |
+| `SITUATION_CHANGED` | `SituationChanged` | `modules/Situation.lua`, only when the signature moves | snapshot, previous | Surfaces (`Request`); the editor pages (`settings/Editors.lua`, one deferred repaint); AutoThank (`AT.Rewire`: the unit-filter frame on or off for the content kind); the callout popup (refreshes What it sends) |
 | `RESTRICTION_CHANGED` | `RestrictionChanged` | `modules/Restrictions.lua`, when the set of blocking reasons (combat included) moves | reason, canSendChat | Situation (merges lockdown and combat into the snapshot in place); Surfaces (`RefreshLocks`: padlocks, the lockdown chip, the fade); Preview (ends test mode, Preview as and the edit preview at the combat edge); the Groups page (`settings/Groups.lua` `SyncEditPreview(true)`: the edit preview back once combat ends, while the page is on screen, with no start line); Pad (ends a drag at the combat edge); SendEngine (drains the combat-end queue); the thank toast host (`modules/AutoThank_Toast.lua`: holds the toasts into combat, releases them after it, then runs a dirty after-combat diff) |
-| `LIBRARY_CHANGED` | `LibraryChanged` | `modules/Library.lua`, on every registry write, and `Library.Touch` for every member row the seam writes; inside `Library.Batch` (New group, OfferGroup, Restore built-in groups, a Parent group write and the surfaces it leaves, an icon with its color, the callout popup's Save, a page's Defaults) one per act, its kind the kinds touched joined by commas, with no id and no field | kind, id, field | Surfaces (`Request`); the editor pages (`settings/Editors.lua`, one deferred repaint); the icon browser (closes as Cancel when its opener's member is gone) |
+| `LIBRARY_CHANGED` | `LibraryChanged` | `modules/Library.lua`, on every registry write, and `Library.Touch` for every member row the seam writes; inside `Library.Batch` (New group, OfferGroup, Restore built-in groups, a Parent group write and the surfaces it leaves, an icon with its color, the callout popup's Save, a page's Defaults) one per act, its kind the kinds touched joined by commas, with no id and no field | kind, id, field | Surfaces (`Request`); the editor pages (`settings/Editors.lua`, one deferred repaint); the icon browser (closes as Cancel when its opener's member is gone); the Preview as window (re-fills its dropdown while the edit preview is on, QF-07); the callout popup (drops its draft as Cancel when its callout or group is gone) |
 | `ACTIVE_GROUPS_CHANGED` | `ActiveGroupsChanged` | `modules/Surfaces.lua` `ApplyAll`, when a pad's or a dial's ordered active groups change | surfaceId (a pad's or a dial's) | none (Surfaces rebuilds pads and dials itself) |
 | `SURFACE_REBUILT` | `SurfaceRebuilt` | `modules/Surfaces.lua`: `true` when a rebuild is held for combat, `false` when it ran | surfaceId (a pad's or a dial's), stale | none |
 | `SEND_RESULT` | `SendResult` | `modules/SendEngine.lua`: `guarded` at the press, then `sent` or `dropped` from the echo, so one press can yield two | calloutId, surfaceId, result | `modules/Pad.lua` (the flash, the sound); `modules/Dial.lua` (the wedges' flash) |
 | `COMBAT_QUEUE_DRAINED` | `CombatQueueDrained` | `modules/SendEngine.lua` `Drain` | count | `modules/Surfaces.lua` (clears the stale hints) |
-| `TEST_MODE_CHANGED` | `TestModeChanged` | `modules/Preview.lua` `SetTestMode`, `SetPreviewAs` and `SetEditPreview` | on (test mode, Preview as… or the edit preview) | `modules/Surfaces.lua` (`Request`, and opens dial 1); the editor pages (repaint); the thank toast host (`modules/AutoThank_Toast.lua` `ShowTest`/`HideTest`: test mode proper puts up one sample toast through the library's `Toast:Preview`, whether Auto-thank is on or off, its Thank button a plain placeholder that prints the test echo; off, Preview as or the edit preview take it down, FB-QC-02). The preview window is not a listener: Preview calls `PreviewWindow.Sync` directly beside every send, and at the silent stand-down |
+| `TEST_MODE_CHANGED` | `TestModeChanged` | `modules/Preview.lua` `SetTestMode`, `SetPreviewAs` and `SetEditPreview` | on (test mode, Preview as… or the edit preview) | `modules/Surfaces.lua` (`Request`, and opens dial 1); the editor pages (repaint); the thank toast host (`modules/AutoThank_Toast.lua` `ShowTest`/`HideTest`: test mode proper puts up one sample toast through the library's `Toast:Preview`, whether Auto-thank is on or off, its Thank button a plain placeholder that prints the test echo; off, Preview as or the edit preview take it down, FB-QC-02); the callout popup (refreshes What it sends). The preview window is not a listener: Preview calls `PreviewWindow.Sync` directly beside every send, and at the silent stand-down |
 
 ## Slash Commands
 
@@ -384,9 +390,10 @@ at 418. `tests/test_dial.lua` was split the same way at 1471 lines (2026-10-31):
 `locales/enUS_Settings.lua`, so `enUS.lua` was 693 lines then, beside `enUS_Settings.lua` at 826, and
 `tests/test_locale.lua` holds the union gates and the placement both ways; auto-thank added a third
 topic file, `locales/enUS_AutoThank.lua`, the strings only `modules/AutoThank*.lua` reads. Today
-`enUS.lua` is 745 lines, `enUS_Settings.lua` 905 and `enUS_AutoThank.lua` 29. Eleven files sit in the
-1000-1500 band (`modules/Library.lua` 1458, `core/Compat.lua` 1026, `settings/SchemaMembers.lua` 1036,
-`modules/Pad_Render.lua` 1013, `tests/test_callout_popup.lua` 1378, `tests/test_library.lua` 1271,
-`tests/wow_mock.lua` 1214, `tests/test_page_groups.lua` 1276, `tests/test_autothank.lua` 1185,
-`tests/test_pad.lua` 1069, `tests/test_skin_flip.lua` 1071; recounted 2026-12-13); `modules/Library.lua` is the nearest the cap, and the
+`enUS.lua` is 898 lines, `enUS_Settings.lua` 967 and `enUS_AutoThank.lua` 29. Fourteen files sit in the
+1000-1500 band (`modules/Library.lua` 1494, `core/Compat.lua` 1050, `settings/SchemaMembers.lua` 1106,
+`modules/Pad_Render.lua` 1040, `settings/CalloutPopup.lua` 1008, `tests/test_callout_popup.lua` 1380,
+`tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_page_groups.lua` 1278,
+`tests/test_autothank.lua` 1185, `tests/test_pad.lua` 1076, `tests/test_skin_flip.lua` 1071,
+`tests/test_database.lua` 1029, `tests/test_builtins.lua` 1024; recounted 2026-12-16); `modules/Library.lua` is the nearest the cap, and the
 automated-test record's watch list gives each its disposition.
