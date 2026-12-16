@@ -42,6 +42,13 @@ as each row lands.
      all (expected Clear all, got Event here)`.
   2. The `worn` dedupe removed (`if true then`). Red: `pad: slot 14 is World markers' Clear all (expected Clear
      all, got Yellow star)`.
+- **TS-2.**
+  1. The world-marker branch of `actionEcho` dropped (`modules/Preview.lua`). Red: the star echoed `would mark
+     your target` with marker 5's icon.
+  2. `noWorldMarker` dropped from `PadRender.REASON_TEXT`. Red: `(nothing sent: Not available here.)`.
+
+  The case drives the client with no world markers by the mock's `worldMarkersEnabled = false` and a rebuild,
+  the branch WoW Forever takes if WM-F1 finds none. WM-7 reads the real answer in game.
 
 ## Rows left for later
 
@@ -54,8 +61,8 @@ as each row lands.
 
 | ID | Status | Commit | Gate (luacheck; Retail; Forever) |
 |---|---|---|---|
-| TS-1 | Done | this commit (`TS2-1: ...`) | 0/0; 2304 passed, 0 failed, 1 skipped; the same |
-| TS-2 | Pending | | |
+| TS-1 | Done | 57e5fb4 | 0/0; 2304 passed, 0 failed, 1 skipped; the same |
+| TS-2 | Done | this commit (`TS2-2: ...`) | 0/0; 2305 passed, 0 failed, 1 skipped; the same |
 | TS-3 | Pending | | |
 | TS-4 | Pending | | |
 | TS-5 | Pending | | |

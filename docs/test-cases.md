@@ -1162,7 +1162,7 @@ Total.
 - macro: /qc check lists the macro's lines and bytes
 - macro: a callout row's summary names the macro
 
-### test_world_markers.lua (14)
+### test_world_markers.lua (15)
 
 - world markers: Compat reads /wm and /cwm with the localized ALL, nil when absent, secret or switched off
 - world markers: 1 to 8 bake a bare /wm N (no @target: the player clicks the ground), 0 bakes /cwm All
@@ -1174,6 +1174,7 @@ Total.
 - world markers: /qc set callout.worldMarker stores it, -1 clears it, and the last action is kept
 - world markers: the popup draws World marker with none, Clear all and 1 to 8 as icons; Save stores the pick
 - world markers: the tooltip, What it sends, the preview echo, /qc check and the Groups row name it
+- world markers: [TS-2] a fresh profile's previewed World markers buttons echo their marker or Clear all, and the not-on-this-client line where the client has none
 - world markers: in a raid without leader or assist a press says so; in a party it says nothing
 - world markers: the set is the Raid marks' order with /wm's numbers, then Clear all, a library set
 - world markers: a fresh profile's pad holds World markers between Raid marks and Pings
@@ -2676,7 +2677,7 @@ Total.
 | test_sendengine.lua | 51 |
 | test_cooldown.lua | 20 |
 | test_macro.lua | 16 |
-| test_world_markers.lua | 14 |
+| test_world_markers.lua | 15 |
 | test_round8_sets.lua | 13 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
@@ -2738,4 +2739,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2304** |
+| **Total** | **2305** |

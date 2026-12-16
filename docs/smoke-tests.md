@@ -3379,12 +3379,22 @@ back with nine callouts, at the end of every pad and dial. Fail: a stored pad or
 login, a deleted set that came back on its own, or a Lua error.
 Result: pass (owner-marked 2026-12-16)
 
-**WM-6. The preview echo and test mode (2026-12-15, R8-QC1).** Retail. With **Preview as... → Party** on,
-click Yellow star → one `[QC] would place the Yellow star world marker` line with the star icon and
-`where you click`; Clear all → `[QC] would clear every world marker`; nothing is placed. `/qc test` → pad
+**WM-6. The preview echo and test mode (2026-12-15, R8-QC1; fixed 2026-12-16, TS-2: the preset is Solo, since
+there is no Party entry).** Retail. With **Preview as... → Solo** on (World markers has an empty When, so it
+shows there), click Yellow star → one `[QC] would place the Yellow star world marker` line with the star icon
+and `where you click`; Clear all → `[QC] would clear every world marker`; nothing is placed. `/qc test` → pad
 Test group 4 shows the Raid marks faces, the four ping glyphs, then the broom, then two callout names.
 Fail: a marker placed by a preview click, a wrong name or icon, or a Lua error.
-Result: pass (owner-marked 2026-12-16)
+Result:
+
+**WM-7. The preview echo on WoW Forever (2026-12-16, TS-2, test/sim re-look).** WoW Forever, then Retail. On a
+fresh profile, **Preview as... → Solo**, click Yellow star, then Clear all → either WM-6's two lines (the star
+icon and `where you click`, then `would clear every world marker`), or `[QC] (nothing sent: World markers are
+not on this client.)` for both. The two buttons agree, and the answer matches WM-F1's (world markers on this
+client or not). Nothing is placed or cleared. `/qc test` → pad Test group 4 shows the broom at slot 14, after
+the four ping glyphs. Fail: the two buttons disagreeing, an answer that contradicts WM-F1, a marker placed
+or cleared by a preview click, or a Lua error.
+Result:
 
 **WM-F1. WoW Forever probe: are world markers on the client? (2026-12-15, R8-QC1, `docs/forever-probes.md`).**
 WoW Forever. `/run print(IsRaidMarkerSystemEnabled and IsRaidMarkerSystemEnabled())` and

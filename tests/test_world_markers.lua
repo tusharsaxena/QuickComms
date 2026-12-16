@@ -228,6 +228,43 @@ test("world markers: the tooltip, What it sends, the preview echo, /qc check and
     assertEqual(NS.PadRender.SKIPPED_TEXT.worldMarker, L["No world marker: %s"])
 end)
 
+-- The 2026-12-16 re-look (docs/test-sim/2026-12-16, TS-2): the shipped set's own buttons, drawn by Preview as on
+-- a fresh profile and clicked, on both branches of the client's answer (WM-F1 has not said which WoW Forever
+-- takes). It pins behavior that already met the rule, so its falsifiability is shown by planted breaks
+-- (04_PLAN.md).
+test("world markers: [TS-2] a fresh profile's previewed World markers buttons echo their marker or Clear all, and the not-on-this-client line where the client has none", function()
+    local NS, m = T.enableAddon()
+    NS.Situation.ReadInputs = function() return {} end
+    NS.Situation.RefreshNow("test")
+    local L = NS.L
+    local star, clear = T.seeded(NS, "bi.wmarks.star"), T.seeded(NS, "bi.wmarks.clear")
+    assertTrue(NS.Preview.SetPreviewAs("world"), "Preview as Solo (World markers has an empty When)")
+    local function click(cid)
+        local b = NS.Pad.ButtonsFor("p1", cid)[1]
+        assertTrue(b ~= nil, tostring(cid) .. ": drawn by the preview")
+        assertNil(b:GetAttribute("macrotext"), tostring(cid) .. ": disarmed")
+        m.prints = {}
+        m.__click(b)
+        return table.concat(m.prints, "|")
+    end
+    local before = #m.sentMacros
+    local starIcon = NS.Preview.FillEcho("{rt1}")
+    -- red under: the world-marker branch of actionEcho dropped (the star reads as a raid marker's "would
+    -- mark your target {rt5}", and Clear all, value 0, as "would clear the mark on your target")
+    assertEqual(click(star), NS.PREFIX .. " " .. L["would place the %s world marker %s where you click"]:format(
+        "Yellow star", starIcon))
+    assertEqual(click(clear), NS.PREFIX .. " " .. L["would clear every world marker"])
+    -- No world markers on this client: each button bakes nothing and says why.
+    m.worldMarkersEnabled = false
+    NS.Surfaces.ApplyAll("test")
+    -- red under: noWorldMarker dropped from PadRender.REASON_TEXT (the generic "Not available here.")
+    local notHere = NS.PREFIX .. " " .. L["(nothing sent: %s)"]:format(L["World markers are not on this client."])
+    assertEqual(click(star), notHere)
+    assertEqual(click(clear), notHere)
+    assertEqual(#m.sentMacros, before, "nothing sent")
+    assertEqual(#m.blocked, 0)
+end)
+
 test("world markers: in a raid without leader or assist a press says so; in a party it says nothing", function()
     local NS, m = T.enableAddon()
     local L = NS.L
