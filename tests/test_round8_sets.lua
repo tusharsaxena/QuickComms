@@ -345,3 +345,79 @@ test("round 8: [R8-QC3] step 26 adds Social to a stored library and wordings onl
     Lib.MigrateShippedVariants(nil)
     Lib.MigrateShippedVariants({ seeded = true, callouts = "damaged" })
 end)
+
+-- ── the round 8 sets in a preview (2026-12-16 test/sim re-look, docs/test-sim/2026-12-16) ─────────────
+
+-- A fresh profile's previews, out of combat. Each case pins behavior that already met the rule, so its
+-- falsifiability is shown by planted breaks (04_PLAN.md). `kind` is a preset key, or "dungeon" or "raid" for the menu's first of that kind (a dungeon is M+ on
+-- Retail and Dungeon on WoW Forever).
+local FIRST = { dungeon = { "^mplus:", "^dungeon:" }, raid = { "^raid:" } }
+
+local function firstKey(NS, kind)
+    if not FIRST[kind] then return kind end
+    for _, pattern in ipairs(FIRST[kind]) do
+        for _, e in ipairs(NS.Preview.Presets()) do
+            if e.key:find(pattern) then return e.key end
+        end
+    end
+end
+
+local function previewing(kind)
+    local NS, m = T.enableAddon()
+    NS.Situation.ReadInputs = function() return {} end
+    NS.Situation.RefreshNow("test")
+    local key = firstKey(NS, kind)
+    assertTrue(NS.Preview.SetPreviewAs(key), tostring(key))
+    return NS, m, key
+end
+
+-- The previewed slot of callout `cid` on the first pad.
+local function slotOf(NS, cid)
+    local found
+    NS.Surfaces.EachSlot(NS.Surfaces.Plans().p1, function(s) if s.calloutId == cid then found = s end end)
+    return found
+end
+
+-- One click's prints, the chat prefix taken off each.
+local function clickPrints(NS, m, b)
+    m.prints = {}
+    m.__click(b)
+    local out = {}
+    for i, p in ipairs(m.prints) do out[i] = p:gsub("^" .. NS.PREFIX:gsub("%p", "%%%0") .. " ", "") end
+    return out
+end
+
+test("round 8: [TS-3] a fresh profile's previewed Thanks and Hello echo their shipped wordings, a fresh one on each click, never twice running", function()
+    for _, case in ipairs({ { "bi.world.thanks", "world" }, { "bi.group.hello", "dungeon" } }) do
+        local origin = case[1]
+        local NS, m, key = previewing(case[2])
+        local cid = T.seeded(NS, origin)
+        local slot = slotOf(NS, cid)
+        assertTrue(slot ~= nil, origin .. " is drawn under " .. key)
+        -- red under: seedCallout without Variants.Copy (the copy holds one wording, every click repeats it)
+        assertTrue((slot.wordings or 0) >= 2, origin .. ": several wordings")
+        local shipped = {}
+        for _, w in ipairs(WORDINGS[origin]) do shipped[w] = true end
+        local b = NS.Pad.ButtonsFor("p1", cid)[1]
+        assertNil(b:GetAttribute("macrotext"), origin .. ": disarmed")
+        local rand = math.random
+        rawset(math, "random", function(n) return n or 1 end)
+        local ok, err = pcall(function()
+            local prev, seen = nil, {}
+            for _ = 1, 6 do
+                local said = clickPrints(NS, m, b)[1]
+                local word = tostring(said):gsub("^/%a+ ", "")
+                assertTrue(shipped[word], origin .. ": a shipped wording: " .. tostring(said))
+                -- red under: MarkPreview giving the slot no echoFresh (every click echoes the baked wording)
+                assertTrue(word ~= prev, origin .. ": never the same wording twice running")
+                prev, seen[word] = word, true
+            end
+            local n = 0
+            for _ in pairs(seen) do n = n + 1 end
+            assertTrue(n >= 2, origin .. ": more than one wording shows")
+        end)
+        rawset(math, "random", rand)
+        if not ok then error(err, 0) end
+        assertEqual(#m.sentMacros, 0, origin .. ": nothing said")
+    end
+end)

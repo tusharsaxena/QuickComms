@@ -1180,7 +1180,7 @@ Total.
 - world markers: a fresh profile's pad holds World markers between Raid marks and Pings
 - world markers: schema step 24 gives a stored profile the set in its library only, once
 
-### test_round8_sets.lua (13)
+### test_round8_sets.lua (14)
 
 - round 8: [R8-QC2] Leader tools: seven leader chores as shipped macros, a library set in any group
 - round 8: [R8-QC2] Loot and status: roll, tiebreak, AFK, DND and the stopwatch, always available
@@ -1195,6 +1195,7 @@ Total.
 - round 8: [R8-QC3] every wording of every R8-QC3 callout bakes within 255 bytes
 - round 8: [R8-QC3] seeding carries the wordings, a copy of its own
 - round 8: [R8-QC3] step 26 adds Social to a stored library and wordings only to copies left as shipped
+- round 8: [TS-3] a fresh profile's previewed Thanks and Hello echo their shipped wordings, a fresh one on each click, never twice running
 
 ### test_autothank.lua (70)
 
@@ -2678,7 +2679,7 @@ Total.
 | test_cooldown.lua | 20 |
 | test_macro.lua | 16 |
 | test_world_markers.lua | 15 |
-| test_round8_sets.lua | 13 |
+| test_round8_sets.lua | 14 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
 | test_sample_names.lua | 9 |
@@ -2739,4 +2740,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2305** |
+| **Total** | **2306** |

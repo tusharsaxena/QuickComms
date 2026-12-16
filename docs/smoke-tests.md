@@ -3498,6 +3498,16 @@ tokens are the same indices on both clients (Blizzard's ChatEmoteConstants.lua).
 Forever, or a Lua error.
 Result: pass (owner-marked 2026-12-16)
 
+**SW-5. The shipped wordings in a preview (2026-12-16, TS-3, test/sim re-look).** Retail, then WoW Forever. On
+a fresh profile, **Preview as... → Solo**, click Thanks six times → chat prints a mix of its wordings (`Thanks
+for the help!`, `Thanks, much appreciated!`, `Thank you, kind stranger!`, `ty for the help!`), never the same
+one twice running, each followed by its emote line; nothing is said and no emote is done. Then **Preview as...**
+the first M+ entry (Retail) or the first Dungeon entry (Forever) and click Hello six times → the same, with
+Hello's wordings (`Hello!`, `Hi all!`, `Hey everyone!`, `Heya!`, `Hi there, ready when you are.`). Fail: one
+wording on every click, the same wording twice running, a wording that is not shipped, anything said or
+emoted, or a Lua error.
+Result:
+
 ## Macro action
 
 A callout's fifth action (QC-8, QuickComms#8; owner ruling 2026-12-13): the player's own macro lines,

@@ -49,6 +49,13 @@ as each row lands.
 
   The case drives the client with no world markers by the mock's `worldMarkersEnabled = false` and a rebuild,
   the branch WoW Forever takes if WM-F1 finds none. WM-7 reads the real answer in game.
+- **TS-3.**
+  1. `seedCallout` copying no `variants` (`modules/Library.lua`). Red: `bi.world.thanks: several wordings`.
+  2. `MarkPreview` giving no slot an `echoFresh` (`modules/Surfaces.lua`). Red: `bi.world.thanks: never the same
+     wording twice running`.
+
+  The dungeon preset is the menu's first `mplus:` entry, else its first `dungeon:` entry (WoW Forever, C4).
+  The harness boots on Retail's lists under both kit profiles, so the Forever run reads the same menu.
 
 ## Rows left for later
 
@@ -62,8 +69,8 @@ as each row lands.
 | ID | Status | Commit | Gate (luacheck; Retail; Forever) |
 |---|---|---|---|
 | TS-1 | Done | 57e5fb4 | 0/0; 2304 passed, 0 failed, 1 skipped; the same |
-| TS-2 | Done | this commit (`TS2-2: ...`) | 0/0; 2305 passed, 0 failed, 1 skipped; the same |
-| TS-3 | Pending | | |
+| TS-2 | Done | 60cde1c | 0/0; 2305 passed, 0 failed, 1 skipped; the same |
+| TS-3 | Done | this commit (`TS2-3: ...`) | 0/0; 2306 passed, 0 failed, 1 skipped; the same |
 | TS-4 | Pending | | |
 | TS-5 | Pending | | |
 | TS-6 | Pending | | |
