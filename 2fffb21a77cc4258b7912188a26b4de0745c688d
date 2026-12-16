@@ -1,0 +1,7 @@
+TS2 review (independent): PASS_AFTER_FIX
+- Gate: luacheck 0/0 (206 files); retail and forever 2308 passed, 0 failed, 1 skipped, serial and --jobs auto; the four touched suites pass standalone on both clients.
+- Falsifiability re-checked in a scratch export: dropping noWorldMarker, focus from P.MOCK, ignoreParentAlpha, bi.wmarks from FACE_SETS and the seeding Variants.Copy each turns its TS case red.
+- Data reaches the live render path (pad buttons clicked, Surfaces plans, the pad root fade); strip label + ignoreParentAlpha pinned for TEST MODE and PREVIEW; folded pad covered by PAD-35.
+- Deterministic (math.random stubbed and restored in TS-3); no new sample names; ids (rt1-8, ph:broom) valid on both clients; Forever's world-marker branch driven both ways.
+- Smoke rows PAD-34/WM-6 cleared, WM-7/SW-5/MS-6/FADE-9 blank; test-cases.md equals --list; badge 2308; no libs/ or tests/_kit/ edits; CRLF intact.
+- Fixed (2fffb21): MS-6 claimed Mark focus skull always echoes <focus>; FillEcho uses the live focus name when one exists.
