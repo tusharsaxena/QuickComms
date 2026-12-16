@@ -71,7 +71,10 @@ pending probe MS-F1. R8-QC3 gives eight In Group callouts and Solo's Thanks and 
 (eight friendly lines, each with several wordings, most with an emote), library-only the same way.
 Test mode and the previews show the batch (the 2026-12-14 test/sim re-look). Test group 4 wears the Raid marks
 and Pings faces, a placeholder or previewed click plays the cooldown sweep without sending, and each previewed
-click of a callout with several wordings echoes a fresh pick.
+click of a callout with several wordings echoes a fresh pick. The release is in the modes too (the 2026-12-16
+re-look): Test group 4 adds the World markers' broom, and a preview echoes the world markers (or says the
+client has none), the shipped wordings' fresh pick and every shipped macro without running it. Test mode and
+Preview as fade in a pad its visibility hid.
 
 ## What it deliberately does not do
 

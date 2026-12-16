@@ -73,6 +73,11 @@ as each row lands.
 
   The case boots with the kit's layer survey (`tests/_kit/mock_layers.lua`), as `test_layers` does, so the
   strip's `ignoreParentAlpha` can be read.
+- **TS-6, the Documentation map.** `docs/ARCHITECTURE.md` already names `docs/test-sim/<date>/` once, as a
+  directory (the 2026-12-09 run registered it), so no row was added. `docs/module-map.md`'s `test_world_markers`
+  and `test_surfaces` rows name the new cases. `docs/test-cases.md` and the README badge were regenerated in
+  each commit that moved the count: 2304, 2305, 2306, 2307, then 2308. No slash verb or debug line changed, so
+  `docs/slash-dispatch.md` and `docs/debug.md` are untouched.
 
 ## Rows left for later
 
@@ -89,5 +94,5 @@ as each row lands.
 | TS-2 | Done | 60cde1c | 0/0; 2305 passed, 0 failed, 1 skipped; the same |
 | TS-3 | Done | 3d8d0b6 | 0/0; 2306 passed, 0 failed, 1 skipped; the same |
 | TS-4 | Done | 95cd410 | 0/0; 2307 passed, 0 failed, 1 skipped; the same |
-| TS-5 | Done | this commit (`TS2-5: ...`) | 0/0; 2308 passed, 0 failed, 1 skipped; the same |
-| TS-6 | Pending | | |
+| TS-5 | Done | 398712e | 0/0; 2308 passed, 0 failed, 1 skipped; the same |
+| TS-6 | Done | this commit (`TS2-6: ...`) | 0/0; 2308 passed, 0 failed, 1 skipped; the same |

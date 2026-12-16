@@ -204,6 +204,27 @@ The batch's press features have no scenario. The marks, the pings and the macro 
 neither a preview nor a simulator may do, so a click echoes what they would do. The cooldown and the
 wordings are insecure paint and echoes that a preview click already shows.
 
+The release since `2.0.0-release` is in the modes too. The 2026-12-16 re-look
+([`test-sim/2026-12-16/`](test-sim/2026-12-16/04_PLAN.md)) found that test mode and the previews already drew
+all of it, and pinned what nothing asserted:
+
+- Test group 4's slot 14 is the World markers' Clear all broom, and no marker art is worn twice (TS-1,
+  `test_surfaces`).
+- A fresh profile's previewed World markers buttons echo `would place the <marker> world marker ... where you
+  click` and `would clear every world marker`. On a client with no world markers (what WoW Forever shows if
+  probe WM-F1 finds none) both print `(nothing sent: World markers are not on this client.)` (TS-2,
+  `test_world_markers`).
+- The shipped wordings (R8-QC3) show their fresh pick in a preview: Solo's Thanks and In Group's Hello, never
+  the same wording twice running (TS-3, `test_round8_sets`).
+- Every shipped macro (R8-QC2: Raid's Pull in 10, and the library-only Leader tools, Loot and status and Focus
+  and assist once placed) previews its line with the tokens mocked, then `would run your macro:` and its lines,
+  and runs nothing (TS-4, `test_round8_sets`).
+- Test mode and Preview as fade in a pad its visibility hid, and ending them hides it at once. The strip's TEST
+  MODE or PREVIEW label stays opaque (TS-5, `test_fade`).
+
+The round 8 presses have no scenario either. A world marker, a shipped macro and a wording each act or send
+when pressed, and a simulator may do neither, so the preview's echo is what shows them.
+
 Quick Comms ships **no simulator** (`LibKa0s-Sim-1.0` is not adopted). The decision is recorded as
 Deferred in [`test-sim/2026-12-09/04_PLAN.md`](test-sim/2026-12-09/04_PLAN.md), D1. A simulator could
 play the event-driven features that a static test mode cannot show: zoning into a key, a boss-pull
