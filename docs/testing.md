@@ -2,11 +2,13 @@
 
 ## The green commit gate
 
-All four MUST pass before every commit (testing-§4):
+All six MUST pass before every commit (testing-§4):
 
 ```sh
 lua tests/run.lua      # the headless suite, Lua 5.1
 KA0S_KIT_CLIENT=forever lua tests/run.lua   # the same under the kit's forever profile (clients-§6)
+lua tests/run.lua --jobs auto   # sharded on purpose: every suite stands on its own (Suite order and --jobs)
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto   # and under the forever profile
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # 0 warnings / 0 errors; loads no kit, so it runs through the bounded runner (testing-§15)
 python3 -m pytest -q tools/seeds   # the seed-validation tool's offline tests (validate-seeds.md, ## Gate)
 ```
@@ -36,7 +38,7 @@ addon kept as history and never loaded by this one.
 
 ## The harness
 
-`tests/run.lua` on the vendored LibKa0s kit (`tests/_kit/`, revision 75, never edited).
+`tests/run.lua` on the vendored LibKa0s kit (`tests/_kit/`, revision 76, never edited).
 `tests/loader.lua` builds a fresh, isolated addon per case from the TOC's own file list and the
 library files `libs/LibKa0s/LibKa0s.xml` names; `tests/wow_mock.lua` extends the kit's base mock with
 what this addon reads (combat state, the client's addon list, the chat sink and the launcher's two
@@ -73,7 +75,7 @@ an `enUS_Settings.lua` key is read only under `settings/`, an `enUS.lua` key has
 the layout-§1 cap: nested groups, the Preview table, Inherit when conditions and a pad title's
 right-click) and `test_page_pads`, and phase 4's
 `test_dial_layout`, `test_dial_secure`, `test_dial` (with `test_dial_catcher` and `test_dial_look`, split off it at the layout-§1 band) and `test_page_dials`, and phase 5's
-`test_gameids`, the icon browser's `test_icon_browser`, and the Icons tab's `test_icon_style` and `test_glow`, the edit preview's `test_edit_preview`, the preview window's `test_preview_window`, the `{coordinates}` token's `test_coordinates`, the WoW Forever port's `test_identity` and `test_probe`, the game emotes' `test_emotes`, and the shine overlay's `test_shine` and `test_dial_shine`, and the key bindings' `test_keybinds` (item 015: `NS.BINDINGS` and the General page's Keybindings tab, driven with the kit's `Kit.keybindThroughTab`, which the case hands its own instance's mock, the driver reading it for `LibStub`: kit revision 68's mock argument, RV124A-QC, so the harness keeps no newest-instance view), and frame layering's `test_layers` (item 030: `NS.Constants.LAYERS` and every tier it names, through the kit's opt-in frame-layer recorder `tests/_kit/mock_layers.lua`, installed before any source loads through the factory's `opts.mock`; `tests/wow_mock.lua` answers UIParent's frame level, 0, for the modal bands), and the settings layout's `test_layout` (item 020: every page's headings, labels, tab order and placement; `test_schema`'s layout guard pins every row's stored path, default, range and choices against `tests/schema_pins.lua`, so a move that changed a setting fails), and the skinning rollout's `test_skinsetup` (the seam, the owner tokens, the skin.* rows, the degraded facade), `test_skin_windows` (the windows, and the color-literal gate over the window, HUD and settings files), `test_skin_hud` (the faces, border styles, chrome and schema step 10; Ignore fonts on the HUD since LibKa0s v1.81.0), `test_skin_picker` (the first-run picker; no case pins its title, which is the library's "Choose a skin" with the addon's name on `frame.ownerLabel`), LibKa0s v1.82.0's `test_skin_outline` (the Font outline, `skin.outline`), `test_skin_verb` (`/qc skin`) and `test_skin_fonts` (From skin flags, schema step 11, the HUD size scale), QC-02's `test_icons_default` (test mode's numbered group glyphs, `NS.DefaultIcon` on pads, dials and the editor previews, and the question mark only without the library), `test_glyphs` (the display-glyph guard over the addon's own string literals, the kit's `glyphs.lua`) and `test_skin_tools` (the settings pages' painting and colored lines, panel-scoped under the default Scope, the tool windows), and #13's open and close animations' `test_anim` (the schema rows, the migration, the pose math and the state machine), `test_anim_surfaces` (the animations on the real dial, and a pad, which has none), `test_anim_styles` (every dial style through an open, a close, a reversal, a send, combat and the stand-down) and `test_anim_ghost` (what the ghost captures and draws), the full skin's `test_skin_flip` (the pads and dials on the skin, LibKa0s v1.85.0) and `test_pad_looks` (the pad's look in each skin), `test_launcher_skin_entry` (the launcher menu's Open skin selector), R5-QC1's `test_pad_header` (the Comms Pad's header on the library's title band) and R5-ICON's `test_window_icons` (every game icon in the windows and settings pages cropped and edged), FB-QC-02's `test_autothank_testmode` (`/qc test`'s sample toast), and FB2-QC-01's `test_menu_selected` (both menus' selected row reads apart, WidgetsDropdown minor 4) and `test_sample_names` (the sample toast's caster from the library's crowd, and no sample name typed in the shipped code), and the tooltip seam's `test_tooltips` (where every tooltip opens, `NS.Tip.ShowLines` and `NS.Tip.HideFor` on the library's Tooltip minor 2), the pads' `test_pad_close` (the strip's and header's close and settings marks), FF-2's `test_fade` (the window fade, LibKa0s#98: General > Window's rows and the registered config, the Preview as window's fade in, fade out, reversal and 0 s, a pad's fade-in to its resting alpha with an immediate hide, and the callout popup's fade-in; the kit runs fades instantly, so each ramp case sets the library's live mode and steps it with `W.FadeStep`), PS-QC's `test_pad_place` (the drag strip on the library's place spec, re-placed on every move path), AD-79-QC's `test_reports` (`/qc why`, `/qc check <id>`, `/qc probe`, `/qc probe ids` and `/qc preview list` written to the debug console through the library's `D:Report`, one pointer line in chat), SR-QC's `test_title_bars` (every title-bar control's tooltip and its colors at rest and under the pointer) and `test_flush_notes` (no note on an editor page sits flush on the control under it, the kit's `Kit.flushNotes`, kit revision 72). Kit suites, declared by directory:
+`test_gameids`, the icon browser's `test_icon_browser`, and the Icons tab's `test_icon_style` and `test_glow`, the edit preview's `test_edit_preview`, the preview window's `test_preview_window`, the `{coordinates}` token's `test_coordinates`, the WoW Forever port's `test_identity` and `test_probe`, the game emotes' `test_emotes`, and the shine overlay's `test_shine` and `test_dial_shine`, and the key bindings' `test_keybinds` (item 015: `NS.BINDINGS` and the General page's Keybindings tab, driven with the kit's `Kit.keybindThroughTab`, which the case hands its own instance's mock, the driver reading it for `LibStub`: kit revision 68's mock argument, RV124A-QC, so the harness keeps no newest-instance view), and frame layering's `test_layers` (item 030: `NS.Constants.LAYERS` and every tier it names, through the kit's opt-in frame-layer recorder `tests/_kit/mock_layers.lua`, installed before any source loads through the factory's `opts.mock`; `tests/wow_mock.lua` answers UIParent's frame level, 0, for the modal bands), and the settings layout's `test_layout` (item 020: every page's headings, labels, tab order and placement; `test_schema`'s layout guard pins every row's stored path, default, range and choices against `tests/schema_pins.lua`, so a move that changed a setting fails), and the skinning rollout's `test_skinsetup` (the seam, the owner tokens, the skin.* rows, the degraded facade), `test_skin_windows` (the windows, and the color-literal gate over the window, HUD and settings files), `test_skin_hud` (the faces, border styles, chrome and schema step 10; Ignore fonts on the HUD since LibKa0s v1.81.0), `test_skin_picker` (the first-run picker; no case pins its title, which is the library's "Choose a skin" with the addon's name on `frame.ownerLabel`), LibKa0s v1.82.0's `test_skin_outline` (the Font outline, `skin.outline`), `test_skin_verb` (`/qc skin`) and `test_skin_fonts` (From skin flags, schema step 11, the HUD size scale), QC-02's `test_icons_default` (test mode's numbered group glyphs, `NS.DefaultIcon` on pads, dials and the editor previews, and the question mark only without the library), `test_glyphs` (the display-glyph guard over the addon's own string literals, the kit's `glyphs.lua`) and `test_skin_tools` (the settings pages' painting and colored lines, panel-scoped under the default Scope, the tool windows), and #13's open and close animations' `test_anim` (the schema rows, the migration, the pose math and the state machine), `test_anim_surfaces` (the animations on the real dial, and a pad, which has none), `test_anim_styles` (every dial style through an open, a close, a reversal, a send, combat and the stand-down) and `test_anim_ghost` (what the ghost captures and draws), the full skin's `test_skin_flip` (the pads and dials on the skin, LibKa0s v1.85.0) and `test_pad_looks` (the pad's look in each skin), `test_launcher_skin_entry` (the launcher menu's Open skin selector), R5-QC1's `test_pad_header` (the Comms Pad's header on the library's title band) and R5-ICON's `test_window_icons` (every game icon in the windows and settings pages cropped and edged), FB-QC-02's `test_autothank_testmode` (`/qc test`'s sample toast), and FB2-QC-01's `test_menu_selected` (both menus' selected row reads apart, WidgetsDropdown minor 4) and `test_sample_names` (the sample toast's caster from the library's crowd, and no sample name typed in the shipped code), and the tooltip seam's `test_tooltips` (where every tooltip opens, `NS.Tip.ShowLines` and `NS.Tip.HideFor` on the library's Tooltip minor 2), the pads' `test_pad_close` (the strip's and header's close and settings marks), FF-2's `test_fade` (the window fade, LibKa0s#98: General > Window's rows and the registered config, the Preview as window's fade in, fade out, reversal and 0 s, a pad's fade-in to its resting alpha with an immediate hide, and the callout popup's fade-in; the kit runs fades instantly, so each ramp case sets the library's live mode and steps it with `W.FadeStep`), PS-QC's `test_pad_place` (the drag strip on the library's place spec, re-placed on every move path), AD-79-QC's `test_reports` (`/qc why`, `/qc check <id>`, `/qc probe`, `/qc probe ids` and `/qc preview list` written to the debug console through the library's `D:Report`, one pointer line in chat), SR-QC's `test_title_bars` (every title-bar control's tooltip and its colors at rest and under the pointer) and `test_flush_notes` (no note on an editor page sits flush on the control under it, the kit's `Kit.flushNotes`, kit revision 72), and the 2026-12-13 issue batch's and owner feedback round 8's `test_variants` (QC-1: a callout's wordings), `test_cooldown` (QC-3: the callout cooldown), `test_macro` (QC-8: the Macro action), `test_pad_fold` (MIN-QC: a pad folded to its header), `test_world_markers` (R8-QC1: the World marker action and set) and `test_round8_sets` (R8-QC2 and R8-QC3: the shipped macro sets, the new wordings and the Social set). Kit suites, declared by directory:
 `test_eol`, `test_client_globals` (the static missing-globals scan), `test_prose`, `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`,
 `test_skin_values` (typed colors and textures, its allow rows in `tests/run.lua`, each naming a cause),
 `test_skin_switch` (every surface `tests/skin_surfaces.lua` declares changes on a skin switch) and
@@ -125,6 +127,28 @@ shows one made-up person, test mode's sample toast caster, and it is the library
 `Sim.SampleCrowd`'s seeded crowd (FB2-QC-01, LibKa0s#104); test mode's pad and dial placeholders are the
 shipped callouts of the sets the client seeds (TS-5). `test_sample_names` holds the toast to the crowd and scans the shipped code for any
 `Sample*`/`Mock*` name typed by hand.
+
+### Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`, which `tests/run.lua` also asks for by default) fans
+the suites out to N child runs, each with `--shard I/N`. Every shard loads every suite file, so what a
+suite or `tests/run.lua` publishes at load time (the factories, `Kit.setSurfaceSource`, the kit
+suites' consumer facts) is there in each one, but a shard runs only its own contiguous slice of the
+`suites` list. `auto` picks N from the machine and its free memory, so the slice boundaries move
+from one machine, and one load, to the next, and **every suite has to stand on its own**: it may not
+lean on state an earlier suite left behind, and it must not leave state that breaks a later one.
+The kit's only hook is `afterSuite`; there is no before-suite hook.
+
+This suite gets that from the factories: every case builds its own instance with `T.newAddon`,
+`T.bootAddon` or `T.enableAddon` (and the diagnostics contract's `reset` builds a fresh, enabled one
+per case), so no case reads an addon an earlier suite stood up, and no helper was needed. A case that
+changes something outside its instance (a global, a library table the mock shares) must put it
+back itself. The single-suite shard sweep of 2026-12-17 (each of the 105 suites alone, both profiles) and
+`--jobs` 2, 3, 4, 5, 7 and `auto` all ran green.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
+number of entries in the `suites` list in `tests/run.lua` and I the suite's place in it. The green
+gate's `--jobs auto` lines are what catch a new order dependency; `--jobs 1` runs the list serially.
 
 `lua tests/run.lua --list` prints the case inventory; it is committed as
 [`test-cases.md`](test-cases.md), and its Total is the README's `[tests]` badge. Regenerate both in
@@ -203,6 +227,27 @@ The 2026-12-13 batch's features in test mode and the previews come from the 2026
 The batch's press features have no scenario. The marks, the pings and the macro act on a real target, which
 neither a preview nor a simulator may do, so a click echoes what they would do. The cooldown and the
 wordings are insecure paint and echoes that a preview click already shows.
+
+The release since `2.0.0-release` is in the modes too. The 2026-12-16 re-look
+([`test-sim/2026-12-16/`](test-sim/2026-12-16/04_PLAN.md)) found that test mode and the previews already drew
+all of it, and pinned what nothing asserted:
+
+- Test group 4's slot 14 is the World markers' Clear all broom, and no marker art is worn twice (TS-1,
+  `test_surfaces`).
+- A fresh profile's previewed World markers buttons echo `would place the <marker> world marker ... where you
+  click` and `would clear every world marker`. On a client with no world markers (what WoW Forever shows if
+  probe WM-F1 finds none) both print `(nothing sent: World markers are not on this client.)` (TS-2,
+  `test_world_markers`).
+- The shipped wordings (R8-QC3) show their fresh pick in a preview: Solo's Thanks and In Group's Hello, never
+  the same wording twice running (TS-3, `test_round8_sets`).
+- Every shipped macro (R8-QC2: Raid's Pull in 10, and the library-only Leader tools, Loot and status and Focus
+  and assist once placed) previews its line with the tokens mocked, then `would run your macro:` and its lines,
+  and runs nothing (TS-4, `test_round8_sets`).
+- Test mode and Preview as fade in a pad its visibility hid, and ending them hides it at once. The strip's TEST
+  MODE or PREVIEW label stays opaque (TS-5, `test_fade`).
+
+The round 8 presses have no scenario either. A world marker, a shipped macro and a wording each act or send
+when pressed, and a simulator may do neither, so the preview's echo is what shows them.
 
 Quick Comms ships **no simulator** (`LibKa0s-Sim-1.0` is not adopted). The decision is recorded as
 Deferred in [`test-sim/2026-12-09/04_PLAN.md`](test-sim/2026-12-09/04_PLAN.md), D1. A simulator could

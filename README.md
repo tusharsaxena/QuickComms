@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2303%2F2303_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2308%2F2308_passing-green)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif)
 
@@ -79,7 +79,7 @@ the next press opens where you left off. Its open and close animation is on the 
 animation tab.
 
 Your own callouts live on the Groups page. Add callout opens an editor for the name, the text, the
-channel, an emote, a ping, a raid marker, a macro and an icon; the text can carry tokens such as `{target}` or
+channel, an emote, a ping, a raid marker, a world marker, a macro, a cooldown and an icon; the text can carry tokens such as `{target}` or
 `{coordinates}` (the "i" beside it lists them all). A group's When tab says where it shows. Its Role
 condition follows the role you play, read from the game (on WoW Forever, from the talent tree you spent
 most in), or one you pick on General → Behavior → Role, saved per character. The built-in groups are
@@ -130,7 +130,7 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
   channel (say, yell, party, instance, raid, raid warning, General or emote) even during a boss.
   General falls back to say when you haven't joined it. An emote callout sends its text as a custom
   emote (`/e`), on Retail and WoW Forever alike.
-- One press can do up to four things at once: send the line, perform one of the game's own emotes
+- One press can do several things at once: send the line, perform one of the game's own emotes
   (`/point`, `/oom`, `/incoming`...) on your target, ping the target and mark it. "Kick on me" in party,
   `/point`, an Attack ping and a skull all go from one button. A callout can also skip the line
   (Channel None) and only emote, ping or mark. The whole press has to fit in 255 bytes; a line too

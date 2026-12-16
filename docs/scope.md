@@ -53,7 +53,10 @@ line (Channel None); the callout popup picks the emote from an A–Z cascading d
 callouts carry an emote and the Emotes set ships twenty (#15, #20); and auto-thank (#19) toasts a
 stranger's buff in the open world with a Thank button, on its own Auto-thank page. On 2026-11-14 the
 Solo, In Group, Dungeon and Raid sets became the owner's (no migration: a new profile and Restore
-built-in groups get them). In the 2026-12-13 issue batch (QC-23, #23) a callout's marker can be Clear
+built-in groups get them). The 2026-12-13 issue batch adds a callout's wordings (QC-1, #1: one
+picked at random on each send), the callout cooldown (QC-3, #3), the Macro action (QC-8, #8: the
+player's own macro lines, baked last) and a Comms Pad that folds to its header (MIN-QC); the window
+fade (LibKa0s#98, General → Window) followed on 2026-12-15. In that batch (QC-23, #23) a callout's marker can be Clear
 mark, and the Raid marks set (Star to Skull, then Clear mark, no chat line) is seeded into every
 profile, always available; the Pings set (QC-24, #24: Attack, Warning, On my way and Assist, ping-only,
 no chat line) ships the same way. A new profile has both on its pad and dial (QC-23b, owner ruling
@@ -65,13 +68,16 @@ on WoW Forever it waits on an in-game probe (WM-F1). R8-QC2 adds three library s
 check, convert to raid, everyone assist), Loot and status (rolls, AFK, DND, the stopwatch) and Focus and
 assist. They are library-only (`libraryOnly`, coordinator ruling 2026-12-15): seeding puts them on no pad
 or dial, a fresh profile's, a new surface's and Restore's included, and a stored profile gains them in its
-library (step 25); the player adds them to a surface. The the Raid set's Pull in 10 gains `/countdown 10` where the copy is unedited. Forever ships them all,
+library (step 25); the player adds them to a surface. The Raid set's Pull in 10 gains `/countdown 10` where the copy is unedited. Forever ships them all,
 pending probe MS-F1. R8-QC3 gives eight In Group callouts and Solo's Thanks and Invite me further wordings
 (the first never changes; a stored copy gains them only where unedited, step 26) and adds the Social set
 (eight friendly lines, each with several wordings, most with an emote), library-only the same way.
 Test mode and the previews show the batch (the 2026-12-14 test/sim re-look). Test group 4 wears the Raid marks
 and Pings faces, a placeholder or previewed click plays the cooldown sweep without sending, and each previewed
-click of a callout with several wordings echoes a fresh pick.
+click of a callout with several wordings echoes a fresh pick. The release is in the modes too (the 2026-12-16
+re-look): Test group 4 adds the World markers' broom, and a preview echoes the world markers (or says the
+client has none), the shipped wordings' fresh pick and every shipped macro without running it. Test mode and
+Preview as fade in a pad its visibility hid.
 
 ## What it deliberately does not do
 
@@ -89,7 +95,9 @@ click of a callout with several wordings echoes a fresh pick.
   release dial (C7). Groups nest one level only (2026-10-18 amendment): no group inside a group
   inside a group. Each is recorded here and in the design spec rather than left as a silent
   omission; those with a GitHub issue so far are callout variants (#1), confirmations (#2),
-  per-callout cooldowns (#3) and a key per callout (#5). Marks (#4) are no longer on this list: a
+  per-callout cooldowns (#3) and a key per callout (#5). Variants (#1) and per-callout cooldowns (#3) have since
+  shipped (the 2026-12-13 issue batch, above), and confirmations (#2) were closed as will-not-do (owner,
+  2026-12-13). Marks (#4) are no longer on this list: a
   callout can ping its target (#17) or put a raid target marker on it (#18), through the client's own
   `/ping` and `/tm` in the secure macro. The C7 upgrade has no issue
   yet: its record is the design spec §11.2 (*Upgrade (C7)*) and

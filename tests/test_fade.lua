@@ -10,6 +10,7 @@
 --                                                      resting alpha (Master alpha x the pad's fade)
 --   the callout popup (settings/CalloutPopup.lua)      fades in only; it closes at once (a modal, as the
 --                                                      library's icon browser and skin picker)
+-- Test mode and Preview as show a hidden pad through the same fade-in (TS-5, the 2026-12-16 test/sim re-look).
 -- The kit runs every fade instantly (LIBKA0S_FADE_MODE); each case that watches the ramp sets the
 -- library's live mode, steps it with W.FadeStep and restores the mode at the end.
 
@@ -221,6 +222,52 @@ test("fade: a pad that stays hidden is never shown for a frame, and nothing fade
         assertEqual(W.FadeIsFading(r), nil)
         near(r:GetAlpha(), 1)
     end)
+end)
+
+-- The 2026-12-16 test/sim re-look (docs/test-sim/2026-12-16, TS-5; preview-mode, *A display fades in and out*):
+-- test mode and Preview as show a pad its visibility hid (PL.VisibilityDriver answers "show" for a test plan)
+-- through finishApply's FadeShow, and the strip that carries the mode's word is drawn at full alpha over the
+-- fading root. It pins behavior that already met the rule, so its falsifiability is shown by planted breaks
+-- (04_PLAN.md).
+test("fade: [TS-5] test mode and Preview as fade in a pad its visibility hid; ending them hides it at once; the strip's mode label stays opaque", function()
+    -- The kit's layer survey (tests/_kit/mock_layers.lua) records the strip's ignoreParentAlpha.
+    local NS, m = T.enableAddon({ mock = function(mk) dofile("tests/_kit/mock_layers.lua")(mk) end })
+    NS.Situation.ReadInputs = function() return {} end
+    NS.Situation.RefreshNow("test")
+    local W, L = m.LibStub("LibKa0s-Widgets-1.0"), NS.L
+    NS.db.profile.pads.p1.look.visibility = "inCombat"
+    NS.Surfaces.ApplyAll("test")
+    local inst = NS.Pad.Instance("p1")
+    local r = inst.root
+    assertFalse(r:IsShown(), "In combat only, out of combat: hidden")
+    local modes = {
+        { L["TEST MODE"], function(on) return NS.Preview.SetTestMode(on) end },
+        { L["PREVIEW"], function(on) return NS.Preview.SetPreviewAs(on and "world" or NS.Preview.OFF) end },
+    }
+    for _, mode in ipairs(modes) do
+        local word, set = mode[1], mode[2]
+        stepped(W, function()
+            assertTrue(set(true), word .. " starts")
+            -- red under: a mode route that registers the driver without finishApply's FadeShow (the pad
+            -- pops in at full alpha)
+            assertTrue(r:IsShown(), word .. ": shown")
+            assertEqual(W.FadeIsFading(r), "in", word .. ": fades in")
+            near(r:GetAlpha(), 0, word .. ": from 0")
+            local label = inst.handle.label:GetText()
+            assertTrue(label:find(word, 1, true) ~= nil, word .. ": the strip reads " .. tostring(label))
+            assertTrue(inst.handle:IsShown(), word .. ": the strip shows")
+            -- red under: a strip without ignoreParentAlpha (it would fade with the root)
+            assertTrue(m.__layers(inst.handle).ignoreParentAlpha, word .. ": the strip is drawn at full alpha")
+            W.FadeStep(0.3)
+            assertEqual(W.FadeIsFading(r), nil, word .. ": at rest")
+            near(r:GetAlpha(), 1, word .. ": resting")
+            assertTrue(set(false), word .. " ends")
+            -- A protected root: no fade-out (C4), the driver hides it at once.
+            assertFalse(r:IsShown(), word .. ": hidden at once when it ends")
+            assertEqual(W.FadeIsFading(r), nil, word .. ": no fade-out")
+        end)
+    end
+    assertEqual(#m.blocked, 0)
 end)
 
 -- ── the callout popup (fade in only) ────────────────────────────────────────────────────────

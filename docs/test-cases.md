@@ -1162,7 +1162,7 @@ Total.
 - macro: /qc check lists the macro's lines and bytes
 - macro: a callout row's summary names the macro
 
-### test_world_markers.lua (14)
+### test_world_markers.lua (15)
 
 - world markers: Compat reads /wm and /cwm with the localized ALL, nil when absent, secret or switched off
 - world markers: 1 to 8 bake a bare /wm N (no @target: the player clicks the ground), 0 bakes /cwm All
@@ -1174,12 +1174,13 @@ Total.
 - world markers: /qc set callout.worldMarker stores it, -1 clears it, and the last action is kept
 - world markers: the popup draws World marker with none, Clear all and 1 to 8 as icons; Save stores the pick
 - world markers: the tooltip, What it sends, the preview echo, /qc check and the Groups row name it
+- world markers: [TS-2] a fresh profile's previewed World markers buttons echo their marker or Clear all, and the not-on-this-client line where the client has none
 - world markers: in a raid without leader or assist a press says so; in a party it says nothing
 - world markers: the set is the Raid marks' order with /wm's numbers, then Clear all, a library set
 - world markers: a fresh profile's pad holds World markers between Raid marks and Pings
 - world markers: schema step 24 gives a stored profile the set in its library only, once
 
-### test_round8_sets.lua (13)
+### test_round8_sets.lua (15)
 
 - round 8: [R8-QC2] Leader tools: seven leader chores as shipped macros, a library set in any group
 - round 8: [R8-QC2] Loot and status: roll, tiebreak, AFK, DND and the stopwatch, always available
@@ -1194,6 +1195,8 @@ Total.
 - round 8: [R8-QC3] every wording of every R8-QC3 callout bakes within 255 bytes
 - round 8: [R8-QC3] seeding carries the wordings, a copy of its own
 - round 8: [R8-QC3] step 26 adds Social to a stored library and wordings only to copies left as shipped
+- round 8: [TS-3] a fresh profile's previewed Thanks and Hello echo their shipped wordings, a fresh one on each click, never twice running
+- round 8: [TS-4] every shipped macro callout previews its line with the tokens mocked, then would run your macro: and its lines, and runs nothing
 
 ### test_autothank.lua (70)
 
@@ -1498,7 +1501,7 @@ Total.
 - dial layout: [autofit] automatic icon size scales with the ring and clamps
 - dial layout: [autofit] auto cap reads the automatic reach and icon size
 
-### test_surfaces.lua (38)
+### test_surfaces.lua (39)
 
 - surfaces: in a key the default pad's plan is the M+ set, baked to /p
 - surfaces: [review 5] a refused callout is a slot with its reason and no line
@@ -1511,6 +1514,7 @@ Total.
 - surfaces: test mode's placeholders wear the built-in callouts' names and icons
 - surfaces: [TS-5] test mode's placeholders wear only the sets this client seeds
 - surfaces: [TS-1] Test group 4 wears the Raid marks then the Pings faces, pad and dial
+- surfaces: [TS-1] Test group 4's fourteenth face is the World markers' Clear all broom, and no marker art is worn twice
 - surfaces: test mode's dial holds the four test groups
 - surfaces: test mode writes nothing to the profile
 - surfaces: the first situation read builds the default pad, armed and shown
@@ -1695,7 +1699,7 @@ Total.
 - pad close: deleting a closed pad drops it from the closed set
 - pad close: in test mode the X says the pad hides when test mode ends, and a second click says so too
 
-### test_fade.lua (10)
+### test_fade.lua (11)
 
 - fade: General > Window carries the library's three rows on the profile, on at 0.2 s
 - fade: the profile's window table is this addon's fade config, read at every fade
@@ -1706,6 +1710,7 @@ Total.
 - fade: a pad shown again fades in to its resting alpha; hiding it is immediate
 - fade: a pad's fade-in ends at Master alpha, and an alpha change mid-fade does not snap it
 - fade: a pad that stays hidden is never shown for a frame, and nothing fades in combat
+- fade: [TS-5] test mode and Preview as fade in a pad its visibility hid; ending them hides it at once; the strip's mode label stays opaque
 - fade: the callout popup fades in on Open and closes at once
 
 ### test_pad_place.lua (4)
@@ -2675,8 +2680,8 @@ Total.
 | test_sendengine.lua | 51 |
 | test_cooldown.lua | 20 |
 | test_macro.lua | 16 |
-| test_world_markers.lua | 14 |
-| test_round8_sets.lua | 13 |
+| test_world_markers.lua | 15 |
+| test_round8_sets.lua | 15 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
 | test_sample_names.lua | 9 |
@@ -2689,14 +2694,14 @@ Total.
 | test_master.lua | 6 |
 | test_pad_layout.lua | 21 |
 | test_dial_layout.lua | 31 |
-| test_surfaces.lua | 38 |
+| test_surfaces.lua | 39 |
 | test_pad_render.lua | 28 |
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
 | test_pad.lua | 47 |
 | test_pad_fold.lua | 10 |
 | test_pad_close.lua | 21 |
-| test_fade.lua | 10 |
+| test_fade.lua | 11 |
 | test_pad_place.lua | 4 |
 | test_dial.lua | 43 |
 | test_dial_catcher.lua | 13 |
@@ -2737,4 +2742,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2303** |
+| **Total** | **2308** |

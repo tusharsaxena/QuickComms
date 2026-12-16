@@ -238,6 +238,41 @@ test("surfaces: [TS-1] Test group 4 wears the Raid marks then the Pings faces, p
     end
 end)
 
+-- The 2026-12-16 re-look (docs/test-sim/2026-12-16, TS-1): the World markers set (R8-QC1) wears the Raid
+-- marks' eight arts, so testFaces wears only its Clear all broom, at slot 14, after the four Pings.
+-- It pins behavior that already met the rule, so its falsifiability is shown by planted breaks
+-- (04_PLAN.md).
+test("surfaces: [TS-1] Test group 4's fourteenth face is the World markers' Clear all broom, and no marker art is worn twice", function()
+    local NS = live()
+    local L, BI = NS.L, NS.BuiltIns
+    local broom = BI.callouts["bi.wmarks.clear"]
+    for _, plan in ipairs({ NS.Surfaces.TestPlan("p1"), NS.Surfaces.TestDialPlan("d2", NS.db.profile.dials.d2) }) do
+        local kind, group4 = plan.kind or "pad", {}
+        NS.Surfaces.EachSlot(plan, function(slot)
+            local n = tonumber(slot.calloutId:match("^test%.4%.(%d+)$"))
+            if n then group4[n] = slot end
+        end)
+        local slot = group4[14]
+        -- red under: bi.wmarks dropped from FACE_SETS (slot 14 becomes a seed-walk name)
+        assertTrue(slot ~= nil, kind .. ": slot 14")
+        assertEqual(slot.name, L["Clear all"], kind .. ": slot 14 is World markers' Clear all")
+        assertEqual(slot.icon, NS.Icon("ph:broom"), kind .. ": the broom")
+        assertEqual(slot.icon, broom.icon, kind .. ": the shipped callout's own face")
+        assertEqual(slot.iconColor, BI.COLOR.white, kind .. ": in white")
+        assertNil(slot.line, kind .. ": sends nothing")
+        assertEqual(slot.echo, NS.Preview.TestEcho(L["Clear all"]), kind .. ": its click says it is a placeholder")
+        -- red under: the worn dedupe removed (slots 14 to 16 repeat the Yellow star, Orange circle and
+        -- Purple diamond arts, and the broom never fits in group 4)
+        local seen = {}
+        for i = 1, 14 do
+            local icon = group4[i] and group4[i].icon
+            assertTrue(icon ~= nil, kind .. ": slot " .. i .. " wears a face")
+            assertTrue(not seen[icon], kind .. ": slot " .. i .. "'s face is worn once: " .. tostring(icon))
+            seen[icon] = true
+        end
+    end
+end)
+
 test("surfaces: test mode's dial holds the four test groups", function()
     local NS = live()
     local plan = NS.Surfaces.TestDialPlan("d2", NS.db.profile.dials.d2)

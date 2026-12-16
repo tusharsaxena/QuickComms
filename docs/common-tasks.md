@@ -74,11 +74,13 @@ blank draft `ping = nil, marker = nil`, and checks them with `checkPing` and `ch
 ## Add a callout action
 
 A callout's actions are a fixed set, one of each kind, baked in a fixed order (D1): the Line, the emote,
-the ping, the marker. A fifth kind is a member field (above) plus each reader of an action:
+the ping, the marker, the world marker (R8-QC1) and last the Macro (QC-8, held to what the others leave).
+A new kind is a member field (above) plus each reader of an action:
 
 1. **Bake.** An entry builder in `modules/Bake.lua` that returns `{ kind, line, reason, length, value }`
    (and `chatType` and `lock` when the line is chat), from a fixed table and never from typed text, so no
-   data byte follows a newline; add it to `B.BakeActions` in its place in the order. A command the client
+   data byte follows a newline (the Macro action is the one exception: the player's own lines, documented
+   in `ARCHITECTURE.md` → *Documented deviations*); add it to `B.BakeActions` in its place in the order. A command the client
    may lack (`Compat.PingCommand`) bakes nothing, with a reason of its own (`noPing`), and drops only
    that action. The Line's share of `B.MAX_MACRO` (`holdLine`) then leaves room for it.
 2. **The action rule.** Count it in `Lib.HasAction` (`modules/Library.lua`).
