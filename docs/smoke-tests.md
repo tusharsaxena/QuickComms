@@ -3464,6 +3464,18 @@ Forever's globals list carries InitiateRolePoll, SetEveryoneIsAssistant and C_Pa
 `/countdown` and `/stopwatch` are unmeasured. Fail (a finding, not a regression): a command that errors.
 Result: pass (owner-marked 2026-12-16)
 
+**MS-6. The shipped macros in a preview (2026-12-16, TS-4, test/sim re-look).** Retail, then WoW Forever. On a
+fresh profile, **Preview as...** the first Raid entry and click the Raid set's Pull in 10 → chat prints
+`[QC] /rw Pull in 10`, then `[QC] would run your macro:` and `[QC]   /countdown 10`; no pull timer starts and
+nothing is said. Add Focus and assist to the pad, **Preview as...** the first M+ entry (Retail) or the first
+Dungeon entry (Forever) and click Focus target → `Focusing <target>` on the group's channel (your target's
+name if you have one), then `would run your macro:` and `  /focus`; your focus does not change. Click Mark
+focus skull → `Kill`, the skull icon and `<focus>`, then `  /tm [@focus,exists] !8`; nothing is marked. Click
+Clear focus → only `would run your macro:` and `  /clearfocus`. Fail: a macro that runs (a timer, a focus
+set or cleared, a mark), a literal `{target}`, `{focus}`, `{skull}`, `%t` or `%f` in chat, a missing
+`would run your macro:` line, or a Lua error.
+Result:
+
 ## Social and wordings
 
 **Client: Retail, then WoW Forever** (R8-QC3, owner feedback round 8: random wordings on In Group and Solo,

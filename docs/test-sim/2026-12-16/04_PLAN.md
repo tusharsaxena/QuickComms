@@ -56,6 +56,16 @@ as each row lands.
 
   The dungeon preset is the menu's first `mplus:` entry, else its first `dungeon:` entry (WoW Forever, C4).
   The harness boots on Retail's lists under both kit profiles, so the Forever run reads the same menu.
+- **TS-4.**
+  1. `focus` dropped from `Preview.MOCK`. Red: `bi.focus.skull: every token mocked: /raid Kill <skull icon> %f`.
+  2. The macro entries dropped from `Preview.SlotEcho`. Red: `bi.focus.assist: would run your macro: (expected
+     2, got 1)`.
+
+  **A wording corrected.** `03_FIX_LIST.md` and its MS-6 draft say Raid's Pull in 10 prints `Pulling in 10`.
+  The Raid set's Pull in 10 says `Pull in 10`, and Leader tools' Pull in 10 says `Pulling in 10`. The case pins
+  both, and MS-6 reads `/rw Pull in 10`. The case places the three library-only sets on the pad (C1) and
+  previews the menu's first raid. It checks all 18 shipped macro callouts: each prints its line (if it has one)
+  with every token mocked, then `would run your macro:` and `"  " .. macro`. Nothing is sent.
 
 ## Rows left for later
 
@@ -70,7 +80,7 @@ as each row lands.
 |---|---|---|---|
 | TS-1 | Done | 57e5fb4 | 0/0; 2304 passed, 0 failed, 1 skipped; the same |
 | TS-2 | Done | 60cde1c | 0/0; 2305 passed, 0 failed, 1 skipped; the same |
-| TS-3 | Done | this commit (`TS2-3: ...`) | 0/0; 2306 passed, 0 failed, 1 skipped; the same |
-| TS-4 | Pending | | |
+| TS-3 | Done | 3d8d0b6 | 0/0; 2306 passed, 0 failed, 1 skipped; the same |
+| TS-4 | Done | this commit (`TS2-4: ...`) | 0/0; 2307 passed, 0 failed, 1 skipped; the same |
 | TS-5 | Pending | | |
 | TS-6 | Pending | | |

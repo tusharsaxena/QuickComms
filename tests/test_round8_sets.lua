@@ -421,3 +421,45 @@ test("round 8: [TS-3] a fresh profile's previewed Thanks and Hello echo their sh
         assertEqual(#m.sentMacros, 0, origin .. ": nothing said")
     end
 end)
+
+test("round 8: [TS-4] every shipped macro callout previews its line with the tokens mocked, then would run your macro: and its lines, and runs nothing", function()
+    local NS, m, key = previewing("raid")
+    local BI, Lib, L = NS.BuiltIns, NS.Library, NS.L
+    -- The library-only sets, placed by the player (C1); the Raid set's Pull in 10 is on the fresh pad already.
+    for _, origin in ipairs({ "bi.lead", "bi.status", "bi.focus" }) do
+        Lib.AddGroupToSurface("pad", "p1", T.seeded(NS, origin), 1)
+    end
+    NS.Surfaces.ApplyAll("test")
+    local ids = {}
+    for cid, c in pairs(BI.callouts) do
+        if c.macro then ids[#ids + 1] = cid end
+    end
+    table.sort(ids)
+    assertEqual(#ids, 18, "seven Leader tools, five Loot and status, five Focus and assist, and the Raid set's Pull in 10")
+    local echoes = {}
+    for _, origin in ipairs(ids) do
+        local c = BI.callouts[origin]
+        local cid = T.seeded(NS, origin)
+        local b = NS.Pad.ButtonsFor("p1", cid)[1]
+        assertTrue(b ~= nil, origin .. " is drawn under " .. key)
+        assertNil(b:GetAttribute("macrotext"), origin .. ": disarmed")
+        local said = clickPrints(NS, m, b)
+        local lines = NS.Bake.HasLine(c) and 1 or 0
+        -- red under: the macro entries dropped from Preview.SlotEcho (the click ends on the line)
+        assertEqual(#said, lines + 2, origin .. ": " .. table.concat(said, " | "))
+        assertEqual(said[lines + 1], L["would run your macro:"], origin)
+        assertEqual(said[lines + 2], "  " .. c.macro, origin .. ": its line, drawn literally")
+        if lines == 1 then
+            -- red under: focus dropped from Preview.MOCK (Mark focus skull keeps the game's %f)
+            assertTrue(not said[1]:find("{%a") and not said[1]:find("%%[tfg]"), origin .. ": every token mocked: " .. said[1])
+        end
+        echoes[origin] = said[1]
+    end
+    assertTrue(echoes["bi.raid.pull10"]:find(" Pull in 10$") ~= nil, echoes["bi.raid.pull10"])
+    assertTrue(echoes["bi.lead.pull10"]:find(" Pulling in 10$") ~= nil, echoes["bi.lead.pull10"])
+    assertTrue(echoes["bi.focus.focus"]:find("Focusing " .. L["<target>"], 1, true) ~= nil, echoes["bi.focus.focus"])
+    assertTrue(echoes["bi.focus.skull"]:find(NS.Preview.FillEcho("{rt8}") .. " " .. L["<focus>"], 1, true) ~= nil,
+        echoes["bi.focus.skull"])
+    assertEqual(#m.sentMacros, 0, "nothing run")
+    assertEqual(#m.blocked, 0)
+end)
