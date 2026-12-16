@@ -626,15 +626,17 @@ the Pad page, or the first pad) → nothing moves until combat ends, then the pa
 combat, more than one chat line per click, or a blocked-action error.
 Result: pass (owner-marked 2026-12-16)
 
-**PAD-34. Test mode draws the Raid marks and Pings faces (2026-12-14, TS-1, test/sim re-look).** Retail, then
-Forever. `/qc test` → on the pad, Test group 4 starts with the eight raid target markers in their own colors
-(Star, Circle, Diamond, Triangle, Moon, Square, Cross, Skull: the game's marker art, untinted), then Clear
-mark's white eraser, then the four ping glyphs (Attack red, Warning orange, On my way cyan, Assist green),
-then three more callout names; groups 1 to 3 are as before. Open dial 1 → its Test group 4 ring pages and shows
-the same faces. Click any of them → chat prints `<name> (test-mode placeholder: nothing sent)`, and nothing is
-marked or pinged. Fail: a blank or question-mark icon, a tinted marker, a missing face on either surface, or a
-mark or ping placed.
-Result: pass (owner-marked 2026-12-16)
+**PAD-34. Test mode draws the Raid marks, Pings and World markers faces (2026-12-14, TS-1, test/sim re-look;
+rewritten 2026-12-16, TS-1, for the World markers' broom).** Retail, then Forever. `/qc test` → on the pad,
+Test group 4 starts with the eight raid target markers in their own colors (Star, Circle, Diamond, Triangle,
+Moon, Square, Cross, Skull: the game's marker art, untinted), then Clear mark's white eraser, then the four
+ping glyphs (Attack red, Warning orange, On my way cyan, Assist green), then the World markers' white broom
+(Clear all), then two more callout names; no marker art shows twice; groups 1 to 3 are as before. Open dial 1
+→ its Test group 4 ring pages and shows the same faces. Click any of them, the broom included → chat prints
+`<name> (test-mode placeholder: nothing sent)`, and nothing is marked, pinged or cleared. Fail: a blank or
+question-mark icon, a tinted marker, a marker art worn twice, a missing face on either surface, or a mark,
+ping or world marker placed or cleared.
+Result:
 
 **PAD-35. A folded pad in test mode and under Preview as (2026-12-14, TS-4, test/sim re-look).** Retail, then
 Forever. Fold a pad with its minimize mark, then `/qc test` → the pad stays folded, its handle reads

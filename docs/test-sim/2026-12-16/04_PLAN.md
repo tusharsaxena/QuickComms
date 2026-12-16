@@ -1,0 +1,62 @@
+# Test and sim mode re-look, 2026-12-16: plan and ledger
+
+`/dev-copilot:wow-test-sim-mode-data`, Phase 2b (execute), on branch `feat/2026-12-16-pre-release`, the branch the
+pre-release run started on. Files 01 to 03 are frozen from approval on; only this ledger moves.
+
+## Approved rows
+
+The owner's instruction, as the run lead relayed it: "update test/sim mode data (we'll be releasing changes soon)
+for all addons that support it". `03_FIX_LIST.md` (*Owner approval*) applies it: every row that closes a gap on a
+feature changed since `2.0.0-release`.
+
+| ID | Pri | What lands |
+|---|---|---|
+| TS-1 | P3 | A `test_surfaces` case: Test group 4's slot 14 is the World markers' Clear all broom (white, `ph:broom`), it sends nothing, and slots 1 to 14 wear no face twice, pad and dial. PAD-34 rewritten, its Result cleared |
+| TS-2 | P3 | A `test_world_markers` case: a fresh profile's previewed Yellow star and Clear all echo their lines, carry no `macrotext`, and print the `noWorldMarker` line when the client has no world markers. WM-6 fixed (Solo, not Party), its Result cleared; WM-7 new |
+| TS-3 | P3 | A `test_round8_sets` case: under Preview as Solo and the first dungeon preset, Thanks and Hello echo only their shipped wordings, never the same twice running (`math.random` stubbed); SW-5 new |
+| TS-4 | P3 | A `test_round8_sets` case: every shipped macro callout, placed on the pad, previews its line with the tokens mocked, then `would run your macro:` and its lines, and runs nothing; MS-6 new |
+| TS-5 | P3 | A `test_fade` case: test mode and Preview as fade in a pad its visibility hid, ending them hides it at once, and the strip's TEST MODE / PREVIEW label stays opaque (`ignoreParentAlpha`); FADE-9 new |
+| TS-6 | P3 | `docs/testing.md` and `docs/scope.md`, the smoke index rows and the owed list; `docs/test-cases.md` and the README badge regenerated |
+
+## Owner's answers
+
+None asked in this run. The approval above is the owner's instruction as the run lead recorded it in
+`03_FIX_LIST.md`.
+
+## Claude's calls
+
+The calls in `03_FIX_LIST.md` (*Claude's calls*, C1 to C8) stand. Calls made during execution are recorded here
+as each row lands.
+
+- **Each case pins behavior that already works.** The release's features drew correctly when they landed, so
+  every case passes on arrival (C6). Each case's falsifiability is shown by breaks planted in a working copy,
+  seen red and reverted. None of them was committed. The breaks are listed per row below.
+- **A suite subset for the planted breaks.** A scratch copy of `tests/run.lua` outside the repo runs only the
+  touched suite, so a planted break shows red in seconds. Every ledger gate is still the full
+  `lua tests/run.lua` on both kit profiles.
+
+### Planted breaks
+
+- **TS-1.**
+  1. `bi.wmarks` dropped from `FACE_SETS` (`modules/Surfaces.lua`). Red: `pad: slot 14 is World markers' Clear
+     all (expected Clear all, got Event here)`.
+  2. The `worn` dedupe removed (`if true then`). Red: `pad: slot 14 is World markers' Clear all (expected Clear
+     all, got Yellow star)`.
+
+## Rows left for later
+
+- **D1, the simulator**, and the 2026-12-09 rows 11 (the empty pad) and 13 (a long callout label). These stay
+  Deferred, as `03_FIX_LIST.md` records.
+- The side findings in `03_FIX_LIST.md` are left alone: the dial's fade exemption, the blank WM-F1 and MS-F1
+  probe values, and the preview bake's live pick.
+
+## Ledger
+
+| ID | Status | Commit | Gate (luacheck; Retail; Forever) |
+|---|---|---|---|
+| TS-1 | Done | this commit (`TS2-1: ...`) | 0/0; 2304 passed, 0 failed, 1 skipped; the same |
+| TS-2 | Pending | | |
+| TS-3 | Pending | | |
+| TS-4 | Pending | | |
+| TS-5 | Pending | | |
+| TS-6 | Pending | | |
