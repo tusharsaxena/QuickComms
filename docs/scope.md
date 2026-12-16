@@ -97,8 +97,9 @@ Preview as fade in a pad its visibility hid.
   omission; those with a GitHub issue so far are callout variants (#1), confirmations (#2),
   per-callout cooldowns (#3) and a key per callout (#5). Variants (#1) and per-callout cooldowns (#3) have since
   shipped (the 2026-12-13 issue batch, above), and confirmations (#2) were closed as will-not-do (owner,
-  2026-12-13). Countdown callouts have no feature of their own, but the Raid set's Pull in 10 ships
-  `/countdown 10` as a macro (R8-QC2, step 25). Marks (#4) are no longer on this list: a
+  2026-12-13). Countdown callouts have no feature of their own, but shipped macros start one (R8-QC2):
+  the Leader tools set's Pull in 10, Pull in 5 and Cancel pull run `/countdown 10`, `5` and `0`, and
+  the Raid set's Pull in 10 runs `/countdown 10` (schema step 25). Marks (#4) are no longer on this list: a
   callout can ping its target (#17) or put a raid target marker on it (#18), through the client's own
   `/ping` and `/tm` in the secure macro. The C7 upgrade has no issue
   yet: its record is the design spec §11.2 (*Upgrade (C7)*) and
