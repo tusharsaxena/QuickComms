@@ -39,6 +39,7 @@ marked as such rather than listed as a requirement.
 | `ka0s-bounded` | the dev-copilot plugin's | `~/.claude/dev-copilot/bin/ka0s-bounded`, the bound on a run with no kit of its own (`luacheck`, testing-§15) | installed by the dev-copilot plugin; the gate lines below and in `docs/testing.md` name it |
 | `lizard` | any recent | the `complexity` suite of `tests/_kit/run-automated-tests.sh`, which runs it over a sanitized shadow and checks function-count parity, because `lizard` alone is blind in Lua (automated-tests-§3) | `lizard --version` |
 | `git` | any recent | vendoring, the vendored-payload gate (`tests/test_vendor_sync.lua` reads the index and compares against the sibling `../LibKa0s` checkout) and the line-ending gate (`git check-attr`) | `tests/_kit/vendor_sync.lua`, `tests/_kit/test_eol.lua` |
+| `nproc` (coreutils) | any | *optional*: how `--jobs auto` picks its shard count (capped by `/proc/meminfo`'s available memory); absent, and no `sysctl -n hw.ncpu`, `auto` runs one shard | `tests/_kit/framework.lua`'s `cpuCount` |
 | POSIX shell (`bash`) and `find` | any | `tests/_kit/run-automated-tests.sh` and the commands in this file; `find`, which three suites shell out to through `io.popen` | the runner's shebang; `tests/test_layers.lua:68`, `tests/test_sample_names.lua:78`, `tests/test_shine.lua:113` |
 | `python3` (3.8+) + `pytest` | any recent pytest | `python3 -m pytest -q tools/seeds`, the seed tool's offline tests, which the root `CLAUDE.md` gate runs before every commit (SF-QC-01); `python3 -m unittest` in that folder runs the same cases with nothing extra | `tools/seeds/test_seeds.py`; `docs/validate-seeds.md` → `## Gate` |
 
@@ -166,8 +167,9 @@ pytest of the development toolchain, for the seed tool's offline tests.
 
 ```sh
 lua tests/run.lua                                     # the suite — must be green
-lua tests/run.lua -j auto                             # same, fanned across CPUs (testing-§14)
 KA0S_KIT_CLIENT=forever lua tests/run.lua             # the same suite under the WoW Forever kit profile
+lua tests/run.lua --jobs auto                         # sharded on purpose, Retail then Forever: same counts (testing.md, Suite order and --jobs)
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto
 # every run above is bounded by the vendored kit on load (testing-§15); KA0S_KIT_GUARD=off only under a debugger
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .     # must be 0 warnings / 0 errors; luacheck loads no kit, so it takes the bounded runner
 python3 -m pytest -q tools/seeds                      # the seed tool's offline tests, no network

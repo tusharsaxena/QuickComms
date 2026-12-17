@@ -466,15 +466,15 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
          the line that names a field Save refused
 ```
 
-- **Macro (QC-8, #8).** The fifth action: a multi-line box (AceGUI's `MultiLineEditBox`, four lines
-  tall, its Accept button hidden) under Ping and Raid marker, across both columns, bound to the draft's
+- **Macro (QC-8, #8).** The last action baked: a multi-line box (AceGUI's `MultiLineEditBox`, four lines
+  tall, its Accept button hidden) under World marker, across both columns, bound to the draft's
   `macro` as typed (Enter starts a new line; a box with no line in it is no macro). Save stores it
   cleaned through the seam (`Bake.CleanMacro`: blank lines and stray spaces dropped) and refuses a
   macro whose lines alone pass 255 bytes, naming the Macro field. What it sends lists its lines under
   *Runs this macro:*, or why it is left out (*No macro: Too long to send with its other actions.*,
   with its bytes against what the other actions leave). Nothing in it is filled in.
 - **Cooldown (QC-3, #3).** The `callout.cooldown` member row's dropdown, alone in the left column
-  under Ping and Raid marker: *Profile default* (`-1`, stored as `false`: the General page's Callout
+  under Macro: *Profile default* (`-1`, stored as `false`: the General page's Callout
   cooldown), *None* (`0`) and 1, 2, 3, 5, 10, 15, 20, 30, 45 and 60 seconds. Bound to the draft like
   Ping and Raid marker; Save writes it through the seam with the other fields.
 - **The Text box (QC-1, #1).** One multi-line box (AceGUI's `MultiLineEditBox`, four lines tall, its
@@ -500,15 +500,17 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
   What it sends heading (*Preview* until item 020, QUI-L08: the Groups page's term for the same
   line) keeps a section's gap above it (`O.Section`'s 10 px): the fields are drawn by hand, so the
   popup asks for it with `O.Section(ctx, label, { gapAbove = true })` (LibKa0s v1.129.0, #127).
-- **The four actions** (QuickComms#15, #16, #17, #18). A callout holds up to four actions, one of each
-  kind, and one press runs them all, in a fixed order: the Line, the emote, the ping, the marker
-  (`Bake.BakeActions`). The Channel dropdown sets the Line's channel; it lists **Emote** (`emote`, a
+- **The six actions** (QuickComms#15, #16, #17, #18; the Macro QC-8, the world marker R8-QC1). A callout
+  holds up to six actions, one of each kind, and one press runs them all, in a fixed order: the Line, the
+  emote, the ping, the marker, the world marker, the macro (`Bake.BakeActions`). The Channel dropdown sets the Line's channel; it lists **Emote** (`emote`, a
   custom `/e` line from the Text box, locked as Say is) and, last, **None (no chat line)** (`gameEmote`,
   the kind a game-emote callout has always stored, relabeled by D10), which hides the Text box: the
   callout then sends no chat line, only its other actions. **Emote (optional)** is one of the game's
   own emotes beside the Line. **Ping** (Attack, Warning, On my way, Assist) and **Raid marker** (*None*,
   `-1`, stored as `false`; *Clear mark*, `0`, QC-23, which takes the target's mark off; then star to
-  skull) act on your target. Save needs at least one action (*This callout has no action.*).
+  skull) act on your target. **World marker** (*None*; *Clear all*, `0`, `/cwm`; then `/wm` 1 to 8, each
+  drawn as its marker's art) puts a marker on the ground where the player clicks. Save needs at least
+  one action (*This callout has no action.*).
 - **The emote picker.** The **Emote (optional)** dropdown (owner, 2026-11-13; it was a search box)
   shows the picked emote's command, or *None*. Its button opens the library's cascading menu
   (`W.ContextMenu`) in place of a flat list: *None*, a rule, then the client's emotes A to Z
