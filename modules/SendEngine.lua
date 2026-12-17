@@ -694,29 +694,34 @@ end
 
 -- The press (combined actions §4). One G.Decide, one lastSendAt stamp and one qcOnPress per press,
 -- however many actions it has (D7).
+local function debugPress(b, meta)
+    if not NS.DebugEnabled() then return end
+    NS.Debug(TAG_S, "press %s on %s -> %s%s", tostring(meta.calloutId), tostring(meta.surfaceId),
+        table.concat(meta.chatTypes or {}, "+"), b.qcArmed and "" or " (disarmed)")
+end
+
+-- A previewed button or wedge (disarmed, spec §13.3) or a test placeholder: the line it would have
+-- sent, its tokens filled at the click (NS.Preview.FillEcho, QC-07), or why it would send
+-- nothing, printed locally, with the sent flash and glow painted (TS-4). No attribute is read or written, no guard stamped
+-- and no echo awaited, so a press in combat stays safe.
+local function pressEcho(b, meta)
+    if previewCooling(meta) then return end
+    -- TS-3: a previewed callout with several wordings echoes a fresh pick at each click.
+    printEcho(meta.echoFresh and meta.echoFresh() or meta.echo)
+    -- The send feedback a player tunes (TS-4): the surface's sent flash and After sending glow on
+    -- this button alone. Insecure paint; no SEND_RESULT, no guard stamp.
+    if b.qcPreviewSent then b.qcPreviewSent(b) end
+end
+
 local function press(b)
     local meta, notes = b.qcMeta, b.qcPressNotes
     b.qcPressNotes = nil
     if not meta or NS.IsStoodDown() then return end
     if meta.kind == "thank" then return pressThank(b, meta) end
-    if NS.DebugEnabled() then
-        NS.Debug(TAG_S, "press %s on %s -> %s%s", tostring(meta.calloutId), tostring(meta.surfaceId),
-            table.concat(meta.chatTypes or {}, "+"), b.qcArmed and "" or " (disarmed)")
-    end
-    -- A previewed button or wedge (disarmed, spec §13.3) or a test placeholder: the line it would have
-    -- sent, its tokens filled at the click (NS.Preview.FillEcho, QC-07), or why it would send
-    -- nothing, printed locally, with the sent flash and glow painted (TS-4). No attribute is read or written, no guard stamped
-    -- and no echo awaited, so a press in combat stays safe. It comes before the self line, so a
-    -- previewed press prints what every action would do and never acts.
-    if meta.echo then
-        if previewCooling(meta) then return end
-        -- TS-3: a previewed callout with several wordings echoes a fresh pick at each click.
-        printEcho(meta.echoFresh and meta.echoFresh() or meta.echo)
-        -- The send feedback a player tunes (TS-4): the surface's sent flash and After sending glow on
-        -- this button alone. Insecure paint; no SEND_RESULT, no guard stamp.
-        if b.qcPreviewSent then b.qcPreviewSent(b) end
-        return
-    end
+    debugPress(b, meta)
+    -- The echo (pressEcho) comes before the self line, so a previewed press prints what every action
+    -- would do and never acts.
+    if meta.echo then return pressEcho(b, meta) end
     if cooling(b, meta) then return end
     -- The solo self line (the Line's "self" fallback): printed, and the press goes on only for the
     -- other actions that baked.

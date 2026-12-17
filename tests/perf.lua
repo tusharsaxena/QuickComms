@@ -76,6 +76,14 @@
 -- Re-measured 2026-12-08 (QCS-13, review F-003), no ceiling moved: padRebuild12 is 86688.1 on Retail,
 -- 352 bytes (0.4%) under 87040, and 80088.9 on WoW Forever. The ceiling is still the per-action
 -- design's cost; nothing has added a per-slot list since. A run over it is a rise to bisect and cut.
+--
+-- Re-measured 2026-12-17 (REL-FIX, the 2.1.0 gate), no ceiling moved: padRebuild12 had risen to
+-- 90312.1. Bisected from 2.0.0-release (86688.1): +1920 at 695fecb (QC-1, Variants.Choose and
+-- Variants.Any each built a wording list per slot) and +1704 over ae30cd1, 931e4a9, dc6de78, a3f336b
+-- and b15cdfc (each new built-in set is one more group Resolver.ActiveGroups judges per rebuild, and
+-- R.Matches made a matched-rows list even for a group that fails). Variants now counts without a
+-- list, and R.Matches lists the rows only once a When has matched: 82312.1 on Retail, 79064.9 on
+-- WoW Forever.
 
 local BYTE_CEILING = {
     bracketCaptureOff = 0,

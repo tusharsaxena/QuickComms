@@ -90,15 +90,17 @@ local CHECK = {
 --- Whether a When matches a snapshot.
 --- @return boolean ok, table|nil matched rows, string|nil the first failing row
 function R.Matches(when, s)
-    local matched = {}
-    if type(when) ~= "table" then return true, matched end
+    if type(when) ~= "table" then return true, {} end
     s = type(s) == "table" and s or {}
     for _, row in ipairs(R.ROWS) do
         local v = when[row]
-        if isSet(row, v) then
-            if not CHECK[row](v, s) then return false, nil, row end
-            matched[#matched + 1] = row
-        end
+        if isSet(row, v) and not CHECK[row](v, s) then return false, nil, row end
+    end
+    -- The rows are listed only once the When has matched: ActiveGroups asks for every group in the
+    -- library at every rebuild, and a group that fails makes no list (padRebuild12, tests/perf.lua).
+    local matched = {}
+    for _, row in ipairs(R.ROWS) do
+        if isSet(row, when[row]) then matched[#matched + 1] = row end
     end
     return true, matched
 end

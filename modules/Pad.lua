@@ -249,24 +249,44 @@ end
 -- A slot arms when at least one of its actions baked (combined actions §3): a ping-only or a
 -- marker-only callout has no chat type and still arms. The meta carries the baked actions, their
 -- chat types and locks, and the skipped ones.
-local function arm(btn, slot)
-    local preview = slot.preview == true
-    local meta = { calloutId = slot.calloutId, surfaceId = slot.surfaceId, name = slot.name,
+local function lockText(lock)
+    return lock and (R.LOCK_TEXT[lock] or tostring(lock))
+end
+
+-- Whether the slot would arm live: a line, and at least one action baked into it.
+local function bakedLive(slot)
+    return slot.line and slot.actions and #slot.actions > 0
+end
+
+-- The press meta for `slot`, before the arm adds the live slot's rebake and cooldown.
+local function slotMeta(slot, preview)
+    local live = not preview
+    return { calloutId = slot.calloutId, surfaceId = slot.surfaceId, name = slot.name,
         chatTypes = slot.chatTypes, actions = slot.actions, locks = slot.locks,
-        skipped = slot.skipped, selfText = (not preview) and slot.selfText or nil,
+        skipped = slot.skipped, selfText = live and slot.selfText or nil,
         echo = (preview or slot.reason == "testMode") and echoList(slot) or nil,
         echoFresh = preview and slot.echoFresh or nil,
-        lockText = (not preview) and function(lock) return lock and (R.LOCK_TEXT[lock] or tostring(lock)) end or nil }
-    -- TS-2: a previewed slot plays its callout's cooldown as a preview sweep at its click, a test
-    -- placeholder the profile's Callout cooldown (none at 0, as live); SendEngine's echo branch. Only
-    -- a previewed slot that would arm live (an action baked) sweeps: one that would send nothing never
-    -- starts a cooldown live, so its preview plays none either (TS-REV).
+        lockText = live and lockText or nil }
+end
+
+-- TS-2: a previewed slot plays its callout's cooldown as a preview sweep at its click, a test
+-- placeholder the profile's Callout cooldown (none at 0, as live); SendEngine's echo branch. Only
+-- a previewed slot that would arm live (an action baked) sweeps: one that would send nothing never
+-- starts a cooldown live, so its preview plays none either (TS-REV).
+local function previewCooldown(slot, preview)
     if preview then
-        if slot.line and slot.actions and #slot.actions > 0 then meta.previewCooldown = slot.cooldown end
-    elseif slot.reason == "testMode" then
-        meta.previewCooldown = NS.Cooldown.For(nil)
+        if bakedLive(slot) then return slot.cooldown end
+        return nil
     end
-    if slot.line and slot.actions and #slot.actions > 0 and not preview then
+    if slot.reason == "testMode" then return NS.Cooldown.For(nil) end
+    return nil
+end
+
+local function arm(btn, slot)
+    local preview = slot.preview == true
+    local meta = slotMeta(slot, preview)
+    meta.previewCooldown = previewCooldown(slot, preview)
+    if bakedLive(slot) and not preview then
         meta.rebake = slot.rebake
         -- QC-3: an armed live slot carries its callout's cooldown; Arm writes it for the secure half.
         meta.cooldown = slot.cooldown

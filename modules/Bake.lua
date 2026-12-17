@@ -254,6 +254,22 @@ local function holdMacro(list)
     if macro.length > macro.budget then macro.line, macro.reason = nil, "macroTooLong" end
 end
 
+-- Every set action of `callout`, in the macro's order (Line, Emote, Ping, Marker, World marker,
+-- Macro), appended to `list`, each an entry whether or not it baked.
+local function collectActions(list, callout, s, opts)
+    if B.HasLine(callout) then list[#list + 1] = lineEntry(callout, s, opts) end
+    if callout.emote then list[#list + 1] = emoteEntry(callout, s) end
+    if callout.ping then
+        list[#list + 1] = targetEntry("ping", NS.Compat.PingCommand(), PING_NUM[callout.ping], "noPing", callout.ping)
+    end
+    if callout.marker then
+        list[#list + 1] = targetEntry("marker", NS.Compat.MarkerCommand(), markerArg(callout.marker), "noMarker",
+            callout.marker)
+    end
+    if callout.worldMarker then list[#list + 1] = worldMarkerEntry(callout.worldMarker) end
+    if B.HasMacro(callout) then list[#list + 1] = macroEntry(callout) end
+end
+
 --- Bake every set action of one callout (combined actions §3).
 --- info.actions lists every set action, baked or not, as { kind, line, reason, concrete, chatType,
 --- lock, length, unknown, missing, selfPrint } (the Line's and the Macro's also carry `budget`, their share
@@ -270,17 +286,7 @@ function B.BakeActions(callout, s, opts)
     local info = { actions = {}, baked = {}, total = 0 }
     if type(callout) ~= "table" then return nil, "badCallout", info end
     local list = info.actions
-    if B.HasLine(callout) then list[#list + 1] = lineEntry(callout, s, opts) end
-    if callout.emote then list[#list + 1] = emoteEntry(callout, s) end
-    if callout.ping then
-        list[#list + 1] = targetEntry("ping", NS.Compat.PingCommand(), PING_NUM[callout.ping], "noPing", callout.ping)
-    end
-    if callout.marker then
-        list[#list + 1] = targetEntry("marker", NS.Compat.MarkerCommand(), markerArg(callout.marker), "noMarker",
-            callout.marker)
-    end
-    if callout.worldMarker then list[#list + 1] = worldMarkerEntry(callout.worldMarker) end
-    if B.HasMacro(callout) then list[#list + 1] = macroEntry(callout) end
+    collectActions(list, callout, s, opts)
     holdLine(list)
     holdMacro(list)
     local baked = info.baked
