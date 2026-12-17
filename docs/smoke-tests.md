@@ -636,7 +636,7 @@ ping glyphs (Attack red, Warning orange, On my way cyan, Assist green), then the
 `<name> (test-mode placeholder: nothing sent)`, and nothing is marked, pinged or cleared. Fail: a blank or
 question-mark icon, a tinted marker, a marker art worn twice, a missing face on either surface, or a mark,
 ping or world marker placed or cleared.
-Result:
+Result: pass (owner-marked 2026-12-17)
 
 **PAD-35. A folded pad in test mode and under Preview as (2026-12-14, TS-4, test/sim re-look).** Retail, then
 Forever. Fold a pad with its minimize mark, then `/qc test` → the pad stays folded, its handle reads
@@ -3385,7 +3385,7 @@ shows there), click Yellow star → one `[QC] would place the Yellow star world 
 and `where you click`; Clear all → `[QC] would clear every world marker`; nothing is placed. `/qc test` → pad
 Test group 4 shows the Raid marks faces, the four ping glyphs, then the broom, then two callout names.
 Fail: a marker placed by a preview click, a wrong name or icon, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-17)
 
 **WM-7. The preview echo on WoW Forever (2026-12-16, TS-2, test/sim re-look).** WoW Forever, then Retail. On a
 fresh profile, **Preview as... → Solo**, click Yellow star, then Clear all → either WM-6's two lines (the star
@@ -3394,7 +3394,7 @@ not on this client.)` for both. The two buttons agree, and the answer matches WM
 client or not). Nothing is placed or cleared. `/qc test` → pad Test group 4 shows the broom at slot 14, after
 the four ping glyphs. Fail: the two buttons disagreeing, an answer that contradicts WM-F1, a marker placed
 or cleared by a preview click, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-17)
 
 **WM-F1. WoW Forever probe: are world markers on the client? (2026-12-15, R8-QC1, `docs/forever-probes.md`).**
 WoW Forever. `/run print(IsRaidMarkerSystemEnabled and IsRaidMarkerSystemEnabled())` and
@@ -3474,7 +3474,7 @@ focus skull → `Kill`, the skull icon and `<focus>` (your focus's name if you h
 Clear focus → only `would run your macro:` and `  /clearfocus`. Fail: a macro that runs (a timer, a focus
 set or cleared, a mark), a literal `{target}`, `{focus}`, `{skull}`, `%t` or `%f` in chat, a missing
 `would run your macro:` line, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-17)
 
 ## Social and wordings
 
@@ -3518,7 +3518,7 @@ the first M+ entry (Retail) or the first Dungeon entry (Forever) and click Hello
 Hello's wordings (`Hello!`, `Hi all!`, `Hey everyone!`, `Heya!`, `Hi there, ready when you are.`). Fail: one
 wording on every click, the same wording twice running, a wording that is not shipped, anything said or
 emoted, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-17)
 
 ## Macro action
 
@@ -3803,7 +3803,7 @@ reads `<name>  TEST MODE` at full strength from the first frame, never faded wit
 the pad hides at once, with no fade-out. `/qc preview world` → the same fade-in, the strip reading
 `<name>  PREVIEW`; End preview → the pad hides at once. Fail: the pad popping in at full alpha, a strip that
 fades with the pad, a pad that fades out or stays on screen after the mode ends, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-17)
 
 ## Pending sign-off
 
