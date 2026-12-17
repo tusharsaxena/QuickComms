@@ -920,29 +920,45 @@ end
 --- tooltips are the library's, and the fold stays the pad's own, so the mark takes `onClick` and no
 --- `Fold` (the pad's box is PadLayout's, by the growth edge, and its root is protected). R.PaintHeader
 --- turns its face, only when the state changes.
-local function buildCollapse(header, onCollapse, marks)
-    marks = type(marks) == "table" and marks or {}
+-- The marks' extras: the lock mark, where the pad passed its lock seam.
+local function markExtras(marks)
     local extras = {}
     if marks.onLock then
         local icon, tip, glyph = lockFace(marks.locked == true)
         extras[1] = { key = "lock", icon = icon, glyph = glyph, tip = tip, onClick = function() marks.onLock() end }
     end
-    local hb = NS.HeaderButtons and NS.HeaderButtons(header, { close = marks.onClose or false,
+    return extras
+end
+
+-- The library's header buttons for `marks`, or nil when the library is absent.
+local function headerButtons(header, onCollapse, marks)
+    if not NS.HeaderButtons then return nil end
+    return NS.HeaderButtons(header, { close = marks.onClose or false,
         closeTip = marks.onClose and L["Hide this pad: /qc show or Show window brings it back"] or nil,
-        settings = marks.onSettings, settingsTip = L["Open settings"], extras = extras,
+        settings = marks.onSettings, settingsTip = L["Open settings"], extras = markExtras(marks),
         minimize = { get = function() return false end, onClick = function() onCollapse() end,
             tip = collapseTip(false), expandTip = collapseTip(true) } })
+end
+
+-- Hang the library's marks `hb` on the header row: its lock, the set, and the innermost mark.
+local function adoptMarks(header, hb, collapse, marks)
+    header.qcLock = hb.extras.lock
+    if header.qcLock then header.qcLock.qcLocked = marks.locked == true end
+    header.qcMarks = hb
+    -- The innermost mark (the lock where there is one, else the minimize mark): the stale hint
+    -- sits left of it, and R.HeaderMinWidth keeps clear from it to the row's right edge.
+    local inner = hb.order[1]
+    header.qcInner = hb.extras[inner] or hb[inner] or collapse
+    local off = hb.offsets and hb.offsets[inner]
+    header.qcMarksW = off and (math.abs(off) + COLLAPSE_W) or nil
+end
+
+local function buildCollapse(header, onCollapse, marks)
+    marks = type(marks) == "table" and marks or {}
+    local hb = headerButtons(header, onCollapse, marks)
     local collapse = hb and hb.minimize
     if collapse then
-        header.qcLock = hb.extras.lock
-        if header.qcLock then header.qcLock.qcLocked = marks.locked == true end
-        header.qcMarks = hb
-        -- The innermost mark (the lock where there is one, else the minimize mark): the stale hint
-        -- sits left of it, and R.HeaderMinWidth keeps clear from it to the row's right edge.
-        local inner = hb.order[1]
-        header.qcInner = hb.extras[inner] or hb[inner] or collapse
-        local off = hb.offsets and hb.offsets[inner]
-        header.qcMarksW = off and (math.abs(off) + COLLAPSE_W) or nil
+        adoptMarks(header, hb, collapse, marks)
         return collapse
     end
     -- The library absent: a plain "-" / "+" toggle at the row's right inset, so the row still folds.

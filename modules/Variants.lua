@@ -74,10 +74,28 @@ function V.List(c)
     return out
 end
 
---- Whether any wording of callout `c` passes `fn` (Tokens.UsesCoordinates, say).
+-- How many wordings callout `c` has (#V.List(c)), without building the list: Surfaces.Slot asks for
+-- every slot at every rebuild, and nearly every callout has one wording (padRebuild12, tests/perf.lua).
+local function count(c)
+    if type(c) ~= "table" or not NS.Bake.HasLine(c) then return 0 end
+    local n = 1
+    if type(c.variants) == "table" then
+        for _, s in ipairs(c.variants) do
+            if isLine(s) then n = n + 1 end
+        end
+    end
+    return n
+end
+
+--- Whether any wording of callout `c` passes `fn` (Tokens.UsesCoordinates, say). In V.List's order,
+--- and builds no list.
 function V.Any(c, fn)
-    for _, s in ipairs(V.List(c)) do
-        if fn(s) then return true end
+    if count(c) == 0 then return false end
+    if fn(c.text) then return true end
+    if type(c.variants) == "table" then
+        for _, s in ipairs(c.variants) do
+            if isLine(s) and fn(s) then return true end
+        end
     end
     return false
 end
@@ -106,8 +124,9 @@ end
 --- holding a fresh pick (never the last one made for `id`), remembered under `id`.
 --- @return table callout to bake, number|nil pick, number wordings
 function V.Choose(id, c)
+    local n = count(c)
+    if n < 2 then return c, nil, n end
     local list = V.List(c)
-    if #list < 2 then return c, nil, #list end
     local i = V.Pick(#list, id ~= nil and last[id] or nil)
     if id ~= nil then last[id] = i end
     return V.With(c, list[i]), i, #list
