@@ -49,7 +49,7 @@ end
 NS.Perf = lib:New({
     name      = addonName,           -- seeds the sampler and panel frame globals
     addonName = addonName,           -- the folder the panel's close mark is built from
-    title     = NS.BRAND,            -- the library appends " — Perf Run"
+    title     = NS.BRAND_SHORT,      -- the library appends " — Perf Run"
     slash     = NS.SLASH,
     sv        = addonName .. "PerfDB",
     version   = NS.Version and NS.Version() or NS.version,

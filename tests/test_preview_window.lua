@@ -48,7 +48,7 @@ test("preview window: hidden until a preview starts; SetPreviewAs shows it with 
     -- red under: drop the PreviewWindow.Sync call from Preview's announce()
     assertTrue(NS.PreviewWindow.IsShown())
     assertEqual(win(NS).dropdown._value, "arena")
-    assertEqual(win(NS).title.text or win(NS).title:GetText(), "Ka0s Quick Comms - Preview")
+    assertEqual(win(NS).title.text or win(NS).title:GetText(), "Quick Comms - Preview")
 end)
 
 test("preview window: the settings row starts it too and the dropdown follows the slash", function()
@@ -328,7 +328,7 @@ test("preview window: [QF-07] over the edit preview it is locked: dimmed, its co
     assertEqual(NS.Preview.EditGroup(), gid)
     assertTrue(NS.Preview.PreviewAs() == nil, "no Preview as underneath")
     assertTrue(NS.PreviewWindow.IsShown(), "the edit preview shows the window")
-    assertEqual(titleOf(NS), "Ka0s Quick Comms - Preview: Raid only")
+    assertEqual(titleOf(NS), "Quick Comms - Preview: Raid only")
     local f = win(NS)
     -- red under: a window that leaves its controls live over the edit preview
     assertFalse(f.dropdown:IsEnabled(), "the dropdown is off")

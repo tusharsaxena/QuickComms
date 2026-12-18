@@ -73,7 +73,7 @@ test("icon browser: Settings.IconBrowser is one LibKa0s browser, built with the 
     assertTrue(b ~= nil, "the library's browser")
     assertTrue(B.Browser() == b, "one browser for the session")
     assertEqual(b.owner, "QuickComms", "the addon's folder: its skin owner and its glyphs' path")
-    assertEqual(b.spec.title, NS.BRAND, "titled the brand")
+    assertEqual(b.spec.title, "Quick Comms", "titled the bare name, never the Ka0s brand (WT-QC)")
     assertEqual(b.name, "QuickCommsIconBrowser")
     local LAYERS = NS.Constants.LAYERS
     assertEqual(b.layers.strata, LAYERS.STRATA.MODAL, "the modals' strata")
@@ -104,7 +104,7 @@ test("icon browser: the window is the popup's chrome, stacked above the popup an
     assertTrue(B.IsOpen())
     assertEqual(B.frame.__template, "SettingsFrameTemplate")
     -- red under: build the browser with no spec.title (the library titles it with the owner's folder)
-    assertEqual(B.frame.NineSlice.Text.text, "Ka0s Quick Comms", "the window title is the addon's")
+    assertEqual(B.frame.NineSlice.Text.text, "Quick Comms", "the window title is the addon's bare name (WT-QC)")
     assertEqual(B.ctx.panel.title:GetText(), "Choose an icon", "the page header")
     assertEqual(Pop.catcher.__strata, "FULLSCREEN")
     assertEqual(Pop.frame.__strata, "FULLSCREEN")

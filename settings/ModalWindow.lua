@@ -150,7 +150,7 @@ local function makeWindow(name, parent)
         if ok then f = made end
     end
     if f and isTable(f.NineSlice) and isTable(f.ClosePanelButton) then
-        if isTable(f.NineSlice.Text) then f.NineSlice.Text:SetText(NS.BRAND) end
+        if isTable(f.NineSlice.Text) then f.NineSlice.Text:SetText(NS.BRAND_SHORT) end
         return f, { template = true, window = f, nineSlice = f.NineSlice,
             bg = isTable(f.Bg) and f.Bg or nil, close = f.ClosePanelButton }
     end
@@ -165,7 +165,7 @@ local function plainChrome(window, panel, chrome, onClose, at)
     bg:SetAllPoints(window)
     bg:SetFrameLevel(at(LV.MODAL_BG))
     bg.title = bg:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    bg.title:SetText(NS.BRAND)
+    bg.title:SetText(NS.BRAND_SHORT)
     NS.Skin.Shell(bg)
     -- The close on the page panel (it draws over the page), recorded on the fill frame that wears the
     -- band (THE MARKS above).

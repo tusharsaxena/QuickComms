@@ -821,7 +821,7 @@ test("skin windows: the modal fallback wears the band too, its title and close m
         local band = NS.Skin.Band(bg)
         assertBand(band, bg, inset, h, key)
         assertTrue(Pop.chrome.title ~= nil, key .. ": the fallback has a window title")
-        assertEqual(Pop.chrome.title:GetText(), NS.BRAND, key .. ": the addon's name, as the template's")
+        assertEqual(Pop.chrome.title:GetText(), "Quick Comms", key .. ": the addon's bare name, as the template's (WT-QC)")
         assertOnBand(Pop.chrome.title, band, key .. ": the title")
         assertOnBand(Pop.chrome.close, band, key .. ": the close mark")
     end

@@ -258,9 +258,9 @@ local function fill(f)
     f.dropdown:SelectValue(editing and P.EditPresetKey() or P.PreviewAs() or P.CURRENT)
     setLocked(f, editing)
     if editing then
-        f.title:SetText(L["%s - Preview: %s"]:format(NS.BRAND, P.Label(P.EDIT)))
+        f.title:SetText(L["%s - Preview: %s"]:format(NS.BRAND_SHORT, P.Label(P.EDIT)))
     else
-        f.title:SetText(L["%s - Preview"]:format(NS.BRAND))
+        f.title:SetText(L["%s - Preview"]:format(NS.BRAND_SHORT))
     end
 end
 

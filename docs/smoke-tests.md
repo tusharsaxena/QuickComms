@@ -24,7 +24,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
 | PAD-1..35 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback, the header's stock minimize mark and the fold kept in the profile (MIN-QC); test mode's Raid marks and Pings faces (TS-1), and the World markers' broom after them (2026-12-16 TS-1); a folded pad in test mode and under Preview as (TS-4) |
 | EDIT-1..41 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it; a callout's several wordings (QC-1) and a preview's fresh pick at each click (TS-3) |
-| PREVIEW-1..16 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row; {me} drawn as the sample "you" |
+| PREVIEW-1..17 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row; {me} drawn as the sample "you" |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
 | DIAL-1..46 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge; a preview flavor's strip |
 | LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
@@ -712,7 +712,7 @@ longer lists them). Result: 2026-10-21, pass (the owner's run; client build not 
 **EDIT-9. The callout popup: look, Save and a refused field.** Groups → a group of yours → Callouts →
 a row's edit glyph (the edit mark; its tooltip is headed Edit) → the popup opens filled in, over a dimmed
 settings window, in the skin's window (on **Ka0s Default** the Ka0s window: its dark fill and edge,
-the window title "Ka0s Quick Comms" in the top bar in the skin's title color and face, and the skin's
+the window title "Quick Comms" (the bare name since WT-QC, 2026-12-18) in the top bar in the skin's title color and face, and the skin's
 close X at its top right; its background not darkened by the dim around it), then the gold
 "Edit callout" header and rule, then Name and Channel side by side, Text on a line of its own across
 the whole width, an "Icon" label over the icon with Choose icon…, a small red clear glyph and Icon
@@ -777,7 +777,7 @@ the Ka0s skin, and `failing=` names the missing condition. Result: pass (owner-m
 under the Icon row, the callout's icon (a question mark for none), Choose icon… and Icon color.
 Click Choose icon… → the icon browser opens **over** the popup, which is dimmed behind it (a click on
 the popup does nothing), and looks like it: the skin's window (the Ka0s window on Ka0s Default, R-2),
-"Ka0s Quick Comms" in the top bar, the skin's close X, the gold "Choose an icon" header. The tabs read
+"Quick Comms" (since WT-QC) in the top bar, the skin's close X, the gold "Choose an icon" header. The tabs read
 Markers, Game icons, Glyphs (no Suggested); the callout's icon is selected (gold behind it) on its
 own tab, scrolled into view, and named in the footer; a callout with no icon, or a seeded set's
 spell icon, opens on Markers with nothing selected. On Glyphs, the Icon color row sits clear of the first
@@ -1084,7 +1084,7 @@ Result: pass (owner-marked 2026-12-16)
 ## Preview window
 
 The "Preview as…" selector window (`modules/PreviewWindow.lua`, 2026-10-23): a small window titled
-`Ka0s Quick Comms - Preview`, with a situation dropdown, End preview and a close mark, shown exactly
+`Quick Comms - Preview` (since WT-QC), with a situation dropdown, End preview and a close mark, shown exactly
 while a Preview as… preview is on, whichever way it started.
 
 **PREVIEW-1. The settings row opens it.** Out of combat: Settings → General → Master controls →
@@ -1154,7 +1154,7 @@ Result: 2026-10-24, pass (the owner's run; client build not recorded).
 **PREVIEW-11. The window and start line over the edit preview (2026-10-23, run items QF-02 and QF-07).** Out
 of combat, `/qc debug` on, Preview while editing ticked: Settings → Groups → a group of yours → chat
 prints `Previewing: <group> (editing)` once and the preview window opens, titled
-`Ka0s Quick Comms - Preview: <group>`, its dropdown on the group's own situation, and the whole
+`Quick Comms - Preview: <group>` (since WT-QC), its dropdown on the group's own situation, and the whole
 window grayed out (QF-07, 2026-10-23): hovering the dropdown, End preview or the close mark shows a
 tooltip saying the window is disabled while you edit a group and to pick another group to see its
 preview, and clicking them does nothing. Pick Alterac Valley → the dropdown
@@ -1225,6 +1225,16 @@ Sampleself Mockmirror**. End the preview and click the live button → the line 
 character. Fail: your character's name or realm in a previewed tooltip or echo, or a live press that
 sends the sample name.
 Result: pass (owner-marked 2026-12-16)
+
+**PREVIEW-17. The title bars read the bare name (WT-QC, 2026-12-18).** `/qc preview world` → the
+preview window's title bar reads **Quick Comms - Preview**; the Groups page's edit preview → **Quick
+Comms - Preview: <group>**. Settings → Groups → edit a callout → the popup's top bar reads **Quick
+Comms**; press Choose icon → the icon browser's top bar reads **Quick Comms**. `/qc debug` → the console
+reads **Quick Comms — Debug**; `/qc perf` → the step panel reads **Quick Comms — Perf Run**. The brand
+stays where the addon sits beside others: the settings category and page headers, the key-binding
+section and the broker label still read *Ka0s Quick Comms*. Fail: any of these title bars reading *Ka0s
+Quick Comms*, or a Lua error.
+Result:
 
 ## Dial
 
@@ -3953,6 +3963,8 @@ R8-QC2 (the macro sets): MS-1 to MS-5 and the WoW Forever probe MS-F1, new, each
 R8-QC3 (Social and wordings): SW-1 to SW-4, new, each owed.
 
 Owed from the 2026-12-16 test/sim re-look (`docs/test-sim/2026-12-16/`): PAD-34 (TS-1) and WM-6 (TS-2) rewritten, their Results cleared; WM-7 (TS-2), SW-5 (TS-3), MS-6 (TS-4) and FADE-9 (TS-5), new. Each is owed on Retail and on Forever (WM-7 on Forever first).
+
+Owed from the window-titles run (2026-12-18, WT-QC, Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`): PREVIEW-17, new, owed on Retail, then Forever. The quoted titles in the callout popup, icon browser and preview checks are amended to the bare name; their passes stand for everything else they check.
 
 ## Help glyph (2026-11-27)
 
