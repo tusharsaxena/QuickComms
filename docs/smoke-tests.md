@@ -1234,7 +1234,7 @@ reads **Quick Comms — Debug**; `/qc perf` → the step panel reads **Quick Com
 stays where the addon sits beside others: the settings category and page headers, the key-binding
 section and the broker label still read *Ka0s Quick Comms*. Fail: any of these title bars reading *Ka0s
 Quick Comms*, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-19)
 
 ## Dial
 
