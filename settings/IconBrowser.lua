@@ -63,7 +63,7 @@ function B.Lease()
     local IB = NS.IconBrowserLib
     if type(IB.Lease) ~= "function" then return nil end
     lease = IB.Lease({
-        owner = addonName, name = addonName .. "IconBrowser", title = NS.BRAND, L = WORDS,
+        owner = addonName, name = addonName .. "IconBrowser", title = NS.BRAND_SHORT, L = WORDS,
         -- read at the first build: the Options instance may come after this file
         helpers = function() return Settings.Helpers end,
         layers = { strata = LAYERS.STRATA.MODAL, over = LAYERS.LEVEL.MODAL_OVER, popup = LAYERS.STRATA.POPUP },

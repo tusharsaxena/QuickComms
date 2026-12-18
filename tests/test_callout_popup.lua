@@ -645,7 +645,7 @@ test("popup: the window is Blizzard's settings-window template, and its own clos
     Pop.Open(gid)
     -- red under: build the window as a plain frame with the dialog backdrop
     assertEqual(Pop.frame.__template, "SettingsFrameTemplate")
-    assertEqual(Pop.frame.NineSlice.Text.text, "Ka0s Quick Comms", "the window title is the addon's")
+    assertEqual(Pop.frame.NineSlice.Text.text, "Quick Comms", "the window title is the addon's bare name (WT-QC)")
     assertFalse(ownBackdrop(m, seen), "no UI-DialogBox-Border backdrop over the template")
     assertEqual(#made, 0, "the template brings its own close (a documented deviation)")
     assertEqual(Pop.frame.__parent, Pop.catcher, "above the click-catcher")

@@ -2486,7 +2486,7 @@ Total.
 - default icons: a dial's group wedge with no icon draws the folder, a callout's the bubble
 - default icons: the editors' preview shows what the member draws
 
-### test_skin_tools.lua (13)
+### test_skin_tools.lua (14)
 
 - skin tools: the pages' AceGUI handle is the owner proxy, which paints for this owner
 - skin tools: under the default Scope (Ignore settings panel) a page widget stays stock
@@ -2501,6 +2501,7 @@ Total.
 - skin tools: every settings-page host paint reads the panel-scoped color, never the window one
 - skin tools: the debug console and its copy window are painted for this owner
 - skin tools: the perf panel is painted for this owner
+- titles: the debug console and the perf panel read the bare name, never the Ka0s brand
 
 ### test_glyphs.lua (1)
 
@@ -2729,7 +2730,7 @@ Total.
 | test_skin_verb.lua | 7 |
 | test_skin_fonts.lua | 12 |
 | test_icons_default.lua | 8 |
-| test_skin_tools.lua | 13 |
+| test_skin_tools.lua | 14 |
 | test_glyphs.lua | 1 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
@@ -2742,4 +2743,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2308** |
+| **Total** | **2309** |

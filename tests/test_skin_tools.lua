@@ -255,3 +255,12 @@ test("skin tools: the perf panel is painted for this owner", function()
     assertTrue(rec ~= nil and rec.owner == OWNER, "the perf panel is recorded for " .. OWNER)
     NS.Perf.HidePanel()
 end)
+-- WT-QC (owner, 2026-12-18): a window's title bar reads the addon's name without the brand word. The
+-- library appends its own " — Debug" and " — Perf Run" to the descriptor's title.
+test("titles: the debug console and the perf panel read the bare name, never the Ka0s brand", function()
+    local NS = T.enableAddon()
+    NS.DebugLog:Show()
+    assertEqual(NS.DebugLog._frameForTest.titleText, "Quick Comms \226\128\148 Debug")
+    assertEqual(NS.Perf.title, "Quick Comms")
+    assertEqual(NS.BRAND_SHORT, "Quick Comms", "the one plain-name constant")
+end)
