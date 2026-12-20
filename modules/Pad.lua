@@ -755,7 +755,10 @@ function Pad.ToggleCollapsed(id)
         NS.Print(L["The pad can be minimized or expanded after combat."])
         return false
     end
-    return (NS.SchemaRuntime.Set("pad.collapsed", not Pad.IsCollapsed(id), id)) == true
+    local fold = not Pad.IsCollapsed(id)
+    return NS.TimeOpen(fold and "Pad fold" or "Pad unfold", "transition", function()
+        return (NS.SchemaRuntime.Set("pad.collapsed", fold, id)) == true
+    end)
 end
 
 --- The `pad.collapsed` row's reaction: re-lay this pad alone from its last plan, held to the end of

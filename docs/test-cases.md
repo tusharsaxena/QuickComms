@@ -279,7 +279,7 @@ Total.
 - disabled: [CA-M4-5] auto-thank's unit-filter frame holds UNIT_AURA for the player, and the stand-down takes it down
 - disabled: [QCS-3] the skin notice's combat retry dies with the stand-down and writes nothing
 
-### test_diagnostics.lua (15)
+### test_diagnostics.lua (18)
 
 - diagnostics: the sections are the addon's, in report order
 - diagnostics: the report names the schema, the profile, the holds and the launcher
@@ -296,6 +296,9 @@ Total.
 - diagnostics: [shine] the pad's button line and the dial's slices line print the look and strength
 - diagnostics: [CA-M2-5] a combined macro shows each newline as \n, on one Send row
 - diagnostics: [QC-PL-1] the surfaces section names the stepped rebuild: filed or idle, and the last run's counts
+- diagnostics: [PL-R review] the callout popup, the Preview window and the skin picker opens are timed
+- diagnostics: [PL-R review] test mode, a pad fold and the editor pages' draws are timed
+- diagnostics: [PL-R review] the report carries the timing section, and the long-frame watch runs with logging
 
 ### test_compat.lua (33)
 
@@ -875,7 +878,7 @@ Total.
 - when: [arena] Add the arena you are in reads the live snapshot, and refuses outside an arena
 - when: [CA-M4-14] ContentValues is public, and the content row offers exactly its values
 
-### test_page_groups.lua (60)
+### test_page_groups.lua (63)
 
 - groups page: [LG-06] the band is PageHeader's own Flow group, the three widgets in it
 - groups page: [exit] a new group with a callout and a When shows first on the pad in that situation
@@ -937,6 +940,9 @@ Total.
 - groups page: [QC-PL-3] Reuse's list is built once per group and kept until the library or the profile changes
 - groups page: [QC-PL-3] What it sends draws a screen of rows, then the rest a frame at a time under the loading state
 - groups page: [QC-PL-3] the Callouts rows fill the same way, each joining the drag list as it is drawn; a redraw stops a fill
+- groups page: [PL-R review] a kept Reuse list follows a skin switch
+- groups page: [PL-R review] a list that fits its first screen leaves no fill under way
+- groups page: [PL-R review] hiding the page stops a fill under way, and the next show draws it whole
 
 ### test_page_groups_nesting.lua (19)
 
@@ -1548,7 +1554,7 @@ Total.
 - surfaces: [CA-M2-11] no addon file reads or writes slot.chatType or meta.chatType
 - surfaces: [CA-M2-11] an armed button's meta carries chatTypes and no single chatType
 
-### test_surface_steps.lua (10)
+### test_surface_steps.lua (11)
 
 - surface steps: the first build draws nothing in its own frame, then its frames a few a step, then a pad, then the dials
 - surface steps: a warm step makes at most Pad.WARM_CAP frames, and a warm pad draws making none
@@ -1560,6 +1566,7 @@ Total.
 - surface steps: the stand-down cancels a filed run
 - surface steps: a request under a run files every surface again, drawn from the newest state
 - surface steps: Flush takes every step left in the caller's frame; S.Print is the same for two builds
+- surface steps: a pad disabled under a run already pruned is released when the run takes the request in
 
 ### test_pad_render.lua (28)
 
@@ -2672,7 +2679,7 @@ Total.
 | test_schema.lua | 32 |
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
-| test_diagnostics.lua | 15 |
+| test_diagnostics.lua | 18 |
 | test_compat.lua | 33 |
 | test_identity.lua | 12 |
 | test_probe.lua | 18 |
@@ -2694,7 +2701,7 @@ Total.
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
 | test_groups_when.lua | 22 |
-| test_page_groups.lua | 60 |
+| test_page_groups.lua | 63 |
 | test_page_groups_nesting.lua | 19 |
 | test_page_pads.lua | 28 |
 | test_page_dials.lua | 28 |
@@ -2720,7 +2727,7 @@ Total.
 | test_pad_layout.lua | 21 |
 | test_dial_layout.lua | 31 |
 | test_surfaces.lua | 39 |
-| test_surface_steps.lua | 10 |
+| test_surface_steps.lua | 11 |
 | test_pad_render.lua | 28 |
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
@@ -2769,4 +2776,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2327** |
+| **Total** | **2334** |

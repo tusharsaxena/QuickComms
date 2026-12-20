@@ -397,14 +397,16 @@ end
 -- QC-PL-3 (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS): the list is built once per group
 -- and kept until the library or the profile changes (LIBRARY_CHANGED, PROFILE_CHANGED), so a redraw
 -- of the Callouts tab, which every tab click and structural refresh is, walks and sorts nothing.
+-- The labels carry the skin's gold (G.MutedGold), so a list is kept under the gold it was built in:
+-- a skin switch or a Scope change (no library message) builds it afresh (PL-R-QuickComms review).
 local reuseCache = {}
 
 function G.ReusableCallouts(gid)
-    local key = gid or false
+    local key, gold = gid or false, G.MutedGold()
     local hit = reuseCache[key]
-    if hit then return hit.entries end
+    if hit and hit.gold == gold then return hit.entries end
     local entries = G.BuildReusableCallouts(gid)
-    reuseCache[key] = { entries = entries }
+    reuseCache[key] = { entries = entries, gold = gold }
     return entries
 end
 

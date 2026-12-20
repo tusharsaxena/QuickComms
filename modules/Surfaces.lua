@@ -936,6 +936,9 @@ function S.Schedule(reason)
     end
     r.reasons[#r.reasons + 1] = tostring(reason)
     r.force = r.force or not S.SELECTIVE[reason]
+    -- The run's next step prunes again: a pad disabled, deleted or left by a profile switch since
+    -- the run's first step is in no queue, so only the prune releases it (PL-R-QuickComms review).
+    r.pruned = false
     fileAll(r)
     local st = getStepper()
     if not (st and st:Start()) then

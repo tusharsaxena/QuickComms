@@ -304,7 +304,7 @@ end
 -- open and close. The settings pages it builds: the landing page; General, Pad, Dial and Auto-thank
 -- (first draw, re-show, each tab); the Groups page's General and When tabs. The report verbs: `/qc
 -- diagnostics`, `list`, `why`, `check <id>`, `probe`, `probe ids`, `profile list` and `preview list`.
--- The mode start `/qc preview <name>`.
+-- The mode start `/qc preview <name>`, and `/qc test`'s own frame each way (testModeStart, testModeStop).
 --
 -- THE SURFACES' STEPPED REBUILD (QC-PL-1, step 3 of the run): the first build after login
 -- (firstBuildRequest, the situation read's own frame, and firstBuild, its steps), a battleground
@@ -326,22 +326,25 @@ end
 --
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
 -- rounded up (a byte ceiling never below 200, so a 0-byte re-show is not a hair trigger). A count
--- that has to grow moves its row in the same commit, and the commit says why.
+-- that has to grow moves its row in the same commit, and the commit says why. The PL-R-QuickComms
+-- review moved them once: every open and transition the addon times in game (NS.TimeOpen, the library's
+-- open timer) reads its clock and heap, 2 to 3 API calls more, and the fold's closure 2 KB; the
+-- diagnostics report gained its timing section, and its first run makes the long-frame watch's frame.
 local BUDGET_CEIL = {
     debugConsoleFirstOpen         = { bytes = 337400, api = 75, widgets = 0, frames = 17 },
     debugConsoleReopen            = { bytes = 200, api = 0, widgets = 0, frames = 0 },
     perfPanelFirstOpen            = { bytes = 316800, api = 73, widgets = 0, frames = 14 },
     perfPanelReopen               = { bytes = 7600, api = 0, widgets = 0, frames = 0 },
-    skinPickerFirstOpen           = { bytes = 122400, api = 22, widgets = 6, frames = 0 },
-    skinPickerReopen              = { bytes = 119800, api = 22, widgets = 6, frames = 0 },
+    skinPickerFirstOpen           = { bytes = 122400, api = 24, widgets = 6, frames = 0 },
+    skinPickerReopen              = { bytes = 119800, api = 24, widgets = 6, frames = 0 },
     iconBrowserFirstOpen          = { bytes = 2190300, api = 335, widgets = 7, frames = 109 },
     iconBrowserReopen             = { bytes = 20500, api = 0, widgets = 0, frames = 0 },
-    calloutPopupFirstOpen         = { bytes = 835400, api = 35, widgets = 54, frames = 13 },
-    calloutPopupReopen            = { bytes = 678100, api = 6, widgets = 53, frames = 2 },
+    calloutPopupFirstOpen         = { bytes = 835400, api = 37, widgets = 54, frames = 13 },
+    calloutPopupReopen            = { bytes = 678100, api = 8, widgets = 53, frames = 2 },
     emoteMenuOpen                 = { bytes = 424700, api = 6, widgets = 0, frames = 5, rows = 452 },
     toastFirstShow                = { bytes = 208800, api = 38, widgets = 0, frames = 8 },
-    previewWindowFirstOpen        = { bytes = 417700, api = 45, draws = 0, frames = 10, warms = 0, widgets = 0 },
-    previewStart                  = { bytes = 334600, api = 18, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    previewWindowFirstOpen        = { bytes = 417700, api = 47, draws = 0, frames = 10, warms = 0, widgets = 0 },
+    previewStart                  = { bytes = 334600, api = 20, draws = 0, frames = 0, warms = 0, widgets = 0 },
     firstBuildRequest             = { bytes = 7300, api = 12, draws = 0, frames = 0, warms = 0, widgets = 0 },
     firstBuild                    = { bytes = 15644800, api = 1511, steps = 12, draws = 2, frames = 452, warms = 10, widgets = 0 },
     battlegroundEnter             = { bytes = 13376100, api = 1380, steps = 8, draws = 2, frames = 345, warms = 6, widgets = 0 },
@@ -350,42 +353,44 @@ local BUDGET_CEIL = {
     battlegroundLeave             = { bytes = 1381800, api = 714, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
     testModeOn                    = { bytes = 2109900, api = 802, steps = 3, draws = 2, frames = 34, warms = 1, widgets = 0 },
     testModeOff                   = { bytes = 1387000, api = 728, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
+    testModeStart                 = { bytes = 14400, api = 13, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    testModeStop                  = { bytes = 15200, api = 8, draws = 0, frames = 0, warms = 0, widgets = 0 },
     surfacesRequest               = { bytes = 1700, api = 3, draws = 0, frames = 0, warms = 0, widgets = 0 },
     previewStartRun               = { bytes = 5878500, api = 921, steps = 4, draws = 2, frames = 129, warms = 2, widgets = 0 },
-    padFold                       = { bytes = 11900, api = 119, widgets = 0, frames = 0 },
+    padFold                       = { bytes = 14000, api = 119, widgets = 0, frames = 0 },
     padUnfold                     = { bytes = 141100, api = 129, widgets = 0, frames = 0 },
     padWheel                      = { bytes = 44900, api = 118, widgets = 0, frames = 0 },
     dialOpenClose                 = { bytes = 96000, api = 17, widgets = 0, frames = 0 },
     aboutPageFirstOpen            = { bytes = 308800, api = 5, widgets = 30, frames = 0 },
-    generalPageFirstOpen          = { bytes = 637600, api = 11, widgets = 26, frames = 7 },
+    generalPageFirstOpen          = { bytes = 637600, api = 13, widgets = 26, frames = 7 },
     generalPageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
-    padPageFirstOpen              = { bytes = 679800, api = 12, widgets = 23, frames = 10 },
+    padPageFirstOpen              = { bytes = 679800, api = 14, widgets = 23, frames = 10 },
     padPageReshow                 = { bytes = 200, api = 2, widgets = 0, frames = 0 },
-    padPageTabGeneral             = { bytes = 381000, api = 0, frames = 0, widgets = 21 },
-    padPageTabGroups              = { bytes = 1396000, api = 2, widgets = 68, frames = 0 },
-    padPageTabLayout              = { bytes = 390600, api = 0, widgets = 28, frames = 0 },
-    padPageTabWindow              = { bytes = 523500, api = 11, frames = 0, widgets = 28 },
-    padPageTabHeader              = { bytes = 830400, api = 15, widgets = 57, frames = 0 },
-    padPageTabSectiontitles       = { bytes = 872200, api = 15, widgets = 57, frames = 0 },
-    padPageTabButtons             = { bytes = 1007300, api = 23, widgets = 87, frames = 0 },
-    padPageTabIcons               = { bytes = 1207700, api = 5, widgets = 78, frames = 0 },
-    dialPageFirstOpen             = { bytes = 563600, api = 12, widgets = 14, frames = 10 },
+    padPageTabGeneral             = { bytes = 381000, api = 3, frames = 0, widgets = 21 },
+    padPageTabGroups              = { bytes = 1396000, api = 4, widgets = 68, frames = 0 },
+    padPageTabLayout              = { bytes = 390600, api = 3, widgets = 28, frames = 0 },
+    padPageTabWindow              = { bytes = 523500, api = 13, frames = 0, widgets = 28 },
+    padPageTabHeader              = { bytes = 830400, api = 17, widgets = 57, frames = 0 },
+    padPageTabSectiontitles       = { bytes = 872200, api = 17, widgets = 57, frames = 0 },
+    padPageTabButtons             = { bytes = 1007300, api = 25, widgets = 87, frames = 0 },
+    padPageTabIcons               = { bytes = 1207700, api = 7, widgets = 78, frames = 0 },
+    dialPageFirstOpen             = { bytes = 563600, api = 14, widgets = 14, frames = 10 },
     dialPageReshow                = { bytes = 200, api = 2, widgets = 0, frames = 0 },
-    dialPageTabGeneral            = { bytes = 514700, api = 0, widgets = 12, frames = 0 },
-    dialPageTabGroups             = { bytes = 1492400, api = 2, widgets = 68, frames = 0 },
-    dialPageTabLayoutandanimation = { bytes = 875000, api = 0, frames = 0, widgets = 40 },
-    dialPageTabWheel              = { bytes = 1350300, api = 13, widgets = 93, frames = 0 },
-    dialPageTabPaging             = { bytes = 875200, api = 0, widgets = 82, frames = 0 },
-    dialPageTabText               = { bytes = 727900, api = 9, widgets = 62, frames = 0 },
-    dialPageTabIcons              = { bytes = 913600, api = 5, widgets = 81, frames = 0 },
-    dialPageTabRingmap            = { bytes = 267500, api = 14, widgets = 4, frames = 0 },
-    autothankPageFirstOpen        = { bytes = 249600, api = 6, widgets = 10, frames = 4 },
+    dialPageTabGeneral            = { bytes = 514700, api = 3, widgets = 12, frames = 0 },
+    dialPageTabGroups             = { bytes = 1492400, api = 4, widgets = 68, frames = 0 },
+    dialPageTabLayoutandanimation = { bytes = 875000, api = 3, frames = 0, widgets = 40 },
+    dialPageTabWheel              = { bytes = 1350300, api = 15, widgets = 93, frames = 0 },
+    dialPageTabPaging             = { bytes = 875200, api = 3, widgets = 82, frames = 0 },
+    dialPageTabText               = { bytes = 727900, api = 11, widgets = 62, frames = 0 },
+    dialPageTabIcons              = { bytes = 913600, api = 7, widgets = 81, frames = 0 },
+    dialPageTabRingmap            = { bytes = 267500, api = 16, widgets = 4, frames = 0 },
+    autothankPageFirstOpen        = { bytes = 249600, api = 8, widgets = 10, frames = 4 },
     autothankPageReshow           = { bytes = 200, api = 2, widgets = 0, frames = 0 },
-    autothankPageTabGeneral       = { bytes = 114500, api = 0, widgets = 8, frames = 0 },
-    autothankPageTabFilter        = { bytes = 353500, api = 0, widgets = 30, frames = 0 },
-    groupsTabGeneral              = { bytes = 467100, api = 0, widgets = 31, frames = 0 },
-    groupsTabWhen                 = { bytes = 964200, api = 13, widgets = 48, frames = 13 },
-    reportDiagnostics             = { bytes = 279800, api = 208, widgets = 0, frames = 0, lines = 168 },
+    autothankPageTabGeneral       = { bytes = 114500, api = 3, widgets = 8, frames = 0 },
+    autothankPageTabFilter        = { bytes = 353500, api = 3, widgets = 30, frames = 0 },
+    groupsTabGeneral              = { bytes = 467100, api = 3, widgets = 31, frames = 0 },
+    groupsTabWhen                 = { bytes = 964200, api = 15, widgets = 48, frames = 13 },
+    reportDiagnostics             = { bytes = 286400, api = 208, widgets = 0, frames = 1, lines = 168 },
     reportList                    = { bytes = 231600, api = 339, widgets = 0, frames = 0, lines = 339 },
     reportWhy                     = { bytes = 10800, api = 16, widgets = 0, frames = 0, lines = 15 },
     reportCheck                   = { bytes = 6900, api = 5, widgets = 0, frames = 0, lines = 4 },
@@ -393,12 +398,12 @@ local BUDGET_CEIL = {
     reportProbeIds                = { bytes = 16800, api = 10, widgets = 0, frames = 0, lines = 7 },
     reportProfileList             = { bytes = 3300, api = 6, widgets = 0, frames = 0, lines = 5 },
     reportPreviewList             = { bytes = 114100, api = 51, widgets = 0, frames = 0, lines = 50 },
-    groupsFirstShow               = { bytes = 700800, api = 10, draws = 0, frames = 7, warms = 0, widgets = 33 },
-    groupsEditPreviewStart        = { bytes = 107600, api = 21, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    groupsFirstShow               = { bytes = 700800, api = 12, draws = 0, frames = 7, warms = 0, widgets = 33 },
+    groupsEditPreviewStart        = { bytes = 107600, api = 23, draws = 0, frames = 0, warms = 0, widgets = 0 },
     groupsEditPreviewRedraw       = { bytes = 1348400, api = 162, draws = 0, frames = 17, warms = 1, widgets = 31 },
-    groupsCalloutsTab20           = { bytes = 2652500, api = 9, filling = 2, frames = 6, widgets = 86 },
+    groupsCalloutsTab20           = { bytes = 2652500, api = 11, filling = 2, frames = 6, widgets = 86 },
     groupsCalloutsFillFrame       = { bytes = 866400, api = 19, filling = 0, frames = 13, widgets = 31 },
-    groupsSendsTabBG              = { bytes = 981500, api = 35, filling = 2, frames = 0, widgets = 46 },
+    groupsSendsTabBG              = { bytes = 981500, api = 37, filling = 2, frames = 0, widgets = 46 },
     groupsSendsFillFrame          = { bytes = 667900, api = 26, filling = 0, frames = 0, widgets = 39 },
 }
 
@@ -709,6 +714,14 @@ do
     -- Test mode on and off: a forced reason, every surface drawn.
     stepped("testModeOn", function() bNS.Preview.SetTestMode(true) end)
     stepped("testModeOff", function() bNS.Preview.SetTestMode(false) end)
+    -- `/qc test`'s own frame, each way (the run above is its stepped rebuild): TEST_MODE_CHANGED's
+    -- receivers, the Preview window's sync and the settings pages' refresh, with the request filed.
+    local function testMode(on) return function() bNS.Preview.SetTestMode(on); settleRun() end end
+    B:transition("testModeStart", function() slash("test") end, spec("testModeStart",
+        { iters = 10, setup = testMode(false), counters = runCounters }))
+    B:transition("testModeStop", function() slash("test") end, spec("testModeStop",
+        { iters = 10, setup = testMode(true), counters = runCounters }))
+    testMode(false)()
     -- The frame a request is made in draws nothing.
     B:frame("surfacesRequest", function() Sf.Request("settings") end, spec("surfacesRequest",
         { iters = 10, counters = runCounters, setup = settleRun }))

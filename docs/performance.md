@@ -178,7 +178,9 @@ timings are the owner's PL smoke rows.
 - **No preview-line cache (QC-PL-3).** What it sends bakes each row's line on draw: about 0.6 ms for
   42 rows offline. A cache cleared by messages would race the page's own live refresh of the same
   rows, for a gain the stepped fill already makes. The Reuse list is cached (`Groups.ReusableCallouts`
-  and `Groups.ReuseList`, until `LIBRARY_CHANGED` or `PROFILE_CHANGED`).
+  and `Groups.ReuseList`, until `LIBRARY_CHANGED` or `PROFILE_CHANGED`, and kept under the skin's
+  gold it was drawn in, so a skin switch builds it afresh). A page's hide stops a fill still under
+  way and marks the page owed a draw (`Editors.CutFill`).
 - **The Reuse dropdown is not built lazily on its first open (QC-PL-3).** AceGUI's dropdown takes its
   list up front, and with the cached list the per-draw cost is one `SetList`.
 - **The dial ghost's capture tables are not reused yet (QC-PL-5, GC, low).** The audit asks for a
@@ -188,6 +190,14 @@ timings are the owner's PL smoke rows.
   The lists use the stepped fill (`Editors.Fill`) and LibKa0s LoadingState instead.
 - **popupOpen is the existing `calloutPopupFirstOpen`** check, so the audit's MEASURE item adds no
   new name for it.
+- **In-game timing (audit step 4).** Each own window's open and each heavy transition is bracketed by
+  the library's open timer through `NS.TimeOpen` (core/DebugLogSetup.lua): `Callout popup`, `Preview
+  window`, `Skin picker` (`/qc skin`), each editor page's draw (`Groups page`, `Pad page`, `Dial
+  page`, `Auto-thank page`, `General page`; the first against 50 ms, every later one, a tab click
+  among them, against 16 ms), `Test mode on` / `off` and `Pad fold` / `unfold`. Each writes one
+  `[TIMING]` line under `/qc debug`, the report's `timing` section counts them, and the long-frame
+  watch is on while logging is. The surfaces' run has the stepper's own line. `tests/perf.lua`
+  holds `/qc test`'s own frame each way (`testModeStart`, `testModeStop`).
 
 ## In game
 

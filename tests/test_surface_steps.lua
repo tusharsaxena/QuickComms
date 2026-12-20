@@ -245,3 +245,16 @@ test("surface steps: Flush takes every step left in the caller's frame; S.Print 
     local b = NS.Surfaces.BuildPlan("p1", pad, snap, NS.Surfaces.Deps(snap))
     assertEqual(NS.Surfaces.Print(a, pad), NS.Surfaces.Print(b, pad))
 end)
+
+test("surface steps: a pad disabled under a run already pruned is released when the run takes the request in", function()
+    local NS, m = drawn()
+    NS.Surfaces.Request("settings")
+    frame(m)                                     -- the run's first step: pruned, the pad drawn, the dials left
+    assertTrue(NS.Surfaces.Pending())
+    assertTrue(NS.Pad.Instance("p1").live)
+    NS.SchemaRuntime.Set("pad.enabled", false, "p1")
+    settle(NS, m)
+    -- red under: S.Schedule refiling a run without resetting r.pruned (prunePads once a run)
+    assertFalse(NS.Pad.Instance("p1").live, "the disabled pad is released")
+    assertTrue(NS.Surfaces.Plans().p1 == nil, "its plan forgotten")
+end)

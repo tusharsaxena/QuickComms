@@ -232,5 +232,11 @@ function NS.Diagnostics.Sections()
         { "dials",        dials },
         { "bindings",     bindings },
         { "send",         send },
+        -- The library's open-timer counts (DebugLogTiming 1): each timed window open and transition
+        -- (NS.TimeOpen), with its first, last and largest ms. Resolved at report time.
+        { "timing",       function(out)
+            local section = NS.DebugLog and NS.DebugLog.TimingSection
+            if section then return section(out) end
+        end },
     }
 end

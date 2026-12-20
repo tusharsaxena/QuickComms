@@ -483,6 +483,7 @@ function Ed.Fill(ctx, scroll, pieces, done)
     run(Ed.FILL_FIRST)
     local drawn = i
     if i >= #pieces then
+        ctx.qcFill = nil   -- drawn whole: nothing under way (PL-R-QuickComms review)
         if done then done() end
         return drawn
     end
@@ -508,6 +509,19 @@ end
 --- Whether a page's fill is still under way (tests, diagnostics).
 function Ed.Filling(ctx)
     return ctx ~= nil and ctx.qcFill ~= nil
+end
+
+--- The page's hide stops a fill still under way (performance-§13: deferred work ends on hide) and
+--- marks the page owed a draw, so its next show draws the list whole rather than a part of it. A
+--- stand-down needs nothing of its own: a page on screen is the player's, and finishes; a hidden one
+--- was cut here. PL-R-QuickComms review.
+function Ed.CutFill(ctx)
+    if not (ctx and ctx.qcFill) then return false end
+    ctx.qcFill = nil
+    if ctx.qcLoading then ctx.qcLoading:Hide() end
+    local h = H()
+    if h and h.RefreshPanel then h.RefreshPanel(ctx, true) end
+    return true
 end
 
 --- One uniform row per entry ({ id, label, icon = texture|nil, iconColor = "rrggbb"|nil, edit = fn|nil, editTooltip = string|nil,
@@ -728,7 +742,16 @@ end
 --- `hooks` (optional) = { onShow, onHide }: run after the panel's own OnShow and OnHide (insecure
 --- hooks on the page's own canvas), each time the page is shown or hidden.
 function Ed.RegisterPage(pageKey, title, frameSuffix, render, defaults, hooks)
+    local label = title .. " page"
+    local draw
+    -- Each draw is timed (NS.TimeOpen): the first against the open budget, every later one (a tab
+    -- click, a structural refresh, a group switch) against the transition budget.
     local function redraw(ctx)
+        local kind = ctx.qcDrawn and "transition" or "open"
+        ctx.qcDrawn = true
+        return NS.TimeOpen(label, kind, draw, ctx)
+    end
+    function draw(ctx)
         Ed.CancelReorder(pageKey)
         ctx.qcFill = nil   -- a fill under way belongs to the body this clears (Ed.Fill)
         if ctx.qcLoading then ctx.qcLoading:Hide() end
@@ -746,6 +769,7 @@ function Ed.RegisterPage(pageKey, title, frameSuffix, render, defaults, hooks)
         h.SetRenderer(ctx, redraw)
         Ed.pages[pageKey] = ctx
         local panel = ctx.panel
+        if panel and panel.HookScript then panel:HookScript("OnHide", function() Ed.CutFill(ctx) end) end
         if hooks and panel and panel.HookScript then
             if hooks.onShow then panel:HookScript("OnShow", hooks.onShow) end
             if hooks.onHide then panel:HookScript("OnHide", hooks.onHide) end

@@ -870,7 +870,7 @@ end
 --- Open the popup on user group `groupId`: on callout `calloutId`, filled in, or with no callout
 --- for Add. Replaces any open popup.
 --- @return boolean opened (false for a group or callout that is not the player's)
-function Pop.Open(groupId, calloutId)
+local function open(groupId, calloutId)
     if draft then Pop.Cancel() end
     local p = NS.db and NS.db.profile
     if not (p and p.groups[groupId]) then return false end
@@ -896,6 +896,11 @@ function Pop.Open(groupId, calloutId)
     NS.FadeShow(Pop.catcher)
     render()
     return true
+end
+
+--- Pop.Open is `open` timed: one [TIMING] line in `/qc debug` against the 50 ms open budget.
+function Pop.Open(groupId, calloutId)
+    return NS.TimeOpen("Callout popup", "open", open, groupId, calloutId)
 end
 
 -- The value the seam row takes for a draft field: an icon as text (the row's normalize turns a

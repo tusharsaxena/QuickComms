@@ -644,7 +644,11 @@ end
 function NS.RunSkinVerb()
     local O = options()
     local win, why
-    if O and type(O.SkinVerb) == "function" then win, why = O.SkinVerb(NS.SkinPickerSpec()) else why = "absent" end
+    if O and type(O.SkinVerb) == "function" then
+        win, why = NS.TimeOpen("Skin picker", "open", O.SkinVerb, NS.SkinPickerSpec())
+    else
+        why = "absent"
+    end
     if win == nil and why == "absent" and NS.Print then
         NS.Print(NS.L["%s is unavailable: the LibKa0s library did not load."]:format(NS.SLASH .. " skin"))
     end

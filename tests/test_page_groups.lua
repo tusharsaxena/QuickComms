@@ -1347,3 +1347,57 @@ test("groups page: [QC-PL-3] the Callouts rows fill the same way, each joining t
     for _ = 1, 5 do P.flush() end
     assertEqual(list.rows, grown, "no row of the old list drawn after the redraw")
 end)
+
+test("groups page: [PL-R review] a kept Reuse list follows a skin switch", function()
+    local NS, m = open()
+    local Skin = m.LibStub("LibKa0s-Skin-1.0")
+    Skin:SetIgnore("QuickComms", false, false)
+    local _, kick, other = withCallouts(NS)
+    local G = NS.addon.Settings.Groups
+    local function label()
+        for _, e in ipairs(G.ReusableCallouts(other)) do if e.id == kick then return e.label end end
+    end
+    assertEqual(label(), G.MutedGold() .. "Mine|r: Kick")
+    local gold = G.MutedGold()
+    Skin:SetChoice("QuickComms", "ka0s", "obsidian")
+    assertTrue(G.MutedGold() ~= gold, "the skin moved the gold")
+    -- red under: reuseCache keeping the labels baked in the old skin's gold (no skin key)
+    assertEqual(label(), G.MutedGold() .. "Mine|r: Kick", "the kept list drawn in the new skin's gold")
+    local list = G.ReuseList(other)
+    local colored
+    for _, v in pairs(list) do if tostring(v):find("Kick", 1, true) and tostring(v):find(G.MutedGold(), 1, true) then colored = true end end
+    assertTrue(colored, "the dropdown's list in the new gold too")
+end)
+
+test("groups page: [PL-R review] a list that fits its first screen leaves no fill under way", function()
+    local NS, _, P = open()
+    local Ed = NS.addon.Settings.Editors
+    longGroup(NS, 3)
+    P.stepFill()
+    P.tab("groups", "callouts")
+    -- red under: Ed.Fill returning on a list drawn whole without clearing ctx.qcFill
+    assertFalse(Ed.Filling(P.ctx("groups")), "nothing left to fill")
+end)
+
+test("groups page: [PL-R review] hiding the page stops a fill under way, and the next show draws it whole", function()
+    local NS, m, P = open()
+    local Ed = NS.addon.Settings.Editors
+    longGroup(NS, 40)
+    P.stepFill()
+    local lists = P.reorderSpy()
+    P.tab("groups", "callouts")
+    local ctx = P.ctx("groups")
+    local list = lists[#lists]
+    assertTrue(Ed.Filling(ctx))
+    local panel = m.__subcategories["Groups"]
+    panel:Hide()
+    panel:__fire("OnHide")
+    -- red under: no cut on hide (the fill's timer drawing rows into the hidden page)
+    assertFalse(Ed.Filling(ctx), "the hide stopped it")
+    local drawn = list.rows
+    for _ = 1, 5 do P.flush() end
+    assertEqual(list.rows, drawn, "no row drawn into the hidden page")
+    P.show("Groups")
+    for _ = 1, 10 do P.flush() end
+    assertEqual(lists[#lists].rows, 40, "the next show draws the list whole")
+end)
