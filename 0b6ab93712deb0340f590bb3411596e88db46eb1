@@ -1,0 +1,9 @@
+PL-R-QuickComms review fixes (0b6ab93). Lenses: correctness, plan conformance (01_AUDIT section 4 baseline, performance-13 STEP/MEASURE), test coverage. Verified adversarially, fixed test-first.
+1. modules/Surfaces.lua S.Schedule never reset r.pruned (medium): CONFIRMED, red case 'surface steps: a pad disabled under a run already pruned...'. Fix: r.pruned=false when a request is taken into a run.
+2. settings/Groups.lua reuseCache labels keep the old skin gold (low): CONFIRMED, red case 'a kept Reuse list follows a skin switch'. Fix: cache keyed on G.MutedGold().
+3. settings/Editors.lua Ed.Fill not cut on hide/stand-down; qcFill never cleared when all fits (low): CONFIRMED IN PART. qcFill leak: red case, fixed. Hide: red case, fixed by Ed.CutFill on the page's OnHide (cut + RefreshPanel structural, so the next show draws whole; the library only redraws a dirty page). Stand-down: no change: a hidden page is already cut, and a shown one is the player's page, which finishes.
+4. Duplicate of 1 (medium): CONFIRMED, same fix.
+5. No OpenTimer anywhere (audit step 4) (medium): CONFIRMED, red cases in test_diagnostics. Fix: NS.TimeOpen (core/DebugLogSetup.lua) on Callout popup, Preview window, Skin picker, editor pages and General page draws (open, then transition), Test mode on/off, Pad fold/unfold; timing diagnostics section; WatchLongFrames(true). Smoke PL-11.
+6. Duplicate of 2 (low): CONFIRMED, same fix.
+7. tests/perf.lua test mode frame unbudgeted (low): CONFIRMED. Fix: testModeStart/testModeStop B:transition checks with ceilings; ceilings moved for the timer's reads.
+Gate: tests 2334 passed / 0 failed / 1 skipped (2335) on retail and forever (--jobs auto); luacheck 0/0 (207 files); perf.lua 74 checks 0 over on both profiles; largest file 1494 lines.
