@@ -632,9 +632,9 @@ end)
 
 local function countApply(NS)
     local n = { applied = 0 }
-    local apply = NS.Surfaces.ApplyAll
-    NS.Surfaces.ApplyAll = function(...) n.applied = n.applied + 1 return apply(...) end
-    n.stop = function() NS.Surfaces.ApplyAll = apply end
+    local apply = NS.Surfaces.Schedule
+    NS.Surfaces.Schedule = function(...) n.applied = n.applied + 1 return apply(...) end
+    n.stop = function() NS.Surfaces.Schedule = apply end
     return n
 end
 

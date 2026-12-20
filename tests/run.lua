@@ -50,6 +50,19 @@ local function newAddon(opts)
     -- battleground). A case that pins the client's own (WoW Forever's lists, hidden kinds and seeds)
     -- passes `opts.clientData = true` (tests/test_client_data.lua).
     if not (opts and opts.clientData) and NS.GameIds and NS.GameIds.UseClient then NS.GameIds.UseClient("retail") end
+    -- THE SURFACES' REBUILD IN THE CALLER'S FRAME. Since the perf run (Ka0sAddonsCommonTasks
+    -- docs/2026-12-19-PERF_LOADS_WINDOWS, QC-PL-1) Surfaces.Request files a stepped rebuild that a
+    -- LibKa0s-Stepper-1.0 stepper takes one surface a frame. The suites written before it pin what a
+    -- rebuild draws, not when, so each case's rebuild is flushed as it is filed. A case that pins the
+    -- stepping itself passes `opts.stepped = true` and drives the frames (tests/test_surface_steps.lua).
+    if not (opts and opts.stepped) and NS.Surfaces and NS.Surfaces.Schedule then
+        local schedule = NS.Surfaces.Schedule
+        NS.Surfaces.Schedule = function(...)
+            local ok = schedule(...)
+            NS.Surfaces.Flush()
+            return ok
+        end
+    end
     return NS, env, m
 end
 
@@ -323,6 +336,7 @@ Kit.run{
         "test_pad_layout",
         "test_dial_layout",
         "test_surfaces",
+        "test_surface_steps",
         "test_pad_render",
         "test_pad_looks",
         "test_pad_header",

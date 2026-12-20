@@ -21,13 +21,15 @@ local _, NS = ...
 --
 -- THE EDGE (below): one entry point, Request, for everything that changes what a pad or a dial
 -- draws: the situation, the library, the profile, test mode, a settings write and the stand-up. Out
--- of combat it rebuilds every enabled pad and dial from the CURRENT snapshot at once (the dials'
--- rebuild also re-binds their keys); in combat it files one keyed entry ("surfaces") in
--- SendEngine's combat-end queue, shows each pad's and dial hub's stale hint and sends
--- SURFACE_REBUILT (id, true); the drain rebuilds from the snapshot as it is THEN, and
--- COMBAT_QUEUE_DRAINED clears the hints (spec §9.1, §18). A profile switch first drops the old
--- profile's rebuild and positions entries; a held drag's stop stays queued. RESTRICTION_CHANGED only
--- re-reads the locks, the lockdown chip and the fade, which are insecure and change in combat too.
+-- of combat it files a stepped rebuild (QC-PL-1, below): from the next frame, one surface a step, pads
+-- first, each from the snapshot as it is then (the dials' step also re-binds their keys); a surface
+-- whose plan did not move is kept on a library write or a situation change. In combat it files one
+-- keyed entry ("surfaces") in SendEngine's combat-end queue, shows each pad's and dial hub's stale
+-- hint and sends SURFACE_REBUILT (id, true); the drain files the stepped rebuild, whose steps clear
+-- each hint as they draw (spec §9.1, §18). ApplyAll is the same rebuild in one frame, for a caller
+-- that needs it now. A profile switch first drops the old profile's rebuild and positions entries; a
+-- held drag's stop stays queued. RESTRICTION_CHANGED only re-reads the locks, the lockdown chip and
+-- the fade, which are insecure and change in combat too.
 -- The stand-down hands the secure half (hide every pad, release every dial, disarm every send
 -- button, unbind every key) to SendEngine.Teardown, which holds it to combat end if need be.
 
@@ -620,11 +622,92 @@ local function logShows(kind, tag, plans)
     end
 end
 
---- Rebuild every enabled pad and dial from the current snapshot, and re-bind the dials' keys. Out of
---- combat (RunOrQueue's caller).
+-- ── what a surface was last drawn from ───────────────────────────────────────────────────────
+--
+-- A surface's print is its plan (the snapshot it baked under included) and its own settings, written
+-- out in one string. The stepped rebuild (below) keeps a pad or the dials whose print did not move,
+-- so a library write to a group no surface shows rebuilds nothing. Keys are written in `pairs` order
+-- and a table met twice as "@": two builds of the same plan, made by the same code in the same order,
+-- write the same string, and two plans that differ never do (each string carries its length). A print
+-- that differs where the drawing would not only costs a redraw. A function, a frame or a thread is
+-- written as its type alone, so the keep is never taken on a print that could hide a change: the
+-- reasons whose inputs reach past the plan and the surface's own settings (a Master controls write,
+-- a pad's or a dial's settings, a bulk library act, a skin, the profile, test mode) force the whole
+-- rebuild (S.SELECTIVE).
+
+-- A slot of a callout with several wordings (QC-1) bakes a wording picked at random, and its press
+-- picks again (S.Slot's rebake), so the wording it armed is not what it draws from: its print is the
+-- callout as stored in place of the baked wording's fields.
+local VARIED = { wording = true, line = true, actions = true, skipped = true, selfText = true }
+
+local function writeOut(v, out, seen)
+    local t = type(v)
+    if t == "table" then
+        if seen[v] then
+            out[#out + 1] = "@"
+            return
+        end
+        seen[v] = true
+        local varied = v.wordings ~= nil and v.calloutId ~= nil
+        if varied then
+            out[#out + 1] = "~"
+            writeOut(NS.Library.Callout(v.calloutId), out, seen)
+        end
+        out[#out + 1] = "{"
+        for k, x in pairs(v) do
+            if not (varied and VARIED[k]) then
+                out[#out + 1] = type(k) == "string" and k or tostring(k)
+                out[#out + 1] = "="
+                writeOut(x, out, seen)
+                out[#out + 1] = ";"
+            end
+        end
+        out[#out + 1] = "}"
+    elseif t == "string" then
+        out[#out + 1] = "'"
+        out[#out + 1] = v
+        out[#out + 1] = "'"
+        out[#out + 1] = #v
+    elseif t == "number" or t == "boolean" or t == "nil" then
+        out[#out + 1] = tostring(v)
+    else
+        out[#out + 1] = t
+    end
+end
+
+--- One surface's print: its plan, its settings and anything else that places it (a dial's place).
+--- @return string
+function S.Print(plan, settings, extra)
+    local out, seen = {}, {}
+    writeOut(plan, out, seen)
+    out[#out + 1] = "|"
+    writeOut(settings, out, seen)
+    out[#out + 1] = "|"
+    writeOut(extra, out, seen)
+    return table.concat(out)
+end
+
+local function prints()
+    State.surfacePrints = State.surfacePrints or {}
+    return State.surfacePrints
+end
+
+-- A dial's place in the dial order (Dial.Sync's index), part of its print.
+local function dialPlace(p, id)
+    for index, d in ipairs(p.dialOrder or {}) do
+        if d == id then return index end
+    end
+    return 0
+end
+
+--- Rebuild every enabled pad and dial from the current snapshot, and re-bind the dials' keys, all in
+--- this frame. Out of combat (RunOrQueue's caller). A stepped rebuild still waiting is superseded:
+--- this one leaves nothing for it to do. Every print is written, so the next stepped rebuild keeps
+--- what did not move.
 --- @return number surfaces rebuilt
 function S.ApplyAll(reason)
     if NS.IsStoodDown() or not State.situation then return 0 end
+    S.CancelRun()
     local ctx = rebuildContext()
     local p = NS.db.profile
     State.surfaceOrder = State.surfaceOrder or {}
@@ -632,8 +715,12 @@ function S.ApplyAll(reason)
     State.surfacePlans, State.dialPlans = plans, dialPlans
     local stale = staleSet()
     for id in pairs(stale) do stale[id] = nil end
+    local fp = prints()
+    for id in pairs(fp) do fp[id] = nil end
     NS.Pad.Sync(plans)
     NS.Dial.Sync(dialPlans, p.dialOrder)
+    for id, plan in pairs(plans) do fp["pad:" .. id] = S.Print(plan, p.pads[id]) end
+    for id, plan in pairs(dialPlans) do fp["dial:" .. id] = S.Print(plan, p.dials[id], dialPlace(p, id)) end
     for _, id in ipairs(enabledIds("pad")) do NS.addon:SendMessage(NS.MSG.SURFACE_REBUILT, id, false) end
     for _, id in ipairs(enabledIds("dial")) do NS.addon:SendMessage(NS.MSG.SURFACE_REBUILT, id, false) end
     NS.Debug(TAG, "rebuilt %s surface(s) (%s)", ctx.n, tostring(reason))
@@ -642,12 +729,253 @@ function S.ApplyAll(reason)
     return ctx.n
 end
 
---- Ask for a rebuild: now, or at the end of combat with the stale hint showing meanwhile.
---- Nothing is built before the first situation read, or while stood down.
---- @return boolean ranNow
+-- ── the stepped rebuild (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS, QC-PL-1) ──────
+--
+-- Request no longer rebuilds in the caller's frame. It files the work and a LibKa0s-Stepper-1.0
+-- stepper takes it one surface a frame, starting the frame after: each pad, in the pad order, then
+-- the dials (one step, Dial.Sync's place order and its test-mode open being one act). A step builds
+-- its surface's plan from the snapshot as it is then and draws it, unless its print (above) is the
+-- one it was last drawn from and the reasons it serves all leave the inputs to the plan and the
+-- surface's own settings (SELECTIVE): then the surface is kept as it is and the step goes on to the
+-- next. So:
+--   * the first build after a loading screen (0.1 s after PLAYER_ENTERING_WORLD, the situation's
+--     coalesce) is spread over a frame per surface, pads first, and never runs in that frame;
+--   * the combat-end queue's entry only files the run, so the drain rebuilds nothing in the
+--     PLAYER_REGEN_ENABLED frame, and the steps start on a later one;
+--   * a burst of library writes in one frame is one run (a run already filed takes the request in);
+--     a request while a run is under way files every surface again, so each is drawn from the
+--     newest state, and those already drawn and unmoved are kept.
+-- Combat that starts under a run ends it: what it had not drawn shows its stale hint and goes back
+-- to the combat-end queue. The stand-down cancels it. Without the library's stepper (a stripped
+-- load), the run is taken in the caller's frame, as before.
+
+local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+
+-- The reasons whose inputs are the plan and the surface's own settings alone, so an unmoved print
+-- may keep a surface. Every other reason redraws them all.
+S.SELECTIVE = { library = true, situation = true }
+
+local run       -- { queue = { key... }, queued = { key = true }, force, reasons = { ... }, n, kept }
+local stepper
+
+local DIALS = "dials"
+
+-- Every enabled pad, in the pad order, then the dials: what a run has left, filed again.
+local function fileAll(r)
+    r.queue, r.queued = {}, {}
+    for _, id in ipairs(enabledIds("pad")) do
+        r.queue[#r.queue + 1] = id
+        r.queued[id] = true
+    end
+    r.queue[#r.queue + 1] = DIALS
+    r.queued[DIALS] = true
+end
+
+-- A pad no longer enabled is taken off screen, its plan and print forgotten.
+local function prunePads()
+    local want = {}
+    for _, id in ipairs(enabledIds("pad")) do want[id] = true end
+    local plans, fp = State.surfacePlans or {}, prints()
+    for _, id in ipairs(NS.Pad.Ids()) do
+        if not want[id] then
+            NS.Pad.Release(id)
+            plans[id], fp["pad:" .. id] = nil, nil
+        end
+    end
+    for id in pairs(plans) do
+        if not want[id] then plans[id], fp["pad:" .. id] = nil, nil end
+    end
+end
+
+local function rebuilt(id)
+    NS.addon:SendMessage(NS.MSG.SURFACE_REBUILT, id, false)
+end
+
+-- One pad: drawn, or kept when its print held. Answers whether it was drawn.
+local function stepPad(r, p, id)
+    local pad = p.pads[id]
+    if type(pad) ~= "table" or pad.enabled == false then return false end
+    local ctx = rebuildContext()
+    local plan = settle(ctx, id, ctx.test and S.TestPlan(id) or S.BuildPlan(id, pad, ctx.snap, ctx.deps))
+    local fp, key = prints(), "pad:" .. id
+    local print_ = S.Print(plan, pad)
+    State.surfacePlans = State.surfacePlans or {}
+    local plans, stale = State.surfacePlans, staleSet()
+    if not r.force and fp[key] == print_ and plans[id] and not stale[id] then
+        r.kept = r.kept + 1
+        return false
+    end
+    -- A pad's first draw makes its frames: those are made a step of their own first, a few at a time
+    -- (Pad.Warm), so no one frame pays for them all.
+    if NS.Pad.Warm(id, plan) > 0 then
+        table.insert(r.queue, 1, id)
+        r.queued[id] = true
+        r.warmed = r.warmed + 1
+        return true
+    end
+    stale[id] = nil
+    plans[id] = plan
+    NS.Pad.Apply(id, plan)
+    NS.Pad.SetStale(id, false)
+    fp[key] = print_
+    r.n = r.n + 1
+    rebuilt(id)
+    return true
+end
+
+-- The dials, in one step: each kept whose print held, the rest drawn. Answers whether any was drawn
+-- or released.
+local function stepDials(r, p)
+    local ctx = rebuildContext()
+    local old, fp, stale = State.dialPlans or {}, prints(), staleSet()
+    local plans, keep, drawn, moved = {}, {}, {}, false
+    for _, id in ipairs(enabledIds("dial")) do
+        local plan = settle(ctx, id, ctx.test and S.TestDialPlan(id, p.dials[id])
+            or S.BuildDialPlan(id, p.dials[id], ctx.snap, ctx.deps))
+        local key = "dial:" .. id
+        local print_ = S.Print(plan, p.dials[id], dialPlace(p, id))
+        if not r.force and fp[key] == print_ and old[id] and not stale[id] then
+            plans[id], keep[id] = old[id], true
+            r.kept = r.kept + 1
+        else
+            plans[id], fp[key], stale[id] = plan, print_, nil
+            drawn[#drawn + 1] = id
+            moved = true
+        end
+    end
+    for id in pairs(old) do
+        if not plans[id] then
+            fp["dial:" .. id] = nil
+            moved = true
+        end
+    end
+    if not moved then
+        State.dialPlans = plans
+        return false
+    end
+    -- A dial's first draw makes its frames: a step of their own first, a few at a time (Dial.Warm).
+    for _, id in ipairs(drawn) do
+        if NS.Dial.Warm(dialPlace(p, id), id, plans[id]) > 0 then
+            for _, back in ipairs(drawn) do fp["dial:" .. back] = nil end
+            table.insert(r.queue, 1, DIALS)
+            r.queued[DIALS] = true
+            r.warmed = r.warmed + 1
+            return true
+        end
+    end
+    State.dialPlans = plans
+    NS.Dial.Sync(plans, p.dialOrder, keep)
+    for _, id in ipairs(drawn) do
+        NS.Dial.SetStale(id, false)
+        r.n = r.n + 1
+        rebuilt(id)
+    end
+    return true
+end
+
+-- Combat came while a run was filed: what it had not drawn shows its stale hint and waits for the
+-- end of combat, as a request made in combat does.
+local function holdForCombat(r)
+    local reasons = table.concat(r.reasons, ",")
+    run = nil
+    S.Request(reasons)
+end
+
+local function finish(r)
+    run = nil
+    NS.Debug(TAG, "rebuilt %s surface(s), kept %s, %s warm step(s) (%s)", r.n, r.kept, r.warmed,
+        table.concat(r.reasons, ","))
+    logShows("pad", TAG, S.Plans())
+    logShows("dial", "Dial", S.DialPlans())
+end
+
+-- One step: the next surface in the queue planned, then kept, warmed or drawn. Answers true when the
+-- run is done.
+local function step()
+    local r = run
+    if not r then return true end
+    if NS.IsStoodDown() or not State.situation then
+        run = nil
+        return true
+    end
+    if NS.Compat.InCombat() then
+        holdForCombat(r)
+        return true
+    end
+    local p = NS.db.profile
+    State.surfaceOrder = State.surfaceOrder or {}
+    if not r.pruned then
+        r.pruned = true
+        prunePads()
+    end
+    local key = table.remove(r.queue, 1)
+    if key then
+        r.queued[key] = nil
+        if key == DIALS then stepDials(r, p) else stepPad(r, p, key) end
+    end
+    if #r.queue > 0 then return false end
+    finish(r)
+    return true
+end
+S.Step = step
+
+local function getStepper()
+    if stepper or not (Stepper and Stepper.New) then return stepper end
+    stepper = Stepper:New({ name = "QuickComms surfaces", step = step, combat = "run",
+        debug = function(tag, line) NS.Debug(tag, "%s", line) end })
+    return stepper
+end
+
+--- File a stepped rebuild for `reason` (out of combat): every enabled surface, the first step on a
+--- later frame. A run already filed takes the request in. Answers true.
+function S.Schedule(reason)
+    local r = run
+    if not r then
+        r = { force = false, reasons = {}, n = 0, kept = 0, warmed = 0 }
+        run = r
+    end
+    r.reasons[#r.reasons + 1] = tostring(reason)
+    r.force = r.force or not S.SELECTIVE[reason]
+    fileAll(r)
+    local st = getStepper()
+    if not (st and st:Start()) then
+        -- No stepper (a stripped load) or no timer: the run in this frame.
+        while not step() do end
+    end
+    return true
+end
+
+--- Take every step a filed run has left, in this frame (a caller that needs the surfaces drawn now).
+--- @return boolean ran (false: nothing was filed)
+function S.Flush()
+    if not run then return false end
+    if stepper then stepper:Cancel() end
+    while not step() do end
+    return true
+end
+
+--- Whether a stepped rebuild is filed or under way.
+function S.Pending()
+    return run ~= nil
+end
+
+--- Forget a filed run (the stand-down; a rebuild of everything in one frame supersedes it).
+function S.CancelRun()
+    run = nil
+    if stepper then stepper:Cancel() end
+end
+
+--- The stepper's counts for diagnostics: steps, ms, largest, over, runs (Stepper's Stats), or nil.
+function S.RunStats()
+    return stepper and stepper:Stats() or nil
+end
+
+--- Ask for a rebuild: a stepped one from the next frame, or at the end of combat with the stale hint
+--- showing meanwhile. Nothing is built before the first situation read, or while stood down.
+--- @return boolean filed (false: held for combat, or nothing to build)
 function S.Request(reason)
     if NS.IsStoodDown() or not State.situation then return false end
-    if NS.SendEngine.RunOrQueue("surfaces", function() S.ApplyAll(reason) end) then return true end
+    if NS.SendEngine.RunOrQueue("surfaces", function() S.Schedule(reason) end) then return true end
     local stale = staleSet()
     local function mark(ids, setStale)
         for _, id in ipairs(ids) do
@@ -703,9 +1031,11 @@ function S.ResetPositions()
     NS.Print(L["Pad and dial positions reset."])
 end
 
+-- The combat-end drain filed a run: each surface's hint clears as its step draws it. With no run
+-- (nothing was held), every hint clears now.
 local function onDrained()
     local stale = State.surfaceStale
-    if not stale then return end
+    if not stale or run then return end
     for id in pairs(stale) do
         stale[id] = nil
         NS.Pad.SetStale(id, false)
@@ -715,13 +1045,17 @@ end
 
 local function onProfileChanged()
     NS.SendEngine.Drop("profile", { "surfaces", "positions", "dialPositions" })
-    State.surfaceOrder = nil
+    State.surfaceOrder, State.surfacePrints = nil, nil
     S.Request("profile")
 end
 
 local HANDLERS = {
     { NS.MSG.SITUATION_CHANGED, function() S.Request("situation") end },
-    { NS.MSG.LIBRARY_CHANGED, function() S.Request("library") end },
+    -- A callout or group write may keep the surfaces whose plan did not move; a pad's or a dial's own
+    -- settings, and a bulk act (no kind: a page's Defaults among them), redraw them all.
+    { NS.MSG.LIBRARY_CHANGED, function(_, kind)
+        S.Request((kind == "callout" or kind == "group") and "library" or "librarySurface")
+    end },
     { NS.MSG.TEST_MODE_CHANGED, function() S.Request("testMode") end },
     { NS.MSG.PROFILE_CHANGED, onProfileChanged },
     { NS.MSG.RESTRICTION_CHANGED, function() S.RefreshLocks() end },
@@ -738,7 +1072,9 @@ end
 listen()
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    S.CancelRun()
     State.surfacePlans, State.dialPlans, State.surfaceOrder, State.surfaceStale = nil, nil, nil, nil
+    State.surfacePrints = nil
     NS.SendEngine.Teardown(function()
         NS.Pad.HideAll()
         NS.Dial.HideAll()

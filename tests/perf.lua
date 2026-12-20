@@ -176,9 +176,12 @@ measure("bracketCaptureOff", N, bracketed)
 -- In a Mythic+ key, so the default pad and dial have something to show.
 local MPLUS = { inInstance = true, instanceType = "party", difficultyID = 8, keystoneActive = true,
     keyLevel = 12, inGroup = true }
-local function live(instance)
+-- `filed` leaves the rebuild the read files to its steps (the budget section steps it itself); else it
+-- is taken at once (Surfaces.Flush), as the scenarios below want the surfaces drawn.
+local function live(instance, filed)
     instance.Situation.ReadInputs = function() return MPLUS end
     instance.Situation.RefreshNow("perf")
+    if not filed then instance.Surfaces.Flush() end
 end
 
 -- The zero-overhead pair (performance-§9): the dial's pointer OnUpdate, the hottest bracketed path,
@@ -303,12 +306,16 @@ end
 -- diagnostics`, `list`, `why`, `check <id>`, `probe`, `probe ids`, `profile list` and `preview list`.
 -- The mode start `/qc preview <name>`.
 --
--- NOT YET HERE, deliberately (the run's step 3 adds each with its fix, because the kit has no
--- expected-OVER mark): the rows docs/2026-12-19-PERF_LOADS_WINDOWS's audit ranks over budget, which
--- are the first surfaces build after login, Surfaces.ApplyAll in a battleground and on a library
--- write, test mode on and off, the Groups page's first show and group switch (its edit preview),
--- and its Callouts and What it sends tabs. Not here at all: the Profiles page (AceDBOptions is not
--- mocked, so it self-skips offline). Nothing in the addon is stepped yet, so there is no B:stepped.
+-- THE SURFACES' STEPPED REBUILD (QC-PL-1, step 3 of the run): the first build after login
+-- (firstBuildRequest, the situation read's own frame, and firstBuild, its steps), a battleground
+-- entered and left, a library write no surface shows and one the pad shows, test mode on and off, the
+-- frame a request is made in, and the preview's run (previewStartRun). Each run is a B:stepped check
+-- through Surfaces.Step, judged per step against the 16 ms frame budget (a step that draws one
+-- surface is one secure act; docs/performance.md), with its steps, draws and warm steps pinned.
+-- `previewWindowFirstOpen` and `previewStart` fell when the rebuild left their frame (from 882 and
+-- 781 API calls to 45 and 18): the rebuild is previewStartRun's now.
+--
+-- NOT YET HERE: the Profiles page (AceDBOptions is not mocked, so it self-skips offline).
 --
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
 -- rounded up (a byte ceiling never below 200, so a 0-byte re-show is not a hair trigger). A count
@@ -326,8 +333,18 @@ local BUDGET_CEIL = {
     calloutPopupReopen            = { bytes = 678100, api = 6, widgets = 53, frames = 2 },
     emoteMenuOpen                 = { bytes = 424700, api = 6, widgets = 0, frames = 5, rows = 452 },
     toastFirstShow                = { bytes = 208800, api = 38, widgets = 0, frames = 8 },
-    previewWindowFirstOpen        = { bytes = 4474600, api = 882, widgets = 0, frames = 138 },
-    previewStart                  = { bytes = 1554900, api = 781, widgets = 0, frames = 0 },
+    previewWindowFirstOpen        = { bytes = 417700, api = 45, draws = 0, frames = 10, warms = 0, widgets = 0 },
+    previewStart                  = { bytes = 334600, api = 18, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    firstBuildRequest             = { bytes = 7300, api = 12, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    firstBuild                    = { bytes = 15644800, api = 1511, steps = 12, draws = 2, frames = 452, warms = 10, widgets = 0 },
+    battlegroundEnter             = { bytes = 13376100, api = 1380, steps = 8, draws = 2, frames = 345, warms = 6, widgets = 0 },
+    libraryWriteUnshown           = { bytes = 1193100, api = 32, steps = 2, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    libraryWriteShown             = { bytes = 2062200, api = 809, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
+    battlegroundLeave             = { bytes = 1377900, api = 670, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
+    testModeOn                    = { bytes = 2109900, api = 765, steps = 3, draws = 2, frames = 34, warms = 1, widgets = 0 },
+    testModeOff                   = { bytes = 1385800, api = 683, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
+    surfacesRequest               = { bytes = 1700, api = 3, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    previewStartRun               = { bytes = 5878500, api = 921, steps = 4, draws = 2, frames = 129, warms = 2, widgets = 0 },
     padFold                       = { bytes = 11900, api = 119, widgets = 0, frames = 0 },
     padUnfold                     = { bytes = 141100, api = 129, widgets = 0, frames = 0 },
     padWheel                      = { bytes = 44900, api = 118, widgets = 0, frames = 0 },
@@ -385,8 +402,6 @@ do
     end })
     bNS.addon:OnInitialize()
     bNS.addon:OnEnable()
-    live(bNS)
-    bm.__fireTimers()   -- the situation's coalesce and the first surfaces build, untimed
 
     local P = dofile("tests/page_helpers.lua")(bNS, bm)
     local Settings = bNS.addon.Settings
@@ -416,6 +431,36 @@ do
         t.ceilings = BUDGET_CEIL[name]
         return t
     end
+
+    -- ── the surfaces' stepped rebuild (QC-PL-1) ──
+    -- `draws` counts every Pad.Apply and Dial.Apply; `warms` every Pad.Warm and Dial.Warm that made a
+    -- frame. Each run is filed as the client files it, then stepped through Surfaces.Step, the
+    -- stepper's own step, one call a "frame".
+    local draws, warms = 0, 0
+    do
+        local pa, da, pw, dw = bNS.Pad.Apply, bNS.Dial.Apply, bNS.Pad.Warm, bNS.Dial.Warm
+        bNS.Pad.Apply = function(...) draws = draws + 1 return pa(...) end
+        bNS.Dial.Apply = function(...) draws = draws + 1 return da(...) end
+        bNS.Pad.Warm = function(...) local n = pw(...) if n > 0 then warms = warms + 1 end return n end
+        bNS.Dial.Warm = function(...) local n = dw(...) if n > 0 then warms = warms + 1 end return n end
+    end
+    local Sf = bNS.Surfaces
+    local runCounters = { draws = function() return draws end, warms = function() return warms end }
+    -- A step that draws a surface is one secure act (a pad's layout, or every ring of the dials at
+    -- once, DS.Load), so a run is judged per step against the frame budget, 16 ms, not the 5 ms step
+    -- budget: the warm and keep steps are far under it, and their counts are pinned. Recorded in
+    -- docs/performance.md (QC-PL-1's deviation).
+    local function stepped(name, start)
+        B:stepped(name, function() return Sf.Step() end, spec(name, { start = start, counters = runCounters,
+            budget = 16 }))
+    end
+    local function settleRun() while Sf.Pending() do Sf.Step() end bm.__fireTimers() end
+    -- The first build after the loading screen: filed by the first situation read (the situation's
+    -- coalesce, 0.1 s after PLAYER_ENTERING_WORLD), then a step a frame. The read's own frame:
+    B:frame("firstBuildRequest", function() live(bNS, true) end, spec("firstBuildRequest",
+        { counters = runCounters }))
+    stepped("firstBuild")
+    settleRun()
 
     -- ── the library windows this addon configures ──
     local D = bNS.DebugLog
@@ -485,11 +530,16 @@ do
     -- ── the mode start: `/qc preview <name>` opens the Preview-as window and rebuilds onto it ──
     local Pv = bNS.Preview
     local preset = Pv.Presets()[2].key
-    B:open("previewWindowFirstOpen", function() Pv.SetPreviewAs(preset) end, spec("previewWindowFirstOpen"))
-    Pv.SetPreviewAs(Pv.OFF)
+    -- The window's first open and the slash's frame: each files the surfaces' rebuild onto the preset,
+    -- which previewStartRun then steps (QC-PL-1: it is no longer drawn in the frame that asked).
+    local function previewOff() Pv.SetPreviewAs(Pv.OFF); settleRun() end
+    B:open("previewWindowFirstOpen", function() Pv.SetPreviewAs(preset) end, spec("previewWindowFirstOpen",
+        { counters = runCounters }))
+    previewOff()
     B:transition("previewStart", function() slash("preview " .. preset) end,
-        spec("previewStart", { iters = 10, setup = function() Pv.SetPreviewAs(Pv.OFF) end }))
-    Pv.SetPreviewAs(Pv.OFF)
+        spec("previewStart", { iters = 10, setup = previewOff, counters = runCounters }))
+    stepped("previewStartRun", function() previewOff(); slash("preview " .. preset) end)
+    previewOff()
 
     -- ── the HUD transitions ──
     local Pad = bNS.Pad
@@ -585,6 +635,30 @@ do
     end
     slash("probe clear")
     console()
+
+    -- ── the surfaces' stepped rebuild, continued (last: these grow the pools and the library) ──
+    -- A battleground (Arathi Basin: a 65-slot pad) entered, and left again.
+    local AB = { inInstance = true, instanceType = "pvp", instanceID = 2107, inGroup = true, inRaid = true,
+        inInstanceGroup = true }
+    stepped("battlegroundEnter", function()
+        bNS.Situation.ReadInputs = function() return AB end
+        bNS.Situation.RefreshNow("perf")
+    end)
+    -- A library write in the battleground: a callout no surface shows, then one the pad shows.
+    local looseId = bNS.Library.CreateCallout({ name = "Loose", text = "hi", channel = "party" })
+    settleRun()
+    stepped("libraryWriteUnshown", function() bNS.SchemaRuntime.Set("callout.text", "hey", looseId) end)
+    local shownId
+    for _, slot in ipairs((Sf.Plans().p1 or { sections = {} }).sections[1].slots) do shownId = shownId or slot.calloutId end
+    stepped("libraryWriteShown", function() bNS.SchemaRuntime.Set("callout.name", "Perf node", shownId) end)
+    stepped("battlegroundLeave", function() live(bNS, true) end)
+    -- Test mode on and off: a forced reason, every surface drawn.
+    stepped("testModeOn", function() bNS.Preview.SetTestMode(true) end)
+    stepped("testModeOff", function() bNS.Preview.SetTestMode(false) end)
+    -- The frame a request is made in draws nothing.
+    B:frame("surfacesRequest", function() Sf.Request("settings") end, spec("surfacesRequest",
+        { iters = 10, counters = runCounters, setup = settleRun }))
+    settleRun()
 
     api.restore()
     budgetOver = B:finish(true)

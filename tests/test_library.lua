@@ -577,10 +577,10 @@ test("library: [final 1] one Restore click rebuilds the pads once", function()
     NS.Library.DeleteGroup(T.seeded(NS, "bi.bg.ab"))
     NS.Library.DeleteGroup(T.seeded(NS, "bi.mplus"))
     local applied = 0
-    local apply = NS.Surfaces.ApplyAll
-    NS.Surfaces.ApplyAll = function(...) applied = applied + 1 return apply(...) end
+    local apply = NS.Surfaces.Schedule
+    NS.Surfaces.Schedule = function(...) applied = applied + 1 return apply(...) end
     NS.Library.RestoreBuiltins()
-    NS.Surfaces.ApplyAll = apply
+    NS.Surfaces.Schedule = apply
     assertEqual(applied, 1, "one rebuild for the whole restore")
 end)
 
