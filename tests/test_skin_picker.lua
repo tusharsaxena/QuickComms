@@ -177,8 +177,13 @@ test("skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once", func
         assertEqual(#calls, 0, "nothing shows in combat")
         m.inCombat = false
         m.__fireEvent("PLAYER_REGEN_ENABLED")
-        assertEqual(#calls, 1, "the combat edge shows it, once for two held starts")
+        -- red under: the held start showing the picker inside the PLAYER_REGEN_ENABLED handler
+        -- (performance-§13: nothing unasked in the regen frame)
+        assertEqual(#calls, 0, "nothing in the combat edge's own frame")
+        m.__fireTimers()
+        assertEqual(#calls, 1, "the frame after it shows it, once for two held starts")
         m.__fireEvent("PLAYER_REGEN_ENABLED")
+        m.__fireTimers()
         assertEqual(#calls, 1, "the one-shot target is gone")
     end)
 end)

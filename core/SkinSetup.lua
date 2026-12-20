@@ -561,9 +561,15 @@ function NS.MaybeShowSkinPicker()
         local target = AceEvent:Embed({})
         -- Through the SafeRegister family (events-frames-taint-§1); a refusal lists the event in
         -- NS.rejectedEvents and the start is simply not held.
+        -- The start runs the frame after combat ends, never in the PLAYER_REGEN_ENABLED frame
+        -- (performance-§13), on the login start's timer handle, so the stand-down drops it too.
         if NS.SafeRegisterEvent(target, "PLAYER_REGEN_ENABLED", function()
             dropPickerDeferral()
-            NS.MaybeShowSkinPicker()
+            if pickerTimer or not (NS.addon and NS.addon.ScheduleTimer) then return end
+            pickerTimer = NS.addon:ScheduleTimer(function()
+                pickerTimer = nil
+                NS.MaybeShowSkinPicker()
+            end, 0)
         end, NS.rejectedEvents) then
             pickerTarget = target
         end
