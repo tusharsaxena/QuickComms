@@ -279,7 +279,7 @@ Total.
 - disabled: [CA-M4-5] auto-thank's unit-filter frame holds UNIT_AURA for the player, and the stand-down takes it down
 - disabled: [QCS-3] the skin notice's combat retry dies with the stand-down and writes nothing
 
-### test_diagnostics.lua (14)
+### test_diagnostics.lua (15)
 
 - diagnostics: the sections are the addon's, in report order
 - diagnostics: the report names the schema, the profile, the holds and the launcher
@@ -295,6 +295,7 @@ Total.
 - diagnostics: [debug] the log follows a dial open, a ring shown, a press and a close, once each
 - diagnostics: [shine] the pad's button line and the dial's slices line print the look and strength
 - diagnostics: [CA-M2-5] a combined macro shows each newline as \n, on one Send row
+- diagnostics: [QC-PL-1] the surfaces section names the stepped rebuild: filed or idle, and the last run's counts
 
 ### test_compat.lua (33)
 
@@ -874,7 +875,7 @@ Total.
 - when: [arena] Add the arena you are in reads the live snapshot, and refuses outside an arena
 - when: [CA-M4-14] ContentValues is public, and the content row offers exactly its values
 
-### test_page_groups.lua (57)
+### test_page_groups.lua (60)
 
 - groups page: [LG-06] the band is PageHeader's own Flow group, the three widgets in it
 - groups page: [exit] a new group with a callout and a When shows first on the pad in that situation
@@ -933,6 +934,9 @@ Total.
 - groups page: a callout row colors each action and draws its marker as the raid target icon
 - groups page: [CA-M2-9] the edit glyph's tooltip says it edits the callout's actions
 - groups page: [CA-M2-9] What it sends reads each callout's one-line summary
+- groups page: [QC-PL-3] Reuse's list is built once per group and kept until the library or the profile changes
+- groups page: [QC-PL-3] What it sends draws a screen of rows, then the rest a frame at a time under the loading state
+- groups page: [QC-PL-3] the Callouts rows fill the same way, each joining the drag list as it is drawn; a redraw stops a fill
 
 ### test_page_groups_nesting.lua (19)
 
@@ -1367,7 +1371,7 @@ Total.
 - preview: [TS-4] a click on a test placeholder plays the sent flash and the after-sending glow, and sends nothing
 - preview: [TS-4] a previewed button flashes on a click too, and a live button's flash still waits for its result
 
-### test_edit_preview.lua (17)
+### test_edit_preview.lua (18)
 
 - edit preview: every pad shows only the edited group, whatever its When says, and sends nothing
 - edit preview: a battleground set shows its own callouts and every node, outside the battleground
@@ -1380,6 +1384,7 @@ Total.
 - edit preview: the why lines say the group is being edited
 - edit preview: Preview while editing is a saved Behavior setting, on by default, drawn only in the Groups band
 - edit preview: showing the Groups page previews the selected group; a pick follows; hiding the page ends it
+- edit preview: [QC-PL-2] the page's show starts it a frame later, never in the show's own frame
 - edit preview: the band's Preview while editing box sits under the picker and turns it off and on
 - edit preview: the Groups page drawn in combat does not start it
 - edit preview: it comes back when combat ends with the Groups page still on screen
@@ -1542,6 +1547,19 @@ Total.
 - surfaces: [CA-M1-R4] the chip lights when a later action is lockdown and the first lock is not
 - surfaces: [CA-M2-11] no addon file reads or writes slot.chatType or meta.chatType
 - surfaces: [CA-M2-11] an armed button's meta carries chatTypes and no single chatType
+
+### test_surface_steps.lua (10)
+
+- surface steps: the first build draws nothing in its own frame, then its frames a few a step, then a pad, then the dials
+- surface steps: a warm step makes at most Pad.WARM_CAP frames, and a warm pad draws making none
+- surface steps: a burst of library writes in one frame is one run, and a write no surface shows draws nothing
+- surface steps: a write to a callout the pad shows redraws the pad once, and keeps the dial when it does not show it
+- surface steps: a forced reason (test mode) redraws every surface, moved or not
+- surface steps: the combat-end drain draws nothing in the PLAYER_REGEN_ENABLED frame; the steps clear the hints
+- surface steps: combat under a filed run holds the rest for combat's end, with the stale hint
+- surface steps: the stand-down cancels a filed run
+- surface steps: a request under a run files every surface again, drawn from the newest state
+- surface steps: Flush takes every step left in the caller's frame; S.Print is the same for two builds
 
 ### test_pad_render.lua (28)
 
@@ -2286,7 +2304,7 @@ Total.
 - skin windows: the browser's selected cell is ib.selStrong, today's gold at 0.7, and follows
 - skin windows: the browser's scroller is the skin's ScrollBar over its own track
 - skin windows: the browser's hint box is the drawer box's tokens, and follows a switch
-- skin windows: the browser's search glyphs are log.tag and ib.markGray, today's pixels
+- skin windows: the browser's search glyphs are the search box's: its gray on an ignored panel, icon.tint once skinned
 - skin windows: the browser's texts take their roles, each today's color under Ka0s Default
 - skin windows: the browser's texts take the skin's body face (R-2), Ignore fonts gives it back, a switch recolors
 - skin windows: the browser's empty footer line is ib.note, today's |cffaaaaaa
@@ -2628,6 +2646,12 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ### test_toc_paths.lua (2)
 
 - toc paths: every core/modules/settings path a TOC comment names exists
@@ -2648,7 +2672,7 @@ Total.
 | test_schema.lua | 32 |
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
-| test_diagnostics.lua | 14 |
+| test_diagnostics.lua | 15 |
 | test_compat.lua | 33 |
 | test_identity.lua | 12 |
 | test_probe.lua | 18 |
@@ -2670,7 +2694,7 @@ Total.
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
 | test_groups_when.lua | 22 |
-| test_page_groups.lua | 57 |
+| test_page_groups.lua | 60 |
 | test_page_groups_nesting.lua | 19 |
 | test_page_pads.lua | 28 |
 | test_page_dials.lua | 28 |
@@ -2688,7 +2712,7 @@ Total.
 | test_sample_names.lua | 9 |
 | test_dial_secure.lua | 20 |
 | test_preview.lua | 44 |
-| test_edit_preview.lua | 17 |
+| test_edit_preview.lua | 18 |
 | test_preview_window.lua | 25 |
 | test_menu_selected.lua | 2 |
 | test_coordinates.lua | 11 |
@@ -2696,6 +2720,7 @@ Total.
 | test_pad_layout.lua | 21 |
 | test_dial_layout.lua | 31 |
 | test_surfaces.lua | 39 |
+| test_surface_steps.lua | 10 |
 | test_pad_render.lua | 28 |
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
@@ -2741,6 +2766,7 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 37 |
 | test_client_globals.lua | 3 |
+| test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2309** |
+| **Total** | **2327** |
