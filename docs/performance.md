@@ -124,6 +124,34 @@ per-slot list. The headroom is the point of a ceiling, not a margin to spend: th
 the scenario over 87040 B fails the suite, and that rise is a finding to bisect and cut, as on
 2026-10-25, 2026-10-31 and 2026-11-11, never a reason to raise the ceiling unexamined.
 
+### Frame budgets (performance-§13)
+
+After the scenarios above, `tests/perf.lua` holds every surface the addon opens to the owner's frame
+budgets through the kit's `tests/_kit/perf_budget.lua`, on a fresh instance standing in a Mythic+ key.
+Each check prints one `budget:` line, and the run exits non-zero on any breach. `ms` is the largest
+iteration, held to the budget times the kit's machine factor (2): a first open 50 ms, a transition or
+repaint 16 ms, any other frame 16 ms. The deterministic figures are held strictly to `BUDGET_CEIL` in
+`tests/perf.lua`, the figures measured on both kit profiles plus about 2%: bytes allocated, client API
+calls, AceGUI widgets acquired, frames created and, where it applies, rows built (the emote menu) and
+the lines a report wrote. The AceGUI is the kit's mock, so the widget and frame counts carry the
+in-client cost. The emote menu runs over an invented table of 400 emotes (`QCPERFn`), no client data.
+
+| Group | Checks |
+|-------|--------|
+| Library windows the addon configures | debug console, perf panel, skin picker (`/qc skin`), icon browser: first open and re-open |
+| The addon's own windows | callout popup (first open, re-open), its emote menu, the Preview-as window's first open, the auto-thank toast's first show |
+| HUD transitions | pad fold, unfold and tab wheel; dial open and close |
+| Settings pages it builds | the landing page; General, Pad, Dial and Auto-thank: first draw, re-show and each tab; the Groups page's General and When tabs |
+| Report verbs | `/qc diagnostics`, `list`, `why`, `check <id>`, `probe`, `probe ids`, `profile list`, `preview list` |
+| Mode starts | `/qc preview <name>` |
+
+Not yet covered, on purpose: the rows the 2026-12-19 perf audit ranks over budget (the first surfaces
+build after login, `Surfaces.ApplyAll` in a battleground and on a library write, test mode on and off,
+the Groups page's first show, group switch, Callouts tab and What it sends tab). The kit has no
+expected-OVER mark, so each of these checks lands with its fix. Not covered at all: the Profiles page
+(AceDBOptions is not mocked, so the page self-skips offline). Nothing in the addon is stepped yet, so
+there is no stepped check.
+
 ## In game
 
 `/qc perf` opens the step panel; [`perf-analysis/README.md`](perf-analysis/README.md) is the

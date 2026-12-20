@@ -7,6 +7,9 @@
 -- only deterministic quantities, bytes allocated per iteration and bracket notes, each measured loop
 -- isolated by a full collect on either side with the collector stopped inside it. Timings are
 -- printed for orientation only: compare scenarios within a run, never across runs or machines.
+-- The frame-budget section at the bottom (performance-§13) is the one exception: through the kit's
+-- tests/_kit/perf_budget.lua it also holds the largest iteration's wall clock to the owner's
+-- budgets times the kit's machine factor (KA0S_PERF_FACTOR widens it on a slow machine).
 --
 -- THE SCENARIOS (spec §16, performance-§9):
 --   bracketCaptureOff     the bracket shape itself, around no work, capture off: notes and allocates
@@ -274,6 +277,319 @@ for _, r in ipairs(results) do
         ("%s noted %.2f times/iter, pinned at %s"):format(r.name, r.notesPerIter, tostring(want)))
 end
 
+-- ── frame budgets (performance-§13, LibKa0s#149) ────────────────────────────────────────────
+--
+-- Every check below goes through the kit's tests/_kit/perf_budget.lua and prints one `budget:` line.
+-- Wall clock (`ms`, the largest iteration) is held to the owner's budgets times the kit's machine
+-- factor: a first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The deterministic
+-- figures are held strictly to BUDGET_CEIL: bytes allocated (gross, the collector stopped), client
+-- API calls, AceGUI widgets acquired, frames created, and per report the lines it wrote. The AceGUI
+-- is the kit's MOCK, so the ms is the Lua logic alone; the widget and frame counts carry the
+-- in-client cost, and a count that grows is the regression this section exists to catch.
+--
+-- ON ITS OWN INSTANCE. The scenarios above leave their instance with a hand-pinned pad and dial, so
+-- the budget checks load a fresh one, with CreateFrame wrapped before any file loads (the wrapper
+-- allocates nothing per call) and an INVENTED emote table (EMOTEn_TOKEN / EMOTEn_CMD1, 400 entries
+-- named QCPERFn, no client data) so the callout popup's emote menu has a list the size of Retail's.
+-- It stands in a Mythic+ key, so the default pad and dial show the Dungeon set.
+--
+-- WHAT IS COVERED. The library windows the addon configures, opened through its own seams: the
+-- debug console, the perf panel, the skin picker (`/qc skin`) and the icon browser (through
+-- Settings.IconBrowser), first open and re-open each. The addon's own windows: the callout popup
+-- (first open and re-open), its emote menu, the Preview-as window (its first open is `/qc preview`'s)
+-- and the auto-thank toast. The HUD transitions: the pad's fold, unfold and tab wheel, and the dial's
+-- open and close. The settings pages it builds: the landing page; General, Pad, Dial and Auto-thank
+-- (first draw, re-show, each tab); the Groups page's General and When tabs. The report verbs: `/qc
+-- diagnostics`, `list`, `why`, `check <id>`, `probe`, `probe ids`, `profile list` and `preview list`.
+-- The mode start `/qc preview <name>`.
+--
+-- NOT YET HERE, deliberately (the run's step 3 adds each with its fix, because the kit has no
+-- expected-OVER mark): the rows docs/2026-12-19-PERF_LOADS_WINDOWS's audit ranks over budget, which
+-- are the first surfaces build after login, Surfaces.ApplyAll in a battleground and on a library
+-- write, test mode on and off, the Groups page's first show and group switch (its edit preview),
+-- and its Callouts and What it sends tabs. Not here at all: the Profiles page (AceDBOptions is not
+-- mocked, so it self-skips offline). Nothing in the addon is stepped yet, so there is no B:stepped.
+--
+-- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
+-- rounded up (a byte ceiling never below 200, so a 0-byte re-show is not a hair trigger). A count
+-- that has to grow moves its row in the same commit, and the commit says why.
+local BUDGET_CEIL = {
+    debugConsoleFirstOpen         = { bytes = 337400, api = 75, widgets = 0, frames = 17 },
+    debugConsoleReopen            = { bytes = 200, api = 0, widgets = 0, frames = 0 },
+    perfPanelFirstOpen            = { bytes = 316800, api = 73, widgets = 0, frames = 14 },
+    perfPanelReopen               = { bytes = 7600, api = 0, widgets = 0, frames = 0 },
+    skinPickerFirstOpen           = { bytes = 122400, api = 22, widgets = 6, frames = 0 },
+    skinPickerReopen              = { bytes = 119800, api = 22, widgets = 6, frames = 0 },
+    iconBrowserFirstOpen          = { bytes = 2190300, api = 335, widgets = 7, frames = 109 },
+    iconBrowserReopen             = { bytes = 20500, api = 0, widgets = 0, frames = 0 },
+    calloutPopupFirstOpen         = { bytes = 835400, api = 35, widgets = 54, frames = 13 },
+    calloutPopupReopen            = { bytes = 678100, api = 6, widgets = 53, frames = 2 },
+    emoteMenuOpen                 = { bytes = 424700, api = 6, widgets = 0, frames = 5, rows = 452 },
+    toastFirstShow                = { bytes = 208800, api = 38, widgets = 0, frames = 8 },
+    previewWindowFirstOpen        = { bytes = 4474600, api = 882, widgets = 0, frames = 138 },
+    previewStart                  = { bytes = 1554900, api = 781, widgets = 0, frames = 0 },
+    padFold                       = { bytes = 11900, api = 119, widgets = 0, frames = 0 },
+    padUnfold                     = { bytes = 141100, api = 129, widgets = 0, frames = 0 },
+    padWheel                      = { bytes = 44900, api = 118, widgets = 0, frames = 0 },
+    dialOpenClose                 = { bytes = 96000, api = 17, widgets = 0, frames = 0 },
+    aboutPageFirstOpen            = { bytes = 308800, api = 5, widgets = 30, frames = 0 },
+    generalPageFirstOpen          = { bytes = 637600, api = 11, widgets = 26, frames = 7 },
+    generalPageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+    padPageFirstOpen              = { bytes = 679800, api = 12, widgets = 23, frames = 10 },
+    padPageReshow                 = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+    padPageTabGeneral             = { bytes = 301000, api = 0, widgets = 21, frames = 0 },
+    padPageTabGroups              = { bytes = 2233900, api = 0, widgets = 109, frames = 0 },
+    padPageTabLayout              = { bytes = 390600, api = 0, widgets = 28, frames = 0 },
+    padPageTabWindow              = { bytes = 423300, api = 11, widgets = 28, frames = 0 },
+    padPageTabHeader              = { bytes = 830400, api = 15, widgets = 57, frames = 0 },
+    padPageTabSectiontitles       = { bytes = 872200, api = 15, widgets = 57, frames = 0 },
+    padPageTabButtons             = { bytes = 1007300, api = 23, widgets = 87, frames = 0 },
+    padPageTabIcons               = { bytes = 1207700, api = 5, widgets = 78, frames = 0 },
+    dialPageFirstOpen             = { bytes = 563600, api = 12, widgets = 14, frames = 10 },
+    dialPageReshow                = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+    dialPageTabGeneral            = { bytes = 514700, api = 0, widgets = 12, frames = 0 },
+    dialPageTabGroups             = { bytes = 2153000, api = 0, widgets = 109, frames = 0 },
+    dialPageTabLayoutandanimation = { bytes = 674500, api = 0, widgets = 40, frames = 0 },
+    dialPageTabWheel              = { bytes = 1350300, api = 13, widgets = 93, frames = 0 },
+    dialPageTabPaging             = { bytes = 875200, api = 0, widgets = 82, frames = 0 },
+    dialPageTabText               = { bytes = 727900, api = 9, widgets = 62, frames = 0 },
+    dialPageTabIcons              = { bytes = 913600, api = 5, widgets = 81, frames = 0 },
+    dialPageTabRingmap            = { bytes = 267500, api = 14, widgets = 4, frames = 0 },
+    autothankPageFirstOpen        = { bytes = 249600, api = 6, widgets = 10, frames = 4 },
+    autothankPageReshow           = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+    autothankPageTabGeneral       = { bytes = 114500, api = 0, widgets = 8, frames = 0 },
+    autothankPageTabFilter        = { bytes = 353500, api = 0, widgets = 30, frames = 0 },
+    groupsTabGeneral              = { bytes = 467100, api = 0, widgets = 31, frames = 0 },
+    groupsTabWhen                 = { bytes = 964200, api = 13, widgets = 48, frames = 13 },
+    reportDiagnostics             = { bytes = 279800, api = 208, widgets = 0, frames = 0, lines = 168 },
+    reportList                    = { bytes = 231600, api = 339, widgets = 0, frames = 0, lines = 339 },
+    reportWhy                     = { bytes = 10800, api = 16, widgets = 0, frames = 0, lines = 15 },
+    reportCheck                   = { bytes = 6900, api = 5, widgets = 0, frames = 0, lines = 4 },
+    reportProbe                   = { bytes = 69200, api = 12, widgets = 0, frames = 0, lines = 6 },
+    reportProbeIds                = { bytes = 16800, api = 10, widgets = 0, frames = 0, lines = 7 },
+    reportProfileList             = { bytes = 3300, api = 6, widgets = 0, frames = 0, lines = 5 },
+    reportPreviewList             = { bytes = 114100, api = 51, widgets = 0, frames = 0, lines = 50 },
+}
+
+local PB = dofile("tests/_kit/perf_budget.lua")
+local budgetOver
+do
+    local framesMade = 0
+    local bNS, bm = loadAddon({ mock = function(mk)
+        local real = mk.CreateFrame
+        mk.CreateFrame = function(...) framesMade = framesMade + 1; return real(...) end
+        for i = 1, 400 do
+            mk["EMOTE" .. i .. "_TOKEN"] = "QCPERF" .. i
+            mk["EMOTE" .. i .. "_CMD1"] = "/qcperf" .. i
+        end
+    end })
+    bNS.addon:OnInitialize()
+    bNS.addon:OnEnable()
+    live(bNS)
+    bm.__fireTimers()   -- the situation's coalesce and the first surfaces build, untimed
+
+    local P = dofile("tests/page_helpers.lua")(bNS, bm)
+    local Settings = bNS.addon.Settings
+    local ace = bm.LibStub("AceGUI-3.0")
+
+    -- Report lines: every line a D:Report body writes, counted on the way; chat lines are `print`'s.
+    local reportLines = 0
+    do
+        local D = bNS.DebugLog
+        local real = D.Report
+        D.Report = function(self, cat, title, fn, ...)
+            return real(self, cat, title, function(out, ...)
+                return fn(function(line, ...) reportLines = reportLines + 1; return out(line, ...) end, ...)
+            end, ...)
+        end
+    end
+    local function slash(input) bNS.addon:OnSlashCommand(input) end
+
+    local api = PB.countCalls(bm)
+    local B = PB.new{ counters = {
+        api     = api.count,
+        widgets = function() return #ace.__created end,
+        frames  = function() return framesMade end,
+    } }
+    local function spec(name, t)
+        t = t or {}
+        t.ceilings = BUDGET_CEIL[name]
+        return t
+    end
+
+    -- ── the library windows this addon configures ──
+    local D = bNS.DebugLog
+    B:open("debugConsoleFirstOpen", function() D:Show() end, spec("debugConsoleFirstOpen"))
+    D:Hide()
+    B:frame("debugConsoleReopen", function() D:Show() end,
+        spec("debugConsoleReopen", { iters = 10, setup = function() D:Hide() end }))
+    D:Hide()
+
+    local bPerf = bNS.Perf
+    B:open("perfPanelFirstOpen", function() bPerf.ShowPanel() end, spec("perfPanelFirstOpen"))
+    bPerf.HidePanel()
+    B:frame("perfPanelReopen", function() bPerf.ShowPanel() end,
+        spec("perfPanelReopen", { iters = 10, setup = function() bPerf.HidePanel() end }))
+    bPerf.HidePanel()
+
+    B:open("skinPickerFirstOpen", function() bNS.RunSkinVerb() end, spec("skinPickerFirstOpen"))
+    bNS.HideSkinPicker()
+    B:frame("skinPickerReopen", function() bNS.RunSkinVerb() end,
+        spec("skinPickerReopen", { iters = 10, setup = function() bNS.HideSkinPicker() end }))
+    bNS.HideSkinPicker()
+
+    bm.SettingsPanel:Show()   -- the browser and the popup open from a page, so the settings window is up
+    local IB = Settings.IconBrowser
+    local function browse() IB.Open({ icon = 134400, owner = "perf", onChoose = function() end }) end
+    B:open("iconBrowserFirstOpen", browse, spec("iconBrowserFirstOpen"))
+    IB.Cancel()
+    B:frame("iconBrowserReopen", browse, spec("iconBrowserReopen", { iters = 10, setup = function() IB.Cancel() end }))
+    IB.Cancel()
+
+    -- ── the addon's own windows ──
+    local Pop = Settings.CalloutPopup
+    local gid = bNS.Library.CreateGroup({ name = "Perf" })
+    local cid = bNS.Library.CreateCalloutIn(gid, { name = "Kick", text = "Kick {rt8}", channel = "party" })
+    B:open("calloutPopupFirstOpen", function() Pop.Open(gid, cid) end, spec("calloutPopupFirstOpen"))
+    Pop.Cancel()
+    B:frame("calloutPopupReopen", function() Pop.Open(gid, cid) end,
+        spec("calloutPopupReopen", { iters = 10, setup = function() Pop.Cancel() end }))
+    -- The emote menu over the invented 400 emotes, from the open popup's emote button, closed before
+    -- each open (a second open closes it). `rows` is every row the cascade holds, its leaves included.
+    local anchor = bm.CreateFrame("Button")
+    framesMade = framesMade - 1
+    local menuRows = 0
+    local realRows = Pop.EmoteMenuRows
+    local function countRows(rows)
+        for _, r in ipairs(rows) do
+            menuRows = menuRows + 1
+            if r.submenu then countRows(r.submenu) end
+        end
+    end
+    Pop.EmoteMenuRows = function()
+        local rows = realRows()
+        countRows(rows)
+        return rows
+    end
+    B:frame("emoteMenuOpen", function() Pop.OpenEmoteMenu(anchor) end, spec("emoteMenuOpen", {
+        iters = 10, setup = function() bNS.CloseMenu() end, counters = { rows = function() return menuRows end } }))
+    bNS.CloseMenu()
+    Pop.EmoteMenuRows = realRows
+    Pop.Cancel()
+    bm.SettingsPanel:Hide()
+
+    local TH = bNS.AutoThankToast
+    B:open("toastFirstShow", function() TH.toast:Show(TH.SamplePayload(), { key = "perf" }) end, spec("toastFirstShow"))
+    if TH.toast.Hide then TH.toast:Hide() end
+
+    -- ── the mode start: `/qc preview <name>` opens the Preview-as window and rebuilds onto it ──
+    local Pv = bNS.Preview
+    local preset = Pv.Presets()[2].key
+    B:open("previewWindowFirstOpen", function() Pv.SetPreviewAs(preset) end, spec("previewWindowFirstOpen"))
+    Pv.SetPreviewAs(Pv.OFF)
+    B:transition("previewStart", function() slash("preview " .. preset) end,
+        spec("previewStart", { iters = 10, setup = function() Pv.SetPreviewAs(Pv.OFF) end }))
+    Pv.SetPreviewAs(Pv.OFF)
+
+    -- ── the HUD transitions ──
+    local Pad = bNS.Pad
+    local function unfolded() if Pad.IsCollapsed and Pad.IsCollapsed("p1") then Pad.ToggleCollapsed("p1") end end
+    local function folded() if not (Pad.IsCollapsed and Pad.IsCollapsed("p1")) then Pad.ToggleCollapsed("p1") end end
+    B:transition("padFold", function() Pad.ToggleCollapsed("p1") end, spec("padFold", { iters = 10, setup = unfolded }))
+    B:transition("padUnfold", function() Pad.ToggleCollapsed("p1") end, spec("padUnfold", { iters = 10, setup = folded }))
+    unfolded()
+    -- The tab wheel: the pad shows its groups as tabs for this one check, one notch each way.
+    local bp1 = bNS.db.profile.pads.p1
+    local groupsAs = bp1.groupsAs
+    bp1.groupsAs = "tabs"
+    bNS.Surfaces.ApplyAll("perf")
+    local notch, wheeled = 1, true
+    B:transition("padWheel", function()
+        notch = -notch
+        wheeled = Pad.Wheel("p1", notch) and wheeled
+    end, spec("padWheel", { iters = 10 }))
+    check(wheeled, "padWheel: the pad did not switch tabs (not shown as tabs, or no plan)")
+    bp1.groupsAs = groupsAs
+    bNS.Surfaces.ApplyAll("perf")
+    local header = bNS.Dial.Instance("d2").header
+    B:frame("dialOpenClose", function()
+        bNS.DialSecure.Open(header)
+        bNS.DialRender.PointerUpdate(header.qcPointer)
+        bNS.DialSecure.Close(header)
+    end, spec("dialOpenClose", { iters = 10 }))
+
+    -- ── the settings pages ──
+    local function show(panel) panel:Show(); panel:__fire("OnShow") end
+    local function hide(panel) panel:Hide(); panel:__fire("OnHide") end
+    -- A tab whose key is not its label: the Dial page's Ring map is keyed "preview".
+    local TAB_NAMES = { preview = "Ring map" }
+    local function tabs(prefix, pageKey, labels)
+        for i, label in ipairs(labels) do
+            local from = labels[i == 1 and 2 or 1]
+            local name = prefix .. (TAB_NAMES[label] or label):gsub("%W", "")
+            B:transition(name, function() P.tab(pageKey, label) end,
+                spec(name, { iters = 10, setup = function() P.tab(pageKey, from) end }))
+        end
+        P.tab(pageKey, labels[1])
+    end
+
+    local mainPanel = bm.__mainPanel
+    B:open("aboutPageFirstOpen", function() show(mainPanel) end, spec("aboutPageFirstOpen"))
+    hide(mainPanel)
+
+    local PAGES = {
+        { "general", "General", "generalPage", nil },
+        { "pads", "Pad", "padPage", { "General", "Groups", "Layout", "Window", "Header", "Section titles", "Buttons", "Icons" } },
+        { "dials", "Dial", "dialPage", { "General", "Groups", "Layout and animation", "Wheel", "Paging", "Text", "Icons", "preview" } },
+        { "autothank", "Auto-thank", "autothankPage", { "General", "Filter" } },
+    }
+    for _, pg in ipairs(PAGES) do
+        local pageKey, title, prefix, labels = pg[1], pg[2], pg[3], pg[4]
+        local panel = bm.__subcategories[title]
+        B:open(prefix .. "FirstOpen", function() show(panel) end, spec(prefix .. "FirstOpen"))
+        hide(panel)
+        B:repaint(prefix .. "Reshow", function() show(panel) end,
+            spec(prefix .. "Reshow", { iters = 10, setup = function() hide(panel) end }))
+        if labels then tabs(prefix .. "Tab", pageKey, labels) end
+        hide(panel)
+    end
+
+    -- The Groups page: shown untimed (its first show is a step-3 row), then its two light tabs.
+    local groups = bm.__subcategories["Groups"]
+    show(groups)
+    bm.__fireTimers()
+    tabs("groupsTab", "groups", { "General", "When" })
+    hide(groups)
+    bm.__fireTimers()
+
+    -- ── the report verbs ──
+    -- Each into an emptied console, so every iteration is the same report. `lines` is what it wrote.
+    local function console() D:Hide(); D:Clear() end
+    -- A report's lines: the console's and chat's (a one-line answer such as `profile list` stays in chat).
+    local reportsLines = { lines = function() return reportLines + #bm.prints end }
+    local diagLines = 0
+    B:frame("reportDiagnostics", function()
+        diagLines = diagLines + (D:RunDiagnostics() or 0)
+    end, spec("reportDiagnostics", { iters = 10, setup = console,
+        counters = { lines = function() return diagLines end } }))
+    B:frame("reportList", function() slash("list") end, spec("reportList", { iters = 10,
+        counters = { lines = function() return #bm.prints end } }))
+    local lust = cid
+    for id, c in pairs(bNS.db.profile.callouts) do
+        if type(c) == "table" and c.origin == "bi.mplus.lust" then lust = id end
+    end
+    local REPORTS = { { "reportWhy", "why" }, { "reportCheck", "check " .. lust }, { "reportProbe", "probe" },
+        { "reportProbeIds", "probe ids" }, { "reportProfileList", "profile list" }, { "reportPreviewList", "preview list" } }
+    for _, r in ipairs(REPORTS) do
+        B:frame(r[1], function() slash(r[2]) end, spec(r[1], { iters = 10, setup = console, counters = reportsLines }))
+    end
+    slash("probe clear")
+    console()
+
+    api.restore()
+    budgetOver = B:finish(true)
+end
+
 -- ── report ──────────────────────────────────────────────────────────────────────────────────
 
 print(("Ka0s Quick Comms \226\128\148 offline perf  (v%s, label '%s')"):format(tostring(NS.version), opts.label))
@@ -317,4 +633,4 @@ end
 
 if opts.out then writeRecord(opts.out) end
 
-os.exit(#failures == 0 and 0 or 1)
+os.exit((#failures == 0 and budgetOver == 0) and 0 or 1)
