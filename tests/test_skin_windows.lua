@@ -587,16 +587,21 @@ test("skin windows: the browser's hint box is the drawer box's tokens, and follo
     assertColor(m.__paint(parts.hintEdges[1]).color, base["drawer.boxBorder"], "an edge under " .. OTHER)
 end)
 
-test("skin windows: the browser's search glyphs are log.tag and ib.markGray, today's pixels", function()
+test("skin windows: the browser's search glyphs are the search box's: its gray on an ignored panel, icon.tint once skinned", function()
+    -- LibKa0s v1.137.0 (IconBrowser minor 6): the browser's search box is the library's
+    -- lib.SearchBox, panel-scoped, so its magnifier is the box's own gray while this addon's panel
+    -- is ignored (the default) and the skin's `icon.tint` once it is skinned (to minor 5 a
+    -- hand-drawn magnifier in log.tag and a clear mark in ib.markGray).
     local NS, m, Skin = boot()
     local _, parts = openBrowser(NS, nil, m)
-    -- red under: MUTED_GOLD / MARK_GRAY typed
-    assertColor(m.__paint(parts.magnifier).vertex, { 0xc9 / 255, 0xa6 / 255, 0x6b / 255, 1 }, "the magnifier")
-    assertColor(m.__paint(parts.clearGlyph).vertex, { 0.54, 0.54, 0.54, 1 }, "the clear mark")
+    local gray = { 0.7, 0.7, 0.72, 1 }
+    assertColor(m.__paint(parts.magnifier).vertex, gray, "the magnifier on the ignored panel")
     Skin:SetChoice(OWNER, "ka0s", OTHER)
+    assertColor(m.__paint(parts.magnifier).vertex, gray, "the magnifier stays gray under " .. OTHER)
+    Skin:SetIgnore(OWNER, false, nil)
     local base = Skin:ResolveSkin(OTHER)
-    assertColor(m.__paint(parts.magnifier).vertex, base["log.tag"], "the magnifier under " .. OTHER)
-    assertColor(m.__paint(parts.clearGlyph).vertex, base["icon.dim"], "the clear mark follows icon.dim")
+    assertColor(m.__paint(parts.magnifier).vertex, base["icon.tint"], "the magnifier under " .. OTHER)
+    assertColor(m.__paint(parts.clearGlyph).vertex, base["icon.tint"], "the clear mark under " .. OTHER)
 end)
 
 test("skin windows: the browser's texts take their roles, each today's color under Ka0s Default", function()

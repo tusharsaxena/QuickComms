@@ -84,6 +84,16 @@ if not lib then
         Serialize       = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }, false
         end,
+        -- LibKa0s v1.137.0 (DebugLog minor 26, DebugLogTiming minor 1): no stepped report to
+        -- cancel, and an open timer that measures nothing, so an open bracket runs unchanged.
+        CancelReport    = function() return 0 end,
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
         -- Host routing, not a copy of the library's formatters (debug-logging-§7, §14): the verbs
         -- still reach their stub members; anything else answers false and the console toggles.
         DebugVerb       = function(self, rest)
