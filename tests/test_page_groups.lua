@@ -1277,3 +1277,73 @@ test("groups page: [CA-M2-9] What it sends reads each callout's one-line summary
     assertTrue(want:find("ping Attack", 1, true) ~= nil, want)
     assertEqual(blocks[1].rows[1].text(), want)
 end)
+
+-- ── QC-PL-3 (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS): the long lists ──────────
+
+-- A user group of `n` callouts, picked, on the page.
+local function longGroup(NS, n)
+    local gid = NS.Library.CreateGroup({ name = "Long" })
+    for i = 1, n do NS.Library.CreateCalloutIn(gid, { name = "C" .. i, text = "Line " .. i, channel = "party" }) end
+    pick(NS, gid)
+    return gid
+end
+
+test("groups page: [QC-PL-3] Reuse's list is built once per group and kept until the library or the profile changes", function()
+    local NS = open()
+    local G = NS.addon.Settings.Groups
+    local gid = longGroup(NS, 2)
+    local a = G.ReusableCallouts(gid)
+    -- red under: G.ReusableCallouts walking and sorting every callout on each call (no reuseCache)
+    assertTrue(rawequal(a, G.ReusableCallouts(gid)), "the same list for the next draw")
+    local list, order = G.ReuseList(gid)
+    local list2 = G.ReuseList(gid)
+    assertTrue(rawequal(list, list2) and #order == #a, "the dropdown's list kept with it")
+    NS.Library.CreateCalloutIn(gid, { name = "New", text = "n", channel = "party" })
+    assertFalse(rawequal(a, G.ReusableCallouts(gid)), "a library write forgets it")
+    local b = G.ReusableCallouts(gid)
+    NS.addon.db:SetProfile("Other")
+    NS.addon.db:SetProfile("Default")
+    assertFalse(rawequal(b, G.ReusableCallouts(gid)), "a profile switch forgets it")
+end)
+
+test("groups page: [QC-PL-3] What it sends draws a screen of rows, then the rest a frame at a time under the loading state", function()
+    local NS, _, P = open()
+    local Ed = NS.addon.Settings.Editors
+    longGroup(NS, 40)
+    P.stepFill()
+    local lists = P.reorderSpy()
+    P.tab("groups", "preview")
+    local ctx = P.ctx("groups")
+    local first = lists[#lists].rows
+    -- red under: Ed.TableRows drawing every row in the tab's frame (no Ed.Fill)
+    assertTrue(first > 0 and first < 40, "a screen first: " .. first)
+    assertTrue(Ed.Filling(ctx))
+    assertTrue(ctx.qcLoading ~= nil and ctx.qcLoading:IsShown(), "the loading state while the rest fill")
+    local frames = 0
+    while Ed.Filling(ctx) and frames < 20 do
+        P.flush()
+        frames = frames + 1
+    end
+    assertEqual(lists[#lists].rows, 40, "every row in the end")
+    assertTrue(frames >= 2, "over frames of their own")
+    assertFalse(ctx.qcLoading:IsShown(), "hidden once full")
+end)
+
+test("groups page: [QC-PL-3] the Callouts rows fill the same way, each joining the drag list as it is drawn; a redraw stops a fill", function()
+    local NS, _, P = open()
+    local Ed = NS.addon.Settings.Editors
+    longGroup(NS, 40)
+    P.stepFill()
+    local lists = P.reorderSpy()
+    P.tab("groups", "callouts")
+    local ctx = P.ctx("groups")
+    local list = lists[#lists]
+    assertTrue(list.rows > 0 and list.rows < 40, "a screen of draggable rows first: " .. list.rows)
+    P.flush()
+    local grown = list.rows
+    assertTrue(grown > Ed.FILL_FIRST - 3, "the next frame adds the next rows")
+    P.tab("groups", "General")
+    assertFalse(Ed.Filling(ctx), "the redraw stopped it")
+    for _ = 1, 5 do P.flush() end
+    assertEqual(list.rows, grown, "no row of the old list drawn after the redraw")
+end)

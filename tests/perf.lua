@@ -315,6 +315,13 @@ end
 -- `previewWindowFirstOpen` and `previewStart` fell when the rebuild left their frame (from 882 and
 -- 781 API calls to 45 and 18): the rebuild is previewStartRun's now.
 --
+-- THE GROUPS PAGE (QC-PL-2, QC-PL-3): its first show (groupsFirstShow), the frame after it where
+-- its edit preview starts (groupsEditPreviewStart) and the one after that (groupsEditPreviewRedraw);
+-- the Callouts tab on a 20-callout group and What it sends on the seeded set with the most rows, each
+-- tab's frame a screen of rows and each later frame the next (groupsCalloutsFillFrame,
+-- groupsSendsFillFrame). The editor lists step here as in the client (P.stepFill), so the Pad and
+-- Dial pages' Groups tabs draw a screen too: 106 widgets fell to 66.
+--
 -- NOT YET HERE: the Profiles page (AceDBOptions is not mocked, so it self-skips offline).
 --
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
@@ -354,10 +361,10 @@ local BUDGET_CEIL = {
     generalPageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
     padPageFirstOpen              = { bytes = 679800, api = 12, widgets = 23, frames = 10 },
     padPageReshow                 = { bytes = 200, api = 2, widgets = 0, frames = 0 },
-    padPageTabGeneral             = { bytes = 301000, api = 0, widgets = 21, frames = 0 },
-    padPageTabGroups              = { bytes = 2233900, api = 0, widgets = 109, frames = 0 },
+    padPageTabGeneral             = { bytes = 381000, api = 0, frames = 0, widgets = 21 },
+    padPageTabGroups              = { bytes = 1396000, api = 2, widgets = 68, frames = 0 },
     padPageTabLayout              = { bytes = 390600, api = 0, widgets = 28, frames = 0 },
-    padPageTabWindow              = { bytes = 423300, api = 11, widgets = 28, frames = 0 },
+    padPageTabWindow              = { bytes = 523500, api = 11, frames = 0, widgets = 28 },
     padPageTabHeader              = { bytes = 830400, api = 15, widgets = 57, frames = 0 },
     padPageTabSectiontitles       = { bytes = 872200, api = 15, widgets = 57, frames = 0 },
     padPageTabButtons             = { bytes = 1007300, api = 23, widgets = 87, frames = 0 },
@@ -365,8 +372,8 @@ local BUDGET_CEIL = {
     dialPageFirstOpen             = { bytes = 563600, api = 12, widgets = 14, frames = 10 },
     dialPageReshow                = { bytes = 200, api = 2, widgets = 0, frames = 0 },
     dialPageTabGeneral            = { bytes = 514700, api = 0, widgets = 12, frames = 0 },
-    dialPageTabGroups             = { bytes = 2153000, api = 0, widgets = 109, frames = 0 },
-    dialPageTabLayoutandanimation = { bytes = 674500, api = 0, widgets = 40, frames = 0 },
+    dialPageTabGroups             = { bytes = 1492400, api = 2, widgets = 68, frames = 0 },
+    dialPageTabLayoutandanimation = { bytes = 875000, api = 0, frames = 0, widgets = 40 },
     dialPageTabWheel              = { bytes = 1350300, api = 13, widgets = 93, frames = 0 },
     dialPageTabPaging             = { bytes = 875200, api = 0, widgets = 82, frames = 0 },
     dialPageTabText               = { bytes = 727900, api = 9, widgets = 62, frames = 0 },
@@ -389,6 +396,10 @@ local BUDGET_CEIL = {
     groupsFirstShow               = { bytes = 700800, api = 10, draws = 0, frames = 7, warms = 0, widgets = 33 },
     groupsEditPreviewStart        = { bytes = 107600, api = 21, draws = 0, frames = 0, warms = 0, widgets = 0 },
     groupsEditPreviewRedraw       = { bytes = 1348400, api = 162, draws = 0, frames = 17, warms = 1, widgets = 31 },
+    groupsCalloutsTab20           = { bytes = 2652500, api = 9, filling = 2, frames = 6, widgets = 86 },
+    groupsCalloutsFillFrame       = { bytes = 866400, api = 19, filling = 0, frames = 13, widgets = 31 },
+    groupsSendsTabBG              = { bytes = 981500, api = 35, filling = 2, frames = 0, widgets = 46 },
+    groupsSendsFillFrame          = { bytes = 667900, api = 26, filling = 0, frames = 0, widgets = 39 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -407,6 +418,7 @@ do
     bNS.addon:OnEnable()
 
     local P = dofile("tests/page_helpers.lua")(bNS, bm)
+    if P.stepFill then P.stepFill() end   -- the editor lists as the client draws them (QC-PL-3)
     local Settings = bNS.addon.Settings
     local ace = bm.LibStub("AceGUI-3.0")
 
@@ -620,6 +632,37 @@ do
         spec("groupsEditPreviewRedraw", { counters = runCounters }))
     settleRun()
     tabs("groupsTab", "groups", { "General", "When" })
+    -- QC-PL-3: the long lists. The Callouts tab on a 20-callout group, and What it sends on the seeded
+    -- set with the most rows; each tab's frame draws a screen of rows (Editors.Fill), and each later
+    -- frame (groupsFillFrame) the next screen. `filling` counts the fills still under way.
+    local Ed = Settings.Editors
+    local filling = { filling = function() return (Ed.Filling and Ed.Filling(P.ctx("groups"))) and 1 or 0 end }
+    local twenty = bNS.Library.CreateGroup({ name = "Perf twenty" })
+    for i = 1, 20 do
+        bNS.Library.CreateCalloutIn(twenty, { name = "Perf " .. i, text = "Perf line " .. i .. " {rt" .. (i % 8 + 1) .. "}",
+            channel = "party" })
+    end
+    local mostRows, most = -1, nil
+    for _, e in ipairs(Settings.Groups.Entries()) do
+        local n = 0
+        for _, b in ipairs(Settings.Groups.PreviewBlocks(e.id)) do n = n + #b.rows end
+        if n > mostRows then mostRows, most = n, e.id end
+    end
+    local function onTab(target) return function()
+        Ed.Select("group", target)
+        P.tab("groups", "General")
+        bm.__fireTimers()
+    end end
+    B:transition("groupsCalloutsTab20", function() P.tab("groups", "callouts") end,
+        spec("groupsCalloutsTab20", { iters = 5, setup = onTab(twenty), counters = filling }))
+    B:frame("groupsCalloutsFillFrame", function() bm.__fireTimers() end, spec("groupsCalloutsFillFrame",
+        { counters = filling }))
+    B:transition("groupsSendsTabBG", function() P.tab("groups", "preview") end,
+        spec("groupsSendsTabBG", { iters = 5, setup = onTab(most), counters = filling }))
+    B:frame("groupsSendsFillFrame", function() bm.__fireTimers() end, spec("groupsSendsFillFrame",
+        { counters = filling }))
+    for _ = 1, 10 do bm.__fireTimers() end
+    P.tab("groups", "General")
     hide(groups)
     bm.__fireTimers()
 

@@ -446,6 +446,70 @@ function Ed.FrameEdge(widget, icon)
     end
 end
 
+-- ── the stepped fill (QC-PL-3, Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS) ───────────
+--
+-- A long list on an editor page (the Groups page's Callouts rows, its What it sends table) draws its
+-- first Ed.FILL_FIRST pieces (a row, a heading) in the frame that asked, about a screen, and the rest
+-- Ed.FILL_STEP a frame after, with a LibKa0s LoadingState under the last row drawn meanwhile. A
+-- redraw of the page (Ed.RegisterPage's redraw, a tab click, a structural refresh) stops a fill
+-- still under way: its pieces belong to a body that is gone. `done()` runs after the last piece.
+Ed.FILL_FIRST, Ed.FILL_STEP = 14, 14
+
+local function loadingFor(ctx, scroll)
+    local content = scroll.content or scroll.frame
+    if not ctx.qcLoading and content then ctx.qcLoading = NS.MakeLoadingState(content, { anchor = "TOP" }) end
+    local ls = ctx.qcLoading
+    if ls and ls.label and ls.label.ClearAllPoints then
+        -- Just under the rows drawn so far: the content ends at the last one laid out.
+        ls.label:ClearAllPoints()
+        ls.label:SetPoint("TOP", content, "BOTTOM", 0, -4)
+    end
+    return ls
+end
+
+--- Draw `pieces` (functions, each adding its widgets to the page's scroll) a screen first, the rest
+--- stepped. Answers how many were drawn in this frame.
+function Ed.Fill(ctx, scroll, pieces, done)
+    local token = {}
+    ctx.qcFill = token
+    local i = 0
+    local function run(n)
+        local stop = math.min(#pieces, i + n)
+        while i < stop do
+            i = i + 1
+            pieces[i]()
+        end
+    end
+    run(Ed.FILL_FIRST)
+    local drawn = i
+    if i >= #pieces then
+        if done then done() end
+        return drawn
+    end
+    local ls = loadingFor(ctx, scroll)
+    if ls then ls:Show() end
+    local function step()
+        if ctx.qcFill ~= token then return end
+        run(Ed.FILL_STEP)
+        if scroll.DoLayout then scroll:DoLayout() end
+        if i < #pieces then
+            loadingFor(ctx, scroll)
+            QC:ScheduleTimer(step, 0)
+            return
+        end
+        ctx.qcFill = nil
+        if ls then ls:Hide() end
+        if done then done() end
+    end
+    QC:ScheduleTimer(step, 0)
+    return drawn
+end
+
+--- Whether a page's fill is still under way (tests, diagnostics).
+function Ed.Filling(ctx)
+    return ctx ~= nil and ctx.qcFill ~= nil
+end
+
 --- One uniform row per entry ({ id, label, icon = texture|nil, iconColor = "rrggbb"|nil, edit = fn|nil, editTooltip = string|nil,
 --- remove = fn|nil, removeTooltip = string|nil, ghost = string|nil (the drag copy's text; default label) }): the library's handle in the gutter at the left, the
 --- entry's icon (when set, a glyph in its color) and its label, then the edit and remove glyphs at the
@@ -494,12 +558,20 @@ function Ed.ReorderRows(ctx, pageKey, entries, onMove)
             return true
         end }
     end
-    h.RenderGrid(ctx, items, scroll, { gap = false })
-    if not onMove then return end
-    local r = newReorder(pageKey, onMove)
-    if not r then return end
-    for _, b in ipairs(built) do r:AddRow(b.group.frame, { ghostText = b.entry.ghost or b.entry.label }) end
-    r:Finish(scroll.content or scroll.frame)
+    -- A row a piece, a screen of them now and the rest stepped (Ed.Fill); each row joins the drag list
+    -- as it is drawn, so a drag in the rows already shown works while the rest fill in.
+    local r = onMove and newReorder(pageKey, onMove) or nil
+    if r then r:Finish(scroll.content or scroll.frame) end
+    local pieces = {}
+    for i, item in ipairs(items) do
+        pieces[i] = function()
+            local before = #built
+            h.RenderGrid(ctx, { item }, scroll, { gap = false })
+            local b = built[before + 1]
+            if r and b then r:AddRow(b.group.frame, { ghostText = b.entry.ghost or b.entry.label }) end
+        end
+    end
+    Ed.Fill(ctx, scroll, pieces)
 end
 
 -- ── the table (2026-10-18-builtins-as-groups-design.md, goal 3) ────────────────────────────────
@@ -582,38 +654,51 @@ function Ed.TableRows(ctx, pageKey, blocks, header)
     local h = H()
     local scroll = h.EnsureScroll(ctx)
     if not (h.AceGUI and scroll) then return end
-    local frames, cells = {}, {}
+    local cells = {}
+    local r = newReorder(pageKey, nil)
+    if r then r:Finish(scroll.content or scroll.frame) end
+    -- `boxed`: a data row wears the reorder list's row box; the column header does not.
+    local function grid(make, boxed)
+        h.RenderGrid(ctx, { { wide = true, make = function(_, into)
+            make(into)
+            if r and boxed then r:AddRow(into.frame, { draggable = false }) end
+            return true
+        end } }, scroll, { gap = false })
+    end
+    -- A heading, a column header or a row a piece, a screen of them now and the rest stepped (Ed.Fill).
+    local pieces = {}
     for _, block in ipairs(blocks) do
         if #block.rows > 0 then
-            if block.title then h.Section(ctx, block.title) end
-            local items = { { wide = true, make = function(_, into)
-                local a, b = tableRow(h, into, header.name, header.text)
-                a:SetColor(NS.SkinColor(HEADER_COLOR, true))
-                b:SetColor(NS.SkinColor(HEADER_COLOR, true))
-                return true
-            end } }
-            for _, e in ipairs(block.rows) do
-                items[#items + 1] = { wide = true, make = function(_, into)
-                    local shown = e.text()
-                    local name, text = tableRow(h, into, e.label, shown)
-                    if e.icon then
-                        Ed.FramedImage(name, e.icon)
-                        name:SetImageSize(ROW_ICON, ROW_ICON)
-                    end
-                    Ed.Tint(name.image, e.icon, e.iconColor)
-                    -- As a reorder row's label: AceGUI's pool keeps the tint (options-ui-§19).
-                    NS.SkinOnRelease(name, function(w)
-                        if w.image then w.image:SetVertexColor(1, 1, 1, 1) end
-                    end)
-                    frames[#frames + 1] = into.frame
-                    cells[#cells + 1] = { label = text, text = e.text, shown = shown }
-                    return true
-                end }
+            if block.title then pieces[#pieces + 1] = function() h.Section(ctx, block.title) end end
+            pieces[#pieces + 1] = function()
+                grid(function(into)
+                    local a, b = tableRow(h, into, header.name, header.text)
+                    a:SetColor(NS.SkinColor(HEADER_COLOR, true))
+                    b:SetColor(NS.SkinColor(HEADER_COLOR, true))
+                end)
             end
-            h.RenderGrid(ctx, items, scroll, { gap = false })
+            for _, e in ipairs(block.rows) do
+                pieces[#pieces + 1] = function()
+                    grid(function(into)
+                        local shown = e.text()
+                        local name, text = tableRow(h, into, e.label, shown)
+                        if e.icon then
+                            Ed.FramedImage(name, e.icon)
+                            name:SetImageSize(ROW_ICON, ROW_ICON)
+                        end
+                        Ed.Tint(name.image, e.icon, e.iconColor)
+                        -- As a reorder row's label: AceGUI's pool keeps the tint (options-ui-§19).
+                        NS.SkinOnRelease(name, function(w)
+                            if w.image then w.image:SetVertexColor(1, 1, 1, 1) end
+                        end)
+                        cells[#cells + 1] = { label = text, text = e.text, shown = shown }
+                    end, true)
+                end
+            end
         end
     end
-    if #frames == 0 then return end
+    if #pieces == 0 then return end
+    -- The texts drawn so far are live; a row drawn later reads its text as it is drawn.
     Ed.Live(ctx, function()
         local moved = false
         for _, c in ipairs(cells) do
@@ -626,10 +711,7 @@ function Ed.TableRows(ctx, pageKey, blocks, header)
         end
         if moved then scroll:DoLayout() end
     end)
-    local r = newReorder(pageKey, nil)
-    if not r then return end
-    for _, f in ipairs(frames) do r:AddRow(f, { draggable = false }) end
-    r:Finish(scroll.content or scroll.frame)
+    Ed.Fill(ctx, scroll, pieces)
 end
 
 -- ── pages ───────────────────────────────────────────────────────────────────────────────────
@@ -648,6 +730,8 @@ end
 function Ed.RegisterPage(pageKey, title, frameSuffix, render, defaults, hooks)
     local function redraw(ctx)
         Ed.CancelReorder(pageKey)
+        ctx.qcFill = nil   -- a fill under way belongs to the body this clears (Ed.Fill)
+        if ctx.qcLoading then ctx.qcLoading:Hide() end
         H().ClearScroll(ctx)
         ctx.qcLive = {}
         Ed.built[pageKey] = ctx

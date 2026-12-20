@@ -394,7 +394,36 @@ end
 --- then name, case-insensitively, on the plain text. Entries that would read alike are numbered
 --- ("<name> (2)") so each is unambiguous. Each entry is { id, label (the group part in G.MutedGold()),
 --- plain (the label without color) }. Add copies the pick (spec P2).
+-- QC-PL-3 (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS): the list is built once per group
+-- and kept until the library or the profile changes (LIBRARY_CHANGED, PROFILE_CHANGED), so a redraw
+-- of the Callouts tab, which every tab click and structural refresh is, walks and sorts nothing.
+local reuseCache = {}
+
 function G.ReusableCallouts(gid)
+    local key = gid or false
+    local hit = reuseCache[key]
+    if hit then return hit.entries end
+    local entries = G.BuildReusableCallouts(gid)
+    reuseCache[key] = { entries = entries }
+    return entries
+end
+
+--- Reuse callout's dropdown list and order for group `gid` (Ed.PickerList over G.ReusableCallouts),
+--- kept with it.
+function G.ReuseList(gid)
+    local entries = G.ReusableCallouts(gid)
+    local hit = reuseCache[gid or false]
+    if not hit.list then hit.list, hit.order = Ed.PickerList(entries) end
+    return hit.list, hit.order
+end
+
+--- Forget every kept Reuse list.
+function G.ForgetReusable()
+    reuseCache = {}
+end
+
+--- The Reuse list built afresh (G.ReusableCallouts keeps it).
+function G.BuildReusableCallouts(gid)
     local p = NS.db.profile
     local owner, own = reuseOwners(p, gid)
     local out = {}
@@ -522,7 +551,7 @@ local function reuseRow(gid)
         parent.userdata.table = { columns = { { weight = 1, alignH = "fill" }, { width = G.REUSE_GAP },
             G.REUSE_ADD_W, { width = G.EDGE_INSET } } }
         local dd = AceGUI:Create("Dropdown")
-        local list, order = Ed.PickerList(G.ReusableCallouts(gid))
+        local list, order = G.ReuseList(gid)
         dd:SetList(list, order)
         dd:SetText(prompt)
         local add = AceGUI:Create("Button")
@@ -694,17 +723,27 @@ local function onRestrictionChanged()
     if not NS.Restrictions.InCombat() then G.SyncEditPreview(true) end
 end
 
+local HANDLERS = {
+    { NS.MSG.RESTRICTION_CHANGED, onRestrictionChanged },
+    { NS.MSG.LIBRARY_CHANGED, function() G.ForgetReusable() end },
+    { NS.MSG.PROFILE_CHANGED, function() G.ForgetReusable() end },
+}
+
 local receiver
 local function listen()
     receiver = receiver or NS.Bus:NewTarget()
-    if receiver then receiver:RegisterMessage(NS.MSG.RESTRICTION_CHANGED, onRestrictionChanged) end
+    if not receiver then return end
+    for _, h in ipairs(HANDLERS) do receiver:RegisterMessage(h[1], h[2]) end
 end
 listen()
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     if syncTimer then QC:CancelTimer(syncTimer) end
     syncTimer = nil
-    if receiver and not NS.Bus.tracked then receiver:UnregisterMessage(NS.MSG.RESTRICTION_CHANGED) end
+    G.ForgetReusable()
+    if receiver and not NS.Bus.tracked then
+        for _, h in ipairs(HANDLERS) do receiver:UnregisterMessage(h[1]) end
+    end
 end
 NS.STAND_UP[#NS.STAND_UP + 1] = function()
     if not NS.Bus.tracked then listen() end
