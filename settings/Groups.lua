@@ -667,6 +667,24 @@ function G.SyncEditPreview(quiet)
     return P.SetEditPreview(want, quiet)
 end
 
+-- The page's show and every redraw ask for the sync a frame later (QC-PL-2, Ka0sAddonsCommonTasks
+-- docs/2026-12-19-PERF_LOADS_WINDOWS): the edit preview's start opens the Preview window and files
+-- the surfaces' rebuild, which never share a frame with the page's own draw. Several asks in a frame
+-- are one sync; a sync that already ran (the page hidden meanwhile) still reads the page as it is.
+local syncTimer
+function G.QueueSyncEditPreview()
+    if syncTimer then return end
+    syncTimer = QC:ScheduleTimer(function()
+        syncTimer = nil
+        G.SyncEditPreview()
+    end, 0)
+end
+
+--- Whether a deferred sync is waiting.
+function G.SyncPending()
+    return syncTimer ~= nil
+end
+
 -- Combat ends the edit preview (modules/Preview.lua); its end brings it back while the page is
 -- still on screen. RESTRICTION_CHANGED is sent once Restrictions has cleared its combat edge, so the
 -- start is not refused, whichever frame sees PLAYER_REGEN_ENABLED first. In combat it does nothing:
@@ -684,6 +702,8 @@ end
 listen()
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    if syncTimer then QC:CancelTimer(syncTimer) end
+    syncTimer = nil
     if receiver and not NS.Bus.tracked then receiver:UnregisterMessage(NS.MSG.RESTRICTION_CHANGED) end
 end
 NS.STAND_UP[#NS.STAND_UP + 1] = function()
@@ -809,7 +829,7 @@ local function render(ctx)
         { key = "preview", label = L["What it sends"], tooltip = L["What each callout sends here, or in the preview."],
           render = renderPreview },
     })
-    G.SyncEditPreview()
+    G.QueueSyncEditPreview()
 end
 
 --- Edit group `gid` here (groups polish R4: a pad's section title, right-clicked): the page's own
@@ -843,7 +863,7 @@ Ed.RegisterPage(PAGE, L["Groups"], "GroupsPanel", render, {
     -- Reopening the page is a new start: an Escape dismissal (QF-02) is forgotten.
     onShow = function()
         NS.Preview.ClearEditPreviewDismissal()
-        G.SyncEditPreview()
+        G.QueueSyncEditPreview()
     end,
     onHide = function() NS.Preview.SetEditPreview(nil) end,
 })

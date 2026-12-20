@@ -339,10 +339,10 @@ local BUDGET_CEIL = {
     firstBuild                    = { bytes = 15644800, api = 1511, steps = 12, draws = 2, frames = 452, warms = 10, widgets = 0 },
     battlegroundEnter             = { bytes = 13376100, api = 1380, steps = 8, draws = 2, frames = 345, warms = 6, widgets = 0 },
     libraryWriteUnshown           = { bytes = 1193100, api = 32, steps = 2, draws = 0, frames = 0, warms = 0, widgets = 0 },
-    libraryWriteShown             = { bytes = 2062200, api = 809, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
-    battlegroundLeave             = { bytes = 1377900, api = 670, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
-    testModeOn                    = { bytes = 2109900, api = 765, steps = 3, draws = 2, frames = 34, warms = 1, widgets = 0 },
-    testModeOff                   = { bytes = 1385800, api = 683, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
+    libraryWriteShown             = { bytes = 2070500, api = 854, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
+    battlegroundLeave             = { bytes = 1381800, api = 714, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
+    testModeOn                    = { bytes = 2109900, api = 802, steps = 3, draws = 2, frames = 34, warms = 1, widgets = 0 },
+    testModeOff                   = { bytes = 1387000, api = 728, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
     surfacesRequest               = { bytes = 1700, api = 3, draws = 0, frames = 0, warms = 0, widgets = 0 },
     previewStartRun               = { bytes = 5878500, api = 921, steps = 4, draws = 2, frames = 129, warms = 2, widgets = 0 },
     padFold                       = { bytes = 11900, api = 119, widgets = 0, frames = 0 },
@@ -386,6 +386,9 @@ local BUDGET_CEIL = {
     reportProbeIds                = { bytes = 16800, api = 10, widgets = 0, frames = 0, lines = 7 },
     reportProfileList             = { bytes = 3300, api = 6, widgets = 0, frames = 0, lines = 5 },
     reportPreviewList             = { bytes = 114100, api = 51, widgets = 0, frames = 0, lines = 50 },
+    groupsFirstShow               = { bytes = 700800, api = 10, draws = 0, frames = 7, warms = 0, widgets = 33 },
+    groupsEditPreviewStart        = { bytes = 107600, api = 21, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    groupsEditPreviewRedraw       = { bytes = 1348400, api = 162, draws = 0, frames = 17, warms = 1, widgets = 31 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -604,10 +607,18 @@ do
         hide(panel)
     end
 
-    -- The Groups page: shown untimed (its first show is a step-3 row), then its two light tabs.
+    -- The Groups page: its first show, then the frame after it, where its edit preview starts
+    -- (QC-PL-2: the Preview window opens and the surfaces' rebuild is filed there, never in the
+    -- show's frame); then its two light tabs.
     local groups = bm.__subcategories["Groups"]
-    show(groups)
-    bm.__fireTimers()
+    B:open("groupsFirstShow", function() show(groups) end, spec("groupsFirstShow", { counters = runCounters }))
+    B:frame("groupsEditPreviewStart", function() bm.__fireTimers() end,
+        spec("groupsEditPreviewStart", { counters = runCounters }))
+    -- The frame after: the page's redraw for the preview (Editors' RequestRefresh) and the rebuild's
+    -- first step, both due in it.
+    B:frame("groupsEditPreviewRedraw", function() bm.__fireTimers() end,
+        spec("groupsEditPreviewRedraw", { counters = runCounters }))
+    settleRun()
     tabs("groupsTab", "groups", { "General", "When" })
     hide(groups)
     bm.__fireTimers()

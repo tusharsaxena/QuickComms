@@ -657,6 +657,7 @@ test("groups page: [final 3, 25] a user group's Defaults: Enabled on, Open the d
     local other = NS.Library.CreateGroup({ name = "Other", enabled = false })
     pick(NS, gid)
     P.redraw("groups")
+    P.flush()   -- the redraw's deferred edit preview (QC-PL-2)
     local n = countApply(NS)
     P.ctx("groups").panel.defaultsOnClick()
     n.stop()
