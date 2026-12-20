@@ -29,6 +29,12 @@ marked as such rather than listed as a requirement.
   Comms Pad's buttons and the Comms Dial's wedges. LibKa0s-Glow-1.0 (`core/GlowSetup.lua`) resolves it at call time; without
   it no glow is drawn and nothing else changes. Its TOC line sits before `LibKa0s.xml`, and it is
   named in `## OptionalDeps:`.
+- **Large data: none** (performance-§14). Quick Comms loads no LoadOnDemand addon and calls neither
+  LibKa0s-ForeverDB-1.0 nor QuestieDB. Its own seed tables (`defaults/*.lua`, about 152 KB of
+  source) load with the TOC, and seeding a fresh profile takes 1-2 ms at `OnInitialize`. The
+  vendored `ForeverDB.lua` and `RecipesForever.lua` parse with the library and are never called
+  (the perf audit's X-12, a LibKa0s matter). `tests/run.lua` runs the kit's `test_foreverdb_loads`
+  check, which fails if addon code ever loads ForeverDB itself.
 
 ## Development — the contributor toolchain
 

@@ -210,3 +210,20 @@ test("diagnostics: [CA-M2-5] a combined macro shows each newline as \\n, on one 
     end
     assertEqual(rows, 1, "one Send row")
 end)
+
+test("diagnostics: [QC-PL-1] the surfaces section names the stepped rebuild: filed or idle, and the last run's counts", function()
+    local NS, _, m = T.enableAddon({ stepped = true })
+    NS.Situation.ReadInputs = function() return { inGroup = false } end
+    NS.Situation.RefreshNow("test")
+    -- red under: drop the rebuild run line from modules/Diagnostics.lua
+    assertTrue(report(NS):find("rebuild run=filed steps=0", 1, true) ~= nil, "filed, not yet stepped")
+    local n = 0
+    while NS.Surfaces.Pending() and n < 60 do
+        m.__now = (m.__now or 0) + 0.02
+        m.__fireTimers()
+        n = n + 1
+    end
+    local text = report(NS)
+    assertTrue(text:find("rebuild run=idle steps=" .. n, 1, true) ~= nil, text:match("rebuild run=[^\n]*") or "no line")
+    assertTrue(text:find("runs=1", 1, true) ~= nil)
+end)

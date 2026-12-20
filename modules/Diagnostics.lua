@@ -114,6 +114,11 @@ local function surfaces(out)
     out:add("Pad", "previewAs=%s", NS.Preview.PreviewAs() or "off")
     out:add("Pad", "previewWindow=%s", NS.PreviewWindow and NS.PreviewWindow.IsShown() and "shown" or "hidden")
     out:add("Pad", "editPreview=%s", NS.Preview.EditGroup() or "off")
+    -- The stepped rebuild (QC-PL-1): whether a run is filed, and the last run's counts.
+    local st = NS.Surfaces.RunStats and NS.Surfaces.RunStats()
+    out:add("Pad", "rebuild run=%s steps=%s largest=%s ms over=%s runs=%s", NS.Surfaces.Pending() and "filed" or "idle",
+        st and st.steps or 0, st and st.largest and ("%.1f"):format(st.largest) or "-", st and st.over or 0,
+        st and st.runs or 0)
     out:add("Pad", "padsHidden=%s (this character)", not NS.SlashVerbs.PadsShown())
     out:joined("Pad", "closed with their X (this character)", NS.SlashVerbs.ClosedIds())
     local ids = {}
