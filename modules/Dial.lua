@@ -388,6 +388,45 @@ function Dial.Apply(index, id, plan)
     return true
 end
 
+--- Make the frames the dial at `index` draws `plan` with, ahead of its draw (modules/Surfaces.lua's
+--- stepped rebuild, QC-PL-1): its header, then parked rings, then each ring's wedges, at most `cap`
+--- frames (Dial.WARM_CAP). Each ring is warmed with the wedges of the plan's ring it will be handed
+--- (see `order` below), so a dial drawn before grows only by what the new plan adds. Out of combat only.
+--- @return number frames made (0: the next Apply makes none)
+Dial.WARM_CAP = 16
+function Dial.Warm(index, id, plan, cap)
+    if inCombat() or not (profileDial(id) and plan) then return 0 end
+    cap = cap or Dial.WARM_CAP
+    local inst = byIndex[index]
+    if not inst then
+        build(index)
+        return 1
+    end
+    local made, rings = 0, inst.rings
+    while #rings.free + #rings.active < #plan.rings and made < cap do
+        local ring = newRing(inst)
+        ring:Hide()
+        rings.free[#rings.free + 1] = ring
+        made = made + 1
+    end
+    -- The order Apply hands rings out in: its release parks the rings in use backward behind the
+    -- free ones (LibKa0s-Pool's ReleaseAll), and each acquire takes the last.
+    local order = {}
+    for _, ring in ipairs(rings.free) do order[#order + 1] = ring end
+    for i = #rings.active, 1, -1 do order[#order + 1] = rings.active[i] end
+    for r, spec in ipairs(plan.rings) do
+        local ring = order[#order - r + 1]
+        local pool = ring and ring.qcWedges
+        while pool and #pool.free + #pool.active < #(spec.items or {}) and made < cap do
+            local w = newWedge(inst, ring)
+            w:Hide()
+            pool.free[#pool.free + 1] = w
+            made = made + 1
+        end
+    end
+    return made
+end
+
 --- Take the dial at `index` away: closed, its wedges disarmed and parked, nothing left to open. Out of
 --- combat only.
 --- @return boolean released
@@ -411,18 +450,23 @@ local function link()
     if #headers ~= linked and DS.Link(headers) then linked = #headers end
 end
 
--- Apply each planned dial at its place in `order` (the dial order). Answers the places built and the
--- first place built.
-local function applyAll(plans, order)
-    local used, first = {}, nil
+-- Apply each planned dial at its place in `order` (the dial order). A dial `keep` names that already
+-- draws at its place is left as it is, its plan unmoved (Surfaces' stepped rebuild), and counts as
+-- built; `kept` lists those places. Answers the places built, the first place built and `kept`.
+local function applyAll(plans, order, keep)
+    local used, first, kept = {}, nil, {}
     for index, id in ipairs(order or {}) do
         local plan = plans[id]
-        if plan and Dial.Apply(index, id, plan) then
+        local inst = byIndex[index]
+        if plan and keep and keep[id] and inst and inst.id == id and inst.live then
+            used[index], kept[index] = true, true
+            first = first or index
+        elseif plan and Dial.Apply(index, id, plan) then
             used[index] = true
             first = first or index
         end
     end
-    return used, first
+    return used, first, kept
 end
 
 -- In test mode or a preview, open the first dial built (spec §11.4) when the mode turns on or
@@ -443,11 +487,14 @@ end
 --- Make the dials match a set of plans: apply each planned dial at its place in `order` (the dial
 --- order), release every other place, and in test mode or a preview open the first one (spec §11.4): when the mode turns on or changes, or when the dial was open
 --- before this rebuild closed it. A dial the player closed stays closed through later rebuilds, so it
---- does not come back over the settings window after every edit. Out of combat only.
-function Dial.Sync(plans, order)
+--- does not come back over the settings window after every edit. `keep` (optional, a set of dial
+--- ids) names the dials whose plan did not move: each is left as it draws, never closed, so it is
+--- never reopened either. Out of combat only.
+function Dial.Sync(plans, order, keep)
     local wasOpen = {}
     for index, inst in pairs(byIndex) do wasOpen[index] = inst.header:IsShown() end
-    local used, first = applyAll(plans, order)
+    local used, first, kept = applyAll(plans, order, keep)
+    for index in pairs(kept) do wasOpen[index] = false end
     for index in pairs(byIndex) do
         if not used[index] then Dial.Release(index) end
     end

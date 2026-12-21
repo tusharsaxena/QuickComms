@@ -168,10 +168,10 @@ test("pads page: [final 3, 15] Defaults puts the pad's rows back as one act: one
     S.Set("pad.layout.scale", 1.5, "p1")
     S.Set("pad.look.fade", "outOfCombat", "p1")
     local applied = 0
-    local apply = NS.Surfaces.ApplyAll
-    NS.Surfaces.ApplyAll = function(...) applied = applied + 1 return apply(...) end
+    local apply = NS.Surfaces.Schedule
+    NS.Surfaces.Schedule = function(...) applied = applied + 1 return apply(...) end
     P.ctx("pads").panel.defaultsOnClick()
-    NS.Surfaces.ApplyAll = apply
+    NS.Surfaces.Schedule = apply
     assertEqual(NS.db.profile.pads.p1.layout.style, "iconLabel")
     assertEqual(NS.db.profile.pads.p1.layout.scale, 1)
     assertEqual(NS.db.profile.pads.p1.look.fade, "none")

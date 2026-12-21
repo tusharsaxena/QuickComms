@@ -83,6 +83,10 @@ if not lib then
     H.RefreshAllPanels     = function() end
     H.RefreshPanel         = function() end
     H.RefreshScalars       = function() end
+    -- LibKa0s v1.137.0 (Options minor 42, OptionsTabbed minor 4): kept tabs. The stub keeps no
+    -- tab, so a view switch just runs and there is nothing to forget.
+    H.ViewSwitch           = function(_, fn) if type(fn) == "function" then fn() end end
+    H.ForgetTabs           = function() end
     H.RestoreAllDefaults   = H.RestoreAllDefaults or function() end
     H.LSMValues            = function() return function() return {} end end
     H.PatchAlwaysShowScrollbar = function() end

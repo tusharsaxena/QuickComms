@@ -49,6 +49,15 @@ return function(NS, m)
 
     function P.ctx(pageKey) return H.__panelFor(pageKey) end
 
+    -- THE LISTS IN ONE FRAME. Since QC-PL-3 (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS)
+    -- an editor page's long list draws a screen of rows and steps the rest (Editors.Fill). The cases
+    -- written before it pin what a list draws, not when, so the helpers draw every row at once; a case
+    -- that pins the stepping calls P.stepFill() (and tests/perf.lua measures the stepped first screen).
+    local Ed = Settings.Editors
+    local stepFirst = Ed and Ed.FILL_FIRST
+    if Ed then Ed.FILL_FIRST = math.huge end
+    function P.stepFill() if Ed then Ed.FILL_FIRST = stepFirst end end
+
     --- Show a page by its sidebar title, as the client does when the player opens it: the panel is
     --- shown (so the library's refreshes run in place rather than only marking the page owed) and its
     --- OnShow fires. Answers the widgets the render drew.

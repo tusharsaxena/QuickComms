@@ -54,6 +54,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | SW-1..5 | [Social and wordings](#social-and-wordings) | R8-QC3 (owner feedback round 8): the built-in Social set (eight friendly lines on Smart group, several wordings each, most with an emote), library-only: on no seeded pad or dial, in a fresh and a stored profile's library (step 26); the In Group and Solo callouts' new wordings, on unedited stored copies only; their fresh pick in a preview (2026-12-16 TS-3) |
 | FADE-1..9 | [Fade](#fade) | The window fade (LibKa0s#98, FF-2): General → Window's three rows; the Preview as window fading in and out, reversed by a double toggle, at 0 s and with the fade off; a pad fading in and hiding at once, ending at Master alpha; the callout popup fading in and closing at once; the library's windows following the setting; test mode and Preview as fading in a hidden pad (2026-12-16 TS-5); Retail, then Forever |
 | SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
+| PL-1..13 | [Stepped work](#stepped-work-2026-12-20) | The perf/loads/windows run (2026-12-20): the first build after a reload stepped, its `[TIMING]` line and diagnostics row, a library write in a battleground keeping unshown surfaces, the stale hint clearing pad by pad after combat, test mode on and off, the Groups page's edit preview a frame later, its Callouts and What it sends lists filling in stepped, the Pad and Dial Groups tabs, the skin picker held through combat, the windows' and transitions' `[TIMING]` lines, a pad turned off mid-rebuild, the Reuse list after a skin switch; Retail, then Forever |
 
 ## Before you start
 
@@ -3973,3 +3974,27 @@ The owner picked the help and missing-icon glyphs (Ka0sAddonsCommonTasks round 6
 | ID | Check | Result |
 |---|---|---|
 | GLYPH-1 | Unlock the dial (and any other handle QuickComms draws): the **?** help mark is a white filled circle with the question mark cut out (Phosphor `ph:question`), not the bare **?**; hovering it still shows the help tooltip. | |
+
+## Stepped work (2026-12-20)
+
+From the perf/loads/windows run (PL-R-QuickComms, Ka0sAddonsCommonTasks
+`docs/2026-12-19-PERF_LOADS_WINDOWS/`). Run each check on Retail, then on WoW Forever. Turn on
+`/qc debug` for the checks that read a `[TIMING]` line.
+
+| ID | Check | Result |
+|---|---|---|
+| PL-1 | `/reload` with two pads and a dial enabled. The load has no hitch you can feel, and the pads fade in over a few frames instead of all appearing together. With `/qc perf` open (Frames), no frame over 16 ms is laid at Quick Comms' door after the first second. | |
+| PL-2 | With `/qc debug` on, `/reload`. The debug console shows one `[TIMING]` line, `QuickComms surfaces: <n> steps, ...`, and `/qc diagnostics`' Pad section shows `rebuild run=idle steps=<n> ... runs=1`. | |
+| PL-3 | In a battleground (or `/qc preview battleground`), open the Groups page and rename a callout that no pad or dial shows. Nothing on screen redraws, and the debug console reads `rebuilt 0 surface(s), kept <n>`. Rename one a pad shows: only that pad redraws. | |
+| PL-4 | Enter combat, then change the situation (join or leave a group). The stale hint shows. When combat ends, the hints clear pad by pad over the next few frames and the pads show the new groups. | |
+| PL-5 | Turn test mode on, then off (`/qc test`). Each switch draws over a few frames with no hitch, and the strip and placeholder buttons match what they showed before this run. | |
+| PL-6 | Open Settings → Quick Comms → Groups with *Preview while editing* ticked. The page draws first, and the edit preview appears on the pads one frame later. Switch groups: the preview follows. | |
+| PL-7 | On the Groups page, pick a group with 20 or more callouts and open its Callouts tab. A screen of rows draws at once, a *Loading...* line sits under them for a moment, and the rest fill in over the next frames. You can drag a row that is already drawn while the rest are still filling. | |
+| PL-8 | On the same page, open What it sends on a large set (Battleground). It fills the same way, and switching tabs while it is still filling leaves no stray rows behind. | |
+| PL-9 | Open the Pad page's Groups tab, then the Dial page's Groups tab, on a profile with every built-in set on them. Both fill in stepped, and drag to reorder still works. Open *Reuse callout* on a group twice: the second open is instant. | |
+| PL-10 | Start a fresh profile and enter combat before the skin picker shows (within two seconds of `/reload`). When combat ends the picker opens a moment later, once. | |
+| PL-11 | With `/qc debug` on, open the callout popup (a callout's edit glyph), `/qc preview battleground`, `/qc skin`, the Groups page and one of its tabs, the General page, then `/qc test` twice and fold and unfold a pad. Each writes one `[TIMING]` line (`Callout popup`, `Preview window`, `Skin picker`, `Groups page`, `General page`, `Test mode on` / `off`, `Pad fold` / `unfold`) with its ms, and none says *over the ... ms budget*. `/qc diagnostics` ends with a timing section listing them. | |
+| PL-12 | `/reload`, and within the first second untick a second pad's *Enabled* on the Pad page (or delete it). The pad goes away once the rebuild finishes, and no ghost of it stays on screen or answers a click. | |
+| PL-13 | Open the Groups page's Callouts tab and its *Reuse callout* list, then switch the skin (General → Appearance) with *Ignore settings panel* off. Open *Reuse callout* again: the group names are in the new skin's muted gold. On the same page, close the settings window while a long Callouts list is still filling, then reopen it: the list is whole. | |
+
+Owed from the perf/loads/windows run (2026-12-20, PL-R-QuickComms): PL-1 to PL-13, new, each owed on Retail, then Forever.

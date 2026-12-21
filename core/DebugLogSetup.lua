@@ -10,6 +10,26 @@ local addonName, NS = ...
 
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
+--- Run `fn(...)` bracketed by the console's open timer (DebugLogTiming 1, LibKa0s#149; audit step 4
+--- of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS): one [TIMING] line in `/qc debug` per
+--- call, checked against the owner's budget for `kind` ("open" 50 ms, "transition" 16 ms), and
+--- counted for the diagnostics report's timing section. NS.DebugLog is read at call time, so the
+--- degraded stub below (whose timer measures nothing) serves it too. Answers what `fn` answers; a
+--- raise in `fn` writes no line and propagates.
+function NS.TimeOpen(label, kind, fn, ...)
+    local D = NS.DebugLog
+    local t = D and D.OpenTimer and D:OpenTimer(label, kind)
+    if not t then return fn(...) end
+    local out = { n = 0 }
+    local function keep(...)
+        out.n = select("#", ...)
+        for i = 1, out.n do out[i] = (select(i, ...)) end
+    end
+    keep(fn(...))
+    t:Done()
+    return unpack(out, 1, out.n)
+end
+
 if not lib then
     -- Degrade, never error. The stub answers every member the addon calls; SetEnabled still flips
     -- the addon's own flag and still acknowledges. What is lost is the window, said once.
@@ -84,6 +104,16 @@ if not lib then
         Serialize       = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }, false
         end,
+        -- LibKa0s v1.137.0 (DebugLog minor 26, DebugLogTiming minor 1): no stepped report to
+        -- cancel, and an open timer that measures nothing, so an open bracket runs unchanged.
+        CancelReport    = function() return 0 end,
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
         -- Host routing, not a copy of the library's formatters (debug-logging-§7, §14): the verbs
         -- still reach their stub members; anything else answers false and the console toggles.
         DebugVerb       = function(self, rest)
@@ -144,3 +174,8 @@ NS.DebugAtEnable = NS.DebugLog.DebugAtEnable
 -- Whether logging is on, for a hot path that would build a line's arguments only to have NS.Debug
 -- drop them: test it first, so a press with logging off joins and reads nothing (review F-004).
 NS.DebugEnabled  = function() return NS.DebugLog:IsEnabled() end
+
+-- The long-frame watch (DebugLogTiming 1): while logging is on, a frame past LONG_FRAME_MS (100)
+-- writes one line naming the last timed work. The library sets its OnUpdate only while the flag is
+-- on, so this costs nothing per frame with logging off.
+NS.DebugLog:WatchLongFrames(true)

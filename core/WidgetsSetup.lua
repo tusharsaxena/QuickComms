@@ -156,6 +156,15 @@ end
 --- The library's ReorderList (drag-to-reorder rows), wearing this addon's skin, or nil when absent.
 --- @param spec table ReorderList spec: stride, handleIcon, handleTooltip, onMove
 --- @return table|nil
+--- A LibKa0s-Widgets-1.0 LoadingState over `parent`, owned by this addon (its words follow the skin),
+--- or nil without the library: the caller then shows nothing while it fills.
+function NS.MakeLoadingState(parent, opts)
+    if not (W and W.LoadingState and parent) then return nil end
+    opts = opts or {}
+    opts.owner = addonName
+    return W.LoadingState(parent, opts)
+end
+
 function NS.MakeReorderList(spec)
     if not (W and W.ReorderList) then return nil end
     spec.owner = addonName

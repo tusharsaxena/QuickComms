@@ -586,6 +586,40 @@ function Pad.Apply(id, plan)
     return true
 end
 
+--- Make pad `id`'s frames ahead of its draw (modules/Surfaces.lua's stepped rebuild, QC-PL-1): the pad
+--- itself, then parked buttons, titles and title hits up to what `plan` draws, at most `cap` frames
+--- (Pad.WARM_CAP). A pad made here stays hidden until its first Apply shows it. Out of combat only.
+--- @return number frames made (0: the next Apply makes none)
+Pad.WARM_CAP = 16
+function Pad.Warm(id, plan, cap)
+    if inCombat() or not (profilePad(id) and plan) then return 0 end
+    cap = cap or Pad.WARM_CAP
+    local made = 0
+    local inst = pads[id]
+    if not inst then
+        inst = build(id)
+        inst.root:Hide()
+        return 1
+    end
+    local buttons, titles, hits = 0, 0, 0
+    for _, sec in ipairs(plan.sections or {}) do
+        buttons, titles = buttons + #sec.slots, titles + 1
+        if sec.groupId and NS.Library.Group(sec.groupId) then hits = hits + 1 end
+    end
+    for _, want in ipairs({ { inst.buttons, buttons, newButton }, { inst.titles, titles, newTitle },
+        { inst.titleHits, hits, newTitleHit } }) do
+        local pool, need, make = want[1], want[2], want[3]
+        while #pool.free + #pool.active < need and made < cap do
+            local o = make(inst)
+            o:Hide()
+            if o.qcBand then o.qcBand:Hide() end
+            pool.free[#pool.free + 1] = o
+            made = made + 1
+        end
+    end
+    return made
+end
+
 --- Take a pad off screen: its buttons disarmed and parked, its driver cleared. Out of combat only.
 function Pad.Release(id)
     local inst = pads[id]
@@ -721,7 +755,10 @@ function Pad.ToggleCollapsed(id)
         NS.Print(L["The pad can be minimized or expanded after combat."])
         return false
     end
-    return (NS.SchemaRuntime.Set("pad.collapsed", not Pad.IsCollapsed(id), id)) == true
+    local fold = not Pad.IsCollapsed(id)
+    return NS.TimeOpen(fold and "Pad fold" or "Pad unfold", "transition", function()
+        return (NS.SchemaRuntime.Set("pad.collapsed", fold, id)) == true
+    end)
 end
 
 --- The `pad.collapsed` row's reaction: re-lay this pad alone from its last plan, held to the end of

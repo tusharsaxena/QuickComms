@@ -117,10 +117,19 @@ local function skinTab()
     return Helpers.AppearanceTab({ owner = addonName, get = NS.SkinChoice, set = NS.WriteSkinChoice })
 end
 
-local function renderGeneral(c)
+local renderGeneral
+-- Each draw timed (NS.TimeOpen): the first against the open budget, every later one (a tab click's
+-- rerender, a structural refresh) against the transition budget.
+local function drawGeneral(c)
+    local kind = c.qcDrawn and "transition" or "open"
+    c.qcDrawn = true
+    return NS.TimeOpen("General page", kind, renderGeneral, c)
+end
+
+function renderGeneral(c)
     Helpers.ClearScroll(c)
     Helpers.RenderTabbedSchema(c, "general", AFTER_GROUP, nil, {
-        rerender = renderGeneral,
+        rerender = drawGeneral,
         tabs     = { skinTab(), keybindingsTab() },
     })
 end
@@ -135,7 +144,7 @@ local function buildGeneralPage(parentCategory)
         defaultsTooltip = Helpers.ResetAllTooltip(Helpers.KEYBINDS_UNCHANGED),
     })
     ctx.panel.defaultsOnClick = Settings.AskResetAll
-    Helpers.SetRenderer(ctx, renderGeneral)
+    Helpers.SetRenderer(ctx, drawGeneral)
     return _G.Settings.RegisterCanvasLayoutSubcategory(parentCategory, ctx.panel, L["General"])
 end
 

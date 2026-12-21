@@ -280,10 +280,12 @@ function PW.Sync()
         return
     end
     if not (NS.HasWidget("Dropdown") and type(CreateFrame) == "function") then return end
-    local f = ensure()
-    fill(f)
-    place()
-    NS.FadeShow(f)
+    NS.TimeOpen("Preview window", "open", function()
+        local f = ensure()
+        fill(f)
+        place()
+        NS.FadeShow(f)
+    end)
 end
 
 --- Whether the window is LOGICALLY shown: false from the start of its fade-out.

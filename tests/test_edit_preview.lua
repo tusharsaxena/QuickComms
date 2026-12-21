@@ -187,6 +187,7 @@ local function page()
     local gid, cid = raidGroup(NS)
     NS.addon.Settings.Editors.Select("group", gid)
     P.show("Groups")
+    P.flush()   -- the page's edit preview starts the frame after its show (QC-PL-2)
     return NS, m, P, gid, cid
 end
 
@@ -209,6 +210,7 @@ test("edit preview: showing the Groups page previews the selected group; a pick 
     local mplus = T.seeded(NS, "bi.mplus")
     P.banner(P.ctx("groups")):__fire("OnValueChanged", mplus)
     P.flush()
+    P.flush()   -- the redraw, then its deferred edit preview (QC-PL-2)
     assertEqual(NS.Preview.EditGroup(), mplus)
     assertEqual(NS.Surfaces.Plans().p1.editGroup, mplus)
     local panel = m_panel(P)
@@ -217,6 +219,23 @@ test("edit preview: showing the Groups page previews the selected group; a pick 
     panel:__fire("OnHide")
     assertTrue(NS.Preview.EditGroup() == nil)
     assertTrue(NS.Surfaces.Plans().p1.editGroup == nil)
+end)
+
+test("edit preview: [QC-PL-2] the page's show starts it a frame later, never in the show's own frame", function()
+    local NS, m = live()
+    local P = dofile("tests/page_helpers.lua")(NS, m)
+    local gid = raidGroup(NS)
+    NS.addon.Settings.Editors.Select("group", gid)
+    local G = NS.addon.Settings.Groups
+    P.show("Groups")
+    -- red under: G.SyncEditPreview called straight from the page's render and its onShow
+    assertTrue(NS.Preview.EditGroup() == nil, "nothing starts in the show's frame")
+    assertTrue(G.SyncPending())
+    P.redraw("groups")
+    assertTrue(NS.Preview.EditGroup() == nil, "nor in a redraw's")
+    P.flush()
+    assertEqual(NS.Preview.EditGroup(), gid, "the next frame, once for both asks")
+    assertFalse(G.SyncPending())
 end)
 
 test("edit preview: the band's Preview while editing box sits under the picker and turns it off and on", function()
@@ -371,6 +390,7 @@ test("edit preview: [QF-02] 'Previewing: <group> (editing)' prints on a user sta
     local mplus = T.seeded(NS, "bi.mplus")
     P.banner(P.ctx("groups")):__fire("OnValueChanged", mplus)
     P.flush()
+    P.flush()   -- the redraw, then its deferred edit preview (QC-PL-2)
     P.redraw("groups")
     assertEqual(NS.Preview.EditGroup(), mplus)
     assertEqual(startLines(m), 0, "a group switch and a re-render: no edge")

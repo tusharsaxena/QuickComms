@@ -100,10 +100,10 @@ test("dials page: Defaults puts the dial's rows back as one act, and keeps its k
     m.SetBinding("G", "CLICK QuickCommsDial1:Toggle")
     S.Set("dial.point", { "CENTER", "CENTER", 0, 120 }, "d2")
     local applied = 0
-    local apply = NS.Surfaces.ApplyAll
-    NS.Surfaces.ApplyAll = function(...) applied = applied + 1 return apply(...) end
+    local apply = NS.Surfaces.Schedule
+    NS.Surfaces.Schedule = function(...) applied = applied + 1 return apply(...) end
     P.ctx("dials").panel.defaultsOnClick()
-    NS.Surfaces.ApplyAll = apply
+    NS.Surfaces.Schedule = apply
     assertEqual(NS.db.profile.dials.d2.slices, 0)
     assertEqual(NS.db.profile.dials.d2.radius, 120)
     assertTrue(NS.db.profile.dials.d2.label.show)

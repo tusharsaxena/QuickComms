@@ -16,7 +16,7 @@ test("diagnostics: the sections are the addon's, in report order", function()
     local names = {}
     for i, s in ipairs(NS.Diagnostics.Sections()) do names[i] = s[1] end
     assertEqual(table.concat(names, ","),
-        "identity,settings,registration,integrations,situation,restrictions,library,surfaces,dials,bindings,send")
+        "identity,settings,registration,integrations,situation,restrictions,library,surfaces,dials,bindings,send,timing")
 end)
 
 test("diagnostics: the report names the schema, the profile, the holds and the launcher", function()
@@ -209,4 +209,98 @@ test("diagnostics: [CA-M2-5] a combined macro shows each newline as \\n, on one 
         end
     end
     assertEqual(rows, 1, "one Send row")
+end)
+
+test("diagnostics: [QC-PL-1] the surfaces section names the stepped rebuild: filed or idle, and the last run's counts", function()
+    local NS, _, m = T.enableAddon({ stepped = true })
+    NS.Situation.ReadInputs = function() return { inGroup = false } end
+    NS.Situation.RefreshNow("test")
+    -- red under: drop the rebuild run line from modules/Diagnostics.lua
+    assertTrue(report(NS):find("rebuild run=filed steps=0", 1, true) ~= nil, "filed, not yet stepped")
+    local n = 0
+    while NS.Surfaces.Pending() and n < 60 do
+        m.__now = (m.__now or 0) + 0.02
+        m.__fireTimers()
+        n = n + 1
+    end
+    local text = report(NS)
+    assertTrue(text:find("rebuild run=idle steps=" .. n, 1, true) ~= nil, text:match("rebuild run=[^\n]*") or "no line")
+    assertTrue(text:find("runs=1", 1, true) ~= nil)
+end)
+
+-- The in-game open timer (LibKa0s DebugLogTiming 1, `D:OpenTimer`; LibKa0s#149, step 4 of the perf
+-- run's rollout baseline, Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS): each own window's
+-- open and each heavy transition writes one [TIMING] line to `/qc debug` and is counted for the
+-- report's timing section. These cases pin the labels, the section and the long-frame watch.
+
+local function timed(NS, label)
+    for _, k in ipairs(NS.DebugLog:Timings()) do
+        if k.label == label then return k.count end
+    end
+    return 0
+end
+
+test("diagnostics: [PL-R review] the callout popup, the Preview window and the skin picker opens are timed", function()
+    local NS, m = T.enableAddon()
+    local Pop = NS.addon.Settings.CalloutPopup
+    local gid = NS.Library.CreateGroup({ name = "Mine" })
+    m.SettingsPanel:Show()
+    -- red under: Pop.Open, PW.Sync's show and NS.RunSkinVerb without NS.TimeOpen
+    local n0 = timed(NS, "Callout popup")
+    assertTrue(Pop.Open(gid))
+    assertEqual(timed(NS, "Callout popup"), n0 + 1, "the popup's open")
+    Pop.Cancel()
+    m.SettingsPanel:Hide()
+    local P = NS.Preview
+    local w0 = timed(NS, "Preview window")
+    P.SetPreviewAs(P.Presets()[2].key)
+    assertTrue(timed(NS, "Preview window") > w0, "the Preview window's open")
+    P.SetPreviewAs(P.OFF)
+    local s0 = timed(NS, "Skin picker")
+    NS.RunSkinVerb()
+    NS.HideSkinPicker()
+    assertEqual(timed(NS, "Skin picker"), s0 + 1, "the skin picker's open")
+end)
+
+test("diagnostics: [PL-R review] test mode, a pad fold and the editor pages' draws are timed", function()
+    local NS, m = T.enableAddon()
+    local on0, off0 = timed(NS, "Test mode on"), timed(NS, "Test mode off")
+    NS.addon:OnSlashCommand("test")
+    NS.addon:OnSlashCommand("test")
+    assertEqual(timed(NS, "Test mode on"), on0 + 1, "test mode's start")
+    assertEqual(timed(NS, "Test mode off"), off0 + 1, "test mode's end")
+    NS.Situation.ReadInputs = function() return { inInstance = true, instanceType = "party", difficultyID = 8,
+        keystoneActive = true, keyLevel = 12, inGroup = true } end
+    NS.Situation.RefreshNow("test")
+    NS.Surfaces.ApplyAll("test")
+    local f0, u0 = timed(NS, "Pad fold"), timed(NS, "Pad unfold")
+    NS.Pad.ToggleCollapsed("p1")
+    NS.Pad.ToggleCollapsed("p1")
+    assertEqual(timed(NS, "Pad fold"), f0 + 1, "the fold")
+    assertEqual(timed(NS, "Pad unfold"), u0 + 1, "the unfold")
+    local P = dofile("tests/page_helpers.lua")(NS, m)
+    local g0 = timed(NS, "Groups page")
+    P.show("Groups")
+    assertEqual(timed(NS, "Groups page"), g0 + 1, "the Groups page's first draw")
+    P.tab("groups", "When")
+    assertEqual(timed(NS, "Groups page"), g0 + 2, "a tab click's redraw")
+    local gen0 = timed(NS, "General page")
+    P.show("General")
+    assertTrue(timed(NS, "General page") > gen0, "the General page's draw")
+end)
+
+test("diagnostics: [PL-R review] the report carries the timing section, and the long-frame watch runs with logging", function()
+    local NS = T.enableAddon()
+    local D = NS.DebugLog
+    local text = report(NS)
+    -- red under: NS.Diagnostics.Sections without { "timing", ... }
+    assertTrue(text:find("TIMING", 1, true) ~= nil, text)
+    -- red under: no D:WatchLongFrames(true) at setup (core/DebugLogSetup.lua)
+    D:SetEnabled(true)
+    local f = D:__longFrameWatcher()
+    local on = f ~= nil and f:GetScript("OnUpdate") ~= nil
+    D:SetEnabled(false)
+    local off = f == nil or f:GetScript("OnUpdate") == nil
+    assertTrue(on, "logging on: the watch's OnUpdate is set")
+    assertTrue(off, "logging off: no OnUpdate")
 end)

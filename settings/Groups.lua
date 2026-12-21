@@ -394,7 +394,38 @@ end
 --- then name, case-insensitively, on the plain text. Entries that would read alike are numbered
 --- ("<name> (2)") so each is unambiguous. Each entry is { id, label (the group part in G.MutedGold()),
 --- plain (the label without color) }. Add copies the pick (spec P2).
+-- QC-PL-3 (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS): the list is built once per group
+-- and kept until the library or the profile changes (LIBRARY_CHANGED, PROFILE_CHANGED), so a redraw
+-- of the Callouts tab, which every tab click and structural refresh is, walks and sorts nothing.
+-- The labels carry the skin's gold (G.MutedGold), so a list is kept under the gold it was built in:
+-- a skin switch or a Scope change (no library message) builds it afresh (PL-R-QuickComms review).
+local reuseCache = {}
+
 function G.ReusableCallouts(gid)
+    local key, gold = gid or false, G.MutedGold()
+    local hit = reuseCache[key]
+    if hit and hit.gold == gold then return hit.entries end
+    local entries = G.BuildReusableCallouts(gid)
+    reuseCache[key] = { entries = entries, gold = gold }
+    return entries
+end
+
+--- Reuse callout's dropdown list and order for group `gid` (Ed.PickerList over G.ReusableCallouts),
+--- kept with it.
+function G.ReuseList(gid)
+    local entries = G.ReusableCallouts(gid)
+    local hit = reuseCache[gid or false]
+    if not hit.list then hit.list, hit.order = Ed.PickerList(entries) end
+    return hit.list, hit.order
+end
+
+--- Forget every kept Reuse list.
+function G.ForgetReusable()
+    reuseCache = {}
+end
+
+--- The Reuse list built afresh (G.ReusableCallouts keeps it).
+function G.BuildReusableCallouts(gid)
     local p = NS.db.profile
     local owner, own = reuseOwners(p, gid)
     local out = {}
@@ -522,7 +553,7 @@ local function reuseRow(gid)
         parent.userdata.table = { columns = { { weight = 1, alignH = "fill" }, { width = G.REUSE_GAP },
             G.REUSE_ADD_W, { width = G.EDGE_INSET } } }
         local dd = AceGUI:Create("Dropdown")
-        local list, order = Ed.PickerList(G.ReusableCallouts(gid))
+        local list, order = G.ReuseList(gid)
         dd:SetList(list, order)
         dd:SetText(prompt)
         local add = AceGUI:Create("Button")
@@ -667,6 +698,24 @@ function G.SyncEditPreview(quiet)
     return P.SetEditPreview(want, quiet)
 end
 
+-- The page's show and every redraw ask for the sync a frame later (QC-PL-2, Ka0sAddonsCommonTasks
+-- docs/2026-12-19-PERF_LOADS_WINDOWS): the edit preview's start opens the Preview window and files
+-- the surfaces' rebuild, which never share a frame with the page's own draw. Several asks in a frame
+-- are one sync; a sync that already ran (the page hidden meanwhile) still reads the page as it is.
+local syncTimer
+function G.QueueSyncEditPreview()
+    if syncTimer then return end
+    syncTimer = QC:ScheduleTimer(function()
+        syncTimer = nil
+        G.SyncEditPreview()
+    end, 0)
+end
+
+--- Whether a deferred sync is waiting.
+function G.SyncPending()
+    return syncTimer ~= nil
+end
+
 -- Combat ends the edit preview (modules/Preview.lua); its end brings it back while the page is
 -- still on screen. RESTRICTION_CHANGED is sent once Restrictions has cleared its combat edge, so the
 -- start is not refused, whichever frame sees PLAYER_REGEN_ENABLED first. In combat it does nothing:
@@ -676,15 +725,27 @@ local function onRestrictionChanged()
     if not NS.Restrictions.InCombat() then G.SyncEditPreview(true) end
 end
 
+local HANDLERS = {
+    { NS.MSG.RESTRICTION_CHANGED, onRestrictionChanged },
+    { NS.MSG.LIBRARY_CHANGED, function() G.ForgetReusable() end },
+    { NS.MSG.PROFILE_CHANGED, function() G.ForgetReusable() end },
+}
+
 local receiver
 local function listen()
     receiver = receiver or NS.Bus:NewTarget()
-    if receiver then receiver:RegisterMessage(NS.MSG.RESTRICTION_CHANGED, onRestrictionChanged) end
+    if not receiver then return end
+    for _, h in ipairs(HANDLERS) do receiver:RegisterMessage(h[1], h[2]) end
 end
 listen()
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
-    if receiver and not NS.Bus.tracked then receiver:UnregisterMessage(NS.MSG.RESTRICTION_CHANGED) end
+    if syncTimer then QC:CancelTimer(syncTimer) end
+    syncTimer = nil
+    G.ForgetReusable()
+    if receiver and not NS.Bus.tracked then
+        for _, h in ipairs(HANDLERS) do receiver:UnregisterMessage(h[1]) end
+    end
 end
 NS.STAND_UP[#NS.STAND_UP + 1] = function()
     if not NS.Bus.tracked then listen() end
@@ -809,7 +870,7 @@ local function render(ctx)
         { key = "preview", label = L["What it sends"], tooltip = L["What each callout sends here, or in the preview."],
           render = renderPreview },
     })
-    G.SyncEditPreview()
+    G.QueueSyncEditPreview()
 end
 
 --- Edit group `gid` here (groups polish R4: a pad's section title, right-clicked): the page's own
@@ -843,7 +904,7 @@ Ed.RegisterPage(PAGE, L["Groups"], "GroupsPanel", render, {
     -- Reopening the page is a new start: an Escape dismissal (QF-02) is forgotten.
     onShow = function()
         NS.Preview.ClearEditPreviewDismissal()
-        G.SyncEditPreview()
+        G.QueueSyncEditPreview()
     end,
     onHide = function() NS.Preview.SetEditPreview(nil) end,
 })

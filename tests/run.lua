@@ -50,6 +50,19 @@ local function newAddon(opts)
     -- battleground). A case that pins the client's own (WoW Forever's lists, hidden kinds and seeds)
     -- passes `opts.clientData = true` (tests/test_client_data.lua).
     if not (opts and opts.clientData) and NS.GameIds and NS.GameIds.UseClient then NS.GameIds.UseClient("retail") end
+    -- THE SURFACES' REBUILD IN THE CALLER'S FRAME. Since the perf run (Ka0sAddonsCommonTasks
+    -- docs/2026-12-19-PERF_LOADS_WINDOWS, QC-PL-1) Surfaces.Request files a stepped rebuild that a
+    -- LibKa0s-Stepper-1.0 stepper takes one surface a frame. The suites written before it pin what a
+    -- rebuild draws, not when, so each case's rebuild is flushed as it is filed. A case that pins the
+    -- stepping itself passes `opts.stepped = true` and drives the frames (tests/test_surface_steps.lua).
+    if not (opts and opts.stepped) and NS.Surfaces and NS.Surfaces.Schedule then
+        local schedule = NS.Surfaces.Schedule
+        NS.Surfaces.Schedule = function(...)
+            local ok = schedule(...)
+            NS.Surfaces.Flush()
+            return ok
+        end
+    end
     return NS, env, m
 end
 
@@ -99,6 +112,16 @@ local function settleSkinLogin(m)
     local skinLib = m.LibStub("LibKa0s-Skin-1.0", true)
     local retry = skinLib and skinLib.__euiEventFrame
     if retry and retry.__fire then retry:__fire("OnEvent", "PLAYER_LOGIN") end
+    -- THE SAME FOR THE LIBRARY'S IDLE FRAMES (LibKa0s v1.137.0). LibKa0s-Stepper-1.0's idle queue
+    -- (`__idleFrame`, made on the first WhenIdle job) and LibKa0s-ForeverDB-1.0's load scheduler
+    -- (`__loadFrame`, made at file load) hear PLAYER_ENTERING_WORLD until it first fires, then let
+    -- go of it. Every real session has fired it long before a player can switch the addon off.
+    for major, field in pairs({ ["LibKa0s-Stepper-1.0"] = "__idleFrame",
+                                ["LibKa0s-ForeverDB-1.0"] = "__loadFrame" }) do
+        local lib = m.LibStub(major, true)
+        local frame = lib and lib[field]
+        if frame and frame.__fire then frame:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
+    end
 end
 
 local function enableAddon(opts)
@@ -313,6 +336,7 @@ Kit.run{
         "test_pad_layout",
         "test_dial_layout",
         "test_surfaces",
+        "test_surface_steps",
         "test_pad_render",
         "test_pad_looks",
         "test_pad_header",
@@ -358,6 +382,7 @@ Kit.run{
         { name = "test_skin_values",          dir = "tests/_kit/" },   -- skinning-§1
         { name = "test_skin_switch",          dir = "tests/_kit/" },   -- skinning-§1
         { name = "test_client_globals", dir = "tests/_kit/" },   -- clients-§6
+        { name = "test_foreverdb_loads",      dir = "tests/_kit/" },   -- performance-§14
         { name = "test_toc_paths",            dir = "tests/_kit/" },   -- toc-file-§5
     },
 }

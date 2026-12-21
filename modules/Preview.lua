@@ -64,7 +64,7 @@ function P.SetTestMode(on)
     State.testMode = on
     if on then State.previewAs = nil end
     NS.Debug("Pad", "test mode %s", on and "on" or "off")
-    announce()
+    NS.TimeOpen(on and "Test mode on" or "Test mode off", "transition", announce)
     return true
 end
 

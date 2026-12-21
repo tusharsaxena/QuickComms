@@ -393,6 +393,7 @@ test("preview window: [QF-07] the dropdown follows the edited group's situation,
     local function pick(gidTo)
         P.banner(P.ctx("groups")):__fire("OnValueChanged", gidTo)
         P.flush()
+        P.flush()   -- the redraw, then its deferred edit preview (QC-PL-2)
         assertEqual(NS.Preview.EditGroup(), gidTo)
         return win(NS).dropdown._value
     end

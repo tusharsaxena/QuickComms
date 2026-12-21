@@ -124,6 +124,81 @@ per-slot list. The headroom is the point of a ceiling, not a margin to spend: th
 the scenario over 87040 B fails the suite, and that rise is a finding to bisect and cut, as on
 2026-10-25, 2026-10-31 and 2026-11-11, never a reason to raise the ceiling unexamined.
 
+### Frame budgets (performance-§13)
+
+After the scenarios above, `tests/perf.lua` holds every surface the addon opens to the owner's frame
+budgets through the kit's `tests/_kit/perf_budget.lua`, on a fresh instance standing in a Mythic+ key.
+Each check prints one `budget:` line, and the run exits non-zero on any breach. `ms` is the largest
+iteration, held to the budget times the kit's machine factor (2): a first open 50 ms, a transition or
+repaint 16 ms, any other frame 16 ms. The deterministic figures are held strictly to `BUDGET_CEIL` in
+`tests/perf.lua`, the figures measured on both kit profiles plus about 2%: bytes allocated, client API
+calls, AceGUI widgets acquired, frames created and, where it applies, rows built (the emote menu) and
+the lines a report wrote. The AceGUI is the kit's mock, so the widget and frame counts carry the
+in-client cost. The emote menu runs over an invented table of 400 emotes (`QCPERFn`), no client data.
+
+| Group | Checks |
+|-------|--------|
+| Library windows the addon configures | debug console, perf panel, skin picker (`/qc skin`), icon browser: first open and re-open |
+| The addon's own windows | callout popup (first open, re-open), its emote menu, the Preview-as window's first open, the auto-thank toast's first show |
+| HUD transitions | pad fold, unfold and tab wheel; dial open and close |
+| Settings pages it builds | the landing page; General, Pad, Dial and Auto-thank: first draw, re-show and each tab; the Groups page's first show, the frames that start and redraw its edit preview, its General and When tabs, the Callouts tab on a 20-callout group and What it sends on the seeded set with the most rows, each with the next frame of its stepped fill |
+| Stepped surfaces rebuild | the first build's asking frame and its run; a battleground entered and left; a library write to a callout no surface shows, and to one a pad shows; test mode on and off; the Preview-as start's run; `Surfaces.Request`'s own frame |
+| Report verbs | `/qc diagnostics`, `list`, `why`, `check <id>`, `probe`, `probe ids`, `profile list`, `preview list` |
+| Mode starts | `/qc preview <name>` |
+
+The rows the 2026-12-19 perf audit ranked over budget each landed with their fix in the
+2026-12-20 run (PL-R-QuickComms). Not covered at all: the Profiles page (AceDBOptions is not mocked,
+so the page self-skips offline).
+
+#### The 2026-12-20 fixes (PL-R-QuickComms)
+
+Offline figures, Retail / Forever, from `tests/perf.lua`. The mock's clock is coarse, so in-game
+timings are the owner's PL smoke rows.
+
+| Item | Before | After |
+|------|--------|-------|
+| QC-PL-1, first build after login | one frame, 35.8 / 30.3 ms | the asking frame 0.15 ms; then 12 / 10 steps, the largest 8.0 / 7.0 ms |
+| QC-PL-1, entering a battleground | one frame, 8.5-11.5 ms | 8 steps, the largest 12.3 ms (the 13-ring dial's draw) |
+| QC-PL-1, a library write no surface shows | a full rebuild in one frame | 2 steps, 0 draws, about 4.3 ms in all |
+| QC-PL-1, the Preview-as start's frame | 781 client API calls | 18 |
+| QC-PL-2, the frame after the Groups page shows | 161 API calls, 30 widgets, 7.1 ms | 20 API calls, 0.8 ms; the edit preview starts in the frame after |
+| QC-PL-3, What it sends on the largest set | 232 widgets, 18 frames, 5.28 MB, 20.1 ms | 45 widgets, 0.96 MB, 5.8 ms; then 38 widgets and 3.4 ms a frame |
+| QC-PL-3, Callouts tab on 20 callouts | 114 widgets, 3.08 MB, 14.6 ms | 84 widgets, 13.5 ms; then 30 widgets and 5.0 ms |
+| QC-PL-3, the Pad and Dial pages' Groups tabs | 106 widgets | 66 |
+| S-2, the skin picker held through combat | opened inside the `PLAYER_REGEN_ENABLED` frame | opens the frame after it |
+
+#### Recorded deviations and deferrals (2026-12-20)
+
+- **A rebuild step is judged at 16 ms, not 5.** One run step draws one surface, and a surface's draw
+  is one secure act: its buttons' attributes and its header's frame refs must change together, so it
+  cannot be split across frames. The warm steps take frame creation out of the draw, but a large
+  dial's draw is still about 12 ms offline (13 rings in a battleground). The stepped checks pass
+  `budget = 16`, the frame budget; every other step (prints, warm steps, prunes) is well under 5 ms.
+  The same ruling is in [`ARCHITECTURE.md`](ARCHITECTURE.md)'s Documented deviations.
+- **No preview-line cache (QC-PL-3).** What it sends bakes each row's line on draw: about 0.6 ms for
+  42 rows offline. A cache cleared by messages would race the page's own live refresh of the same
+  rows, for a gain the stepped fill already makes. The Reuse list is cached (`Groups.ReusableCallouts`
+  and `Groups.ReuseList`, until `LIBRARY_CHANGED` or `PROFILE_CHANGED`, and kept under the skin's
+  gold it was drawn in, so a skin switch builds it afresh). A page's hide stops a fill still under
+  way and marks the page owed a draw (`Editors.CutFill`).
+- **The Reuse dropdown is not built lazily on its first open (QC-PL-3).** AceGUI's dropdown takes its
+  list up front, and with the cached list the per-draw cost is one `SetList`.
+- **The dial ghost's capture tables are not reused yet (QC-PL-5, GC, low).** The audit asks for a
+  `/qc perf` check in game first. No capture shows the ghost's garbage, so the change waits for one.
+- **VirtualList is not used for the Groups lists.** Its rows are fixed height and it owns its rows'
+  frames. The Callouts rows vary in height and are LibKa0s ReorderList rows, which drag to reorder.
+  The lists use the stepped fill (`Editors.Fill`) and LibKa0s LoadingState instead.
+- **popupOpen is the existing `calloutPopupFirstOpen`** check, so the audit's MEASURE item adds no
+  new name for it.
+- **In-game timing (audit step 4).** Each own window's open and each heavy transition is bracketed by
+  the library's open timer through `NS.TimeOpen` (core/DebugLogSetup.lua): `Callout popup`, `Preview
+  window`, `Skin picker` (`/qc skin`), each editor page's draw (`Groups page`, `Pad page`, `Dial
+  page`, `Auto-thank page`, `General page`; the first against 50 ms, every later one, a tab click
+  among them, against 16 ms), `Test mode on` / `off` and `Pad fold` / `unfold`. Each writes one
+  `[TIMING]` line under `/qc debug`, the report's `timing` section counts them, and the long-frame
+  watch is on while logging is. The surfaces' run has the stepper's own line. `tests/perf.lua`
+  holds `/qc test`'s own frame each way (`testModeStart`, `testModeStop`).
+
 ## In game
 
 `/qc perf` opens the step panel; [`perf-analysis/README.md`](perf-analysis/README.md) is the
