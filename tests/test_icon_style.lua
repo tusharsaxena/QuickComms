@@ -222,9 +222,11 @@ end)
 
 -- The owner (Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND4/R4_SIGNOFF.md): HUD icons keep their
 -- black edge and never show Blizzard's rounded native icon edge inside it. A game icon's art carries
--- that edge, so a pad button's and a dial wedge's game icon is cropped at least IS.NATIVE_CROP (0.07,
--- the library's IconBorder zoom) a side whatever Zoom says; a larger Zoom stands. A LibKa0s glyph and
--- a raid marker have no such edge, so Zoom alone crops them (0 shows the whole mark).
+-- that edge, so a pad button's and a dial wedge's game icon is cropped at least IS.NATIVE_CROP (the
+-- library's ICON_CROP, 0.08 since the owner's R10/R11 of Ka0sAddonsCommonTasks
+-- docs/2026-12-21-IS_REDESIGN_LK140, through Core.IconFloor) a side whatever Zoom says; a larger Zoom
+-- stands. A LibKa0s glyph and a raid marker have no such edge, so Zoom alone crops them (0 shows the
+-- whole mark).
 
 local made = 0
 local function crop(NS, m, icon, zoom)
@@ -237,14 +239,18 @@ local function crop(NS, m, icon, zoom)
     return csv(tex.__texCoord)
 end
 
-test("icon style: a game icon on the HUD is cropped past Blizzard's native edge, 0.07 a side at least (R4-ZOOM)", function()
+test("icon style: a game icon on the HUD is cropped past Blizzard's native edge, 0.08 a side at least (R4-ZOOM, R11)", function()
     local NS, m = live()
-    assertEqual(NS.IconStyle.NATIVE_CROP, 0.07, "the library IconBorder's zoom")
+    -- red under: a hand-written 0.07 (the library's ICON_CROP is the one number, skinning-§11)
+    assertEqual(NS.IconStyle.NATIVE_CROP, m.LibStub("LibKa0s-Core-1.0").ICON_CROP, "the library's crop")
+    assertEqual(NS.IconStyle.NATIVE_CROP, 0.08)
     -- red under: IS.ApplyIcon cropping by Zoom alone (0,1,0,1: the native edge shows)
-    assertEqual(crop(NS, m, 136243), "0.07,0.93,0.07,0.93", "a texture id at Zoom 0")
-    assertEqual(crop(NS, m, "Interface\\Icons\\Spell_Nature_Bloodlust"), "0.07,0.93,0.07,0.93",
+    assertEqual(crop(NS, m, 136243), "0.08,0.92,0.08,0.92", "a texture id at Zoom 0")
+    assertEqual(crop(NS, m, "Interface\\Icons\\Spell_Nature_Bloodlust"), "0.08,0.92,0.08,0.92",
         "a game icon path at Zoom 0")
-    assertEqual(crop(NS, m, "136243", 0.05), "0.07,0.93,0.07,0.93", "a typed texture id under the floor")
+    assertEqual(crop(NS, m, "136243", 0.05), "0.08,0.92,0.08,0.92", "a typed texture id under the floor")
+    -- red under: the old 0.07 floor (a stored 0.07 Zoom drew at 0.07)
+    assertEqual(crop(NS, m, 136243, 0.07), "0.08,0.92,0.08,0.92", "a stored 0.07 draws at the floor")
     assertEqual(crop(NS, m, 136243, 0.1), "0.1,0.9,0.1,0.9", "a larger Zoom stands")
     assertEqual(crop(NS, m, 136243, 0.25), "0.25,0.75,0.25,0.75", "the largest Zoom stands")
 end)
@@ -266,4 +272,14 @@ test("icon style: every HUD icon site paints through IS.PaintIcon, so the floor 
         assertTrue(src:find("IS%.PaintIcon%(btn%.qcIcon") ~= nil, path .. " paints its icon through IS.PaintIcon")
         assertTrue(src:find("SetTexCoord") == nil, path .. " sets no crop of its own")
     end
+end)
+
+test("icon style: the crop and the floor are the library's, never a hand-written number (skinning-§11)", function()
+    -- red under: modules/IconStyle.lua keeping `NATIVE_CROP = 0.07` or a SetTexCoord of its own
+    local fh = assert(io.open("modules/IconStyle.lua", "rb"))
+    local src = fh:read("*a"):gsub("%-%-[^\r\n]*", "")   -- comments may name the old number
+    fh:close()
+    assertTrue(src:find("0%.07") == nil, "no 0.07 left in the code")
+    assertTrue(src:find("SetTexCoord") == nil, "the crop is NS.CropIcon's")
+    assertTrue(src:find("NS%.IconFloor") ~= nil, "the floor is Core.IconFloor's")
 end)

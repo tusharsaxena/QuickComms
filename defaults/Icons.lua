@@ -6,8 +6,9 @@ local _, NS = ...
 -- TEMPLATES; settings/SchemaIcons.lua makes the rows; modules/IconStyle.lua and modules/Glow.lua draw
 -- them. Every default draws an icon exactly as it was drawn before the tab existed: no crop, no
 -- desaturation, opaque, a white tint (a glyph keeps its own color), no border and no glow. Since R4-ZOOM
--- (smoke round 4) a game icon is still cropped 0.07 a side at Zoom 0, past Blizzard's native edge
--- (modules/IconStyle.lua IS.NATIVE_CROP); a glyph or a raid marker is not.
+-- (smoke round 4) a game icon is still cropped at Zoom 0, past Blizzard's native edge: the library's
+-- ICON_CROP, 0.08 a side since the owner's R10/R11 (modules/IconStyle.lua IS.NATIVE_CROP, floored at
+-- draw time); a glyph or a raid marker is not, which is why Zoom's default stays 0.
 -- `borderStyleFromSkin` (QC-03) defaults true: a shown border is the skin's icon border (its style and
 -- thickness, modules/IconStyle.lua) until the player turns it off. `tintFromSkin`,
 -- `borderColorFromSkin` and `glowColorFromSkin` (LibKa0s v1.85.0, cause D7) default true too.

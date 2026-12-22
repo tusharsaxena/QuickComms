@@ -37,9 +37,12 @@ local _, NS = ...
 --
 -- NO NATIVE EDGE (R4-ZOOM, Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND4/R4_SIGNOFF.md). A game
 -- icon's art carries Blizzard's own rounded dark edge, which the owner never wants to see on the HUD,
--- inside a border or not. So a game icon is cropped at least IS.NATIVE_CROP a side (0.07, the
--- library IconBorder's zoom) whatever Zoom says, and a larger Zoom stands. A LibKa0s glyph and a raid
--- marker carry no such edge, so Zoom alone crops them and 0 still shows the whole mark (IS.NativeEdge).
+-- inside a border or not. So a game icon is cropped at least IS.NATIVE_CROP a side (the library's
+-- ICON_CROP, 0.08 since the owner's R10/R11 of Ka0sAddonsCommonTasks docs/2026-12-21-IS_REDESIGN_LK140:
+-- Core.IconFloor at draw time, skinning-§11) whatever Zoom says, and a larger Zoom stands; no stored
+-- Zoom is rewritten. Zoom's default stays 0, not 0.08: Zoom crops every icon on the surface, and a
+-- LibKa0s glyph or a raid marker carries no such edge (exempt art), so Zoom alone crops them and 0
+-- still shows the whole mark (IS.NativeEdge).
 --
 -- HEADLESS. Each decision is recorded on the button (`qcBorder`, the color drawn or nil;
 -- `qcBorderSize`) whatever the frame answers.
@@ -52,8 +55,9 @@ IS.SOLID = "Solid"
 IS.SOLID_EDGE = "Interface\\Buttons\\WHITE8X8"
 -- A border style no addon registers any more draws the tooltip's edge, as DropWatcher's does.
 IS.BORDER_FALLBACK = "Interface\\Tooltips\\UI-Tooltip-Border"
--- The least crop a side of an icon whose art has Blizzard's native edge (NO NATIVE EDGE above).
-IS.NATIVE_CROP = 0.07
+-- The least crop a side of an icon whose art has Blizzard's native edge (NO NATIVE EDGE above): the
+-- library's ICON_CROP (core/CoreSetup.lua's NS.ICON_CROP seam).
+IS.NATIVE_CROP = NS.ICON_CROP
 -- A raid target marker's path (libs/LibKa0s/IconBrowserSources.lua Src.MarkerPath): art with no native
 -- edge.
 local MARKER = "UI%-RaidTargetingIcon_"
@@ -142,8 +146,8 @@ end
 -- ── window icons (R5-ICON) ─────────────────────────────────────────────────────────────────────────
 
 -- Game icon art in a window or on a settings page (Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND5,
--- the lead's call 9; LibKa0s docs/api/README.md "Icon art: the rule"): cropped IS.NATIVE_CROP a side
--- and edged 1 physical px in icon.outline (S.IconBorder, no `hud`), on a frame of this addon's own
+-- the lead's call 9, the crop since the owner's R10; LibKa0s docs/api/README.md "Icon art: the rule"):
+-- cropped IS.NATIVE_CROP a side and edged 1 physical px in icon.outline (S.IconBorder, no `hud`), on a frame of this addon's own
 -- laid over the art, never on the art itself: an AceGUI widget's image is pooled across every addon,
 -- and an edge recorded on it would outlive the widget. The edge follows the settings page's Scope as
 -- the library's id list does: none while this owner ignores its settings panel. A glyph and a raid
@@ -177,11 +181,12 @@ end
 
 --- Draw an icon texture with a config: crop, desaturation, the tint times the glyph color `r, g, b`
 --- (white for any icon that is no glyph), and the alpha times the tint's. `plain` is IS.PaintIcon's:
---- this icon takes the skin's tint. `native` (IS.NativeEdge) crops at least IS.NATIVE_CROP a side.
+--- this icon takes the skin's tint. `native` (IS.NativeEdge) crops at least IS.NATIVE_CROP a side
+--- (NS.IconFloor, the library's floor).
 function IS.ApplyIcon(tex, cfg, r, g, b, plain, native)
     local z, t = cfg.zoom, plain and cfg.skinTint or cfg.tint
-    if native and z < IS.NATIVE_CROP then z = IS.NATIVE_CROP end
-    tex:SetTexCoord(z, 1 - z, z, 1 - z)
+    if native then z = NS.IconFloor(z) end
+    NS.CropIcon(tex, z)
     tex:SetDesaturated(cfg.desaturate)
     tex:SetVertexColor((r or 1) * t[1], (g or 1) * t[2], (b or 1) * t[3])
     tex:SetAlpha(cfg.alpha * (t[4] or 1))

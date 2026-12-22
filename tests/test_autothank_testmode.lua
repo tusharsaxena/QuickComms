@@ -35,6 +35,10 @@ test("autothank test mode: /qc test shows one sample toast, its Thank button a p
     assertEqual(f.qcText:GetText(), TH.TestTag() .. "  "
         .. NS.L["%s buffed you with %s"]:format(TH.SampleName(), NS.L["a sample buff"]))
     assertTrue(TH.TestTag():find(NS.L["TEST"], 1, true) ~= nil, "the tag is the localized TEST")
+    -- red under: the aura's icon drawn whole (SetTexture alone: Blizzard's bevel shows, anti-pattern
+    -- #140); game icon art is cropped the library's ICON_CROP a side (skinning-§11, the owner's R10)
+    assertEqual(f.qcIcon.__texture, TH.SAMPLE_ICON)
+    assertEqual(table.concat(f.qcIcon.__texCoord or {}, ","), "0.08,0.92,0.08,0.92", "the icon cropped 0.08")
     -- short enough for one line on the toast (the owner's feedback, 2026-11-24)
     assertEqual(f.qcNote:GetText(), "Test mode: sends nothing.")
     local b = f.qcSample
