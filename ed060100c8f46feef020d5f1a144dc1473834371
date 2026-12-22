@@ -1,0 +1,5 @@
+IR-R-QuickComms review fixes (ed06010).
+Lenses: owner rulings R11/R17 vs branch, 03_SPEC §1.2/§1.4, LibKa0s v1.138.0 OptionsTabbed 5 keep contract, run decision record.
+F1 settings/OptionsSetup.lua:143 (#160 host half, medium): CONFIRMED. Library keeps only on opt-in; no QC page opted in; 03_DECISIONS '#160 host half: check' unanswered. Fixed: Auto-thank and General keep=true; Ed.keep + Ed.RequestRefresh under ViewSwitch (profile change re-shows); 3 red-first tests in tests/test_layout.lua; 3 Auto-thank perf byte ceilings re-pinned. Groups/Pad/Dial not kept (ReorderList cancel per render, Ed.Live reset, band picker, host stepped fill), recorded in docs/revendor/2026-12-22-v1.138.0/06_REVIEW_ADDENDUM.md, owner sign-off owed.
+F2+F3 defaults/Icons.lua (Zoom default 0 vs §1.4, low, duplicates): CONFIRMED as a recording gap. No code change: draw-time NS.IconFloor gives game art >=0.08; a 0.08 default would crop exempt glyphs/raid markers (§1.2). Recorded in 06_REVIEW_ADDENDUM.md, owner sign-off owed.
+Gate: 2341/0/1 default+forever (+--jobs auto), luacheck 0/0, perf exit 0 both profiles, pytest 17 passed, max 1494 lines.
