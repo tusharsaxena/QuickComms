@@ -29,9 +29,13 @@ local function boot()
     return NS, m, P, m.LibStub("LibKa0s-Skin-1.0")
 end
 
-local function crop(coords, what)
+-- `side` is the crop a side: library-drawn art (the icon browser, the icon chooser) reads LibKa0s's
+-- ICON_CROP, 0.08 since v1.138.0 (CoreIcon 1); this addon's own Ed.FramedImage still crops 0.07.
+local function crop(coords, what, side)
+    side = side or "0.08"
+    local far = side == "0.08" and "0.92" or "0.93"
     assertTrue(type(coords) == "table", what .. ": cropped")
-    assertEqual(table.concat(coords, ","), "0.07,0.93,0.07,0.93", what .. ": 0.07 a side")
+    assertEqual(table.concat(coords, ","), side .. "," .. far .. "," .. side .. "," .. far, what .. ": " .. side .. " a side")
 end
 
 local function whole(coords, what)
@@ -129,7 +133,7 @@ test("window icons: an AceGUI image of a game icon is cropped through SetImage a
         -- red under: no Ed.FramedImage (widget:SetImage(icon) alone)
         Ed.FramedImage(w, GAME)
         assertEqual(w.image[1], GAME, kind .. ": the art")
-        crop({ w.image[2], w.image[3], w.image[4], w.image[5] }, kind)
+        crop({ w.image[2], w.image[3], w.image[4], w.image[5] }, kind, "0.07")
         assertEdged(Skin, w, kind)
         local e = w.qcIconEdge
         assertTrue(Skin.painted[w.image] == nil, kind .. ": nothing recorded on AceGUI's pooled image")
