@@ -1,0 +1,8 @@
+FU-QC-REV review of FU-QC-LISTS + FU-RV-QuickComms (lenses: correctness, docs drift, test coverage, cap census). 6 findings, 6 confirmed, all fixed in c960f8c.
+1 Editors.lua:231 CancelLists cut the on-screen list's first build with nothing resuming it - CONFIRMED (test red: 14/40 rows after stand-down). Fix: Cancel, then Refresh+afterBind the list whose ctx.qcPool is it and still filling.
+2 smoke-tests.md index missing FU-QC row, IR row stale - CONFIRMED. Fix: FU-QC-1..7 index row, IR row reworded, FU-QC-7 (stand-down while filling) added, Result blank.
+3 v1.138.0 left in ARCHITECTURE/module-map/known-limitations - CONFIRMED. Fix: v1.139.0.
+4 known-limitations says a skin change lets kept bodies go - CONFIRMED (only KeepProbe on re-show). Fix: text describes the probe.
+5 plainRows untested - CONFIRMED. Fix: test with NS.HasReorderPool false; mutation (part/done crossed) turns it red.
+6 layout-1 census stale - CONFIRMED. Fix: recounted, sixteen files incl. Editors.lua 1221, test_page_groups 1444.
+Gate: 2355/2355 (1 skip) default+forever, --jobs auto both, luacheck 0/0, perf.lua 0, pytest 17.
