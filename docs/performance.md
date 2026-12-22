@@ -188,6 +188,11 @@ timings are the owner's PL smoke rows.
 - **VirtualList is not used for the Groups lists.** Its rows are fixed height and it owns its rows'
   frames. The Callouts rows vary in height and are LibKa0s ReorderList rows, which drag to reorder.
   The lists use the stepped fill (`Editors.Fill`) and LibKa0s LoadingState instead.
+- **ReorderPool is not used either (LibKa0s#161, 2026-12-22).** The pooled reorder list binds every
+  row in one `Refresh`, so a long Callouts list's first draw would be one frame again; its rows are
+  the library's frames, not the AceGUI widgets the rows are built from. Both lists stay on
+  `ReorderList` with the stepped fill; the reasons are beside `NS.MakeReorderList` and in
+  [`ARCHITECTURE.md`](ARCHITECTURE.md).
 - **popupOpen is the existing `calloutPopupFirstOpen`** check, so the audit's MEASURE item adds no
   new name for it.
 - **In-game timing (audit step 4).** Each own window's open and each heavy transition is bracketed by

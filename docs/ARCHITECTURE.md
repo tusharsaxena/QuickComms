@@ -59,7 +59,7 @@ lists the toolchain):
 
 | Major | Setup file | Gives |
 |---|---|---|
-| Core | `core/CoreSetup.lua` | the `[QC]` printer, secret-safe stringifier, SafeRegister family, the window edge (`NS.ApplySkin`, for this owner), the close mark, the resize grip, and the class-color resolver (`NS.ResolveColor`) |
+| Core | `core/CoreSetup.lua` | the `[QC]` printer, secret-safe stringifier, SafeRegister family, the window edge (`NS.ApplySkin`, for this owner), the close mark, the resize grip, the class-color resolver (`NS.ResolveColor`), and the icon crop (`NS.ICON_CROP`, `NS.IsIconArt`, `NS.CropIcon`, `NS.SetIcon`, `NS.IconFloor`: LibKa0s CoreIcon's, skinning-§11, 0.08 a side for game icon art, with one-rung copies when the library is absent) |
 | Skin | `core/SkinSetup.lua` | the skin this addon wears ([`skins.md`](skins.md)): the owner `QuickComms` and its `qc.*` tokens, `NS.Skin` (the owner's facade), the apply and paint helpers, and the first-run skin picker |
 | Media | `core/MediaSetup.lua` | the icon catalog and the monospace face, and `NS.MediaFetch` (a LibSharedMedia entry by name) |
 | IconBrowser | `core/IconBrowserSetup.lua` | the icon browser (`NS.IconBrowserLib`, since v1.86.0, promoted out of this addon): `settings/IconBrowser.lua` holds the one browser through the major's lease (`IB.Lease`, IconBrowser minor 3, `B.Lease()`, RV124A-QC: built on the first ask, closed as Cancel when the settings window hides, `PROFILE_CHANGED` its `ProfileChanged`, `LIBRARY_CHANGED` its `Revalidate`), which the icon chooser rows share, and keeps `Settings.IconBrowser`'s surface as its adapter; `modules/Library.lua`'s glyph helpers (`IsGlyph`, `ValidIconColor`, `IconTint`, `IconColorFrom`) are the major's `IsGlyph`, `ValidColor`, `Tint` and `ColorFrom` |

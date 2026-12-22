@@ -103,7 +103,7 @@ Total.
 - glow: modules/Glow.lua names no LibCustomGlow-1.0 member; the driver is the one mapping
 - glow: with LibKa0s absent the seam answers false and the button still records its style
 
-### test_setup.lua (28)
+### test_setup.lua (29)
 
 - core: NS.Print is NS.Util.print after AceConsole's embed (architecture-§2)
 - core: the printer tags every line with the cyan [QC] prefix
@@ -112,6 +112,7 @@ Total.
 - core: no file but the wrapper calls a close-button factory directly
 - widgets: only core/WidgetsSetup.lua leases LibKa0s-Widgets-1.0 (library-stack-§7)
 - widgets: the seams degrade to nil and a no-op when the library is absent
+- icon crop: the Core seams are the library's live and degrade to 0.08 without it (skinning-§11)
 - media: FONT_MONO is the shipped face live, and a real client font degraded
 - env: the version falls back to the in-code constant when the TOC cannot be read
 - bus: every catalog name is Ka0s_QuickComms_<Event>, and the copy is strict
@@ -736,7 +737,7 @@ Total.
 - members: [inherit] the Enabled tooltip names whose When a sub-group is shown by
 - members: [arena] the CLI sets the arena row by id, name or all, and prints it back
 
-### test_editors.lua (27)
+### test_editors.lua (29)
 
 - editors: [review 2] Select keeps the selection, and nothing else; Heal keeps a member that exists
 - editors: every membership change asks for one structural repaint, on the next frame
@@ -765,6 +766,8 @@ Total.
 - editors: [CA-M2-9] a skipped action says why; a locked Line gets its own lock row
 - editors: [CA-M2-R2] the summary draws a stored pipe literal, never as a UI escape
 - editors: [CA-M2-R2] a Line skipped for the macro's budget is measured against that budget
+- editors: [#161] no settings file reads a reorder list's internal .dragging alias
+- editors: [#161] NS.MakeReorderList answers a ReorderList with the documented IsDragging(), false at rest
 
 ### test_callout_popup.lua (58)
 
@@ -2165,7 +2168,7 @@ Total.
 - dial: [shine] fewer slices hide the rest
 - dial: [shine] the dial's look leaves the pad alone
 
-### test_icon_style.lua (13)
+### test_icon_style.lua (14)
 
 - icon style: the defaults draw the owner's look on a button and on a wedge
 - icon style: zoom crops through SetTexCoord, desaturate and alpha reach the texture
@@ -2177,9 +2180,10 @@ Total.
 - icon style: a pad saved before the Icons tab reads like a new one (fillShape backfills `icon`)
 - icon style: [polish] dial icon size reaches 128, pad stays 40
 - icon style: [autofit] a dial's icon size 0 is automatic: it scales with the ring radius
-- icon style: a game icon on the HUD is cropped past Blizzard's native edge, 0.07 a side at least (R4-ZOOM)
+- icon style: a game icon on the HUD is cropped past Blizzard's native edge, 0.08 a side at least (R4-ZOOM, R11)
 - icon style: a glyph and a raid marker keep Zoom's crop, the whole mark at 0 (R4-ZOOM)
 - icon style: every HUD icon site paints through IS.PaintIcon, so the floor reaches it (R4-ZOOM)
+- icon style: the crop and the floor are the library's, never a hand-written number (skinning-§11)
 
 ### test_glow.lua (11)
 
@@ -2673,7 +2677,7 @@ Total.
 | test_mock_secure.lua | 34 |
 | test_bus.lua | 2 |
 | test_surface_parity.lua | 21 |
-| test_setup.lua | 28 |
+| test_setup.lua | 29 |
 | test_database.lua | 36 |
 | test_profile.lua | 12 |
 | test_schema.lua | 32 |
@@ -2696,7 +2700,7 @@ Total.
 | test_client_data.lua | 11 |
 | test_library.lua | 83 |
 | test_members.lua | 28 |
-| test_editors.lua | 27 |
+| test_editors.lua | 29 |
 | test_callout_popup.lua | 58 |
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
@@ -2746,7 +2750,7 @@ Total.
 | test_anim_ghost.lua | 49 |
 | test_keybinds.lua | 6 |
 | test_dial_shine.lua | 8 |
-| test_icon_style.lua | 13 |
+| test_icon_style.lua | 14 |
 | test_glow.lua | 11 |
 | test_shine.lua | 8 |
 | test_layers.lua | 14 |
@@ -2776,4 +2780,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2334** |
+| **Total** | **2338** |

@@ -55,6 +55,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | FADE-1..9 | [Fade](#fade) | The window fade (LibKa0s#98, FF-2): General → Window's three rows; the Preview as window fading in and out, reversed by a double toggle, at 0 s and with the fade off; a pad fading in and hiding at once, ending at Master alpha; the callout popup fading in and closing at once; the library's windows following the setting; test mode and Preview as fading in a hidden pad (2026-12-16 TS-5); Retail, then Forever |
 | SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 | PL-1..13 | [Stepped work](#stepped-work-2026-12-20) | The perf/loads/windows run (2026-12-20): the first build after a reload stepped, its `[TIMING]` line and diagnostics row, a library write in a battleground keeping unshown surfaces, the stale hint clearing pad by pad after combat, test mode on and off, the Groups page's edit preview a frame later, its Callouts and What it sends lists filling in stepped, the Pad and Dial Groups tabs, the skin picker held through combat, the windows' and transitions' `[TIMING]` lines, a pad turned off mid-rebuild, the Reuse list after a skin switch; Retail, then Forever |
+| IR-1..8 | [Icon crop and LibKa0s v1.138.0](#icon-crop-and-libka0s-v11380-2026-12-22) | The IS redesign run (2026-12-22): game icons cropped 0.08 on the pads, the dial, the settings rows, the icon browser and chooser and the auto-thank toast; a glyph and a raid marker whole; the Zoom floor and its tooltip; the window titles bounded (#140); a schema tab's first visit drawn above the fold first (#160); the reorder lists unchanged (#161); Retail, then Forever |
 
 ## Before you start
 
@@ -3998,3 +3999,24 @@ From the perf/loads/windows run (PL-R-QuickComms, Ka0sAddonsCommonTasks
 | PL-13 | Open the Groups page's Callouts tab and its *Reuse callout* list, then switch the skin (General → Appearance) with *Ignore settings panel* off. Open *Reuse callout* again: the group names are in the new skin's muted gold. On the same page, close the settings window while a long Callouts list is still filling, then reopen it: the list is whole. | |
 
 Owed from the perf/loads/windows run (2026-12-20, PL-R-QuickComms): PL-1 to PL-13, new, each owed on Retail, then Forever.
+
+## Icon crop and LibKa0s v1.138.0 (2026-12-22)
+
+From the Item Search redesign and LibKa0s #140+ run (IR-R-QuickComms, Ka0sAddonsCommonTasks
+`docs/2026-12-21-IS_REDESIGN_LK140/`): game icon art is cropped 0.08 a side through the library (the
+owner's R10/R11, was 0.07), and the library's #140 title bounding and #160 first-visit drawing arrive
+with the re-vendor. Run each check on Retail, then on WoW Forever.
+
+| ID | Check | Result |
+|---|---|---|
+| IR-1 | Give a callout a game icon (a spell or item icon from the icon browser) and put it on a pad and a dial, with Icons → Zoom at 0. On the pad button and on the dial wedge the icon shows no rounded dark Blizzard bevel at any edge, a touch tighter than before. A callout with a LibKa0s glyph and one with a raid marker still show the whole mark, uncropped. | |
+| IR-2 | On the Pad page's Icons tab, hover Zoom: the tooltip reads "A game icon is always cropped at least 0.08 a side". Drag Zoom to 0.05: the game icon looks the same as at 0. Set 0.10: the game icon crops tighter and a glyph crops too. Set it back to 0: the glyph shows whole again. No saved setting changed on its own across a `/reload`. | |
+| IR-3 | Settings → Quick Comms → Groups: in the Callouts rows, the What it sends table and the icon chooser's preview, a game icon is cropped (no bevel) inside its thin edge; open Choose icon…: every game icon in the browser's grid and its footer preview is cropped the same. A glyph and a raid marker are whole, with no edge. | |
+| IR-4 | `/qc test` with Auto-thank shown: the sample "buffed you" toast's question-mark icon is cropped (no bevel at its edges). In the open world, let a stranger buff you for a minute or more: the real toast's buff icon is cropped the same. | |
+| IR-5 | `/qc preview battleground`, then pick the longest flavor in the Preview as window's dropdown (and, on the Groups page, preview a group with a long name). The title (the brand, Preview and the flavor) stays centered while it fits; when it does not fit it ends in an ellipsis, never running under the title-bar marks or the close. Open a callout's edit glyph: the callout popup's title is whole and centered. | |
+| IR-6 | Open Settings → Quick Comms → General, then Auto-thank, then the Pad page's tabs, each for the first time after a `/reload`. Each tab's first screen of rows draws at once and the rest fill in over the next frames without a hitch; scroll down straight away: the rows under the view are drawn first. Every row on screen works while the rest fill. Switch tabs while one is still filling: nothing half drawn is left behind. | |
+| IR-7 | The reorder lists are unchanged (LibKa0s#161 not adopted, by design): on Groups → Callouts, the Pad page's Groups and the Dial page's Groups, drag a row by its handle to a new place: it lands there and the order is saved. On a group with 20 or more callouts, a row already drawn drags while the rest are still filling. | |
+| IR-8 | Switch profile (Profiles page) and skin (General → Appearance) with the Groups page open, then come back to each editor page: every page draws whole and current, with no stale rows and no Lua error. | |
+
+Owed from the IS redesign run (2026-12-22, IR-R-QuickComms): IR-1 to IR-8, new, each owed on Retail,
+then Forever.
