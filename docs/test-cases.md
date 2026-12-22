@@ -2227,7 +2227,7 @@ Total.
 - layers: [audit QC-21] a modal window is clamped, never toplevel, never raised
 - layers: [QUI-Z06] the icon link window is lifted to POPUP
 
-### test_layout.lua (33)
+### test_layout.lua (36)
 
 - layout: [general] Behavior reads Sending, then Pads and dials with Role last (QUI-L01, L02; settings rework P6)
 - layout: [general] the header Defaults carries the library's Reset all settings tooltip (QUI-L-new2)
@@ -2262,6 +2262,9 @@ Total.
 - layout: [autothank] Filter's raid-buffs-only toggle is hidden on a client with no raid-buff ids (FRB)
 - layout: [autothank] Filter runs Where, then Casters and buffs with Mute and Raid buffs only (settings rework P5)
 - layout: [pads] Layout: a Shape and size heading over the six shape rows, then Position (settings rework P3)
+- layout: [autothank] kept tabs: a click back onto General re-shows its body, built nothing (LibKa0s#160)
+- layout: [autothank] kept tabs: a profile change re-shows the tab on screen with the new profile's values (LibKa0s#160)
+- layout: [general] kept tabs: a click back onto the first tab re-shows its body, built nothing (LibKa0s#160)
 
 ### test_skinsetup.lua (25)
 
@@ -2754,7 +2757,7 @@ Total.
 | test_glow.lua | 11 |
 | test_shine.lua | 8 |
 | test_layers.lua | 14 |
-| test_layout.lua | 33 |
+| test_layout.lua | 36 |
 | test_skinsetup.lua | 25 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin_windows.lua | 27 |
@@ -2780,4 +2783,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2338** |
+| **Total** | **2341** |

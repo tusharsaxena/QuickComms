@@ -193,6 +193,14 @@ timings are the owner's PL smoke rows.
   the library's frames, not the AceGUI widgets the rows are built from. Both lists stay on
   `ReorderList` with the stepped fill; the reasons are beside `NS.MakeReorderList` and in
   [`ARCHITECTURE.md`](ARCHITECTURE.md).
+- **Kept tab bodies (LibKa0s#160, 2026-12-22, owner ruling R17).** Auto-thank and General keep
+  the body of a tab the player leaves (`keep = true`), and Auto-thank's structural refresh, a
+  profile change included, runs as a view switch (`Editors.RequestRefresh`), so a click back or a
+  profile change re-shows the same widgets with their values re-read. The Groups, Pad and Dial
+  pages are not kept: each render cancels the page's ReorderList controller and starts its live
+  lines (`Ed.Live`) afresh, and the band's picker changes what every tab draws, so a re-shown body
+  would not drag and would keep stale lines (KEPT TABS in `settings/Editors.lua`). The kept bodies
+  hold their widgets out of AceGUI's pool, so three Auto-thank byte ceilings moved (`tests/perf.lua`).
 - **popupOpen is the existing `calloutPopupFirstOpen`** check, so the audit's MEASURE item adds no
   new name for it.
 - **In-game timing (audit step 4).** Each own window's open and each heavy transition is bracketed by

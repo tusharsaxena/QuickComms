@@ -117,10 +117,12 @@ local Ed = NS.addon.Settings.Editors
 local function H() return NS.addon.Settings.Helpers end
 
 local function render(ctx)
-    H().RenderTabbedSchema(ctx, PAGE, nil, nil, { rerender = Ed.redraw[PAGE], untabbedSkipRender = true })
+    -- LibKa0s#160 (owner ruling R17): every tab is schema rows with their own refreshers, so a tab left
+    -- is kept and re-shown on the click back or a profile change (Editors.lua, KEPT TABS).
+    H().RenderTabbedSchema(ctx, PAGE, nil, nil, { rerender = Ed.redraw[PAGE], untabbedSkipRender = true, keep = true })
 end
 
 Ed.RegisterPage(PAGE, L["Auto-thank"], "AutoThankPanel", render, {
     tooltip = L["Put auto-thank's settings back to their defaults. The toast's position is kept."],
     onClick = function(ctx) H().RestoreDefaults(PAGE, ctx) end,
-})
+}, { keep = true })

@@ -27,6 +27,15 @@ local addonName, NS = ...
 -- stay on ReorderList, not the pooled ReorderPool (LibKa0s#161): the rows are AceGUI widgets drawn by
 -- the stepped fill, and the table's rows vary in height; the reasons are at NS.MakeReorderList
 -- (core/WidgetsSetup.lua) and in docs/ARCHITECTURE.md.
+--
+-- KEPT TABS (LibKa0s#160, OptionsTabbed 5; owner ruling R17). A page registered with `keep` (its
+-- RegisterPage hooks, and `keep = true` on its RenderTabbedSchema) keeps the body of a tab the player
+-- leaves, and the structural refresh below runs it as a view switch, so a profile change re-shows
+-- the tab on screen with its values re-read. Only Auto-thank is kept: its tabs are schema rows, each
+-- with a refresher. The Groups, Pad and Dial pages are not: a render cancels the page's reorder
+-- controller and starts its live lines (Ed.Live) afresh, the band's picker changes what every tab
+-- draws, and the stepped fill (Ed.Fill) is the host's own, so a re-shown body would drag nothing and
+-- keep stale lines. The reasons are recorded in docs/revendor/2026-12-22-v1.138.0/06_REVIEW_ADDENDUM.md.
 
 local QC = NS.addon
 local Settings = QC.Settings
@@ -49,6 +58,7 @@ function Ed.ActiveDot()
     return " " .. NS.Skin.MarkText(mark, 12, "sem.good")
 end
 Ed.pages, Ed.built, Ed.reorders, Ed.redraw, Ed.categories = {}, {}, {}, {}, {}
+Ed.keep = {}   -- [pageKey] = true for a page whose tab bodies are kept (KEPT TABS above)
 
 local function H() return Settings.Helpers end
 
@@ -116,7 +126,13 @@ function Ed.RequestRefresh()
         lastActive = activeKey()
         local h = H()
         if not (h and h.RefreshPanel) then return end
-        for _, ctx in pairs(Ed.built) do h.RefreshPanel(ctx, true) end
+        for pageKey, ctx in pairs(Ed.built) do
+            if Ed.keep[pageKey] and h.ViewSwitch then
+                h.ViewSwitch(ctx, function() h.RefreshPanel(ctx, true) end)
+            else
+                h.RefreshPanel(ctx, true)
+            end
+        end
     end, 0)
 end
 
@@ -743,8 +759,10 @@ end
 --- the sidebar and its Defaults button (`defaults = { tooltip, onClick(ctx) }`; options-ui-§13: its
 --- blast radius is the selected member). `render(ctx)` draws the band, the strip and the active tab.
 --- `hooks` (optional) = { onShow, onHide }: run after the panel's own OnShow and OnHide (insecure
---- hooks on the page's own canvas), each time the page is shown or hidden.
+--- hooks on the page's own canvas), each time the page is shown or hidden. `hooks.keep`: the page's
+--- tab bodies are kept (KEPT TABS above), so its structural refresh runs as a view switch.
 function Ed.RegisterPage(pageKey, title, frameSuffix, render, defaults, hooks)
+    Ed.keep[pageKey] = (hooks and hooks.keep) and true or nil
     local label = title .. " page"
     local draw
     -- Each draw is timed (NS.TimeOpen): the first against the open budget, every later one (a tab
