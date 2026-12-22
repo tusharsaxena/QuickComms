@@ -737,7 +737,7 @@ Total.
 - members: [inherit] the Enabled tooltip names whose When a sub-group is shown by
 - members: [arena] the CLI sets the arena row by id, name or all, and prints it back
 
-### test_editors.lua (29)
+### test_editors.lua (34)
 
 - editors: [review 2] Select keeps the selection, and nothing else; Heal keeps a member that exists
 - editors: every membership change asks for one structural repaint, on the next frame
@@ -750,7 +750,7 @@ Total.
 - editors: [LG-07] a delete is refused in combat, on the press and again at Yes
 - editors: [QC-06] the delete confirm lifts its dialog over the dial and the modals, then hands it back
 - editors: [QFE-F1] a confirm whose dialog strata reads secret is handed back in Blizzard's DIALOG
-- editors: Scalar keeps the rows the flow engine draws, and CancelReorder cancels once
+- editors: Scalar keeps the rows the flow engine draws
 - editors: a row's remove is a glyph, not a button
 - editors: a row with edit shows the edit glyph and fires it
 - editors: a row centers its widgets and puts the glyphs at its right edge
@@ -758,6 +758,7 @@ Total.
 - editors: Snapshot is the preview's while Preview as is on
 - editors: [icons] a row's glyph is drawn in its color; a row with none is white
 - editors: [preview table] TableRows draws a header, then a boxed row per entry: its name in one cell, its text in the other
+- editors: [FU-QC-LISTS] a table row's box is given back when the row goes back to AceGUI
 - editors: [preview table] a table row gives its text the width the name leaves, and grows with the text
 - editors: [CA-M2-9] PreviewLines' first line sums up every action on one line
 - editors: [CA-M2-9] PreviewLines lists each action with its bytes, the macro total and the target note
@@ -767,7 +768,11 @@ Total.
 - editors: [CA-M2-R2] the summary draws a stored pipe literal, never as a UI escape
 - editors: [CA-M2-R2] a Line skipped for the macro's budget is measured against that budget
 - editors: [#161] no settings file reads a reorder list's internal .dragging alias
-- editors: [#161] NS.MakeReorderList answers a ReorderList with the documented IsDragging(), false at rest
+- editors: [#161] NS.MakeReorderPool answers a pooled list with the documented IsDragging(), false at rest
+- editors: [FU-QC-LISTS] a row is the AceGUI row it was, held by the pooled list's row, and binds again with no widget made
+- editors: [FU-QC-LISTS] a list drawn outside a kept body goes back at the page's next draw, its rows' widgets to AceGUI
+- editors: [FU-QC-LISTS] a view refresh runs a member-kept page as a switch; any structural ask in the frame wins
+- editors: [FU-QC-LISTS] RefreshLive reaches a live line among the page's refreshers, and no library refresher
 
 ### test_callout_popup.lua (58)
 
@@ -2227,7 +2232,7 @@ Total.
 - layers: [audit QC-21] a modal window is clamped, never toplevel, never raised
 - layers: [QUI-Z06] the icon link window is lifted to POPUP
 
-### test_layout.lua (36)
+### test_layout.lua (42)
 
 - layout: [general] Behavior reads Sending, then Pads and dials with Role last (QUI-L01, L02; settings rework P6)
 - layout: [general] the header Defaults carries the library's Reset all settings tooltip (QUI-L-new2)
@@ -2265,8 +2270,14 @@ Total.
 - layout: [autothank] kept tabs: a click back onto General re-shows its body, built nothing (LibKa0s#160)
 - layout: [autothank] kept tabs: a profile change re-shows the tab on screen with the new profile's values (LibKa0s#160)
 - layout: [general] kept tabs: a click back onto the first tab re-shows its body, built nothing (LibKa0s#160)
+- layout: [FU-QC-LISTS] a click back onto Callouts re-shows its body and its pooled list: nothing made, its rows bound and dragging
+- layout: [FU-QC-LISTS] the picker keeps one body a group; a library write lets them go and builds anew
+- layout: [FU-QC-LISTS] a body drawn under another skin is built anew, not re-shown
+- layout: [FU-QC-LISTS] What it sends keeps every row of its stepped fill, and its lines stay live after a re-show
+- layout: [FU-QC-LISTS] the Pad and Dial pages' Groups tabs are kept a member
+- layout: [FU-QC-LISTS] the Pad page's General is built anew when the master lock moved under it
 
-### test_skinsetup.lua (25)
+### test_skinsetup.lua (26)
 
 - skin seam: the owner is the folder name, and NS.Skin is its facade
 - skin seam: the owner is registered at file load, before the profile store exists
@@ -2293,6 +2304,7 @@ Total.
 - skin seam: the diagnostics report names the skin and the EllesmereUI gate
 - skin seam: the degraded facade answers every name the live facade carries
 - skin seam: each host-copy skin token is the live library's Ka0s Default value
+- skin seam: [FU-QC-LISTS] SkinApplied names the applied look, and moves with the skin and Ignore settings panel
 
 ### test_launcher_skin_entry.lua (1)
 
@@ -2703,7 +2715,7 @@ Total.
 | test_client_data.lua | 11 |
 | test_library.lua | 83 |
 | test_members.lua | 28 |
-| test_editors.lua | 29 |
+| test_editors.lua | 34 |
 | test_callout_popup.lua | 58 |
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
@@ -2757,8 +2769,8 @@ Total.
 | test_glow.lua | 11 |
 | test_shine.lua | 8 |
 | test_layers.lua | 14 |
-| test_layout.lua | 36 |
-| test_skinsetup.lua | 25 |
+| test_layout.lua | 42 |
+| test_skinsetup.lua | 26 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin_windows.lua | 27 |
 | test_title_bars.lua | 15 |
@@ -2783,4 +2795,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2341** |
+| **Total** | **2353** |

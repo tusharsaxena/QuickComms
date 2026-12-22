@@ -338,6 +338,18 @@ end
 -- Auto-thank tabs build afresh here (the scenarios click outside a view switch). On the default
 -- profile: autothankPageFirstOpen 249600 -> 256300 (251249), autothankPageTabGeneral 118500 -> 120500
 -- (118081), autothankPageTabFilter 353500 -> 375800 (368392). No count moved.
+-- FU-QC-LISTS (the owner's C6) moved the editor lists' rows. The Callouts list and the Pad and Dial
+-- Groups lists are the library's pooled ReorderPool: the first build of a list makes its pool's
+-- frames (each row's frame, handle and glyph hits), so the Callouts tab's first frame makes 44 frames
+-- and 62 API calls (was 6 and 11) and its next frame 18 and 36 (was 13 and 19). A list a body lets go
+-- waits on Ed.free for the next body, so a later build makes none (groupsCalloutsReshow, a click back
+-- through the library's SelectTab, re-shows the kept body: 4 widgets, the band above the strip, and no
+-- frame). What it sends boxes each row with W.RowBox (WidgetsReorder 9), a frame a box the first time:
+-- 8 and 6 frames, 53 and 37 API calls (was 0, 37 and 26). The Groups, Pad and Dial pages keep their
+-- tab bodies, so a body a page keeps holds its widgets out of AceGUI's pool (as Auto-thank's did):
+-- padPageTabLayout 390600 -> 481000 bytes (471541, default profile), dialPageTabPaging 875200 ->
+-- 901500 (883811, Forever), testModeStart 14400 -> 17700 (17311, Forever: Ed.RefreshLive walks the
+-- kept bodies' refreshers for their live lines).
 local BUDGET_CEIL = {
     debugConsoleFirstOpen         = { bytes = 337400, api = 75, widgets = 0, frames = 17 },
     debugConsoleReopen            = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -361,7 +373,7 @@ local BUDGET_CEIL = {
     battlegroundLeave             = { bytes = 1381800, api = 714, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
     testModeOn                    = { bytes = 2109900, api = 802, steps = 3, draws = 2, frames = 34, warms = 1, widgets = 0 },
     testModeOff                   = { bytes = 1387000, api = 728, steps = 2, draws = 2, frames = 0, warms = 0, widgets = 0 },
-    testModeStart                 = { bytes = 14400, api = 13, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    testModeStart                 = { bytes = 17700, api = 13, draws = 0, frames = 0, warms = 0, widgets = 0 },
     testModeStop                  = { bytes = 15200, api = 8, draws = 0, frames = 0, warms = 0, widgets = 0 },
     surfacesRequest               = { bytes = 1700, api = 3, draws = 0, frames = 0, warms = 0, widgets = 0 },
     previewStartRun               = { bytes = 5878500, api = 921, steps = 4, draws = 2, frames = 129, warms = 2, widgets = 0 },
@@ -376,7 +388,7 @@ local BUDGET_CEIL = {
     padPageReshow                 = { bytes = 200, api = 2, widgets = 0, frames = 0 },
     padPageTabGeneral             = { bytes = 381000, api = 3, frames = 0, widgets = 21 },
     padPageTabGroups              = { bytes = 1396000, api = 4, widgets = 68, frames = 0 },
-    padPageTabLayout              = { bytes = 390600, api = 3, widgets = 28, frames = 0 },
+    padPageTabLayout              = { bytes = 481000, api = 3, widgets = 28, frames = 0 },
     padPageTabWindow              = { bytes = 523500, api = 13, frames = 0, widgets = 28 },
     padPageTabHeader              = { bytes = 830400, api = 17, widgets = 57, frames = 0 },
     padPageTabSectiontitles       = { bytes = 872200, api = 17, widgets = 57, frames = 0 },
@@ -388,7 +400,7 @@ local BUDGET_CEIL = {
     dialPageTabGroups             = { bytes = 1492400, api = 4, widgets = 68, frames = 0 },
     dialPageTabLayoutandanimation = { bytes = 875000, api = 3, frames = 0, widgets = 40 },
     dialPageTabWheel              = { bytes = 1350300, api = 15, widgets = 93, frames = 0 },
-    dialPageTabPaging             = { bytes = 875200, api = 3, widgets = 82, frames = 0 },
+    dialPageTabPaging             = { bytes = 901500, api = 3, widgets = 82, frames = 0 },
     dialPageTabText               = { bytes = 727900, api = 11, widgets = 62, frames = 0 },
     dialPageTabIcons              = { bytes = 913600, api = 7, widgets = 81, frames = 0 },
     dialPageTabRingmap            = { bytes = 267500, api = 16, widgets = 4, frames = 0 },
@@ -409,10 +421,11 @@ local BUDGET_CEIL = {
     groupsFirstShow               = { bytes = 700800, api = 12, draws = 0, frames = 7, warms = 0, widgets = 33 },
     groupsEditPreviewStart        = { bytes = 107600, api = 23, draws = 0, frames = 0, warms = 0, widgets = 0 },
     groupsEditPreviewRedraw       = { bytes = 1348400, api = 162, draws = 0, frames = 17, warms = 1, widgets = 31 },
-    groupsCalloutsTab20           = { bytes = 2652500, api = 11, filling = 2, frames = 6, widgets = 86 },
-    groupsCalloutsFillFrame       = { bytes = 866400, api = 19, filling = 0, frames = 13, widgets = 31 },
-    groupsSendsTabBG              = { bytes = 981500, api = 37, filling = 2, frames = 0, widgets = 46 },
-    groupsSendsFillFrame          = { bytes = 667900, api = 26, filling = 0, frames = 0, widgets = 39 },
+    groupsCalloutsTab20           = { bytes = 2821800, api = 64, filling = 2, frames = 45, widgets = 86 },
+    groupsCalloutsFillFrame       = { bytes = 901100, api = 37, filling = 0, frames = 19, widgets = 31 },
+    groupsSendsTabBG              = { bytes = 1355300, api = 55, filling = 2, frames = 9, widgets = 46 },
+    groupsSendsFillFrame          = { bytes = 949500, api = 38, filling = 0, frames = 7, widgets = 39 },
+    groupsCalloutsReshow          = { bytes = 201800, api = 6, frames = 0, widgets = 5 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -675,6 +688,16 @@ do
     B:frame("groupsSendsFillFrame", function() bm.__fireTimers() end, spec("groupsSendsFillFrame",
         { counters = filling }))
     for _ = 1, 10 do bm.__fireTimers() end
+    -- FU-QC-LISTS: a click back onto a kept Callouts body (a view switch, the library's SelectTab):
+    -- the body and its pooled list re-shown and bound again, nothing built but the band above the strip.
+    local OH = Settings.Helpers
+    Ed.Select("group", twenty)
+    P.tab("groups", "General")
+    bm.__fireTimers()
+    OH.SelectTab("groups", "callouts")
+    for _ = 1, 10 do bm.__fireTimers() end
+    B:transition("groupsCalloutsReshow", function() OH.SelectTab("groups", "callouts") end,
+        spec("groupsCalloutsReshow", { iters = 5, setup = function() OH.SelectTab("groups", "General") end }))
     P.tab("groups", "General")
     hide(groups)
     bm.__fireTimers()

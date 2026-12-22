@@ -1258,7 +1258,8 @@ test("groups page: [CA-M2-9] the edit glyph's tooltip says it edits the callout'
     local seen
     local rows = Ed.ReorderRows
     Ed.ReorderRows = function(ctx, page, entries, ...)
-        seen = seen or entries
+        -- The entries are read when drawn and again on a re-show: a function since FU-QC-LISTS.
+        seen = seen or (type(entries) == "function" and entries() or entries)
         return rows(ctx, page, entries, ...)
     end
     P.tab("groups", "callouts")

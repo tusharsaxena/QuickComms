@@ -198,16 +198,11 @@ test("editors: [QFE-F1] a confirm whose dialog strata reads secret is handed bac
     assertFalse(T.isSecret(d.strata), "a plain strata")
 end)
 
-test("editors: Scalar keeps the rows the flow engine draws, and CancelReorder cancels once", function()
+test("editors: Scalar keeps the rows the flow engine draws", function()
     local _, _, Ed = enabled()
     local rows = Ed.Scalar({ { path = "a", type = "string" }, { path = "b", type = "when" }, { path = "c", type = "number" } })
     assertEqual(#rows, 2)
     assertEqual(rows[2].path, "c")
-    local n = 0
-    Ed.reorders.probe = { Cancel = function() n = n + 1 end }
-    Ed.CancelReorder("probe")
-    Ed.CancelReorder("probe")
-    assertEqual(n, 1)
 end)
 
 -- One probe list drawn on the pads page's scroll: answers the widgets it drew.
@@ -378,13 +373,25 @@ test("editors: [preview table] TableRows draws a header, then a boxed row per en
     assertEqual(rowOf(w, head).layout, Ed.TABLE_LAYOUT, "the header lines up with the rows")
     assertEqual(head.color.r, 1)
     assertEqual(head.color.g, 0.82, "the header in gold")
-    -- the box under each row is the Callouts table's (the library's ROW_BOX), with nothing to drag
+    -- the box under each row is the Callouts table's (the library's ROW_BOX, through W.RowBox), with
+    -- nothing to drag
     assertEqual(#lists, 1)
+    assertTrue(lists[1].table, "a table, not a reorder list")
     assertEqual(lists[1].rows, 2, "a box per entry, none for the header")
-    assertEqual(lists[1].specs[1].draggable, false)
-    assertNil(lists[1].opts.onMove)
-    -- red under: leave the list off Ed.reorders (the page's redraw would not reclaim its boxes)
-    assertTrue(Ed.reorders.probe ~= nil)
+end)
+
+test("editors: [FU-QC-LISTS] a table row's box is given back when the row goes back to AceGUI", function()
+    local NS, P, w = probeTable(function() return { { rows = {
+        { label = "Pull", text = function() return "go" end } } } } end, { name = "Callout", text = "Sends" })
+    local given = 0
+    local real = NS.ReleaseRowBox
+    NS.ReleaseRowBox = function(box) given = given + 1; return real(box) end
+    local row = rowOf(w, P.find(w, "Label", "Pull"))
+    assertTrue(row ~= nil, "the boxed row")
+    row:Release()
+    NS.ReleaseRowBox = real
+    -- red under: a box made with W.RowBox and never given back (it would ride the pooled row)
+    assertEqual(given, 1, "the row's box, once")
 end)
 
 test("editors: [preview table] a table row gives its text the width the name leaves, and grows with the text", function()
@@ -511,11 +518,11 @@ test("editors: [CA-M2-R2] a Line skipped for the macro's budget is measured agai
     assertTrue(not has(lines, "253 of 255 bytes"), "never against the line cap")
 end)
 
--- ── LibKa0s#161: the reorder lists stay on ReorderList ─────────────────────────────────────────────
+-- ── LibKa0s#161 and the owner's C6: the reorder lists are pooled ──────────────────────────────────
 --
--- The owner's R17 moves every ReorderList site to the pooled ReorderPool unless the move cannot keep
--- behavior; both of this addon's sites stay, the reasons beside NS.MakeReorderList
--- (core/WidgetsSetup.lua) and in docs/ARCHITECTURE.md. Either list's drag is read through the
+-- The owner's C6 (Ka0sAddonsCommonTasks docs/2026-12-22-IR_FOLLOWUPS, "pool the same rows"): the
+-- editor pages' reorder lists are the library's ReorderPool, each pooled row holding the AceGUI row it
+-- drew before (NS.MakeReorderPool, core/WidgetsSetup.lua). A list's drag is read through the
 -- documented IsDragging() only, never the internal `.dragging` alias.
 
 test("editors: [#161] no settings file reads a reorder list's internal .dragging alias", function()
@@ -524,17 +531,101 @@ test("editors: [#161] no settings file reads a reorder list's internal .dragging
             local fh = assert(io.open(rel, "rb"))
             local src = fh:read("*a"):gsub("%-%-[^\r\n]*", "")   -- comments may name the alias
             fh:close()
-            -- red under: a page reading `Ed.reorders[pageKey].dragging` (or any list's) to ask for a drag
+            -- red under: a page reading `ctx.qcPool.dragging` (or any list's) to ask for a drag
             assertTrue(src:find("%.dragging") == nil, rel .. " reads .dragging")
         end
     end
 end)
 
-test("editors: [#161] NS.MakeReorderList answers a ReorderList with the documented IsDragging(), false at rest", function()
-    local NS = enabled()
-    local r = NS.MakeReorderList({ stride = 30 })
-    assertTrue(r ~= nil, "the library's ReorderList")
+test("editors: [#161] NS.MakeReorderPool answers a pooled list with the documented IsDragging(), false at rest", function()
+    local NS, m = enabled()
+    assertTrue(NS.HasReorderPool(), "WidgetsReorderPool 2 is vendored")
+    local r = NS.MakeReorderPool(m.CreateFrame("Frame"), { stride = 30, bind = function() end })
+    assertTrue(r ~= nil, "the library's ReorderPool")
     -- red under: a Widgets major older than WidgetsReorder 8 (no documented read)
     assertTrue(type(r.IsDragging) == "function", "the documented read is there")
     assertFalse((r:IsDragging()), "no drag in flight")
+end)
+
+-- ── FU-QC-LISTS: one pooled list a body (the owner's C6) ─────────────────────────────────────────
+
+test("editors: [FU-QC-LISTS] a row is the AceGUI row it was, held by the pooled list's row, and binds again with no widget made", function()
+    local entries = { { id = "a", label = "A", remove = function() end }, { id = "b", label = "B", remove = function() end } }
+    local NS, P, w = probeRows(entries)
+    local Ed = NS.addon.Settings.Editors
+    local rl = P.ctx("pads").qcPool
+    -- red under: Ed.ReorderRows on ReorderList (no pooled list on the page)
+    assertTrue(rl ~= nil, "the page's list is a pooled list")
+    assertEqual(rl:Stats().count, 2)
+    local row = rl:RowFor(1)
+    local label = P.find(w, "Label", "A")
+    assertTrue(row.qcParts.label == label, "the row holds the label it drew")
+    local scroll = NS.addon.Settings.Helpers.EnsureScroll(P.ctx("pads"))
+    for _, kid in ipairs(scroll.children) do
+        -- red under: rows added to the page's scroll (its ReleaseChildren would take them)
+        assertTrue(kid ~= row.qcParts.hold, "the row's widgets are never the scroll's children")
+    end
+    entries[1].label = "A2"
+    local made = P.during(function() rl:Refresh() end)
+    assertEqual(#made, 0, "a re-bind makes no widget")
+    assertEqual(label.text, "A2", "and reads the entry again")
+    assertTrue(Ed.RowSpec(entries[1]).ghostText == "A2")
+end)
+
+test("editors: [FU-QC-LISTS] a list drawn outside a kept body goes back at the page's next draw, its rows' widgets to AceGUI", function()
+    local NS, P, w = probeRows({ { id = "a", label = "A", remove = function() end } })
+    local Ed = NS.addon.Settings.Editors
+    local ctx = P.ctx("pads")
+    local rl = ctx.qcPool
+    local hold = rl:RowFor(1).qcParts.hold
+    assertTrue(P.find(w, "SimpleGroup", nil) ~= nil)
+    -- red under: no loose list on the ctx (a list nobody gives back holds its widgets for the session)
+    assertTrue(ctx.qcLoose ~= nil and #ctx.qcLoose == 1, "noted as loose")
+    P.redraw("pads")
+    assertTrue(hold.__released == true, "its row's widgets went back to AceGUI")
+    assertNil(ctx.qcLoose)
+    local free = Ed.free["probe|remove"]
+    assertTrue(free ~= nil and free[1] == rl, "the list waits for the next body, its frames kept")
+    Ed.ParkLoose(ctx)   -- nothing left: a no-op
+    assertEqual(#free, 1)
+end)
+
+test("editors: [FU-QC-LISTS] a view refresh runs a member-kept page as a switch; any structural ask in the frame wins", function()
+    local NS, m, Ed = enabled()
+    local H = NS.addon.Settings.Helpers
+    local page, counts, done = probe(NS, Ed)
+    Ed.keep.probe = "member"
+    local switched = 0
+    local view = H.ViewSwitch
+    H.ViewSwitch = function(ctx, fn) if ctx == page then switched = switched + 1 end return fn(ctx) end
+    Ed.RequestRefresh(true)
+    m.__fireTimers()
+    -- red under: Ed.RequestRefresh with no `view` (every refresh of a kept page a switch, or none)
+    assertEqual(switched, 1, "the picker's refresh is a view switch")
+    Ed.RequestRefresh(true)
+    Ed.RequestRefresh()
+    m.__fireTimers()
+    assertEqual(switched, 1, "a structural ask in the same frame: no switch, so the kept bodies go")
+    assertEqual(counts.structural, 2)
+    Ed.keep.probe = true
+    NS.Library.Touch("callout", "c1")
+    m.__fireTimers()
+    assertEqual(switched, 2, "a page kept with `true` (Auto-thank) runs a structural refresh as a switch")
+    H.ViewSwitch = view
+    Ed.keep.probe = nil
+    done()
+end)
+
+test("editors: [FU-QC-LISTS] RefreshLive reaches a live line among the page's refreshers, and no library refresher", function()
+    local _, _, Ed = enabled()
+    local live, other = 0, 0
+    local page = { refreshers = {} }
+    page.refreshers[1] = function() other = other + 1 end
+    Ed.Live(page, function() live = live + 1 end)
+    Ed.built.probe = page
+    Ed.RefreshLive()
+    Ed.built.probe = nil
+    -- red under: RefreshLive walking ctx.qcLive (a re-shown body's lines are on its refreshers)
+    assertEqual(live, 1, "the live line ran")
+    assertEqual(other, 0, "a library refresher did not")
 end)

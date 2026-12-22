@@ -296,6 +296,11 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   plain text color, checked or not (LibKa0s v1.113.0 `SkinAce`), and the client's own look does the same.
   The Preview as dropdown and the emote menu are the library's own menus and color their selected row
   apart (FB2-QC-01). The pull-out's selected color is the library's to add (FB2-QC-REV).
+- The Groups, Pad and Dial pages keep a tab's body only until what it drew changes (FU-QC-LISTS, the
+  owner's C6): a library write (an add, an edit, a delete, a reorder), a profile change, Preview as…
+  and a skin change each let every kept body go, so the next click draws the tab afresh, and a long
+  list fills in over a few frames again. Each body a page keeps (one a tab a member) holds its widgets
+  until then, so a session that visits many groups holds more of them than one redraw would.
 
 ## Art, measurement and the library
 

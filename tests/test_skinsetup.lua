@@ -217,15 +217,15 @@ end)
 
 test("skin seam: the drag strip, the Preview dropdown and the reorder list are handed the owner", function()
     -- red under: drop `spec.owner` from core/WidgetsSetup.lua's NS.MakeDragHandle, `opts.owner` from its
-    -- NS.MakeDropdown (modules/PreviewWindow.lua's list) or `spec.owner` from its NS.MakeReorderList
+    -- NS.MakeDropdown (modules/PreviewWindow.lua's list) or `opts.owner` from its NS.MakeReorderPool
     -- (settings/Editors.lua's rows).
     local NS, m = setup()
     local W = m.LibStub("LibKa0s-Widgets-1.0")
     local seen = {}
-    local real = { DragHandle = W.DragHandle, Dropdown = W.Dropdown, ReorderList = W.ReorderList }
+    local real = { DragHandle = W.DragHandle, Dropdown = W.Dropdown, ReorderPool = W.ReorderPool }
     W.DragHandle = function(parent, spec) seen.DragHandle = spec.owner; return real.DragHandle(parent, spec) end
     W.Dropdown = function(parent, w, opts) seen.Dropdown = opts and opts.owner; return real.Dropdown(parent, w, opts) end
-    W.ReorderList = function(spec) seen.ReorderList = spec.owner; return real.ReorderList(spec) end
+    W.ReorderPool = function(parent, opts) seen.ReorderPool = opts.owner; return real.ReorderPool(parent, opts) end
     local ok, err = pcall(function()
         NS.MakeDragHandle(m.CreateFrame("Frame"), { label = "x" })
         NS.Preview.SetPreviewAs("arena")
@@ -239,11 +239,11 @@ test("skin seam: the drag strip, the Preview dropdown and the reorder list are h
         NS.addon.Settings.Editors.Select("group", gid)
         P.tab("groups", "callouts")
     end)
-    W.DragHandle, W.Dropdown, W.ReorderList = real.DragHandle, real.Dropdown, real.ReorderList
+    W.DragHandle, W.Dropdown, W.ReorderPool = real.DragHandle, real.Dropdown, real.ReorderPool
     if not ok then error(err, 0) end
     assertEqual(seen.DragHandle, OWNER, "the drag strip")
     assertEqual(seen.Dropdown, OWNER, "the Preview as dropdown")
-    assertEqual(seen.ReorderList, OWNER, "an editor page's reorder list")
+    assertEqual(seen.ReorderPool, OWNER, "an editor page's reorder list")
 end)
 
 -- ── the keys and the rows ────────────────────────────────────────────────────────────────────────
@@ -446,4 +446,18 @@ test("skin seam: each host-copy skin token is the live library's Ka0s Default va
         if type(want) == "table" then assertColor(c, want, name) else assertEqual(c, want, name) end
     end
     assertTrue(n > 0, "the host copy is empty")
+end)
+
+test("skin seam: [FU-QC-LISTS] SkinApplied names the applied look, and moves with the skin and Ignore settings panel", function()
+    local NS, _, Skin = setup()
+    local before = NS.SkinApplied()
+    assertTrue(before ~= "", "the library's choice, read")
+    Skin:SetChoice(OWNER, "ka0s", "obsidian")
+    local skinned = NS.SkinApplied()
+    -- red under: a stamp read from the profile only (the library's applied choice moved)
+    assertTrue(skinned ~= before, "a skin change moves it")
+    Skin:SetIgnore(OWNER, not NS.SkinPanelIgnored(), false)
+    assertTrue(NS.SkinApplied() ~= skinned, "Ignore settings panel moves it")
+    assertEqual(NS.SkinApplied(), NS.SkinApplied(), "and nothing else does")
+    assertEqual(T.newAddon{ skip = NO_LIBKA0S }.SkinApplied(), "", "without the library: nothing applied")
 end)

@@ -20,22 +20,26 @@ local addonName, NS = ...
 -- those lines, never the library's own refreshers, so a box the player is typing in keeps its text.
 -- Until a page body has been built nothing is scheduled at all.
 --
--- THE REORDER LISTS are LibKa0s-Widgets' ReorderList (options-ui-§18): one controller per page,
--- canceled at the top of every render (RegisterPage's redraw, which a tab click also runs through
--- `rerender`) before ClearScroll gives the row frames back to AceGUI. Without the library there is
--- no handle and the list does not drag: the accepted degradation, with no host-drawn arrows. They
--- stay on ReorderList, not the pooled ReorderPool (LibKa0s#161): the rows are AceGUI widgets drawn by
--- the stepped fill, and the table's rows vary in height; the reasons are at NS.MakeReorderList
--- (core/WidgetsSetup.lua) and in docs/ARCHITECTURE.md.
+-- THE REORDER LISTS are LibKa0s-Widgets' pooled ReorderPool (options-ui-§18; LibKa0s#161, the
+-- owner's C6 of Ka0sAddonsCommonTasks docs/2026-12-22-IR_FOLLOWUPS: "pool the same rows"). Each row
+-- is still the AceGUI row it was (a Table-layout SimpleGroup holding the handle's gutter, the icon
+-- Label and the edit and remove glyphs), held by the list's own row frame: made once (WidgetsReorder-
+-- Pool 2's host widgets), bound again on every Refresh, and given back to AceGUI when the body that
+-- drew the list goes (Ed.ReorderRows). A long list's first build is stepped by the library (a screen
+-- of rows now, Ed.FILL_STEP a frame after, the LoadingState meanwhile). The What it sends table never
+-- drags: its rows wear the library's row box on their own (W.RowBox), and its stepped fill is the
+-- host's (Ed.Fill). Without the library there is no handle and the list does not drag: the accepted
+-- degradation, with no host-drawn arrows.
 --
--- KEPT TABS (LibKa0s#160, OptionsTabbed 5; owner ruling R17). A page registered with `keep` (its
--- RegisterPage hooks, and `keep = true` on its RenderTabbedSchema) keeps the body of a tab the player
--- leaves, and the structural refresh below runs it as a view switch, so a profile change re-shows
--- the tab on screen with its values re-read. Only Auto-thank is kept: its tabs are schema rows, each
--- with a refresher. The Groups, Pad and Dial pages are not: a render cancels the page's reorder
--- controller and starts its live lines (Ed.Live) afresh, the band's picker changes what every tab
--- draws, and the stepped fill (Ed.Fill) is the host's own, so a re-shown body would drag nothing and
--- keep stale lines. The reasons are recorded in docs/revendor/2026-12-22-v1.138.0/06_REVIEW_ADDENDUM.md.
+-- KEPT TABS (LibKa0s#160, OptionsTabbed 6; owner rulings R17 and C6). A page registered with `keep`
+-- (its RegisterPage hooks, and `keep` on its RenderTabbedSchema) keeps the body of a tab the player
+-- leaves. Auto-thank's (`keep = true`) runs every structural refresh below as a view switch, so a
+-- profile change re-shows the tab on screen with its values re-read. The Groups, Pad and Dial pages
+-- (`keep = "member"`) keep one body a tab a member (Ed.Tabs' keepKey): a tab click and the band's
+-- picker (Ed.RequestRefresh(true)) are view switches, and every other refresh (a library write, a
+-- profile change, Preview as…) is structural, so no body outlives a change to what it drew. A list
+-- body carries its pooled list (O.KeepOwn), its later rows (O.KeepDefer), its live lines (Ed.Live,
+-- found again on a re-show) and a probe of the skin its baked markup was drawn in (Ed.SkinStamp).
 
 local QC = NS.addon
 local Settings = QC.Settings
@@ -57,8 +61,10 @@ function Ed.ActiveDot()
     if not mark then return ACTIVE_STOCK end
     return " " .. NS.Skin.MarkText(mark, 12, "sem.good")
 end
-Ed.pages, Ed.built, Ed.reorders, Ed.redraw, Ed.categories = {}, {}, {}, {}, {}
-Ed.keep = {}   -- [pageKey] = true for a page whose tab bodies are kept (KEPT TABS above)
+Ed.pages, Ed.built, Ed.redraw, Ed.categories = {}, {}, {}, {}
+-- [pageKey] = true (every refresh a view switch) or "member" (only a view refresh is one) for a page
+-- whose tab bodies are kept (KEPT TABS above)
+Ed.keep = {}
 
 local function H() return Settings.Helpers end
 
@@ -101,7 +107,7 @@ end
 
 -- ── the repaint ─────────────────────────────────────────────────────────────────────────────
 
-local pending, lastActive
+local pending, pendingStructural, lastActive
 
 --- The member-row paths whose write changes what a page draws, not only a value in place.
 Ed.STRUCTURAL = { ["callout.name"] = true, ["group.name"] = true, ["group.enabled"] = true,
@@ -117,17 +123,26 @@ local function activeKey()
     return table.concat(ids, ",")
 end
 
---- One structural refresh of every built editor page, on the next frame, however many changes ask.
---- Nothing is scheduled while no page body has been built (a player who never opens the settings).
-function Ed.RequestRefresh()
-    if pending or next(Ed.built) == nil then return end
+--- One refresh of every built editor page, on the next frame, however many changes ask. Nothing is
+--- scheduled while no page body has been built (a player who never opens the settings). `view`
+--- (the band's picker, a jump to a member) asks for a VIEW refresh: a page whose bodies are kept per
+--- member re-renders under a view switch, so the member it leaves keeps its tab body and one it comes
+--- back to is re-shown. Any other ask is STRUCTURAL and wins the frame: such a page re-renders
+--- outside a switch and lets every kept body go. A page kept with `keep = true` (Auto-thank) runs
+--- both as a switch.
+function Ed.RequestRefresh(view)
+    if next(Ed.built) == nil then return end
+    if not view then pendingStructural = true end
+    if pending then return end
     pending = QC:ScheduleTimer(function()
-        pending = nil
+        local structural = pendingStructural
+        pending, pendingStructural = nil, nil
         lastActive = activeKey()
         local h = H()
         if not (h and h.RefreshPanel) then return end
         for pageKey, ctx in pairs(Ed.built) do
-            if Ed.keep[pageKey] and h.ViewSwitch then
+            local keep = Ed.keep[pageKey]
+            if keep and h.ViewSwitch and (keep == true or not structural) then
                 h.ViewSwitch(ctx, function() h.RefreshPanel(ctx, true) end)
             else
                 h.RefreshPanel(ctx, true)
@@ -143,16 +158,33 @@ end
 --- A line the page draws itself (the baked line, the active-now line, the token list): `fn` puts it
 --- back to current state in place. It runs with the library's refreshers on every scalar write, and
 --- on its own on a situation change that leaves the active groups alone (Ed.RefreshLive).
+---
+--- A live line is one of the page's refreshers, tagged (Ed.liveFns), so it rides with a kept tab
+--- body: the library takes the body's refreshers off the page when a switch keeps it and puts them
+--- back when it is re-shown, and RefreshLive finds them there. A page with no refreshers (the
+--- degraded panel) keeps its lines on `ctx.qcLive`, which every draw starts afresh.
+Ed.liveFns = setmetatable({}, { __mode = "k" })
+
 function Ed.Live(ctx, fn)
-    ctx.qcLive = ctx.qcLive or {}
-    ctx.qcLive[#ctx.qcLive + 1] = fn
-    if ctx.refreshers then ctx.refreshers[#ctx.refreshers + 1] = fn end
+    Ed.liveFns[fn] = true
+    if ctx.refreshers then
+        ctx.refreshers[#ctx.refreshers + 1] = fn
+    else
+        ctx.qcLive = ctx.qcLive or {}
+        ctx.qcLive[#ctx.qcLive + 1] = fn
+    end
+end
+
+--- Run `ctx`'s live lines, and nothing else of its refreshers.
+function Ed.RunLive(ctx)
+    for _, fn in ipairs(ctx.refreshers or {}) do
+        if Ed.liveFns[fn] then pcall(fn) end
+    end
+    for _, fn in ipairs(ctx.qcLive or {}) do pcall(fn) end
 end
 
 function Ed.RefreshLive()
-    for _, ctx in pairs(Ed.built) do
-        for _, fn in ipairs(ctx.qcLive or {}) do pcall(fn) end
-    end
+    for _, ctx in pairs(Ed.built) do Ed.RunLive(ctx) end
 end
 
 local function onLibraryChanged(_, _, _, field)
@@ -194,7 +226,9 @@ listen()
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     if pending then QC:CancelTimer(pending) end
-    pending, lastActive = nil, nil
+    pending, pendingStructural, lastActive = nil, nil, nil
+    -- No list build left stepping while the addon is down; the next Refresh or show takes it up.
+    if Ed.CancelLists then Ed.CancelLists() end
     if receiver and not NS.Bus.tracked then
         for _, h in ipairs(HANDLERS) do receiver:UnregisterMessage(h[1]) end
     end
@@ -340,25 +374,6 @@ end
 
 -- ── the reorder lists (options-ui-§18) ──────────────────────────────────────────────────────
 
-function Ed.CancelReorder(pageKey)
-    local r = Ed.reorders[pageKey]
-    Ed.reorders[pageKey] = nil
-    if r then r:Cancel() end
-end
-
-local function newReorder(pageKey, onMove)
-    -- NS.MakeReorderList hands the owner in: the ghost and drop line wear this addon's skin (skinning-§1).
-    local r = NS.MakeReorderList{
-        stride        = Ed.ROW_H,
-        handleIcon    = NS.Icon("segment"),
-        handleTooltip = L["Drag to reorder"],
-        onMove        = onMove,
-    }
-    if not r then return nil end
-    Ed.reorders[pageKey] = r
-    return r
-end
-
 -- The row's glyph buttons (Consumable Master's precedent: the catalog's mark first, Blizzard's where
 -- the catalog has none): a 16px clickable icon with a tooltip, tagged in `userdata.qcGlyph` so a test
 -- finds it. `atlas` dresses the Icon's own texture after it is made; `texture` is a plain path. The
@@ -467,9 +482,10 @@ end
 
 -- ── the stepped fill (QC-PL-3, Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS) ───────────
 --
--- A long list on an editor page (the Groups page's Callouts rows, its What it sends table) draws its
--- first Ed.FILL_FIRST pieces (a row, a heading) in the frame that asked, about a screen, and the rest
--- Ed.FILL_STEP a frame after, with a LibKa0s LoadingState under the last row drawn meanwhile. A
+-- A long list on an editor page draws its first Ed.FILL_FIRST pieces (a row, a heading) in the frame
+-- that asked, about a screen, and the rest Ed.FILL_STEP a frame after, with a LibKa0s LoadingState
+-- under the last row drawn meanwhile. The What it sends table's fill is the host's (Ed.Fill); a
+-- reorder list's is the library's own stepped first build, on the same figures (Ed.ReorderRows). A
 -- redraw of the page (Ed.RegisterPage's redraw, a tab click, a structural refresh) stops a fill
 -- still under way: its pieces belong to a body that is gone. `done()` runs after the last piece.
 Ed.FILL_FIRST, Ed.FILL_STEP = 14, 14
@@ -487,8 +503,9 @@ local function loadingFor(ctx, scroll)
 end
 
 --- Draw `pieces` (functions, each adding its widgets to the page's scroll) a screen first, the rest
---- stepped. Answers how many were drawn in this frame.
-function Ed.Fill(ctx, scroll, pieces, done)
+--- stepped. Answers how many were drawn in this frame. `part` (O.KeepDefer's) records each later
+--- step into the kept body being drawn; it answers false once that body is gone, which stops the fill.
+function Ed.Fill(ctx, scroll, pieces, done, part)
     local token = {}
     ctx.qcFill = token
     local i = 0
@@ -508,39 +525,346 @@ function Ed.Fill(ctx, scroll, pieces, done)
     end
     local ls = loadingFor(ctx, scroll)
     if ls then ls:Show() end
+    local function stop()
+        ctx.qcFill = nil
+        if ls then ls:Hide() end
+    end
     local function step()
         if ctx.qcFill ~= token then return end
-        run(Ed.FILL_STEP)
+        local ran = true
+        if part then ran = part(function() run(Ed.FILL_STEP) end) else run(Ed.FILL_STEP) end
+        if ran == false then return stop() end
         if scroll.DoLayout then scroll:DoLayout() end
         if i < #pieces then
             loadingFor(ctx, scroll)
             QC:ScheduleTimer(step, 0)
             return
         end
-        ctx.qcFill = nil
-        if ls then ls:Hide() end
+        stop()
         if done then done() end
     end
     QC:ScheduleTimer(step, 0)
     return drawn
 end
 
---- Whether a page's fill is still under way (tests, diagnostics).
+--- Whether a page's fill is still under way (tests, diagnostics): the table's, or the first build of
+--- the reorder list on screen.
 function Ed.Filling(ctx)
-    return ctx ~= nil and ctx.qcFill ~= nil
+    if ctx == nil then return false end
+    local rl = ctx.qcPool
+    return ctx.qcFill ~= nil or (rl ~= nil and rl.qcFilling == true)
 end
 
 --- The page's hide stops a fill still under way (performance-§13: deferred work ends on hide) and
---- marks the page owed a draw, so its next show draws the list whole rather than a part of it. A
+--- marks the page owed a draw, so its next show draws the list rather than a part of it. A
 --- stand-down needs nothing of its own: a page on screen is the player's, and finishes; a hidden one
 --- was cut here. PL-R-QuickComms review.
 function Ed.CutFill(ctx)
-    if not (ctx and ctx.qcFill) then return false end
+    if not (ctx and Ed.Filling(ctx)) then return false end
     ctx.qcFill = nil
+    local rl = ctx.qcPool
+    if rl then
+        rl:Cancel()
+        rl.qcFilling = nil
+    end
     if ctx.qcLoading then ctx.qcLoading:Hide() end
     local h = H()
     if h and h.RefreshPanel then h.RefreshPanel(ctx, true) end
     return true
+end
+
+-- ── one row's AceGUI widgets ────────────────────────────────────────────────────────────────
+
+local GLYPH_ORDER = { "edit", "remove" }
+
+-- The glyphs a list's rows carry: every kind any entry has, in GLYPH_ORDER.
+local function glyphKinds(entries)
+    local has = {}
+    for _, e in ipairs(entries) do
+        for _, kind in ipairs(GLYPH_ORDER) do
+            if e[kind] then has[kind] = true end
+        end
+    end
+    local out = {}
+    for _, kind in ipairs(GLYPH_ORDER) do
+        if has[kind] then out[#out + 1] = kind end
+    end
+    return out
+end
+
+--- Build one row's widgets into `into` (a SimpleGroup): the Table layout (Ed.RowColumns,
+--- Ed.RowAlignV) at ROW_H, the handle's gutter, the label (its image left of its text, the tint put
+--- back to white on release) and a glyph a kind, each glyph's click and tooltip asked of `entry()`
+--- when it fires. Answers the label and the glyphs by kind.
+local function buildRow(h, into, kinds, entry)
+    local AceGUI = h.AceGUI
+    -- A fresh table per row: the layout turns its number columns into tables, and AceGUI
+    -- clears userdata when the row goes back to the pool (Create resets the layout).
+    into:SetLayout("Table")
+    into.userdata.table = { columns = Ed.RowColumns(#kinds), alignV = Ed.RowAlignV }
+    into:SetAutoAdjustHeight(false)
+    into:SetHeight(Ed.ROW_H)
+    local gutter = AceGUI:Create("Label")
+    gutter:SetText("")
+    gutter:SetWidth(Ed.HANDLE_W)
+    into:AddChild(gutter)
+    -- AceGUI's Label draws its image left of its text.
+    local label = AceGUI:Create("Label")
+    label:SetText("")
+    label:SetWidth(LABEL_W)
+    -- AceGUI's Label never resets its image's color on acquire, and its pool is shared with
+    -- every addon: put the tint back to white when the row is released (options-ui-§19),
+    -- chained before the skin's own restore (NS.SkinOnRelease, core/SkinSetup.lua).
+    NS.SkinOnRelease(label, function(w)
+        if w.image then w.image:SetVertexColor(1, 1, 1, 1) end
+    end)
+    into:AddChild(label)
+    local glyphs = {}
+    for _, kind in ipairs(kinds) do
+        glyphs[kind] = addGlyph(h, into, kind, function()
+            local e = entry()
+            if e and e[kind] then e[kind]() end
+        end, function()
+            local e = entry()
+            return e and e[kind .. "Tooltip"] or nil
+        end)
+    end
+    return label, glyphs
+end
+
+--- Dress a row's widgets for `e`: its label and icon (when set, a glyph in its color; a row that had
+--- one and has none now drops it), and the glyphs it carries shown, the others hidden.
+local function bindRow(parts, e)
+    local label = parts.label
+    label:SetText(e.label)
+    if e.icon then
+        Ed.FramedImage(label, e.icon)
+        label:SetImageSize(ROW_ICON, ROW_ICON)
+        parts.iconed = true
+    elseif parts.iconed then
+        label:SetImage(nil)
+        Ed.FrameEdge(label, nil)
+        parts.iconed = nil
+    end
+    textToCellEdge(label)
+    Ed.Tint(label.image, e.icon, e.iconColor)
+    parts.entry = e
+end
+
+-- The glyphs the bound entry has none of, hidden (after a layout, which shows every child).
+local function hideAbsent(parts)
+    local e = parts.entry
+    for kind, g in pairs(parts.glyphs or {}) do
+        local f = g.frame
+        if f and e and not e[kind] and f.Hide then f:Hide() end
+    end
+end
+
+--- A row's drag spec (WidgetsReorder's AddRow fields): the ghost carries the entry's plain name.
+function Ed.RowSpec(e, draggable)
+    return { ghostText = e.ghost or e.label, draggable = draggable ~= false }
+end
+
+-- ── the pooled lists (LibKa0s WidgetsReorderPool 2; the owner's C6) ─────────────────────────
+--
+-- ONE LIST A BODY. A tab body that draws a list takes a pooled list for it (Ed.free: lists another
+-- body gave back, by page and glyph set, else a new one), places it on a fresh AceGUI holder and
+-- binds it to the body's entries. The body carries it (O.KeepOwn): a view switch that keeps the body
+-- stops its build and drag (onDetach); a re-show reads the entries again and binds them (onReshow);
+-- the body's release gives the rows' AceGUI widgets back and parks the list on the library's attic
+-- (rl:Release, rl:Park) for the next body (onRelease), before the holder goes back to AceGUI. A list
+-- drawn outside a recorded body (KeepOwn answers false) is given back at the top of the page's next
+-- draw (Ed.ParkLoose). So no list's frames are ever made twice, and every body's rows are its own.
+
+Ed.free = {}
+local lists = setmetatable({}, { __mode = "k" })   -- every list made, for the stand-down
+
+-- A pooled row's widgets laid out at the row's width (Table layout: the label's column is weighted, so
+-- the layout needs the width), when it has one; `force` lays out again at the same width (a bind).
+local function fitHold(row, width, force)
+    local parts = row.qcParts
+    if not parts then return end
+    width = width or (row.GetWidth and row:GetWidth())
+    if type(width) ~= "number" or width <= 0 then return end
+    if width ~= parts.width then
+        parts.width = width
+        parts.hold:SetWidth(width)
+    elseif not force then
+        return
+    end
+    parts.hold:DoLayout()
+    hideAbsent(parts)
+end
+
+local function entryAt(rl, index)
+    return rl.qcEntries and index and rl.qcEntries[index] or nil
+end
+
+--- The pool's `create`: one Table-layout SimpleGroup (the row the list drew before the pool) parented
+--- to the row by frame only, never to the page's scroll, filled once.
+local function createRow(kinds)
+    return function(row, rl)
+        local h = H()
+        local hold = h.AceGUI:Create("SimpleGroup")
+        local f = hold.frame
+        -- AceGUI's own order (nil first): the group takes the row's strata and level.
+        f:SetParent(nil)
+        f:SetParent(row)
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
+        f:Show()
+        local label, glyphs = buildRow(h, hold, kinds, function() return entryAt(rl, row.index) end)
+        row.qcParts = { hold = hold, label = label, glyphs = glyphs }
+        -- The pooled SimpleGroup goes back with its constructor's layout, not this row's Table.
+        NS.SkinOnRelease(hold, function(w) w:SetLayout("List") end)
+        NS.SkinPaintAceTree(hold)
+        if row.SetScript then row:SetScript("OnSizeChanged", function(self, width) fitHold(self, width) end) end
+    end
+end
+
+local function poolBind(row, index, rl)
+    local e = entryAt(rl, index)
+    local parts = row.qcParts
+    if not (e and parts) then return nil end
+    bindRow(parts, e)
+    fitHold(row, nil, true)
+    return Ed.RowSpec(e, rl.qcOnMove ~= nil)
+end
+
+local function poolRelease(row)
+    local parts = row.qcParts
+    row.qcParts = nil
+    if row.SetScript then row:SetScript("OnSizeChanged", nil) end
+    if parts and parts.hold and not parts.hold.__released then H().AceGUI:Release(parts.hold) end
+end
+
+-- After each step of a list's first build: its holder as tall as the rows built, the page laid out
+-- again, the loading state under the last row, and gone once every row is built.
+local function onListStep(rl, laid, count)
+    local holder, ctx = rl.qcHolder, rl.qcCtx
+    if holder then holder:SetHeight(rl:Height()) end
+    local scroll = ctx and ctx.scroll
+    if scroll and scroll.DoLayout then scroll:DoLayout() end
+    if laid >= count then
+        rl.qcFilling = nil
+        if ctx and ctx.qcLoading and ctx.qcPool == rl then ctx.qcLoading:Hide() end
+    elseif ctx and scroll and ctx.qcPool == rl then
+        loadingFor(ctx, scroll)
+    end
+end
+
+-- `fields` (the qc* fields a placed list carries) land on the list at its first count read, inside
+-- the constructor's own Refresh, so its first build binds the entries and is stepped: a list whose
+-- first Refresh counted none would end its stepped build there.
+local function newList(parent, kinds, fields)
+    local box = {}
+    local rl = NS.MakeReorderPool(parent, {
+        stride        = Ed.ROW_H,
+        rowHeight     = Ed.ROW_H,
+        handleIcon    = NS.Icon("segment"),
+        handleTooltip = L["Drag to reorder"],
+        count         = function(l)
+            if fields then
+                for k, v in pairs(fields) do l[k] = v end
+                fields = nil
+            end
+            return l.qcEntries and #l.qcEntries or 0
+        end,
+        create        = createRow(kinds),
+        bind          = poolBind,
+        release       = poolRelease,
+        restyle       = function(row) if row.qcParts then NS.SkinPaintAceTree(row.qcParts.hold) end end,
+        -- Data indexes; the host's one write and one repaint (Library, then LIBRARY_CHANGED).
+        onMove        = function(from, to)
+            local l = box.rl
+            if l and l.qcOnMove then l.qcOnMove(from, to) end
+        end,
+        -- The stepped first build, on the host fill's figures: a screen now, FILL_STEP rows a frame.
+        firstRows     = Ed.FILL_FIRST,
+        stepRows      = Ed.FILL_STEP,
+        step          = { name = "QuickComms list", combat = "run" },
+        onStep        = onListStep,
+    })
+    box.rl = rl
+    if rl then lists[rl] = true end
+    return rl
+end
+
+--- Give list `rl` back: its rows' widgets to AceGUI, the list parked on the attic, free for the next
+--- body that draws key `key`'s list.
+local function giveBack(key, rl)
+    if not rl or rl.qcGiven then return end
+    rl.qcGiven = true
+    local ctx = rl.qcCtx
+    if ctx and ctx.qcPool == rl then ctx.qcPool = nil end
+    rl:Release()
+    rl:Park()
+    rl.qcEntries, rl.qcRead, rl.qcOnMove, rl.qcHolder, rl.qcCtx, rl.qcFilling = nil, nil, nil, nil, nil, nil
+    Ed.free[key] = Ed.free[key] or {}
+    local free = Ed.free[key]
+    free[#free + 1] = rl
+end
+
+-- A list for key `key` on `parent`, carrying `fields` and bound to its entries: one given back by
+-- another body, or a new one.
+local function takeList(key, kinds, parent, fields)
+    local free = Ed.free[key]
+    local rl = free and table.remove(free)
+    if not rl then return newList(parent, kinds, fields) end
+    rl.qcGiven = nil
+    for k, v in pairs(fields) do rl[k] = v end
+    rl:Attach(parent)
+    rl:Refresh()
+    return rl
+end
+
+--- Give back every list drawn outside a recorded body on `ctx`. Run at the top of the page's draw,
+--- before ClearScroll hands the holders back to AceGUI.
+function Ed.ParkLoose(ctx)
+    local loose = ctx and ctx.qcLoose
+    if not loose then return end
+    ctx.qcLoose = nil
+    for _, item in ipairs(loose) do giveBack(item[1], item[2]) end
+end
+
+--- Stop every list's first build and drag (the stand-down).
+function Ed.CancelLists()
+    for rl in pairs(lists) do rl:Cancel() end
+end
+
+-- Size list `rl`'s holder to the rows bound, and note whether its first build still steps.
+local function afterBind(rl)
+    local holder = rl.qcHolder
+    if holder then holder:SetHeight(rl:Height()) end
+    local st = rl:Stats()
+    rl.qcFilling = (st.laid or st.count) < st.count or nil
+end
+
+-- Bind list `rl` to the entries `read()` answers now (a kept body re-shown).
+local function bindList(rl)
+    rl.qcEntries = rl.qcRead()
+    rl:Refresh()
+    afterBind(rl)
+end
+
+-- Degraded (no pooled list in the library): the rows as plain AceGUI rows, no handle, no drag,
+-- drawn a screen first and the rest stepped (Ed.Fill), as before the pool.
+local function plainRows(ctx, h, scroll, entries)
+    local kinds = glyphKinds(entries)
+    local pieces = {}
+    for i, e in ipairs(entries) do
+        pieces[i] = function()
+            h.RenderGrid(ctx, { { wide = true, make = function(_, into)
+                local label, glyphs = buildRow(h, into, kinds, function() return e end)
+                local parts = { label = label, glyphs = glyphs }
+                bindRow(parts, e)
+                hideAbsent(parts)
+                return true
+            end } }, scroll, { gap = false })
+        end
+    end
+    local part, done = h.KeepDefer(ctx)
+    Ed.Fill(ctx, scroll, pieces, done, part)
 end
 
 --- One uniform row per entry ({ id, label, icon = texture|nil, iconColor = "rrggbb"|nil, edit = fn|nil, editTooltip = string|nil,
@@ -548,71 +872,64 @@ end
 --- entry's icon (when set, a glyph in its color) and its label, then the edit and remove glyphs at the
 --- right edge, every widget centered in the row (a Table layout: Ed.RowColumns, Ed.RowAlignV). With
 --- `onMove(from, to)` the rows drag; the list's one write and one repaint are the host's (Library,
---- then LIBRARY_CHANGED).
+--- then LIBRARY_CHANGED). `entries` is the list, or a function answering it, read again when a kept
+--- body is re-shown. On the library's pooled list (THE POOLED LISTS above); answers it, or nil.
 function Ed.ReorderRows(ctx, pageKey, entries, onMove)
     local h = H()
     local scroll = h.EnsureScroll(ctx)
-    if not (h.AceGUI and scroll) then return end
-    local built, items = {}, {}
-    for i, e in ipairs(entries) do
-        items[i] = { wide = true, make = function(_, into)
-            local AceGUI = h.AceGUI
-            local glyphs = (e.edit and 1 or 0) + (e.remove and 1 or 0)
-            -- A fresh table per row: the layout turns its number columns into tables, and AceGUI
-            -- clears userdata when the row goes back to the pool (Create resets the layout).
-            into:SetLayout("Table")
-            into.userdata.table = { columns = Ed.RowColumns(glyphs), alignV = Ed.RowAlignV }
-            into:SetAutoAdjustHeight(false)
-            into:SetHeight(Ed.ROW_H)
-            local gutter = AceGUI:Create("Label")
-            gutter:SetText("")
-            gutter:SetWidth(Ed.HANDLE_W)
-            into:AddChild(gutter)
-            -- AceGUI's Label draws its image left of its text.
-            local label = AceGUI:Create("Label")
-            label:SetText(e.label)
-            if e.icon then
-                Ed.FramedImage(label, e.icon)
-                label:SetImageSize(ROW_ICON, ROW_ICON)
+    if not (h.AceGUI and scroll) then return nil end
+    local read = type(entries) == "function" and entries or function() return entries end
+    local now = read()
+    if not NS.HasReorderPool() then
+        plainRows(ctx, h, scroll, now)
+        return nil
+    end
+    local kinds = glyphKinds(now)
+    local key = pageKey .. "|" .. table.concat(kinds, ",")
+    local holder = h.AceGUI:Create("SimpleGroup")
+    holder:SetLayout(nil)
+    holder:SetFullWidth(true)
+    NS.SkinOnRelease(holder, function(w) w:SetLayout("List") end)
+    scroll:AddChild(holder)
+    local rl = takeList(key, kinds, holder.content or holder.frame,
+        { qcRead = read, qcEntries = now, qcOnMove = onMove, qcHolder = holder, qcCtx = ctx })
+    if not rl then return nil end
+    ctx.qcPool = rl
+    afterBind(rl)
+    if rl.qcFilling then
+        local ls = loadingFor(ctx, scroll)
+        if ls then ls:Show() end
+    end
+    local owned = h.KeepOwn(ctx, {
+        onDetach = function(c)
+            rl:Cancel()
+            if c.qcPool == rl then c.qcPool = nil end
+            if c.qcLoading then c.qcLoading:Hide() end
+        end,
+        onReshow = function(c)
+            c.qcPool = rl
+            bindList(rl)
+            if scroll.DoLayout then scroll:DoLayout() end
+            if rl.qcFilling then
+                local ls = loadingFor(c, scroll)
+                if ls then ls:Show() end
             end
-            label:SetWidth(LABEL_W)
-            textToCellEdge(label)
-            Ed.Tint(label.image, e.icon, e.iconColor)
-            -- AceGUI's Label never resets its image's color on acquire, and its pool is shared with
-            -- every addon: put the tint back to white when the row is released (options-ui-§19),
-            -- chained before the skin's own restore (NS.SkinOnRelease, core/SkinSetup.lua).
-            NS.SkinOnRelease(label, function(w)
-                if w.image then w.image:SetVertexColor(1, 1, 1, 1) end
-            end)
-            into:AddChild(label)
-            if e.edit then addGlyph(h, into, "edit", e.edit, e.editTooltip) end
-            if e.remove then addGlyph(h, into, "remove", e.remove, e.removeTooltip) end
-            built[#built + 1] = { group = into, entry = e }
-            return true
-        end }
+        end,
+        onRelease = function() giveBack(key, rl) end,
+    })
+    if not owned then
+        ctx.qcLoose = ctx.qcLoose or {}
+        ctx.qcLoose[#ctx.qcLoose + 1] = { key, rl }
     end
-    -- A row a piece, a screen of them now and the rest stepped (Ed.Fill); each row joins the drag list
-    -- as it is drawn, so a drag in the rows already shown works while the rest fill in.
-    local r = onMove and newReorder(pageKey, onMove) or nil
-    if r then r:Finish(scroll.content or scroll.frame) end
-    local pieces = {}
-    for i, item in ipairs(items) do
-        pieces[i] = function()
-            local before = #built
-            h.RenderGrid(ctx, { item }, scroll, { gap = false })
-            local b = built[before + 1]
-            if r and b then r:AddRow(b.group.frame, { ghostText = b.entry.ghost or b.entry.label }) end
-        end
-    end
-    Ed.Fill(ctx, scroll, pieces)
+    return rl
 end
 
 -- ── the table (2026-10-18-builtins-as-groups-design.md, goal 3) ────────────────────────────────
 --
 -- A read-only two-column table: the Groups page's Preview, one row per callout, its name (with its
--- icon) in one cell and what it sends here in the other. Each row is the reorder list's row box
--- (LibKa0s-Widgets' ROW_BOX, through a ReorderList whose rows have no handle), so it has the
--- Callouts table's fill, border and left and right edges.
+-- icon) in one cell and what it sends here in the other. Each row wears the reorder list's row box
+-- on its own (LibKa0s-Widgets' W.RowBox, WidgetsReorder 9: the free list a reorder list's boxes come
+-- from), so it has the Callouts table's fill, border and left and right edges, and nothing drags.
 --
 -- THE ROW'S LAYOUT is its own (Ed.TABLE_LAYOUT, Ed.LayoutTableRow), not AceGUI's Table: the text
 -- wraps, and a Label's height follows its width only when SetWidth is called (OnWidthSet). The
@@ -681,20 +998,26 @@ end
 --- has one, then `header` ({ name, text }, the column headings in gold), then one boxed row per
 --- entry. A block with no rows draws nothing. The texts are live (Ed.Live): a situation change or a
 --- write sets each one that changed and lays the page out again, so a row grows or shrinks with its
---- text. One box list for the whole call, kept as the page's (Ed.reorders), so the redraw that
---- clears the page gives every box back.
-function Ed.TableRows(ctx, pageKey, blocks, header)
+--- text. Each data row wears the library's row box (NS.RowBox), given back when the row goes back
+--- to AceGUI, so a kept body keeps its boxes and a released one gives them back. The rows after the
+--- first screen are drawn into the body through O.KeepDefer's part, so a kept body holds every row.
+--- Answers the table's record ({ cells, boxes }), also `ctx.qcTable`.
+function Ed.TableRows(ctx, _, blocks, header)
     local h = H()
     local scroll = h.EnsureScroll(ctx)
-    if not (h.AceGUI and scroll) then return end
+    if not (h.AceGUI and scroll) then return nil end
     local cells = {}
-    local r = newReorder(pageKey, nil)
-    if r then r:Finish(scroll.content or scroll.frame) end
-    -- `boxed`: a data row wears the reorder list's row box; the column header does not.
+    local record = { cells = cells, boxes = 0 }
+    ctx.qcTable = record
+    -- `boxed`: a data row wears the row box; the column header does not.
     local function grid(make, boxed)
         h.RenderGrid(ctx, { { wide = true, make = function(_, into)
             make(into)
-            if r and boxed then r:AddRow(into.frame, { draggable = false }) end
+            local box = boxed and NS.RowBox(into.frame)
+            if box then
+                record.boxes = record.boxes + 1
+                NS.SkinOnRelease(into, function() NS.ReleaseRowBox(box) end)
+            end
             return true
         end } }, scroll, { gap = false })
     end
@@ -730,7 +1053,7 @@ function Ed.TableRows(ctx, pageKey, blocks, header)
             end
         end
     end
-    if #pieces == 0 then return end
+    if #pieces == 0 then return record end
     -- The texts drawn so far are live; a row drawn later reads its text as it is drawn.
     Ed.Live(ctx, function()
         local moved = false
@@ -744,15 +1067,43 @@ function Ed.TableRows(ctx, pageKey, blocks, header)
         end
         if moved then scroll:DoLayout() end
     end)
-    Ed.Fill(ctx, scroll, pieces)
+    local part, done = h.KeepDefer(ctx)
+    Ed.Fill(ctx, scroll, pieces, done, part)
+    return record
 end
 
 -- ── pages ───────────────────────────────────────────────────────────────────────────────────
 
+--- What a tab body's baked markup was drawn in: the look the library applied (NS.SkinApplied: the
+--- source, the skin, Ignore settings panel). The editor pages bake their colors into strings (a
+--- name's gold, the hint gray, the marks, the active dot, the table's header), and a string cannot
+--- repaint, so every kept editor tab probes it (O.KeepProbe): a body drawn under another look is
+--- built anew rather than re-shown. Read from the library, never resolved, so a probe costs no
+--- allocation beyond the string.
+function Ed.SkinStamp()
+    return NS.SkinApplied()
+end
+
 --- The strip and the active tab, through the library's tabbed renderer with the page's host tabs. A
---- tab click runs the page's whole redraw (`rerender`), so the reorder cancel and the band come first.
-function Ed.Tabs(ctx, pageKey, tabs)
-    return H().RenderTabbedSchema(ctx, pageKey, nil, nil, { tabs = tabs, rerender = Ed.redraw[pageKey] })
+--- tab click runs the page's whole redraw (`rerender`), so the band comes first. On a kept page
+--- (Ed.keep) every tab body is kept, one a member of `kind` (keepKey: the page's selection), and
+--- each tab's draw takes the skin probe (Ed.SkinStamp).
+function Ed.Tabs(ctx, pageKey, tabs, kind)
+    local h = H()
+    local kept = Ed.keep[pageKey] ~= nil
+    if kept then
+        for _, tab in ipairs(tabs) do
+            local draw = tab.render
+            if draw then
+                tab.render = function(c, ...)
+                    h.KeepProbe(c, Ed.SkinStamp)
+                    return draw(c, ...)
+                end
+            end
+        end
+    end
+    return h.RenderTabbedSchema(ctx, pageKey, nil, nil, { tabs = tabs, rerender = Ed.redraw[pageKey],
+        keep = kept or nil, keepKey = (kept and kind) and function() return tostring(Ed.Selected(kind)) end or nil })
 end
 
 --- Register one editor page (options-ui-§3, §5): its canvas, a body built on first show, its place in
@@ -760,9 +1111,11 @@ end
 --- blast radius is the selected member). `render(ctx)` draws the band, the strip and the active tab.
 --- `hooks` (optional) = { onShow, onHide }: run after the panel's own OnShow and OnHide (insecure
 --- hooks on the page's own canvas), each time the page is shown or hidden. `hooks.keep`: the page's
---- tab bodies are kept (KEPT TABS above), so its structural refresh runs as a view switch.
+--- tab bodies are kept (KEPT TABS above): true runs every structural refresh as a view switch,
+--- "member" only a view refresh (Ed.RequestRefresh(true)).
 function Ed.RegisterPage(pageKey, title, frameSuffix, render, defaults, hooks)
-    Ed.keep[pageKey] = (hooks and hooks.keep) and true or nil
+    local keep = hooks and hooks.keep
+    Ed.keep[pageKey] = (keep == "member" and "member") or (keep and true) or nil
     local label = title .. " page"
     local draw
     -- Each draw is timed (NS.TimeOpen): the first against the open budget, every later one (a tab
@@ -773,8 +1126,10 @@ function Ed.RegisterPage(pageKey, title, frameSuffix, render, defaults, hooks)
         return NS.TimeOpen(label, kind, draw, ctx)
     end
     function draw(ctx)
-        Ed.CancelReorder(pageKey)
-        ctx.qcFill = nil   -- a fill under way belongs to the body this clears (Ed.Fill)
+        -- A list no body carries goes back before ClearScroll hands its holder to AceGUI; a body's
+        -- list is the library's to keep or let go (O.KeepOwn, Ed.ReorderRows).
+        Ed.ParkLoose(ctx)
+        ctx.qcFill, ctx.qcPool, ctx.qcTable = nil, nil, nil   -- a fill under way belongs to the body this clears
         if ctx.qcLoading then ctx.qcLoading:Hide() end
         H().ClearScroll(ctx)
         ctx.qcLive = {}

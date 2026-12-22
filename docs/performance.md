@@ -186,21 +186,27 @@ timings are the owner's PL smoke rows.
 - **The dial ghost's capture tables are not reused yet (QC-PL-5, GC, low).** The audit asks for a
   `/qc perf` check in game first. No capture shows the ghost's garbage, so the change waits for one.
 - **VirtualList is not used for the Groups lists.** Its rows are fixed height and it owns its rows'
-  frames. The Callouts rows vary in height and are LibKa0s ReorderList rows, which drag to reorder.
-  The lists use the stepped fill (`Editors.Fill`) and LibKa0s LoadingState instead.
-- **ReorderPool is not used either (LibKa0s#161, 2026-12-22).** The pooled reorder list binds every
-  row in one `Refresh`, so a long Callouts list's first draw would be one frame again; its rows are
-  the library's frames, not the AceGUI widgets the rows are built from. Both lists stay on
-  `ReorderList` with the stepped fill; the reasons are beside `NS.MakeReorderList` and in
-  [`ARCHITECTURE.md`](ARCHITECTURE.md).
+  frames. The reorder lists use the pooled ReorderPool instead, and What it sends the stepped fill
+  (`Editors.Fill`); both show LibKa0s LoadingState while they fill.
+- **The reorder lists are pooled (LibKa0s#161; the owner's C6, FU-QC-LISTS, 2026-12-22).** The
+  Callouts list and the Pad and Dial Groups lists are the library's ReorderPool (WidgetsReorderPool
+  2), its first build stepped a screen at a time (`firstRows = Editors.FILL_FIRST`, `stepRows =
+  Editors.FILL_STEP`, through LibKa0s-Stepper). Each pooled row holds the AceGUI row it drew before,
+  so a row looks as it did, and a re-bind makes no widget. A list a body lets go waits on `Ed.free`
+  for the next body (`Release`, then `Park`), so only a list's first build makes frames: the Callouts
+  tab's first frame 44 frames and 62 API calls (`tests/perf.lua` groupsCalloutsTab20). What it sends
+  boxes each row with the library's `W.RowBox` (WidgetsReorder 9), given back on the row's release.
 - **Kept tab bodies (LibKa0s#160, 2026-12-22, owner ruling R17).** Auto-thank and General keep
   the body of a tab the player leaves (`keep = true`), and Auto-thank's structural refresh, a
   profile change included, runs as a view switch (`Editors.RequestRefresh`), so a click back or a
   profile change re-shows the same widgets with their values re-read. The Groups, Pad and Dial
-  pages are not kept: each render cancels the page's ReorderList controller and starts its live
-  lines (`Ed.Live`) afresh, and the band's picker changes what every tab draws, so a re-shown body
-  would not drag and would keep stale lines (KEPT TABS in `settings/Editors.lua`). The kept bodies
-  hold their widgets out of AceGUI's pool, so three Auto-thank byte ceilings moved (`tests/perf.lua`).
+  pages keep one body a tab a member (FU-QC-LISTS, OptionsTabbed 6): a tab click and the band's
+  picker are view switches, and a list body carries its pooled list (`O.KeepOwn`), its later rows
+  (`O.KeepDefer`) and its live lines (`Ed.Live`, run from the page's refreshers), so a click back
+  re-shows it with no widget made (groupsCalloutsReshow). A library write, a profile change and a
+  skin switch (`Ed.SkinStamp`, the baked colors' probe) build the tab afresh (KEPT TABS in
+  `settings/Editors.lua`). The kept bodies hold their widgets out of AceGUI's pool, so three
+  Auto-thank byte ceilings moved, and with FU-QC-LISTS three more (`tests/perf.lua`).
 - **popupOpen is the existing `calloutPopupFirstOpen`** check, so the audit's MEASURE item adds no
   new name for it.
 - **In-game timing (audit step 4).** Each own window's open and each heavy transition is bracketed by

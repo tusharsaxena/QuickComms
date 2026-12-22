@@ -4015,9 +4015,30 @@ with the re-vendor. Run each check on Retail, then on WoW Forever.
 | IR-4 | `/qc test` with Auto-thank shown: the sample "buffed you" toast's question-mark icon is cropped (no bevel at its edges). In the open world, let a stranger buff you for a minute or more: the real toast's buff icon is cropped the same. | |
 | IR-5 | `/qc preview battleground`, then pick the longest flavor in the Preview as window's dropdown (and, on the Groups page, preview a group with a long name). The title (the brand, Preview and the flavor) stays centered while it fits; when it does not fit it ends in an ellipsis, never running under the title-bar marks or the close. Open a callout's edit glyph: the callout popup's title is whole and centered. | |
 | IR-6 | Open Settings → Quick Comms → General, then Auto-thank, then the Pad page's tabs, each for the first time after a `/reload`. Each tab's first screen of rows draws at once and the rest fill in over the next frames without a hitch; scroll down straight away: the rows under the view are drawn first. Every row on screen works while the rest fill. Switch tabs while one is still filling: nothing half drawn is left behind. | |
-| IR-7 | The reorder lists are unchanged (LibKa0s#161 not adopted, by design): on Groups → Callouts, the Pad page's Groups and the Dial page's Groups, drag a row by its handle to a new place: it lands there and the order is saved. On a group with 20 or more callouts, a row already drawn drags while the rest are still filling. | |
+| IR-7 | The reorder lists drag as before (pooled since FU-QC-LISTS, the owner's C6; see FU-QC-1): on Groups → Callouts, the Pad page's Groups and the Dial page's Groups, drag a row by its handle to a new place: it lands there and the order is saved. On a group with 20 or more callouts, a row already drawn drags while the rest are still filling. | |
 | IR-8 | Switch profile (Profiles page) and skin (General → Appearance) with the Groups page open, then come back to each editor page: every page draws whole and current, with no stale rows and no Lua error. | |
-| IR-9 | Kept tabs (#160): on Auto-thank, tick Enable auto-thank off, open Filter, then click back to General: the tab is back at once with the box still unticked. Leave Auto-thank on General, switch to another profile on the Profiles page and come back: General shows that profile's values. On General, click Skin, then Master controls: the tab returns at once and every value is current; change the skin and click through the tabs: each is drawn in the new skin. The Groups, Pad and Dial pages still draw their tabs afresh, and their lists still drag. | |
+| IR-9 | Kept tabs (#160): on Auto-thank, tick Enable auto-thank off, open Filter, then click back to General: the tab is back at once with the box still unticked. Leave Auto-thank on General, switch to another profile on the Profiles page and come back: General shows that profile's values. On General, click Skin, then Master controls: the tab returns at once and every value is current; change the skin and click through the tabs: each is drawn in the new skin. The Groups, Pad and Dial pages keep their tabs too since FU-QC-LISTS (FU-QC-2 to FU-QC-5), and their lists still drag. | |
 
 Owed from the IS redesign run (2026-12-22, IR-R-QuickComms): IR-1 to IR-9, new, each owed on Retail,
-then Forever.
+then Forever. IR-7 and IR-9 reworded by FU-QC-LISTS (2026-12-22): the lists are pooled and the editor
+pages keep their tabs now.
+
+## Pooled lists and kept editor tabs (2026-12-22)
+
+From the IR follow-ups run (FU-QC-LISTS, Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`, the
+owner's C6): the Callouts list and the Pad and Dial Groups lists are the library's pooled reorder
+list, What it sends boxes its rows with the library's row box, and the Groups, Pad and Dial pages keep
+the body of a tab the player leaves, one a tab a member. The rows must look exactly as they did. Run
+each check on Retail, then on WoW Forever.
+
+| ID | Check | Result |
+|---|---|---|
+| FU-QC-1 | Settings → Quick Comms → Groups → a group with a few callouts → Callouts, then the Pad page's Groups and the Dial page's Groups. Each row looks as before: the drag handle, the icon and name, the edit and remove glyphs at the right, the gold box under a row on hover, the same height and gaps. Drag a row by its handle: the ghost reads the row's name, it lands where dropped and the order is saved (`/reload` keeps it). Hover a handle: "Drag to reorder". On a group with 20 or more callouts, a screen of rows draws at once with *Loading...* under it, the rest fill in, and a row already drawn drags while they fill. | |
+| FU-QC-2 | On Groups → Callouts, click General, then Callouts again: the list is back at once, in the same order, and still drags. Pick another group in the band's picker, then the first group again: its Callouts list is back at once with its own rows. On the Pad page, open Groups, click Layout, then Groups: back at once; pick another pad in the picker and back: the same. Do the same on the Dial page. | |
+| FU-QC-3 | With Groups → Callouts open, add a callout with the button, edit one with its edit glyph and Save, and remove one: the list redraws with the change every time, no stale row. Switch profile on the Profiles page and come back to each editor page: every tab shows the new profile's groups. | |
+| FU-QC-4 | Open Groups → Callouts and What it sends, then change the skin (General → Appearance) and come back: both tabs draw in the new skin (the names' gold, the hint gray, the table's header), with nothing left in the old one. Tick Ignore settings panel and come back: the stock look, the same. | |
+| FU-QC-5 | Groups → What it sends on the seeded set with the most rows: the table looks as before (a header row, then a boxed row per callout, the name beside what it sends). Click General and back once it has filled: every row is there at once. Change a callout's text with its edit glyph, and enter or leave a battleground or toggle `/qc test`: the active-now line and the rows' text follow. | |
+| FU-QC-6 | `/qc perf` armed, open Groups → Callouts on a 20-callout group, click General and back five times, then on the Pad page Groups and back five times: no long frame, and the memory line does not keep climbing between rounds. | |
+
+Owed from the IR follow-ups run (2026-12-22, FU-QC-LISTS): FU-QC-1 to FU-QC-6, new, each owed on
+Retail, then Forever.

@@ -593,20 +593,24 @@ local function renderCallouts(ctx)
     end
     h.RenderGrid(ctx, { addCalloutRow(gid) })
     h.RenderGrid(ctx, { reuseRow(gid) })
-    local list = NS.db.profile.groups[gid].callouts
-    if #list == 0 then
+    if #NS.db.profile.groups[gid].callouts == 0 then
         h.TextRow(ctx, L["No callouts in this group yet. Add one above."])
         return
     end
-    local entries = {}
-    for i, cid in ipairs(list) do
-        local c = NS.Library.Callout(cid)
-        entries[i] = { id = cid, label = calloutLabel(c, cid), ghost = c and c.name or cid,
-            icon = c and c.icon or Ed.NoIcon("callout"), iconColor = c and c.iconColor or nil,
-            edit = function() Settings.CalloutPopup.Open(gid, cid) end,
-            editTooltip = L["Edit its name, actions and icon."],
-            remove = function() G.RemoveCallout(gid, cid) end,
-            removeTooltip = L["Delete this callout. Asks first."] }
+    -- Read when drawn and again when a kept body is re-shown (Ed.ReorderRows).
+    local function entries()
+        local g = NS.db.profile.groups[gid]
+        local out = {}
+        for i, cid in ipairs(g and g.callouts or {}) do
+            local c = NS.Library.Callout(cid)
+            out[i] = { id = cid, label = calloutLabel(c, cid), ghost = c and c.name or cid,
+                icon = c and c.icon or Ed.NoIcon("callout"), iconColor = c and c.iconColor or nil,
+                edit = function() Settings.CalloutPopup.Open(gid, cid) end,
+                editTooltip = L["Edit its name, actions and icon."],
+                remove = function() G.RemoveCallout(gid, cid) end,
+                removeTooltip = L["Delete this callout. Asks first."] }
+        end
+        return out
     end
     Ed.ReorderRows(ctx, PAGE, entries, function(from, to) G.MoveCallout(gid, from, to) end)
 end
@@ -794,7 +798,7 @@ local function bandPicker(AceGUI, list, order, selected)
         end
         guarded(function()
             Ed.Select("group", v)
-            Ed.RequestRefresh()
+            Ed.RequestRefresh(true)   -- a view refresh: the group left keeps its tab bodies
         end)
     end)
     H().AttachTooltip(dd, label, L["Which group this page edits. A green dot marks a group active now (or in the preview)."])
@@ -869,7 +873,7 @@ local function render(ctx)
         { key = WHEN, render = function(c) Settings.GroupsWhen.Render(c, Ed.Selected("group")) end },
         { key = "preview", label = L["What it sends"], tooltip = L["What each callout sends here, or in the preview."],
           render = renderPreview },
-    })
+    }, "group")
     G.QueueSyncEditPreview()
 end
 
@@ -883,7 +887,7 @@ function G.Edit(gid)
     if NS.Compat.InCombat() then return Ed.OpenPage(PAGE) end
     if Ed.Selected("group") ~= gid then
         Ed.Select("group", gid)
-        Ed.RequestRefresh()
+        Ed.RequestRefresh(true)
     end
     return Ed.OpenPage(PAGE)
 end
@@ -901,6 +905,8 @@ Ed.RegisterPage(PAGE, L["Groups"], "GroupsPanel", render, {
     tooltip = L["Turn the selected group back on, turn Inherit when conditions back on, and turn Preview while editing back on. Its name, icon, parent, callouts and own When are kept."],
     onClick = function(ctx) G.RestoreDefaults(ctx) end,
 }, {
+    -- Kept tab bodies, one a tab a group (Editors.lua KEPT TABS; LibKa0s#160, the owner's C6).
+    keep = "member",
     -- Reopening the page is a new start: an Escape dismissal (QF-02) is forgotten.
     onShow = function()
         NS.Preview.ClearEditPreviewDismissal()

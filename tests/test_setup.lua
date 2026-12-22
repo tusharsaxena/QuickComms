@@ -82,7 +82,10 @@ test("widgets: the seams degrade to nil and a no-op when the library is absent",
     assertFalse(NS.HasWidget("Dropdown"))
     assertEqual(NS.MakeDropdown({}, 100, {}), nil)
     assertEqual(NS.OpenContextMenu({}, {}), nil)
-    assertEqual(NS.MakeReorderList({}), nil)
+    assertEqual(NS.MakeReorderPool({}, {}), nil)
+    assertFalse(NS.HasReorderPool())
+    assertEqual(NS.RowBox({}), nil)
+    assertFalse(NS.ReleaseRowBox({}))
     NS.CloseMenu()   -- red under: a CloseMenu that indexes the absent library
 end)
 

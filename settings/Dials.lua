@@ -213,12 +213,17 @@ local function renderGroups(ctx, rows)
         h.TextRow(ctx, L["This dial lists no group. Add one above."])
     else
         h.TextRow(ctx, L["Higher groups come first on the dial. Drag to reorder."], { gapBelow = true })
-        local active = NS.Resolver.ActiveGroups(NS.Library.AllGroups(), Ed.Snapshot())
-        local entries = {}
-        for i, gid in ipairs(list) do
-            entries[i] = { id = gid, label = groupLabel(gid, active),
-                removeTooltip = L["Take this group off the dial. The group itself is kept."],
-                remove = function() NS.Library.RemoveGroupFromSurface("dial", id, gid) end }
+        -- Read when drawn and again when a kept body is re-shown (Ed.ReorderRows).
+        local function entries()
+            local active = NS.Resolver.ActiveGroups(NS.Library.AllGroups(), Ed.Snapshot())
+            local member = NS.db.profile.dials[id]
+            local out = {}
+            for i, gid in ipairs(member and member.groups or {}) do
+                out[i] = { id = gid, label = groupLabel(gid, active),
+                    removeTooltip = L["Take this group off the dial. The group itself is kept."],
+                    remove = function() NS.Library.RemoveGroupFromSurface("dial", id, gid) end }
+            end
+            return out
         end
         Ed.ReorderRows(ctx, PAGE, entries, function(from, to) NS.Library.MoveGroupOnSurface("dial", id, from, to) end)
     end
@@ -294,7 +299,7 @@ local function render(ctx)
         tooltip = L["Which Comms Dial this page edits."],
         onSelect = function(v)
             Ed.Select("dial", v)
-            Ed.RequestRefresh()
+            Ed.RequestRefresh(true)   -- a view refresh: the dial left keeps its tab bodies
         end,
         action = { text = L["New dial"], tooltip = L["Make a new Comms Dial holding the built-in groups, and edit it here."],
             onClick = DD.Create },
@@ -309,11 +314,11 @@ local function render(ctx)
         { key = ICONS, render = renderStyled },
         { key = "preview", label = L["Ring map"], tooltip = L["What each ring holds here, or in the preview."],
           render = renderPreview },
-    })
+    }, "dial")
 end
 
 Ed.RegisterPage(PAGE, L["Dial"], "DialsPanel", render, {
     tooltip = L["Put the selected dial's groups-as, layout and animation, wheel, paging, text with the tooltip placement, and icons back to their defaults, and turn it on. Its name, groups, position and key are kept."],
     -- One act (Library.Batch): the dials rebuild once, not once per row.
     onClick = function(ctx) NS.Library.Batch(function() H().RestoreDefaults(PAGE, ctx) end) end,
-})
+}, { keep = "member" })   -- kept tab bodies, one a tab a dial (Editors.lua KEPT TABS; the owner's C6)
