@@ -224,7 +224,7 @@ function TH.Build(frame, payload)
     regions(frame)
     startFade(frame, payload.test)
     armThank(frame, payload)
-    frame.qcIcon:SetTexture(payload.icon)
+    NS.SetIcon(frame.qcIcon, payload.icon)   -- the aura's art, cropped ICON_CROP a side (skinning-§11)
     local line = L["%s buffed you with %s"]:format(payload.name or "", payload.buff or "")
     if payload.test then line = TH.TestTag() .. "  " .. line end
     frame.qcText:SetText(line)

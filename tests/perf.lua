@@ -330,6 +330,14 @@ end
 -- review moved them once: every open and transition the addon times in game (NS.TimeOpen, the library's
 -- open timer) reads its clock and heap, 2 to 3 API calls more, and the fold's closure 2 KB; the
 -- diagnostics report gained its timing section, and its first run makes the long-frame watch's frame.
+-- The LibKa0s v1.138.0 re-vendor (IR-RV-QuickComms) moved one: the kept-body probes and stepped first
+-- visit (LibKa0s#160, OptionsTabbed 5, OptionsScroll 15) allocate 8 KB more on Auto-thank's General
+-- transition on the default profile, 116169 bytes, so its ceiling is 118500. No count moved.
+-- The IR-R-QuickComms review fixes moved three: Auto-thank and General keep their tab bodies (LibKa0s#160,
+-- owner ruling R17), so the bodies those pages keep hold their widgets out of AceGUI's pool while the
+-- Auto-thank tabs build afresh here (the scenarios click outside a view switch). On the default
+-- profile: autothankPageFirstOpen 249600 -> 256300 (251249), autothankPageTabGeneral 118500 -> 120500
+-- (118081), autothankPageTabFilter 353500 -> 375800 (368392). No count moved.
 local BUDGET_CEIL = {
     debugConsoleFirstOpen         = { bytes = 337400, api = 75, widgets = 0, frames = 17 },
     debugConsoleReopen            = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -384,10 +392,10 @@ local BUDGET_CEIL = {
     dialPageTabText               = { bytes = 727900, api = 11, widgets = 62, frames = 0 },
     dialPageTabIcons              = { bytes = 913600, api = 7, widgets = 81, frames = 0 },
     dialPageTabRingmap            = { bytes = 267500, api = 16, widgets = 4, frames = 0 },
-    autothankPageFirstOpen        = { bytes = 249600, api = 8, widgets = 10, frames = 4 },
+    autothankPageFirstOpen        = { bytes = 256300, api = 8, widgets = 10, frames = 4 },
     autothankPageReshow           = { bytes = 200, api = 2, widgets = 0, frames = 0 },
-    autothankPageTabGeneral       = { bytes = 114500, api = 3, widgets = 8, frames = 0 },
-    autothankPageTabFilter        = { bytes = 353500, api = 3, widgets = 30, frames = 0 },
+    autothankPageTabGeneral       = { bytes = 120500, api = 3, widgets = 8, frames = 0 },
+    autothankPageTabFilter        = { bytes = 375800, api = 3, widgets = 30, frames = 0 },
     groupsTabGeneral              = { bytes = 467100, api = 3, widgets = 31, frames = 0 },
     groupsTabWhen                 = { bytes = 964200, api = 15, widgets = 48, frames = 13 },
     reportDiagnostics             = { bytes = 286400, api = 208, widgets = 0, frames = 1, lines = 168 },

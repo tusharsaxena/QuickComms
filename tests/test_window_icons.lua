@@ -1,7 +1,8 @@
 -- tests/test_window_icons.lua — game icon art in Quick Comms' windows and settings pages (R5-ICON,
 -- Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND5, owner item 7, the lead's call 9; the rule is
 -- LibKa0s docs/api/README.md "Icon art: the rule"):
---   - every Blizzard icon art a window or a settings page draws is cropped at least 0.07 a side, so no
+--   - every Blizzard icon art a window or a settings page draws is cropped the library's ICON_CROP
+--     (0.08 a side since the owner's R10, Ka0sAddonsCommonTasks docs/2026-12-21-IS_REDESIGN_LK140), so no
 --     native bevel shows (the icon browser's cells and its footer preview, the icon chooser's preview,
 --     a reorder row's and a table row's icon);
 --   - and edged 1 physical px in icon.outline (S.IconBorder, no `hud`), on a frame of this addon's own
@@ -29,9 +30,11 @@ local function boot()
     return NS, m, P, m.LibStub("LibKa0s-Skin-1.0")
 end
 
+-- The crop a side: LibKa0s's ICON_CROP (CoreIcon 1, 0.08), for library-drawn art (the icon browser,
+-- the icon chooser) and this addon's own Ed.FramedImage alike.
 local function crop(coords, what)
     assertTrue(type(coords) == "table", what .. ": cropped")
-    assertEqual(table.concat(coords, ","), "0.07,0.93,0.07,0.93", what .. ": 0.07 a side")
+    assertEqual(table.concat(coords, ","), "0.08,0.92,0.08,0.92", what .. ": 0.08 a side")
 end
 
 local function whole(coords, what)
@@ -129,6 +132,7 @@ test("window icons: an AceGUI image of a game icon is cropped through SetImage a
         -- red under: no Ed.FramedImage (widget:SetImage(icon) alone)
         Ed.FramedImage(w, GAME)
         assertEqual(w.image[1], GAME, kind .. ": the art")
+        -- red under: Ed.FramedImage's crop a hand-written 0.07 (IS.WINDOW_CROP not the library's)
         crop({ w.image[2], w.image[3], w.image[4], w.image[5] }, kind)
         assertEdged(Skin, w, kind)
         local e = w.qcIconEdge

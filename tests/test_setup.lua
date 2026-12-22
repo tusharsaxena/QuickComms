@@ -86,6 +86,27 @@ test("widgets: the seams degrade to nil and a no-op when the library is absent",
     NS.CloseMenu()   -- red under: a CloseMenu that indexes the absent library
 end)
 
+test("icon crop: the Core seams are the library's live and degrade to 0.08 without it (skinning-§11)", function()
+    local NS, _, m = T.newAddon()
+    local Core = m.LibStub("LibKa0s-Core-1.0")
+    -- red under: no NS.ICON_CROP / NS.CropIcon / NS.SetIcon / NS.IconFloor / NS.IsIconArt seams
+    assertEqual(NS.ICON_CROP, Core.ICON_CROP)
+    assertTrue(NS.CropIcon == Core.CropIcon and NS.SetIcon == Core.SetIcon, "the library's own calls")
+    assertTrue(NS.IconFloor == Core.IconFloor and NS.IsIconArt == Core.IsIconArt)
+    local D = T.newAddon({ skip = NO_LIBKA0S })
+    assertEqual(D.ICON_CROP, 0.08)
+    assertEqual(D.IconFloor(0), 0.08)
+    assertEqual(D.IconFloor(0.1), 0.1)
+    local coords
+    local tex = { SetTexCoord = function(_, ...) coords = { ... } end, SetTexture = function() end }
+    D.CropIcon(tex)
+    assertEqual(table.concat(coords, ","), "0.08,0.92,0.08,0.92")
+    D.SetIcon(tex, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8")
+    assertEqual(table.concat(coords, ","), "0,1,0,1", "a marker drawn whole")
+    D.SetIcon(tex, 136243)
+    assertEqual(table.concat(coords, ","), "0.08,0.92,0.08,0.92", "a file id cropped")
+end)
+
 -- ── Media and the console font ──────────────────────────────────────────────────────────────
 
 test("media: FONT_MONO is the shipped face live, and a real client font degraded", function()

@@ -54,12 +54,12 @@ Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBO
 LibSharedMedia, LibDataBroker, LibDBIcon
 and LibCustomGlow-1.0 (the Icons tab's glows, resolved at call time by LibKa0s-Glow-1.0 and optional; versions and
 licenses in `DEPENDENCIES.md`) are vendored under `libs/`, and so is the whole
-LibKa0s v1.135.0 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
+LibKa0s v1.138.0 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
 lists the toolchain):
 
 | Major | Setup file | Gives |
 |---|---|---|
-| Core | `core/CoreSetup.lua` | the `[QC]` printer, secret-safe stringifier, SafeRegister family, the window edge (`NS.ApplySkin`, for this owner), the close mark, the resize grip, and the class-color resolver (`NS.ResolveColor`) |
+| Core | `core/CoreSetup.lua` | the `[QC]` printer, secret-safe stringifier, SafeRegister family, the window edge (`NS.ApplySkin`, for this owner), the close mark, the resize grip, the class-color resolver (`NS.ResolveColor`), and the icon crop (`NS.ICON_CROP`, `NS.IsIconArt`, `NS.CropIcon`, `NS.SetIcon`, `NS.IconFloor`: LibKa0s CoreIcon's, skinning-§11, 0.08 a side for game icon art, with one-rung copies when the library is absent) |
 | Skin | `core/SkinSetup.lua` | the skin this addon wears ([`skins.md`](skins.md)): the owner `QuickComms` and its `qc.*` tokens, `NS.Skin` (the owner's facade), the apply and paint helpers, and the first-run skin picker |
 | Media | `core/MediaSetup.lua` | the icon catalog and the monospace face, and `NS.MediaFetch` (a LibSharedMedia entry by name) |
 | IconBrowser | `core/IconBrowserSetup.lua` | the icon browser (`NS.IconBrowserLib`, since v1.86.0, promoted out of this addon): `settings/IconBrowser.lua` holds the one browser through the major's lease (`IB.Lease`, IconBrowser minor 3, `B.Lease()`, RV124A-QC: built on the first ask, closed as Cancel when the settings window hides, `PROFILE_CHANGED` its `ProfileChanged`, `LIBRARY_CHANGED` its `Revalidate`), which the icon chooser rows share, and keeps `Settings.IconBrowser`'s surface as its adapter; `modules/Library.lua`'s glyph helpers (`IsGlyph`, `ValidIconColor`, `IconTint`, `IconColorFrom`) are the major's `IsGlyph`, `ValidColor`, `Tint` and `ColorFrom` |
@@ -85,7 +85,13 @@ crowd (`Sim.SampleCrowd`) that names test mode's sample toast caster (`modules/A
 `DragHandle`, `HeaderButtons`, `ReorderList`, `CopyWindow`, `Dropdown`, `ContextMenu` (the callout popup's emote menu),
 `CloseMenu`, `TestStrip` (the dial's test and preview marker) and the fade (`RegisterFade`, `FadeShow`,
 `FadeHide`, `FadeShown`, `FadeIsFading`, `Fader`) are used, every one through `core/WidgetsSetup.lua` (`tests/test_setup.lua` holds every other
-file off the major). Each
+file off the major). The two reorder lists stay on `ReorderList` and do not move to the pooled
+`ReorderPool` (LibKa0s#161, the owner's R17, which lets a site stay when the move cannot keep its
+behavior): `Ed.ReorderRows`' rows are AceGUI widgets (the icon Label, the edit and remove Icons,
+skinned and released through AceGUI's pool) drawn a piece at a time by the stepped fill
+(`Editors.Fill`, each row dragging as soon as it lands), where a pool builds and binds every row in
+one frame; `Ed.TableRows`' rows vary in height and sit between headings, and none drags. The reasons
+are beside `NS.MakeReorderList`; neither list's `.dragging` is read (`tests/test_editors.lua`). Each
 setup file holds a descriptor and a degradation stub, and `tests/test_surface_parity.lua` holds every
 stub to the live surface.
 

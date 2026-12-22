@@ -510,3 +510,31 @@ test("editors: [CA-M2-R2] a Line skipped for the macro's budget is measured agai
     assertTrue(has(lines, "253 of 230 bytes"), table.concat(lines, " | "))
     assertTrue(not has(lines, "253 of 255 bytes"), "never against the line cap")
 end)
+
+-- ── LibKa0s#161: the reorder lists stay on ReorderList ─────────────────────────────────────────────
+--
+-- The owner's R17 moves every ReorderList site to the pooled ReorderPool unless the move cannot keep
+-- behavior; both of this addon's sites stay, the reasons beside NS.MakeReorderList
+-- (core/WidgetsSetup.lua) and in docs/ARCHITECTURE.md. Either list's drag is read through the
+-- documented IsDragging() only, never the internal `.dragging` alias.
+
+test("editors: [#161] no settings file reads a reorder list's internal .dragging alias", function()
+    for _, rel in ipairs(T.loadAddon.tocFiles) do
+        if rel:sub(1, 9) == "settings/" or rel == "core/WidgetsSetup.lua" then
+            local fh = assert(io.open(rel, "rb"))
+            local src = fh:read("*a"):gsub("%-%-[^\r\n]*", "")   -- comments may name the alias
+            fh:close()
+            -- red under: a page reading `Ed.reorders[pageKey].dragging` (or any list's) to ask for a drag
+            assertTrue(src:find("%.dragging") == nil, rel .. " reads .dragging")
+        end
+    end
+end)
+
+test("editors: [#161] NS.MakeReorderList answers a ReorderList with the documented IsDragging(), false at rest", function()
+    local NS = enabled()
+    local r = NS.MakeReorderList({ stride = 30 })
+    assertTrue(r ~= nil, "the library's ReorderList")
+    -- red under: a Widgets major older than WidgetsReorder 8 (no documented read)
+    assertTrue(type(r.IsDragging) == "function", "the documented read is there")
+    assertFalse((r:IsDragging()), "no drag in flight")
+end)

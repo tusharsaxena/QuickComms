@@ -27,6 +27,13 @@ as *Layout and animation*, and Labels is *Text*. Auto-thank's Where and Filter t
 tab, with Mute moved in from General. Both layout tabs gained a *Shape and size* heading, and
 General > Behavior's one-row *Your role* heading folded into *Pads and dials*.
 
+The General and Auto-thank pages keep the body of a tab the player leaves (LibKa0s#160, owner ruling
+R17: `keep = true` on their `RenderTabbedSchema`, and Auto-thank's `Ed.RegisterPage` hooks), so a
+click back re-shows the same widgets with their values re-read, and Auto-thank's structural refresh,
+a profile change included, runs as a view switch (`Editors.RequestRefresh`). The Groups, Pad and Dial
+pages are not kept; the reasons are KEPT TABS in `settings/Editors.lua` and
+[`performance.md`](performance.md).
+
 ## General → Master controls
 
 Composed by `Helpers.MasterControls` from one declaration (`settings/Panel.lua`), canonical rows in

@@ -131,6 +131,10 @@ function renderGeneral(c)
     Helpers.RenderTabbedSchema(c, "general", AFTER_GROUP, nil, {
         rerender = drawGeneral,
         tabs     = { skinTab(), keybindingsTab() },
+        -- LibKa0s#160 (owner ruling R17): Master controls and Behavior are schema rows, the Skin and
+        -- Keybindings tabs the library's own, each with its refreshers, so a tab left is kept and
+        -- re-shown on the click back.
+        keep     = true,
     })
 end
 

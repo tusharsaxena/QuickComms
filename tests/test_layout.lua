@@ -531,3 +531,79 @@ test("layout: [pads] Layout: a Shape and size heading over the six shape rows, t
     assertTrue(shape and orient and pos and shape < orient and orient < pos)
     assertTrue(at(P, w, "Slider", "Button spacing") < pos)
 end)
+
+-- ── kept tab bodies (LibKa0s#160, OptionsTabbed 5; owner ruling R17) ─────────────────────────
+-- The schema-only pages keep the body of a tab the player leaves: a click back (a view switch, the
+-- library's SelectTab or tab button) re-shows the same widgets with their values re-read, and a
+-- profile change re-shows the tab on screen. The editor pages are not kept (Editors.lua, KEPT TABS).
+
+local function settled(P)
+    P.flush()   -- a first visit's rest is stepped (OptionsTabbed 5); a body still stepping is never kept
+end
+
+-- The live (never released) widget of `wtype` labeled `label`, wherever it was made.
+local function live(m, P, wtype, label)
+    local all = {}
+    for _, w in ipairs(m.LibStub("AceGUI-3.0").__created) do
+        if not w.__released then all[#all + 1] = w end
+    end
+    return P.find(all, wtype, label)
+end
+
+test("layout: [autothank] kept tabs: a click back onto General re-shows its body, built nothing (LibKa0s#160)", function()
+    local NS, m, P = open("Auto-thank")
+    local H = NS.addon.Settings.Helpers
+    settled(P)
+    assertEqual(P.ctx("autothank").activeTab, "General", "the page opens on General")
+    local enable = live(m, P, "CheckBox", "Enable auto-thank")
+    assertTrue(enable ~= nil, "General draws Enable auto-thank")
+    P.during(function() H.SelectTab("autothank", "Filter") end)
+    settled(P)
+    NS.db.profile.thank.enabled = not NS.db.profile.thank.enabled
+    local want = NS.db.profile.thank.enabled
+    local back = P.during(function() H.SelectTab("autothank", "General") end)
+    -- red under: no `keep` on the page's render, which builds General anew on every click back
+    assertNil(P.find(back, "CheckBox", "Enable auto-thank"), "no new Enable auto-thank box")
+    assertFalse(enable.__released == true, "the kept box was never released")
+    assertEqual(enable.value, want, "its refresher re-read the value")
+end)
+
+test("layout: [autothank] kept tabs: a profile change re-shows the tab on screen with the new profile's values (LibKa0s#160)", function()
+    local NS, m, P = open("Auto-thank")
+    settled(P)
+    assertEqual(P.ctx("autothank").activeTab, "General", "the page opens on General")
+    local enable = live(m, P, "CheckBox", "Enable auto-thank")
+    assertTrue(enable ~= nil, "General draws Enable auto-thank")
+    local db = NS.addon.db
+    local start = db:GetCurrentProfile()
+    db:SetProfile("QC kept-body probe")
+    db.profile.thank.enabled = not db.profile.thank.enabled
+    local want = db.profile.thank.enabled
+    db:SetProfile(start)
+    settled(P)
+    local made = P.during(function()
+        db:SetProfile("QC kept-body probe")
+        settled(P)
+    end)
+    -- red under: Editors.RequestRefresh refreshing the page outside a view switch, which lets the
+    -- kept body go and builds the tab on screen anew
+    assertNil(P.find(made, "CheckBox", "Enable auto-thank"), "no new Enable auto-thank box")
+    assertFalse(enable.__released == true, "the box on screen was kept")
+    assertEqual(enable.value, want, "it reads the profile switched to")
+    db:SetProfile(start)
+end)
+
+test("layout: [general] kept tabs: a click back onto the first tab re-shows its body, built nothing (LibKa0s#160)", function()
+    local NS, _, P = open("General")
+    local H = NS.addon.Settings.Helpers
+    local ctx = P.ctx("general")
+    settled(P)
+    local first = ctx.activeTab
+    assertTrue(first ~= nil, "a tab is active")
+    P.during(function() H.SelectTab("general", "Appearance") end)
+    settled(P)
+    assertEqual(ctx.activeTab, "Appearance")
+    local back = P.during(function() H.SelectTab("general", first) end)
+    -- red under: no `keep` on the General page's render
+    assertTrue(#back < 3, "the first tab was re-shown, not built: made " .. #back)
+end)

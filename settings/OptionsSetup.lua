@@ -134,6 +134,9 @@ if not lib then
     -- The Window tab's fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9, LibKa0s#98). Without
     -- the library there is no fader to configure, so the tab declares no rows.
     H.FadeRows               = function() return {} end
+    -- The kept-body probe (LibKa0s v1.138.0, OptionsTabbed minor 5, LibKa0s#160). Without the
+    -- library no body is kept, so there is nothing to probe: a no-op.
+    H.KeepProbe              = function() end
     H.CreateOptionsPanel   = function() sayAtLoad() end
     H.OpenOptionsPanel     = function() sayOnConfig() end
     return

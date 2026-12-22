@@ -77,6 +77,25 @@ if not lib then
         end
         return n
     end
+    -- The icon crop (skinning-§11) as ONE-RUNG copies of LibKa0s CoreIcon's: 0.08 a side, game icon
+    -- art a file id or an Interface\Icons\ path. The library's own calls replace them below.
+    NS.ICON_CROP = 0.08
+    NS.IsIconArt = function(v)
+        if type(v) == "number" then return true end
+        return type(v) == "string" and v:lower():find("^interface[\\/]icons[\\/]") ~= nil
+    end
+    NS.IconFloor = function(z) return math.max(tonumber(z) or 0, NS.ICON_CROP) end
+    NS.CropIcon = function(tex, z)
+        z = tonumber(z) or NS.ICON_CROP
+        tex:SetTexCoord(z, 1 - z, z, 1 - z)
+        return true
+    end
+    NS.SetIcon = function(tex, icon, z)
+        tex:SetTexture(icon)
+        if NS.IsIconArt(icon) then return NS.CropIcon(tex, z) end
+        tex:SetTexCoord(0, 1, 0, 1)
+        return false
+    end
     return
 end
 
@@ -85,6 +104,15 @@ NS.IsConcatSafe, NS.SafeToString = lib.IsConcatSafe, lib.SafeToString
 NS.SafeRegisterEvent     = lib.SafeRegisterEvent
 NS.SafeRegisterUnitEvent = lib.SafeRegisterUnitEvent
 NS.SafeRegisterEvents    = lib.SafeRegisterEvents
+
+-- The icon crop, LibKa0s CoreIcon's (skinning-§11, the owner's R10/R11 of Ka0sAddonsCommonTasks
+-- docs/2026-12-21-IS_REDESIGN_LK140): game icon art is drawn cropped ICON_CROP (0.08) a side through
+-- these calls, never a hand-written number; a player's Zoom is floored at it for that art.
+NS.ICON_CROP = lib.ICON_CROP
+NS.IsIconArt = lib.IsIconArt
+NS.CropIcon  = lib.CropIcon
+NS.SetIcon   = lib.SetIcon
+NS.IconFloor = lib.IconFloor
 
 -- The shared Ka0s window edge and the corner grip, published flat so a module reaches them by name
 -- rather than through a private lookalike (standalone-windows).
