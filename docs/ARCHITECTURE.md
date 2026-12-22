@@ -85,7 +85,13 @@ crowd (`Sim.SampleCrowd`) that names test mode's sample toast caster (`modules/A
 `DragHandle`, `HeaderButtons`, `ReorderList`, `CopyWindow`, `Dropdown`, `ContextMenu` (the callout popup's emote menu),
 `CloseMenu`, `TestStrip` (the dial's test and preview marker) and the fade (`RegisterFade`, `FadeShow`,
 `FadeHide`, `FadeShown`, `FadeIsFading`, `Fader`) are used, every one through `core/WidgetsSetup.lua` (`tests/test_setup.lua` holds every other
-file off the major). Each
+file off the major). The two reorder lists stay on `ReorderList` and do not move to the pooled
+`ReorderPool` (LibKa0s#161, the owner's R17, which lets a site stay when the move cannot keep its
+behavior): `Ed.ReorderRows`' rows are AceGUI widgets (the icon Label, the edit and remove Icons,
+skinned and released through AceGUI's pool) drawn a piece at a time by the stepped fill
+(`Editors.Fill`, each row dragging as soon as it lands), where a pool builds and binds every row in
+one frame; `Ed.TableRows`' rows vary in height and sit between headings, and none drags. The reasons
+are beside `NS.MakeReorderList`; neither list's `.dragging` is read (`tests/test_editors.lua`). Each
 setup file holds a descriptor and a degradation stub, and `tests/test_surface_parity.lua` holds every
 stub to the live surface.
 

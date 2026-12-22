@@ -153,9 +153,6 @@ function NS.CloseMenu()
     if W and W.CloseMenu then W.CloseMenu() end
 end
 
---- The library's ReorderList (drag-to-reorder rows), wearing this addon's skin, or nil when absent.
---- @param spec table ReorderList spec: stride, handleIcon, handleTooltip, onMove
---- @return table|nil
 --- A LibKa0s-Widgets-1.0 LoadingState over `parent`, owned by this addon (its words follow the skin),
 --- or nil without the library: the caller then shows nothing while it fills.
 function NS.MakeLoadingState(parent, opts)
@@ -165,6 +162,22 @@ function NS.MakeLoadingState(parent, opts)
     return W.LoadingState(parent, opts)
 end
 
+--- The library's ReorderList (drag-to-reorder rows), wearing this addon's skin, or nil when absent.
+---
+--- STAYS ON ReorderList, NOT ReorderPool (LibKa0s#161, the owner's R17: a site the move cannot keep
+--- the behavior of stays, the reason recorded; the library's guide, docs/api Widgets "Migrating a
+--- ReorderList site to ReorderPool"). Both callers are settings/Editors.lua's:
+---   - Ed.ReorderRows (the Groups page's Callouts, the Pad and Dial pages' Groups): each row is an
+---     AceGUI Table-layout SimpleGroup holding the icon Label (Ed.FramedImage), the edit and remove
+---     Icons, skinned and handed back through AceGUI's pool (NS.SkinOnRelease), and the rows are
+---     drawn a piece at a time by the stepped fill (Ed.Fill: a screen now, the rest over later
+---     frames, each row joining the drag as it lands, smoke PL-7). A pool builds and binds every row
+---     in one Refresh, so a long list's first draw would be one frame again.
+---   - Ed.TableRows (the Groups page's What it sends): its rows vary in height (wrapped text) and
+---     sit between section headings and column headers, not one stack, and none drags.
+--- Neither reads the list's `.dragging`; a drag is asked through IsDragging() (WidgetsReorder 8).
+--- @param spec table ReorderList spec: stride, handleIcon, handleTooltip, onMove
+--- @return table|nil
 function NS.MakeReorderList(spec)
     if not (W and W.ReorderList) then return nil end
     spec.owner = addonName

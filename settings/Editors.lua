@@ -23,7 +23,10 @@ local addonName, NS = ...
 -- THE REORDER LISTS are LibKa0s-Widgets' ReorderList (options-ui-§18): one controller per page,
 -- canceled at the top of every render (RegisterPage's redraw, which a tab click also runs through
 -- `rerender`) before ClearScroll gives the row frames back to AceGUI. Without the library there is
--- no handle and the list does not drag: the accepted degradation, with no host-drawn arrows.
+-- no handle and the list does not drag: the accepted degradation, with no host-drawn arrows. They
+-- stay on ReorderList, not the pooled ReorderPool (LibKa0s#161): the rows are AceGUI widgets drawn by
+-- the stepped fill, and the table's rows vary in height; the reasons are at NS.MakeReorderList
+-- (core/WidgetsSetup.lua) and in docs/ARCHITECTURE.md.
 
 local QC = NS.addon
 local Settings = QC.Settings
