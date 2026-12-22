@@ -886,7 +886,7 @@ Total.
 - when: [arena] Add the arena you are in reads the live snapshot, and refuses outside an arena
 - when: [CA-M4-14] ContentValues is public, and the content row offers exactly its values
 
-### test_page_groups.lua (63)
+### test_page_groups.lua (65)
 
 - groups page: [LG-06] the band is PageHeader's own Flow group, the three widgets in it
 - groups page: [exit] a new group with a callout and a When shows first on the pad in that situation
@@ -951,6 +951,8 @@ Total.
 - groups page: [PL-R review] a kept Reuse list follows a skin switch
 - groups page: [PL-R review] a list that fits its first screen leaves no fill under way
 - groups page: [PL-R review] hiding the page stops a fill under way, and the next show draws it whole
+- groups page: [FU-QC-REV] a stand-down with the page on screen leaves its list's first build to finish
+- groups page: [FU-QC-REV] with no pooled list in the library, the Callouts rows are plain rows, a screen first
 
 ### test_page_groups_nesting.lua (19)
 
@@ -2720,7 +2722,7 @@ Total.
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
 | test_groups_when.lua | 22 |
-| test_page_groups.lua | 63 |
+| test_page_groups.lua | 65 |
 | test_page_groups_nesting.lua | 19 |
 | test_page_pads.lua | 28 |
 | test_page_dials.lua | 28 |
@@ -2795,4 +2797,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2353** |
+| **Total** | **2355** |

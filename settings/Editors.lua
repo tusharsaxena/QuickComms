@@ -227,7 +227,7 @@ listen()
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     if pending then QC:CancelTimer(pending) end
     pending, pendingStructural, lastActive = nil, nil, nil
-    -- No list build left stepping while the addon is down; the next Refresh or show takes it up.
+    -- Every drag ended and no hidden list's build left stepping; the list on screen finishes (Ed.CancelLists).
     if Ed.CancelLists then Ed.CancelLists() end
     if receiver and not NS.Bus.tracked then
         for _, h in ipairs(HANDLERS) do receiver:UnregisterMessage(h[1]) end
@@ -827,17 +827,26 @@ function Ed.ParkLoose(ctx)
     for _, item in ipairs(loose) do giveBack(item[1], item[2]) end
 end
 
---- Stop every list's first build and drag (the stand-down).
-function Ed.CancelLists()
-    for rl in pairs(lists) do rl:Cancel() end
-end
-
 -- Size list `rl`'s holder to the rows bound, and note whether its first build still steps.
 local function afterBind(rl)
     local holder = rl.qcHolder
     if holder then holder:SetHeight(rl:Height()) end
     local st = rl:Stats()
     rl.qcFilling = (st.laid or st.count) < st.count or nil
+end
+
+--- Stop every list's drag and first build (the stand-down). The list on a page on screen (its page's
+--- own, still filling: a hide cuts the fill, a detach drops the page's hold) takes its build up again
+--- at once: a page on screen is the player's, and finishes, as the What it sends table's does (FU-QC-REV).
+function Ed.CancelLists()
+    for rl in pairs(lists) do
+        rl:Cancel()
+        local ctx = rl.qcCtx
+        if rl.qcFilling and ctx and ctx.qcPool == rl then
+            rl:Refresh()
+            afterBind(rl)
+        end
+    end
 end
 
 -- Bind list `rl` to the entries `read()` answers now (a kept body re-shown).

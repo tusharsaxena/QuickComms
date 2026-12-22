@@ -54,7 +54,7 @@ Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBO
 LibSharedMedia, LibDataBroker, LibDBIcon
 and LibCustomGlow-1.0 (the Icons tab's glows, resolved at call time by LibKa0s-Glow-1.0 and optional; versions and
 licenses in `DEPENDENCIES.md`) are vendored under `libs/`, and so is the whole
-LibKa0s v1.138.0 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
+LibKa0s v1.139.0 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
 lists the toolchain):
 
 | Major | Setup file | Gives |
@@ -399,10 +399,12 @@ at 418. `tests/test_dial.lua` was split the same way at 1471 lines (2026-10-31):
 `locales/enUS_Settings.lua`, so `enUS.lua` was 693 lines then, beside `enUS_Settings.lua` at 826, and
 `tests/test_locale.lua` holds the union gates and the placement both ways; auto-thank added a third
 topic file, `locales/enUS_AutoThank.lua`, the strings only `modules/AutoThank*.lua` reads. Today
-`enUS.lua` is 898 lines, `enUS_Settings.lua` 967 and `enUS_AutoThank.lua` 29. Fourteen files sit in the
-1000-1500 band (`modules/Library.lua` 1494, `core/Compat.lua` 1050, `settings/SchemaMembers.lua` 1106,
-`modules/Pad_Render.lua` 1040, `settings/CalloutPopup.lua` 1008, `tests/test_callout_popup.lua` 1380,
-`tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_page_groups.lua` 1278,
-`tests/test_autothank.lua` 1185, `tests/test_pad.lua` 1076, `tests/test_skin_flip.lua` 1071,
-`tests/test_database.lua` 1029, `tests/test_builtins.lua` 1024; recounted 2026-12-16); `modules/Library.lua` is the nearest the cap, and the
+`enUS.lua` is 898 lines, `enUS_Settings.lua` 967 and `enUS_AutoThank.lua` 29. Sixteen files sit in the
+1000-1500 band (`modules/Library.lua` 1494, `settings/Editors.lua` 1221, `settings/SchemaMembers.lua` 1106,
+`modules/Surfaces.lua` 1092, `modules/Pad_Render.lua` 1056, `core/Compat.lua` 1050,
+`settings/CalloutPopup.lua` 1013, `tests/test_page_groups.lua` 1444, `tests/test_callout_popup.lua` 1380,
+`tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_autothank.lua` 1185,
+`tests/test_pad.lua` 1076, `tests/test_skin_flip.lua` 1071, `tests/test_database.lua` 1029,
+`tests/test_builtins.lua` 1024; recounted 2026-12-22, FU-QC-REV); `modules/Library.lua` and
+`tests/test_page_groups.lua` are the nearest the cap, and the
 automated-test record's watch list gives each its disposition.

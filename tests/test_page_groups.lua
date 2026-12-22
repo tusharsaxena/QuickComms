@@ -1402,3 +1402,43 @@ test("groups page: [PL-R review] hiding the page stops a fill under way, and the
     for _ = 1, 10 do P.flush() end
     assertEqual(lists[#lists].rows, 40, "the next show draws the list whole")
 end)
+
+test("groups page: [FU-QC-REV] a stand-down with the page on screen leaves its list's first build to finish", function()
+    local NS, _, P = open()
+    local Ed = NS.addon.Settings.Editors
+    longGroup(NS, 40)
+    P.stepFill()
+    local lists = P.reorderSpy()
+    P.tab("groups", "callouts")
+    local ctx = P.ctx("groups")
+    local list = lists[#lists]
+    assertTrue(Ed.Filling(ctx) and list.rows < 40, "a screen first")
+    NS.SchemaRuntime.Set("enabled", false)
+    for _ = 1, 20 do P.flush() end
+    -- red under: Ed.CancelLists canceling the on-screen list's build with nothing to take it up again
+    assertEqual(list.rows, 40, "every row in the end")
+    assertFalse(Ed.Filling(ctx), "nothing left under way")
+    assertFalse(ctx.qcLoading:IsShown(), "the loading state gone")
+end)
+
+test("groups page: [FU-QC-REV] with no pooled list in the library, the Callouts rows are plain rows, a screen first", function()
+    local NS, _, P = open()
+    local Ed = NS.addon.Settings.Editors
+    longGroup(NS, 40)
+    P.flush()   -- the library writes' own repaint, before the tab is drawn
+    P.stepFill()
+    NS.HasReorderPool = function() return false end
+    local ctx = P.ctx("groups")
+    local function edits(w)
+        local n = 0
+        for _, x in ipairs(w) do if x.type == "Icon" and x.userdata and x.userdata.qcGlyph == "edit" then n = n + 1 end end
+        return n
+    end
+    local first = edits(P.tab("groups", "callouts"))
+    -- red under: plainRows drawing every row in the tab's frame, or none (Ed.Fill's arguments crossed)
+    assertTrue(first > 0 and first < 40, "a screen of rows first: " .. first)
+    assertTrue(Ed.Filling(ctx) and ctx.qcPool == nil, "the host's own fill, no pooled list")
+    local rest = P.during(function() for _ = 1, 20 do P.flush() end end)
+    assertEqual(first + edits(rest), 40, "every row in the end, each drawn once")
+    assertFalse(Ed.Filling(ctx), "the fill done")
+end)

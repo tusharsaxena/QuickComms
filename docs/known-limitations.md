@@ -297,10 +297,13 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   The Preview as dropdown and the emote menu are the library's own menus and color their selected row
   apart (FB2-QC-01). The pull-out's selected color is the library's to add (FB2-QC-REV).
 - The Groups, Pad and Dial pages keep a tab's body only until what it drew changes (FU-QC-LISTS, the
-  owner's C6): a library write (an add, an edit, a delete, a reorder), a profile change, Preview as…
-  and a skin change each let every kept body go, so the next click draws the tab afresh, and a long
-  list fills in over a few frames again. Each body a page keeps (one a tab a member) holds its widgets
-  until then, so a session that visits many groups holds more of them than one redraw would.
+  owner's C6): a library write (an add, an edit, a delete, a reorder), a profile change and Preview as…
+  each let every kept body go, so the next click draws the tab afresh, and a long list fills in over a
+  few frames again. A skin change lets none go: each kept body is checked against the look it was
+  drawn in when its tab is shown again (Ed.SkinStamp), and only then given up and drawn afresh, so a
+  body drawn in the old skin holds its widgets until its tab is visited or a library write, a profile
+  change or Preview as… lets it go (FU-QC-REV). Each body a page keeps (one a tab a member) holds its
+  widgets until then, so a session that visits many groups holds more of them than one redraw would.
 
 ## Art, measurement and the library
 
@@ -322,7 +325,7 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   a change to the art is a re-run of the generator, never a hand edit (`DEPENDENCIES.md`).
 - `tests/perf.lua`'s byte ceilings are the headless mock's figures (its catch-all methods allocate per
   call); compare them run to run, never with the client.
-- Quick Comms bundles LibKa0s v1.138.0. LibStub keeps the highest minor of each module, so when another
+- Quick Comms bundles LibKa0s v1.139.0. LibStub keeps the highest minor of each module, so when another
   Ka0s addon loaded beside it carries a newer LibKa0s, those modules run the newer code, whatever the
-  load order. The headless suite measures v1.138.0 only. The remedy is this addon's own re-vendor
+  load order. The headless suite measures v1.139.0 only. The remedy is this addon's own re-vendor
   (`/dev-copilot:wow-revendor-libka0s`), never an edit under `libs/` (F-010).
