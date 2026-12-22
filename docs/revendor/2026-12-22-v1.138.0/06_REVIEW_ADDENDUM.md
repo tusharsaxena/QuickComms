@@ -31,3 +31,23 @@ clip them. The draw-time floor (`NS.IconFloor` in `IS.ApplyIcon`) already draws 
 §1.4 and §1.2 conflict here, and this addon follows §1.2. **Owner sign-off is owed.** If the owner
 wants the default raised anyway, it is a change to `zoom = 0` in `D.For` (`defaults/Icons.lua`) plus a migration for stored profiles, and glyphs and
 raid markers would then show cropped.
+
+## Owner rulings on the two sign-offs (2026-12-22, IR follow-ups)
+
+Added after the owner ruled (Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/inputs/OWNER_DECISIONS.md`).
+The sections above stay as written; this records how each open sign-off closed.
+
+- **#160 host half: C6, "rewrite now", option A (pool the same rows).** The sign-off for leaving the
+  editor pages unkept is no longer owed: they are kept now (`FU-QC-LISTS`). `Ed.ReorderRows` is the
+  library's pooled reorder list (`NS.MakeReorderPool`, WidgetsReorderPool 2), each pooled row holding
+  the AceGUI row it drew before, its first build stepped (`firstRows`, `stepRows`). `Ed.TableRows`
+  boxes each row with `W.RowBox` (WidgetsReorder 9). The Groups, Pad and Dial pages keep one body a
+  tab a member (`keep = "member"` in `Ed.keep`, `keepKey` the member): a tab click and the band's
+  picker are view switches; a list body carries its list (`O.KeepOwn`), its stepped rows
+  (`O.KeepDefer`), its live lines (`Ed.Live`, among the refreshers) and a probe of the applied look
+  (`O.KeepProbe`, `Ed.SkinStamp`). A library write, a profile change and Preview as… stay structural,
+  so no body outlives a change to what it drew. The cost and the limit are in `docs/performance.md`
+  and `docs/known-limitations.md`; smoke FU-QC-1 to FU-QC-6.
+- **Zoom default stays 0: C1, ruled as written above.** No code change. The default stays 0, glyphs
+  and raid markers stay whole, and the draw-time floor covers game icon art. The sign-off is no
+  longer owed; smoke IR-2 checks it.

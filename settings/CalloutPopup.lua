@@ -473,7 +473,7 @@ end
 -- What it sends again, and the window fitted to it (a typed wording, a situation change).
 local function refreshLive()
     if not (draft and ctx) then return end
-    for _, fn in ipairs(ctx.qcLive or {}) do pcall(fn) end
+    Ed.RunLive(ctx)   -- the lines Ed.Live drew, among the refreshers (settings/Editors.lua)
     fit()
 end
 

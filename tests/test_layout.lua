@@ -535,7 +535,8 @@ end)
 -- ── kept tab bodies (LibKa0s#160, OptionsTabbed 5; owner ruling R17) ─────────────────────────
 -- The schema-only pages keep the body of a tab the player leaves: a click back (a view switch, the
 -- library's SelectTab or tab button) re-shows the same widgets with their values re-read, and a
--- profile change re-shows the tab on screen. The editor pages are not kept (Editors.lua, KEPT TABS).
+-- profile change re-shows the tab on screen. The editor pages keep one body a tab a member since
+-- FU-QC-LISTS (Editors.lua, KEPT TABS; the cases at the end of this file).
 
 local function settled(P)
     P.flush()   -- a first visit's rest is stepped (OptionsTabbed 5); a body still stepping is never kept
@@ -606,4 +607,169 @@ test("layout: [general] kept tabs: a click back onto the first tab re-shows its 
     local back = P.during(function() H.SelectTab("general", first) end)
     -- red under: no `keep` on the General page's render
     assertTrue(#back < 3, "the first tab was re-shown, not built: made " .. #back)
+end)
+
+-- ── the editor pages' kept bodies (FU-QC-LISTS; LibKa0s OptionsTabbed 6, the owner's C6) ─────────
+-- The Groups, Pad and Dial pages keep one body a tab a member: a tab click and the band's picker are
+-- view switches that re-show a body already drawn, its pooled list carried with it (O.KeepOwn) and
+-- its later rows recorded into it (O.KeepDefer); a library write, a profile change and a skin switch
+-- build anew.
+
+local function calloutGroup(NS, name, n)
+    local gid = NS.Library.CreateGroup({ name = name })
+    for i = 1, n do
+        NS.Library.CreateCalloutIn(gid, { name = name .. " C" .. i, text = "Line " .. i, channel = "party" })
+    end
+    return gid
+end
+
+-- Whether `made` (the widgets a click made) holds any of a tab body's: the band above the strip is
+-- drawn on every render, a body is Labels, rows and the rest.
+local function bodyMade(P, made)
+    local n = 0
+    for _, w in ipairs(made) do
+        if w.type == "Label" or w.type == "InteractiveLabel" or w.type == "Heading" or w.type == "Icon" then n = n + 1 end
+    end
+    return n + #P.all(made, "Button", "Add callout") + #P.all(made, "Dropdown", "Add group")
+end
+
+-- Pick `gid` on the Groups page as the band's picker does (a view refresh), and let it land.
+local function pickGroup(NS, P, gid)
+    local Ed = NS.addon.Settings.Editors
+    Ed.Select("group", gid)
+    Ed.RequestRefresh(true)
+    settled(P)
+end
+
+test("layout: [FU-QC-LISTS] a click back onto Callouts re-shows its body and its pooled list: nothing made, its rows bound and dragging", function()
+    local NS, _, P = open("Groups")
+    local H = NS.addon.Settings.Helpers
+    local gid = calloutGroup(NS, "Kept", 3)
+    pickGroup(NS, P, gid)
+    P.during(function() H.SelectTab("groups", "callouts") end)
+    settled(P)
+    local ctx = P.ctx("groups")
+    local rl = ctx.qcPool
+    assertTrue(rl ~= nil, "the Callouts list is a pooled list")
+    local label = rl:RowFor(1).qcParts.label
+    H.SelectTab("groups", "General")
+    settled(P)
+    local back = P.during(function() H.SelectTab("groups", "callouts") end)
+    -- red under: no `keep` on the Groups page (the tab is built anew on every click back)
+    assertEqual(bodyMade(P, back), 0, "the body was re-shown, not built")
+    assertTrue(ctx.qcPool == rl, "the same list, carried by the body (O.KeepOwn)")
+    assertFalse(label.__released == true, "its rows kept their widgets")
+    assertEqual(rl:Stats().count, 3, "bound again on the re-show")
+    assertTrue(rl:RowFor(1).handle:IsShown(), "the handle is still there")
+    rl.opts.onMove(1, 3)
+    local order = NS.db.profile.groups[gid].callouts
+    assertEqual(NS.Library.Callout(order[3]).name, "Kept C1", "a drag on the re-shown list moves the callout")
+end)
+
+test("layout: [FU-QC-LISTS] the picker keeps one body a group; a library write lets them go and builds anew", function()
+    local NS, _, P = open("Groups")
+    local H = NS.addon.Settings.Helpers
+    local a, b = calloutGroup(NS, "Alpha", 2), calloutGroup(NS, "Beta", 2)
+    pickGroup(NS, P, a)
+    H.SelectTab("groups", "callouts")
+    settled(P)
+    local ctx = P.ctx("groups")
+    local alpha = ctx.qcPool
+    local hold = alpha:RowFor(1).qcParts.hold
+    pickGroup(NS, P, b)
+    assertTrue(ctx.qcPool ~= alpha, "Beta's body has its own list")
+    local back = P.during(function() pickGroup(NS, P, a) end)
+    -- red under: Ed.RequestRefresh(true) refreshing outside a view switch (Alpha's body let go)
+    assertNil(P.find(back, "Label", "Alpha C1"), "Alpha's body was re-shown, its rows not drawn again")
+    assertTrue(ctx.qcPool == alpha, "with its own list")
+    NS.Library.CreateCalloutIn(a, { name = "Alpha C3", text = "Line 3", channel = "party" })
+    local rebuilt = P.during(function() settled(P) end)
+    -- red under: a structural refresh run as a view switch (the stale body re-shown)
+    assertTrue(hold.__released == true, "the kept body's rows went back to AceGUI")
+    local texts = {}
+    for _, w in ipairs(rebuilt) do if w.type == "Label" and w.text then texts[#texts + 1] = w.text end end
+    assertTrue(table.concat(texts, "|"):find("Alpha C3", 1, true) ~= nil, "the list drawn anew, with the new callout")
+end)
+
+test("layout: [FU-QC-LISTS] a body drawn under another skin is built anew, not re-shown", function()
+    local NS, m, P = open("Groups")
+    local H = NS.addon.Settings.Helpers
+    local Skin = m.LibStub("LibKa0s-Skin-1.0")
+    Skin:SetIgnore("QuickComms", false, false)
+    pickGroup(NS, P, calloutGroup(NS, "Skinned", 2))
+    H.SelectTab("groups", "callouts")
+    settled(P)
+    H.SelectTab("groups", "General")
+    settled(P)
+    Skin:SetChoice("QuickComms", "ka0s", "obsidian")
+    settled(P)
+    local back = P.during(function() H.SelectTab("groups", "callouts") end)
+    settled(P)
+    -- red under: no Ed.SkinStamp probe (the rows' gold baked in the old skin re-shown)
+    assertTrue(P.find(back, "Button", "Add callout") ~= nil, "the tab was built anew")
+end)
+
+test("layout: [FU-QC-LISTS] What it sends keeps every row of its stepped fill, and its lines stay live after a re-show", function()
+    local NS, _, P = open("Groups")
+    local H = NS.addon.Settings.Helpers
+    local Ed = NS.addon.Settings.Editors
+    local gid = calloutGroup(NS, "Long", 30)
+    pickGroup(NS, P, gid)
+    P.stepFill()
+    H.SelectTab("groups", "preview")
+    local ctx = P.ctx("groups")
+    assertTrue(Ed.Filling(ctx), "a screen first, the rest stepped")
+    for _ = 1, 10 do P.flush() end
+    assertFalse(Ed.Filling(ctx))
+    local record = ctx.qcTable
+    assertEqual(record.boxes, 30, "every row drawn and boxed")
+    local last = record.cells[30].label
+    H.SelectTab("groups", "General")
+    settled(P)
+    local back = P.during(function() H.SelectTab("groups", "preview") end)
+    -- red under: Ed.Fill's later rows drawn outside O.KeepDefer's part (the body re-shown short, or
+    -- never kept)
+    assertEqual(bodyMade(P, back), 0, "re-shown whole")
+    assertFalse(last.__released == true, "the last row is the body's")
+    local onScroll = false
+    for _, kid in ipairs(H.EnsureScroll(ctx).children) do
+        for _, c in ipairs(kid.children or {}) do if c == last then onScroll = true end end
+    end
+    assertTrue(onScroll, "the last row is back on the scroll with the body")
+    NS.db.profile.callouts[NS.db.profile.groups[gid].callouts[30]].text = "Changed"
+    Ed.RefreshLive()
+    -- red under: RefreshLive walking ctx.qcLive (a re-shown body's lines are on the page's refreshers)
+    assertTrue(last.text:find("Changed", 1, true) ~= nil, "the re-shown row's text is live: " .. tostring(last.text))
+end)
+
+test("layout: [FU-QC-LISTS] the Pad and Dial pages' Groups tabs are kept a member", function()
+    for _, page in ipairs({ { "Pad", "pads", "pad", "p1" }, { "Dial", "dials", "dial", "d2" } }) do
+        local NS, _, P = open(page[1], { page[3], page[4] })
+        local H = NS.addon.Settings.Helpers
+        H.SelectTab(page[2], "Groups")
+        settled(P)
+        local rl = P.ctx(page[2]).qcPool
+        assertTrue(rl ~= nil, page[1] .. ": a pooled list")
+        H.SelectTab(page[2], "General")
+        settled(P)
+        local back = P.during(function() H.SelectTab(page[2], "Groups") end)
+        -- red under: no `keep` on the page's registration
+        assertEqual(bodyMade(P, back), 0, page[1] .. ": re-shown")
+        assertTrue(P.ctx(page[2]).qcPool == rl, page[1] .. ": the same list")
+    end
+end)
+
+test("layout: [FU-QC-LISTS] the Pad page's General is built anew when the master lock moved under it", function()
+    local NS, _, P = open("Pad", { "pad", "p1" })
+    local H = NS.addon.Settings.Helpers
+    H.SelectTab("pads", "General")
+    settled(P)
+    local locked = NS.Setting("locked") ~= false
+    H.SelectTab("pads", "Groups")
+    settled(P)
+    NS.db.profile.locked = not locked
+    local back = P.during(function() H.SelectTab("pads", "General") end)
+    -- red under: no KeepProbe on the lock (the button's baked words re-shown)
+    assertTrue(P.find(back, "Button", locked and "Lock all pads" or "Unlock all pads") ~= nil,
+        "the lock button says what it does now")
 end)

@@ -4,8 +4,8 @@ local addonName, NS = ...
 -- LibKa0s#86), NS.MakeCopyWindow (the icon browser's Wowhead link window), NS.MakeDropdown (the
 -- Preview as window's situation list), NS.MakeTestStrip (the Comms Dial's test-mode strip, TS-1),
 -- NS.OpenContextMenu and NS.CloseMenu (the callout popup's
--- emote menu, the library's one shared menu) and NS.MakeReorderList (an editor page's
--- drag-to-reorder rows). NS.HasWidget says whether the library offers one.
+-- emote menu, the library's one shared menu), NS.MakeReorderPool (an editor page's
+-- drag-to-reorder rows) and NS.RowBox (the What it sends table's row boxes). NS.HasWidget says whether the library offers one.
 --
 -- THE FADE (LibKa0s#98, WidgetsFade minor 1; Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER,
 -- FF-2): NS.RegisterFade points the library at this addon's config (the profile's `window` table, the
@@ -21,7 +21,7 @@ local addonName, NS = ...
 -- `IconGrid:ApplyLock`). DEGRADED (the library absent): NS.MakeDragHandle answers nil and a pad
 -- stays where its saved point puts it; NS.MakeCopyWindow, NS.MakeDropdown, NS.MakeTestStrip (the dial
 -- keeps its hub label then), NS.OpenContextMenu and
--- NS.MakeReorderList answer nil too and NS.CloseMenu does nothing (the settings panel, and with it the
+-- NS.MakeReorderPool and NS.RowBox answer nil too and NS.CloseMenu does nothing (the settings panel, and with it the
 -- icon browser and the callout popup, is unavailable then anyway; the Preview as window stays unbuilt).
 -- Each widget is looked up on the major at call time, never cached, so a test's wrapper is the one met.
 
@@ -162,24 +162,39 @@ function NS.MakeLoadingState(parent, opts)
     return W.LoadingState(parent, opts)
 end
 
---- The library's ReorderList (drag-to-reorder rows), wearing this addon's skin, or nil when absent.
----
---- STAYS ON ReorderList, NOT ReorderPool (LibKa0s#161, the owner's R17: a site the move cannot keep
---- the behavior of stays, the reason recorded; the library's guide, docs/api Widgets "Migrating a
---- ReorderList site to ReorderPool"). Both callers are settings/Editors.lua's:
----   - Ed.ReorderRows (the Groups page's Callouts, the Pad and Dial pages' Groups): each row is an
----     AceGUI Table-layout SimpleGroup holding the icon Label (Ed.FramedImage), the edit and remove
----     Icons, skinned and handed back through AceGUI's pool (NS.SkinOnRelease), and the rows are
----     drawn a piece at a time by the stepped fill (Ed.Fill: a screen now, the rest over later
----     frames, each row joining the drag as it lands, smoke PL-7). A pool builds and binds every row
----     in one Refresh, so a long list's first draw would be one frame again.
----   - Ed.TableRows (the Groups page's What it sends): its rows vary in height (wrapped text) and
----     sit between section headings and column headers, not one stack, and none drags.
---- Neither reads the list's `.dragging`; a drag is asked through IsDragging() (WidgetsReorder 8).
---- @param spec table ReorderList spec: stride, handleIcon, handleTooltip, onMove
+--- Whether the library offers the pooled reorder list with host widgets and a stepped first build
+--- (WidgetsReorderPool 2, LibKa0s v1.139.0): the settings/Editors.lua lists need both.
+function NS.HasReorderPool()
+    return W ~= nil and type(W.ReorderPool) == "function" and type(W.REORDER_POOL) == "table"
+end
+
+--- The library's pooled ReorderPool over `parent` (drag-to-reorder rows that the list owns, made once
+--- and bound again), wearing this addon's skin, or nil when absent. Its only caller is
+--- settings/Editors.lua's Ed.ReorderRows (the Groups page's Callouts, the Pad and Dial pages' Groups;
+--- the owner's C6 of Ka0sAddonsCommonTasks docs/2026-12-22-IR_FOLLOWUPS, "pool the same rows"): each
+--- pooled row holds the AceGUI row it drew before (WidgetsReorderPool 2's host widgets), and the
+--- library steps its first build. A drag is asked through IsDragging(), never `.dragging`.
+--- @param parent table the frame the list sits on (an AceGUI holder's content)
+--- @param opts table ReorderPool opts
 --- @return table|nil
-function NS.MakeReorderList(spec)
-    if not (W and W.ReorderList) then return nil end
-    spec.owner = addonName
-    return W.ReorderList(spec)
+function NS.MakeReorderPool(parent, opts)
+    if not NS.HasReorderPool() then return nil end
+    opts.owner = addonName
+    return W.ReorderPool(parent, opts)
+end
+
+--- The library's row box on its own, behind `parent` (WidgetsReorder 9's W.RowBox), in this addon's
+--- skin: the What it sends table's rows, which are boxed and never dragged. nil without the library.
+--- @param parent table
+--- @return table|nil box
+function NS.RowBox(parent)
+    if not (W and type(W.RowBox) == "function" and parent) then return nil end
+    return W.RowBox(parent, { owner = addonName })
+end
+
+--- Give a box from NS.RowBox back (before its row goes back to AceGUI's pool). False for anything else.
+--- @return boolean
+function NS.ReleaseRowBox(box)
+    if not (W and type(W.ReleaseRowBox) == "function" and box) then return false end
+    return W.ReleaseRowBox(box)
 end

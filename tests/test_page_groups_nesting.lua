@@ -159,7 +159,7 @@ test("groups page: [preview table] Preview is the active-now line, then a table:
     assertTrue(P.find(w, "Label", "Lust") ~= nil)
     assertTrue(P.find(w, "Label", "Sends: /p Lust now") ~= nil)
     assertEqual(lists[#lists].rows, 2, "a boxed row per callout")
-    assertEqual(lists[#lists].specs[1].draggable, false, "nothing to drag")
+    assertTrue(lists[#lists].table, "the table's own boxes (W.RowBox), no reorder list: nothing to drag")
 end)
 
 test("groups page: [preview table] a group holding groups shows a titled table for its own callouts, then one per child", function()
@@ -178,8 +178,8 @@ test("groups page: [preview table] a group holding groups shows a titled table f
     end
     assertEqual(#P.all(w, "Label", "Callout"), 3, "each table has its header")
     assertTrue(P.find(w, "Label", "Sends: /p B2") ~= nil)
-    -- red under: a list per table (the page keeps one, so the others' boxes would never be reclaimed)
-    assertEqual(#lists, 1, "one box list for the tab")
+    -- red under: a table per block (one record, so the live lines and the fill are the tab's)
+    assertEqual(#lists, 1, "one table for the tab")
     assertEqual(lists[1].rows, 4, "a box per callout, across the tables")
 end)
 
@@ -229,7 +229,7 @@ test("groups page: [preview table] a group with no callouts says so, with no tab
     local w = P.tab("groups", "preview")
     assertTrue(P.hasText(w, "This group has no callouts yet."))
     assertNil(P.find(w, "Label", "Callout"), "no header for an empty table")
-    assertEqual(#lists, 0, "no box list")
+    assertEqual(#lists, 0, "no table")
 end)
 
 -- ── Inherit when conditions (2026-10-18-when-drawers-design.md §3) ─────────────────────────

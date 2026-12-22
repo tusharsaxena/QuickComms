@@ -137,6 +137,13 @@ if not lib then
     -- The kept-body probe (LibKa0s v1.138.0, OptionsTabbed minor 5, LibKa0s#160). Without the
     -- library no body is kept, so there is nothing to probe: a no-op.
     H.KeepProbe              = function() end
+    -- The kept body's own objects and later fill (LibKa0s v1.139.0, OptionsTabbed minor 6). Without
+    -- the library no body is recorded: KeepOwn records nothing and answers false, and KeepDefer's
+    -- part just runs the fill, as the live ones answer outside a recorded draw.
+    H.KeepOwn                = function() return false end
+    H.KeepDefer              = function()
+        return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
+    end
     H.CreateOptionsPanel   = function() sayAtLoad() end
     H.OpenOptionsPanel     = function() sayOnConfig() end
     return

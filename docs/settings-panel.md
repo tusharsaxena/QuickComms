@@ -31,8 +31,10 @@ The General and Auto-thank pages keep the body of a tab the player leaves (LibKa
 R17: `keep = true` on their `RenderTabbedSchema`, and Auto-thank's `Ed.RegisterPage` hooks), so a
 click back re-shows the same widgets with their values re-read, and Auto-thank's structural refresh,
 a profile change included, runs as a view switch (`Editors.RequestRefresh`). The Groups, Pad and Dial
-pages are not kept; the reasons are KEPT TABS in `settings/Editors.lua` and
-[`performance.md`](performance.md).
+pages keep one body a tab a member (FU-QC-LISTS, the owner's C6): a tab click and the band's picker
+re-show a body already drawn, with its pooled list, its later rows and its live lines; a library
+write, a profile change, Preview as… or a skin switch builds the tab afresh (KEPT TABS in
+`settings/Editors.lua`, and [`performance.md`](performance.md)).
 
 ## General → Master controls
 

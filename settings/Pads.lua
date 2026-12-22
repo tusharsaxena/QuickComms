@@ -99,7 +99,7 @@ function PD.Edit(id)
     if NS.Compat.InCombat() then return Ed.OpenPage(PAGE) end
     if Ed.Selected("pad") ~= id then
         Ed.Select("pad", id)
-        Ed.RequestRefresh()
+        Ed.RequestRefresh(true)
     end
     return Ed.OpenPage(PAGE)
 end
@@ -175,6 +175,11 @@ local function renderGeneral(ctx, rows)
         return
     end
     h.RenderRows(ctx, Ed.Scalar(rows), nil, nil, { noHeadings = true })
+    -- What this tab's shape and baked words follow, for a kept body (O.KeepProbe): the pad's closed
+    -- flag (Show this pad) and the master lock (the lock button's words).
+    h.KeepProbe(ctx, function()
+        return tostring(NS.SlashVerbs.PadClosed(id)) .. "\0" .. tostring(NS.Setting("locked") ~= false)
+    end)
     -- A pad closed with its X (AF-STRIP-QC, AF-HDR-QC): one of the three ways back, beside /qc show and
     -- the launcher's Show window. Shown only while this character has it closed.
     if NS.SlashVerbs.PadClosed(id) then
@@ -217,12 +222,17 @@ local function renderGroups(ctx, rows)
         h.TextRow(ctx, L["This pad lists no group. Add one above."])
     else
         h.TextRow(ctx, L["Higher groups come first on the pad. Drag to reorder."], { gapBelow = true })
-        local active = NS.Resolver.ActiveGroups(NS.Library.AllGroups(), Ed.Snapshot())
-        local entries = {}
-        for i, gid in ipairs(list) do
-            entries[i] = { id = gid, label = groupLabel(gid, active),
-                removeTooltip = L["Take this group off the pad. The group itself is kept."],
-                remove = function() NS.Library.RemoveGroupFromSurface("pad", id, gid) end }
+        -- Read when drawn and again when a kept body is re-shown (Ed.ReorderRows).
+        local function entries()
+            local active = NS.Resolver.ActiveGroups(NS.Library.AllGroups(), Ed.Snapshot())
+            local member = NS.db.profile.pads[id]
+            local out = {}
+            for i, gid in ipairs(member and member.groups or {}) do
+                out[i] = { id = gid, label = groupLabel(gid, active),
+                    removeTooltip = L["Take this group off the pad. The group itself is kept."],
+                    remove = function() NS.Library.RemoveGroupFromSurface("pad", id, gid) end }
+            end
+            return out
         end
         Ed.ReorderRows(ctx, PAGE, entries, function(from, to) PD.MoveGroup(id, from, to) end)
     end
@@ -275,7 +285,7 @@ local function render(ctx)
         tooltip = L["Which Comms Pad this page edits."],
         onSelect = function(v)
             Ed.Select("pad", v)
-            Ed.RequestRefresh()
+            Ed.RequestRefresh(true)   -- a view refresh: the pad left keeps its tab bodies
         end,
         action = { text = L["New pad"], tooltip = L["Make a new Comms Pad holding the built-in groups, and edit it here."],
             onClick = PD.Create },
@@ -289,11 +299,11 @@ local function render(ctx)
         { key = SECTION_HEADER, render = renderStyled },
         { key = BUTTON, render = renderStyled },
         { key = ICONS, render = renderStyled },
-    })
+    }, "pad")
 end
 
 Ed.RegisterPage(PAGE, L["Pad"], "PadsPanel", render, {
     tooltip = L["Put the selected pad's visibility, groups-as, layout, window, header, section titles, buttons and icons back to their defaults, and turn it on. Its name, groups and position are kept."],
     -- One act (Library.Batch): the pads rebuild once, not once per row.
     onClick = function(ctx) NS.Library.Batch(function() H().RestoreDefaults(PAGE, ctx) end) end,
-})
+}, { keep = "member" })   -- kept tab bodies, one a tab a pad (Editors.lua KEPT TABS; the owner's C6)

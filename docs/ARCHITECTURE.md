@@ -54,7 +54,7 @@ Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBO
 LibSharedMedia, LibDataBroker, LibDBIcon
 and LibCustomGlow-1.0 (the Icons tab's glows, resolved at call time by LibKa0s-Glow-1.0 and optional; versions and
 licenses in `DEPENDENCIES.md`) are vendored under `libs/`, and so is the whole
-LibKa0s v1.138.0 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
+LibKa0s v1.139.1 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
 lists the toolchain):
 
 | Major | Setup file | Gives |
@@ -66,7 +66,7 @@ lists the toolchain):
 | Env | `core/EnvSetup.lua` | the addon's own TOC metadata and version |
 | Pool | `core/PoolSetup.lua` | the frame pool (one array pool per pad for its buttons; per dial, one for its ring containers and one per container for its wedges) |
 | Glow | `core/GlowSetup.lua` | the stateless LibCustomGlow-1.0 driver (`NS.GlowLib`): `modules/Glow.lua` starts and stops the icon and button glows through it under its two keys |
-| Widgets | `core/WidgetsSetup.lua` | the one file that leases the major: the drag strip (`NS.MakeDragHandle`) on each pad's growth edge, placed by the library's DragHandle place spec (WidgetsDragPlace, LibKa0s#120, PS-QC), every own window's title-bar marks (`NS.HeaderButtons`, `W.HeaderButtons` with this owner, and `NS.HEADER`, the strip's figures), the reorder lists on the editor pages (`NS.MakeReorderList`), the icon browser's Wowhead address window (`NS.MakeCopyWindow`, the library's `CopyWindow`), the Preview as window's dropdown (`NS.MakeDropdown`), the callout popup's emote menu (`NS.OpenContextMenu`, `NS.CloseMenu`) and the dial's amber test strip (`NS.MakeTestStrip`, the library's `TestStrip`, the marker of test mode and of each preview flavor); `NS.HasWidget` asks whether one is there; the fade (WidgetsFade, LibKa0s#98): `NS.RegisterFade` (the profile's `window` table, General → Window), `NS.FadeShow` / `NS.FadeHide` / `NS.FadeShown` / `NS.Fader` / `NS.FadeIsFading` for the Preview as window, the pads (fade in only) and the callout popup (fade in only) ([`settings-panel.md`](settings-panel.md#general--window)) |
+| Widgets | `core/WidgetsSetup.lua` | the one file that leases the major: the drag strip (`NS.MakeDragHandle`) on each pad's growth edge, placed by the library's DragHandle place spec (WidgetsDragPlace, LibKa0s#120, PS-QC), every own window's title-bar marks (`NS.HeaderButtons`, `W.HeaderButtons` with this owner, and `NS.HEADER`, the strip's figures), the pooled reorder lists on the editor pages (`NS.MakeReorderPool`, `NS.HasReorderPool`) and What it sends' row boxes (`NS.RowBox`, `NS.ReleaseRowBox`), the icon browser's Wowhead address window (`NS.MakeCopyWindow`, the library's `CopyWindow`), the Preview as window's dropdown (`NS.MakeDropdown`), the callout popup's emote menu (`NS.OpenContextMenu`, `NS.CloseMenu`) and the dial's amber test strip (`NS.MakeTestStrip`, the library's `TestStrip`, the marker of test mode and of each preview flavor); `NS.HasWidget` asks whether one is there; the fade (WidgetsFade, LibKa0s#98): `NS.RegisterFade` (the profile's `window` table, General → Window), `NS.FadeShow` / `NS.FadeHide` / `NS.FadeShown` / `NS.Fader` / `NS.FadeIsFading` for the Preview as window, the pads (fade in only) and the callout popup (fade in only) ([`settings-panel.md`](settings-panel.md#general--window)) |
 | Tooltip | `core/TooltipSetup.lua` | the one file that leases `LibKa0s-Tooltip-1.0` (AD-92-QC, LibKa0s#92): where every tooltip the addon places itself opens, `NS.Tip.Beside` for a body element and `NS.Tip.Attached` for a chrome element (the library's `T.PlaceOr`, Tooltip minor 2, RV124A-QC), `NS.Tip.ShowLines` for a titled tooltip of plain lines (`T.ShowLines`) and `NS.Tip.HideFor` for every leave (`T.HideFor`) ([`tooltip-placement.md`](tooltip-placement.md)); no stub, since each seam degrades inline to a plain attach above the element (`tests/test_tooltips.lua` holds every other file off the major) |
 | Bus | `core/Bus.lua` | the strict message catalog and the tracked receivers |
 | Lifecycle | `core/LifecycleSetup.lua` | the stand-down latch |
@@ -82,16 +82,18 @@ lists the toolchain):
 `core/Compat.lua` with a library-absent body); `LibKa0s-Sim-1.0` is read at call time for one thing, the sample
 crowd (`Sim.SampleCrowd`) that names test mode's sample toast caster (`modules/AutoThank_Toast.lua`
 `TH.SampleName`, FB2-QC-01, LibKa0s#104), and this addon runs no sim; `LibKa0s-Role-1.0` is wired in `core/Compat.lua` too (the role and the class's specializations, QFE-F4, each with a library-absent fallback); `LibKa0s-Item-1.0` is vendored and not wired; and of the Widgets major
-`DragHandle`, `HeaderButtons`, `ReorderList`, `CopyWindow`, `Dropdown`, `ContextMenu` (the callout popup's emote menu),
+`DragHandle`, `HeaderButtons`, `ReorderPool`, `RowBox`, `ReleaseRowBox`, `CopyWindow`, `Dropdown`, `ContextMenu` (the callout popup's emote menu),
 `CloseMenu`, `TestStrip` (the dial's test and preview marker) and the fade (`RegisterFade`, `FadeShow`,
 `FadeHide`, `FadeShown`, `FadeIsFading`, `Fader`) are used, every one through `core/WidgetsSetup.lua` (`tests/test_setup.lua` holds every other
-file off the major). The two reorder lists stay on `ReorderList` and do not move to the pooled
-`ReorderPool` (LibKa0s#161, the owner's R17, which lets a site stay when the move cannot keep its
-behavior): `Ed.ReorderRows`' rows are AceGUI widgets (the icon Label, the edit and remove Icons,
-skinned and released through AceGUI's pool) drawn a piece at a time by the stepped fill
-(`Editors.Fill`, each row dragging as soon as it lands), where a pool builds and binds every row in
-one frame; `Ed.TableRows`' rows vary in height and sit between headings, and none drags. The reasons
-are beside `NS.MakeReorderList`; neither list's `.dragging` is read (`tests/test_editors.lua`). Each
+file off the major). The editor pages' reorder lists (the Callouts list, the Pad and Dial Groups
+lists) are the pooled `ReorderPool` (LibKa0s#161, the owner's C6 in Ka0sAddonsCommonTasks
+docs/2026-12-22-IR_FOLLOWUPS, WidgetsReorderPool 2): each pooled row holds the AceGUI row it drew
+before (the icon Label, the edit and remove Icons, skinned and released through AceGUI's pool), so a
+row looks as it did; the first build steps a screen at a time (`firstRows`, `stepRows`), each row
+dragging as soon as it lands; and a list a body lets go waits on `Ed.free` for the next body.
+`Ed.TableRows`' rows (What it sends) vary in height and sit between headings, and none drags: each is
+boxed by the library's `W.RowBox` (WidgetsReorder 9). No list's `.dragging` is read
+(`tests/test_editors.lua`). Each
 setup file holds a descriptor and a degradation stub, and `tests/test_surface_parity.lua` holds every
 stub to the live surface.
 
@@ -397,10 +399,12 @@ at 418. `tests/test_dial.lua` was split the same way at 1471 lines (2026-10-31):
 `locales/enUS_Settings.lua`, so `enUS.lua` was 693 lines then, beside `enUS_Settings.lua` at 826, and
 `tests/test_locale.lua` holds the union gates and the placement both ways; auto-thank added a third
 topic file, `locales/enUS_AutoThank.lua`, the strings only `modules/AutoThank*.lua` reads. Today
-`enUS.lua` is 898 lines, `enUS_Settings.lua` 967 and `enUS_AutoThank.lua` 29. Fourteen files sit in the
-1000-1500 band (`modules/Library.lua` 1494, `core/Compat.lua` 1050, `settings/SchemaMembers.lua` 1106,
-`modules/Pad_Render.lua` 1040, `settings/CalloutPopup.lua` 1008, `tests/test_callout_popup.lua` 1380,
-`tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_page_groups.lua` 1278,
-`tests/test_autothank.lua` 1185, `tests/test_pad.lua` 1076, `tests/test_skin_flip.lua` 1071,
-`tests/test_database.lua` 1029, `tests/test_builtins.lua` 1024; recounted 2026-12-16); `modules/Library.lua` is the nearest the cap, and the
+`enUS.lua` is 898 lines, `enUS_Settings.lua` 967 and `enUS_AutoThank.lua` 29. Sixteen files sit in the
+1000-1500 band (`modules/Library.lua` 1494, `settings/Editors.lua` 1221, `settings/SchemaMembers.lua` 1106,
+`modules/Surfaces.lua` 1092, `modules/Pad_Render.lua` 1056, `core/Compat.lua` 1050,
+`settings/CalloutPopup.lua` 1013, `tests/test_page_groups.lua` 1444, `tests/test_callout_popup.lua` 1380,
+`tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_autothank.lua` 1185,
+`tests/test_pad.lua` 1076, `tests/test_skin_flip.lua` 1071, `tests/test_database.lua` 1029,
+`tests/test_builtins.lua` 1024; recounted 2026-12-22, FU-QC-REV); `modules/Library.lua` and
+`tests/test_page_groups.lua` are the nearest the cap, and the
 automated-test record's watch list gives each its disposition.

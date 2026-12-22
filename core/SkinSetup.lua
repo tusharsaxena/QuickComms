@@ -278,6 +278,16 @@ function NS.SkinPanelIgnored()
     return (Skin:GetIgnore(addonName)) == true
 end
 
+--- The look the library has applied to this owner: its source, its skin and whether the settings
+--- panel ignores it (the public Skin:GetChoice and Skin:GetIgnore), as one string. Nothing is
+--- resolved, so it is cheap enough for a kept tab's probe (settings/Editors.lua, Ed.SkinStamp): the
+--- colors a page bakes into its text are a function of it. "" without the library.
+function NS.SkinApplied()
+    if not (Skin and type(Skin.GetChoice) == "function") then return "" end
+    local source, skin = Skin:GetChoice(addonName)
+    return tostring(source) .. "\0" .. tostring(skin) .. "\0" .. tostring(NS.SkinPanelIgnored())
+end
+
 --- A color token's r, g, b, a for a settings page (`panel` true) or anything else (NS.SkinColor).
 function NS.SkinPanelColor(name, panel)
     if panel and NS.SkinPanelIgnored() then

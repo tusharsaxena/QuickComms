@@ -116,8 +116,10 @@ test("skin tools: the host's release work goes through NS.SkinOnRelease, never a
     end
     assertEqual(#hits, 0, "a host OnRelease callback:\n  " .. table.concat(hits, "\n  "))
     -- IC-QC: the icon chooser's swatch is the library's (O.IconChooser cleans up its own picker).
-    assertEqual(chained, 5, "the popup's release list, the reorder label, the table row, the table name, "
-        .. "a framed icon's edge (R5-ICON, Ed.FrameEdge)")
+    -- FU-QC-LISTS: a pooled row's group and the list's holder give AceGUI back its List layout, and a
+    -- table row gives its box back (W.ReleaseRowBox).
+    assertEqual(chained, 8, "the popup's release list, the reorder label, the pooled row's group, the list's "
+        .. "holder, the table row, the table row's box, the table name, a framed icon's edge (R5-ICON, Ed.FrameEdge)")
 end)
 
 test("skin tools: the Profiles page paints AceConfigDialog's tree after each Open", function()

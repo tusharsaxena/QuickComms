@@ -53,6 +53,7 @@ return function(NS, m)
     -- an editor page's long list draws a screen of rows and steps the rest (Editors.Fill). The cases
     -- written before it pin what a list draws, not when, so the helpers draw every row at once; a case
     -- that pins the stepping calls P.stepFill() (and tests/perf.lua measures the stepped first screen).
+    -- A pooled list reads FILL_FIRST once, when it is made (FU-QC-LISTS), so P.stepFill() comes first.
     local Ed = Settings.Editors
     local stepFirst = Ed and Ed.FILL_FIRST
     if Ed then Ed.FILL_FIRST = math.huge end
@@ -219,25 +220,51 @@ return function(NS, m)
         m.StaticPopupDialogs[shown[1]].OnAccept(nil, shown[4])
     end
 
-    --- Record every ReorderList built from here on: { opts, rows, specs } per list, latest last
-    --- (`specs`: each AddRow's spec, or false for none).
+    --- Record every list an editor page draws from here on, latest last: one view per
+    --- Editors.ReorderRows call (a pooled reorder list) and per Editors.TableRows call (a boxed table).
+    --- A list's view: `rows`, the rows its build has drawn (live while the list is this call's; what it
+    --- had drawn when its body gave it back, after); `specs[i]`, the drag spec of row i
+    --- (Editors.RowSpec); `opts.onMove`, the host's move; `rl`, the list. A table's view: `table = true`
+    --- and `rows`, its boxed rows.
     function P.reorderSpy()
-        local W = m.LibStub("LibKa0s-Widgets-1.0")
-        local real = W.ReorderList
-        local lists = {}
-        W.ReorderList = function(opts)
-            local r = real(opts)
-            local seen = { opts = opts, rows = 0, specs = {} }
-            lists[#lists + 1] = seen
-            local add = r.AddRow
-            r.AddRow = function(self, frame, spec, ...)
-                seen.rows = seen.rows + 1
-                seen.specs[seen.rows] = spec or false
-                return add(self, frame, spec, ...)
+        local views = {}
+        local rows, tables = Ed.ReorderRows, Ed.TableRows
+        Ed.ReorderRows = function(ctx, pageKey, entries, onMove)
+            local rl = rows(ctx, pageKey, entries, onMove)
+            if not rl then return rl end
+            if not rl.__spyRelease then
+                local release = rl.Release
+                rl.__spyGen, rl.__spyFrozen = 0, {}
+                rl.__spyRelease = true
+                rl.Release = function(self, ...)
+                    self.__spyFrozen[self.__spyGen] = self:Stats().laid
+                    self.__spyGen = self.__spyGen + 1
+                    return release(self, ...)
+                end
             end
-            return r
+            local gen, list = rl.__spyGen, rl.qcEntries
+            local view = { rl = rl, opts = { onMove = onMove } }
+            view.specs = setmetatable({}, { __index = function(_, i)
+                local e = list and list[i]
+                return e and Ed.RowSpec(e, onMove ~= nil) or nil
+            end })
+            views[#views + 1] = setmetatable(view, { __index = function(_, k)
+                if k ~= "rows" then return nil end
+                if rl.__spyGen ~= gen then return rl.__spyFrozen[gen] end
+                return rl:Stats().laid
+            end })
+            return rl
         end
-        return lists
+        Ed.TableRows = function(...)
+            local record = tables(...)
+            if record then
+                views[#views + 1] = setmetatable({ table = true }, { __index = function(_, k)
+                    if k == "rows" then return record.boxes end
+                end })
+            end
+            return record
+        end
+        return views
     end
 
     return P
