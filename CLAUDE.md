@@ -45,6 +45,6 @@ two with `--jobs auto` (every suite stands on its own, `docs/testing.md` -> Suit
 `tests/_kit/` (vendored; re-vendor instead). Never auto-stage/commit/push and never bump the version
 without an explicit instruction.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.140.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.140.1 (MIT).
 LibKa0s icons: all (icon browser).
 LibKa0s forever: no.
