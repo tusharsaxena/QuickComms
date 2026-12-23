@@ -350,6 +350,9 @@ end
 -- padPageTabLayout 390600 -> 481000 bytes (471541, default profile), dialPageTabPaging 875200 ->
 -- 901500 (883811, Forever), testModeStart 14400 -> 17700 (17311, Forever: Ed.RefreshLive walks the
 -- kept bodies' refreshers for their live lines).
+-- The LibKa0s v1.140.0 re-vendor (LN-RV-QuickComms) moved one: Stepper 2's New makes the announcer's
+-- end and drop closures and two more run fields, so the surfaces' stepper allocates 344 bytes more on
+-- firstBuildRequest, 7392 on both profiles (was 7048), and its ceiling is 7600. No count moved.
 local BUDGET_CEIL = {
     debugConsoleFirstOpen         = { bytes = 337400, api = 75, widgets = 0, frames = 17 },
     debugConsoleReopen            = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -365,7 +368,7 @@ local BUDGET_CEIL = {
     toastFirstShow                = { bytes = 208800, api = 38, widgets = 0, frames = 8 },
     previewWindowFirstOpen        = { bytes = 417700, api = 47, draws = 0, frames = 10, warms = 0, widgets = 0 },
     previewStart                  = { bytes = 334600, api = 20, draws = 0, frames = 0, warms = 0, widgets = 0 },
-    firstBuildRequest             = { bytes = 7300, api = 12, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    firstBuildRequest             = { bytes = 7600, api = 12, draws = 0, frames = 0, warms = 0, widgets = 0 },
     firstBuild                    = { bytes = 15644800, api = 1511, steps = 12, draws = 2, frames = 452, warms = 10, widgets = 0 },
     battlegroundEnter             = { bytes = 13376100, api = 1380, steps = 8, draws = 2, frames = 345, warms = 6, widgets = 0 },
     libraryWriteUnshown           = { bytes = 1193100, api = 32, steps = 2, draws = 0, frames = 0, warms = 0, widgets = 0 },
