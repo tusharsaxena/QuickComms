@@ -54,7 +54,7 @@ Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBO
 LibSharedMedia, LibDataBroker, LibDBIcon
 and LibCustomGlow-1.0 (the Icons tab's glows, resolved at call time by LibKa0s-Glow-1.0 and optional; versions and
 licenses in `DEPENDENCIES.md`) are vendored under `libs/`, and so is the whole
-LibKa0s v1.139.1 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
+LibKa0s v1.141.0 payload, of which eighteen majors are wired, one setup file each (`DEPENDENCIES.md`
 lists the toolchain):
 
 | Major | Setup file | Gives |
@@ -81,7 +81,7 @@ lists the toolchain):
 `LibKa0s-Compat-1.0` is wired for its two secret guards only (`IsSecret`, `IsSafeKey`, assigned in
 `core/Compat.lua` with a library-absent body); `LibKa0s-Sim-1.0` is read at call time for one thing, the sample
 crowd (`Sim.SampleCrowd`) that names test mode's sample toast caster (`modules/AutoThank_Toast.lua`
-`TH.SampleName`, FB2-QC-01, LibKa0s#104), and this addon runs no sim; `LibKa0s-Role-1.0` is wired in `core/Compat.lua` too (the role and the class's specializations, QFE-F4, each with a library-absent fallback); `LibKa0s-Item-1.0` is vendored and not wired; and of the Widgets major
+`TH.SampleName`, FB2-QC-01, LibKa0s#104), and this addon runs no sim; `LibKa0s-Role-1.0` is wired in `core/Compat.lua` too (the role and the class's specializations, QFE-F4, each with a library-absent fallback); `LibKa0s-Stepper-1.0` is read at load in `modules/Surfaces.lua` with no setup file (the stepped surfaces rebuild, QC-PL-1: one surface a frame, the run taken in the caller's frame when the library is absent; its counts in diagnostics through `S.RunStats`); `LibKa0s-Item-1.0` is vendored and not wired; and of the Widgets major
 `DragHandle`, `HeaderButtons`, `ReorderPool`, `RowBox`, `ReleaseRowBox`, `CopyWindow`, `Dropdown`, `ContextMenu` (the callout popup's emote menu),
 `CloseMenu`, `TestStrip` (the dial's test and preview marker) and the fade (`RegisterFade`, `FadeShow`,
 `FadeHide`, `FadeShown`, `FadeIsFading`, `Fader`) are used, every one through `core/WidgetsSetup.lua` (`tests/test_setup.lua` holds every other
