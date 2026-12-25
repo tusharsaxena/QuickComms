@@ -72,7 +72,8 @@ gear, the X and a `?`, and right-clicking the strip also opens the settings. The
 
 The Comms Dial opens on a key you bind under Options → Keybindings → Ka0s Quick Comms, or on the
 Keybindings tab of the addon's General page. With one group active it opens on that group's callouts;
-with several it shows the groups first. Click a slice, or press 1 to 8, to send it or open it. A right
+with several it shows the groups first (Show groups as Flat, on the Dial page's Groups tab, puts the
+callouts on the first ring instead). Click a slice, or press 1 to 8, to send it or open it. A right
 click goes back a ring. When a ring holds more than fits, the arrows under the dial, the Left and Right
 arrow keys or the mouse wheel turn the page. Escape, the key again or a click outside closes it, and
 the next press opens where you left off. Its open and close animation is on the Dial page's Layout and
@@ -84,7 +85,9 @@ channel, an emote, a ping, a raid marker, a world marker, a macro, a cooldown an
 condition follows the role you play, read from the game (on WoW Forever, from the talent tree you spent
 most in), or one you pick on General → Behavior → Role, saved per character. The built-in groups are
 ordinary groups, so change or delete what you like; Restore built-in groups puts back what you deleted.
-The Pad and Dial pages set how each one looks.
+Right-click a group's title on a pad to edit it. The Pad and Dial pages set how each one looks, and
+New pad or New dial makes another; the first four dials each have their own key. A pad shows its groups
+as sections, one list or tabs that the mouse wheel switches.
 
 The whole addon wears a skin: Ka0s Default (WoW Forever on that client) or one of eight others. A
 picker asks the first time you log in, and `/qc skin` or Open skin selector on the minimap menu brings
@@ -127,7 +130,8 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
 - Each group has conditions for when it applies, such as "in a Mythic+ key" or "I'm the tank". Quick
   Comms checks them against where you are and shows the groups that match, in the order you set.
 - The text is prepared out of combat and loaded onto secure buttons, so a press sends it to the right
-  channel (say, yell, party, instance, raid, raid warning, General or emote) even during a boss.
+  channel even during a boss: say, yell, party, instance, raid, raid warning, General, emote, Smart
+  group (instance, raid or party, whichever you are in) or Smart lead (raid warning when you can).
   General falls back to say when you haven't joined it. An emote callout sends its text as a custom
   emote (`/e`), on Retail and WoW Forever alike.
 - One press can do several things at once: send the line, perform one of the game's own emotes
@@ -147,8 +151,8 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
 - Thirteen built-in callouts perform a fitting emote with their line: Hello waves, Ready readies,
   GLHF cheers, the three thanks callouts `/thank`, ggnt says bye, Rare spotted points, Elite help asks
   for help, Pulling charges, Need mana says you are out of mana, and Wipe (Dungeon and Raid) flees.
-  Raid's Heal me plays the `/healme` voice emote. An existing profile gets an emote only on callouts
-  you left as shipped, and Dungeon and Raid gain a Heal me callout once. Arena and battleground
+  Raid's Heal me plays the `/healme` voice emote. A profile from before these emotes shipped gets them
+  only on callouts you left as shipped. Arena and battleground
   callouts get none, since the game locks emotes in a PvP match.
 - A new profile's Dungeon and Raid sets carry the boss calls (Soak, Spread, Stack), cooldown calls
   (Offensive, Defensive) and a Kick Target callout that names your target, pings it Warning and marks
@@ -169,9 +173,8 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc 
 - The built-in **Pings** group holds Attack, Warning, On my way and Assist: one press pings your target,
   with no chat line. Like Raid marks it is always available, sits last on a new profile's pad and dial,
   and waits in your groups on an older profile until you add it. A callout given text says it as it pings.
-  Because these groups are always available, the dial always has at least two groups to show, so it opens on
-  its ring of groups rather than straight on one group's callouts.
-  Both go through the game's own `/ping` and `/tm` commands on the same secure button, and work in
+  Because these groups are always active, a new profile's dial opens on its ring of groups rather than
+  straight on one group's callouts. Pings and raid marks go through the game's own `/ping` and `/tm` commands on the same secure button, and work in
   combat too, on Retail and WoW Forever. With no target nothing is pinged or marked and the press
   tells you why; in a raid, marking needs leader or assist.
 - Three built-in groups run a game command on each button, some saying something to the group first:
