@@ -435,7 +435,7 @@ user group, so there is no Callouts page and no shared callout.
 
 `settings/CalloutPopup.lua`: one callout of one user group, new or listed. It is not a page (no
 sidebar entry, no banner, no Defaults). The window is built from Blizzard's own
-`SettingsFrameTemplate` (its background, its border with the window title "Ka0s Quick Comms", and
+`SettingsFrameTemplate` (its background, its border with the window title "Quick Comms", and
 its close X), painted as the skin's window, and inside it the pages' own building blocks draw the rest (the library's panel
 factory for the header and its gold rule, the Helpers' rows and red button pair, `Ed.IconChooser`).
 The window and its catcher are `settings/ModalWindow.lua`'s; the icon browser's are the same window, lifted into LibKa0s-IconBrowser-1.0 at v1.86.0.
@@ -454,7 +454,7 @@ title bar and background come from the template, and its `Bg` is lifted over the
 template declares it at absolute frame level 0), so the popup is as bright as the settings window.
 
 ```
-window   the settings template's window, in the skin, titled Ka0s Quick Comms  (its close X)
+window   the settings template's window, in the skin, titled Quick Comms       (its close X)
 header   New callout / Edit callout, the gold rule under it
 body     [Name          ] [Channel       ]   the callout.* member rows' labels and help
          [Text  (i)                       ]   across both columns; (i) is the token glyph
@@ -585,7 +585,7 @@ a group's General tab. It is not a page. Since LibKa0s v1.86.0 the browser is th
 (LibKa0s-IconBrowser-1.0, promoted out of this addon; its document is LibKa0s
 `docs/api/IconBrowser/version-1.3.3-docs.md`), and `settings/IconBrowser.lua` is the adapter that holds
 it through the major's lease (`IB.Lease`, `B.Lease()`, RV124A-QC) with this addon's spec and keeps `Settings.IconBrowser`'s surface; what follows is unchanged for
-the player. Its window is the popup's (Blizzard's `SettingsFrameTemplate`, titled "Ka0s Quick Comms",
+the player. Its window is the popup's (Blizzard's `SettingsFrameTemplate`, titled "Quick Comms",
 its close X, the gold header), 560 × 594, with its own full-screen catcher in the popup's
 `FULLSCREEN` strata, above the popup and the popup's catcher by a band of levels of its own
 (`LAYERS.LEVEL.MODAL_OVER`, far over the popup's `MODAL`, handed to the library as `spec.layers`): it
@@ -594,7 +594,7 @@ its pull-outs, the color picker and the Wowhead link window. Only one browser ex
 built on its first open. It wears the popup's skin.
 
 ```
-window   the settings template's window, in the skin, titled Ka0s Quick Comms  (its close X)
+window   the settings template's window, in the skin, titled Quick Comms       (its close X)
 header   Choose an icon, the gold rule under it
 tabs     [ Markers ][ Game icons ][ Glyphs ]   (the library's tab strip)
 toolbar  Game icons: Show (All / Spells / Items). Glyphs: Show (All / Open Iconic / Phosphor /
