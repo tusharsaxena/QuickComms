@@ -22,7 +22,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
 | SEND-1..11 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key, the callout cooldown (QC-3): out of combat, per callout, and in combat by client; its sweep in test mode and the previews (TS-2) |
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
-| PAD-1..35 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback, the header's stock minimize mark and the fold kept in the profile (MIN-QC); test mode's Raid marks and Pings faces (TS-1), and the World markers' broom after them (2026-12-16 TS-1); a folded pad in test mode and under Preview as (TS-4) |
+| PAD-1..36 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback, the header's stock minimize mark and the fold kept in the profile (MIN-QC); test mode's Raid marks and Pings faces (TS-1), and the World markers' broom after them (2026-12-16 TS-1); a folded pad in test mode and under Preview as (TS-4); a mode combat ends gives the live buttons back before lockdown (2026-12-26 TS-1) |
 | EDIT-1..41 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it; a callout's several wordings (QC-1) and a preview's fresh pick at each click (TS-3) |
 | PREVIEW-1..17 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row; {me} drawn as the sample "you" |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
@@ -651,6 +651,16 @@ Forever. Fold a pad with its minimize mark, then `/qc test` → the pad stays fo
 `<name>  PREVIEW`, and no buttons show. Fail: the pad unfolding when test mode or the preview starts, a handle
 without its TEST MODE or PREVIEW mark while folded, buttons drawn on a folded pad, or a fold the modes changed.
 Result: pass (owner-marked 2026-12-16)
+
+**PAD-36. A mode combat ends gives the live buttons back before lockdown (2026-12-26, TS-1, test/sim
+re-look).** Retail, then Forever. Stand in a key or on a target dummy with a pad showing its usual groups.
+`/qc test`, then attack the dummy → as combat starts, test mode ends with its one chat line, the placeholder
+faces and the `TEST MODE` strip go, and the pad and dial show your live buttons at once. Press a button in
+combat → it sends its line. Leave combat, `/qc preview arena`, then attack again → the same, with the
+`PREVIEW` strip going and your live buttons back. Fail: placeholder or previewed buttons left on the pad or the
+dial during the fight, a `TEST MODE` or `PREVIEW` strip still showing, a press in combat that echoes instead of
+sending, the stale hint on a pad that never changed, or an "action blocked" error.
+Result:
 
 ## Editors
 
@@ -3971,6 +3981,8 @@ R8-QC3 (Social and wordings): SW-1 to SW-4, new, each owed.
 Owed from the 2026-12-16 test/sim re-look (`docs/test-sim/2026-12-16/`): PAD-34 (TS-1) and WM-6 (TS-2) rewritten, their Results cleared; WM-7 (TS-2), SW-5 (TS-3), MS-6 (TS-4) and FADE-9 (TS-5), new. Each is owed on Retail and on Forever (WM-7 on Forever first).
 
 Owed from the window-titles run (2026-12-18, WT-QC, Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`): PREVIEW-17, new, owed on Retail, then Forever. The quoted titles in the callout popup, icon browser and preview checks are amended to the bare name; their passes stand for everything else they check.
+
+Owed from the 2026-12-26 test/sim re-look (`docs/test-sim/2026-12-26/`): PAD-36 (TS-1), new, owed on Retail, then Forever.
 
 ## Help glyph (2026-11-27)
 

@@ -974,11 +974,17 @@ function S.RunStats()
 end
 
 --- Ask for a rebuild: a stepped one from the next frame, or at the end of combat with the stale hint
---- showing meanwhile. Nothing is built before the first situation read, or while stood down.
+--- showing meanwhile. On the edge into combat (Restrictions says combat while InCombatLockdown() does
+--- not yet) the rebuild is built in this frame: the next frame is in lockdown, where a filed run would
+--- be held to combat's end, and a mode the edge ended would keep its disarmed plan for the fight
+--- (docs/test-sim/2026-12-26 TS-1; SendEngine's own edge rule for its rebakes is the same shape).
+--- Nothing is built before the first situation read, or while stood down.
 --- @return boolean filed (false: held for combat, or nothing to build)
 function S.Request(reason)
     if NS.IsStoodDown() or not State.situation then return false end
-    if NS.SendEngine.RunOrQueue("surfaces", function() S.Schedule(reason) end) then return true end
+    local build = S.Schedule
+    if NS.Restrictions.InCombat() and not NS.Compat.InCombat() then build = S.ApplyAll end
+    if NS.SendEngine.RunOrQueue("surfaces", function() build(reason) end) then return true end
     local stale = staleSet()
     local function mark(ids, setStale)
         for _, id in ipairs(ids) do
