@@ -31,6 +31,7 @@ NS.ToastStub = {
     Attach = none,
     Refresh = none,
     SetStack = function() return 1, "DOWN" end,
+    SetAlpha = function() return 1 end,
     ResetPosition = none,
     Preview = none,
     Current = none,
