@@ -61,6 +61,8 @@ Supports Retail and WoW Forever.
 
 ## Usage
 
+### The Comms Pad
+
 Step into a dungeon, a key, a raid, an arena or a battleground and the Comms Pad shows the callouts for
 it. Click one to send it. To move the pad, type `/qc unlock`, drag the strip on its edge, then
 `/qc lock`. The pad's header carries a lock, a minimize button, a gear for its settings and an X; the
@@ -68,7 +70,9 @@ minimize button (or a left click on the header) folds the pad to its header, and
 `/reload` until you expand it. The drag strip has the
 gear, the X and a `?`, and right-clicking the strip also opens the settings. The X hides that one pad;
 `/qc show`, Show window on the minimap menu, or Show this pad on its settings page brings it back.
-`/qc toggle`, or the Toggle Comms Pads key, hides every pad until you bring them back.
+`/qc toggle`, or the Toggle Comms Pads key, hides every pad until you bring them back. `/qc disable` switches the whole addon off until `/qc enable`.
+
+### The Comms Dial
 
 The Comms Dial opens on a key you bind under Options → Keybindings → Ka0s Quick Comms, or on the
 Keybindings tab of the addon's General page. With one group active it opens on that group's callouts;
@@ -78,6 +82,8 @@ click goes back a ring. When a ring holds more than fits, the arrows under the d
 arrow keys or the mouse wheel turn the page. Escape, the key again or a click outside closes it, and
 the next press opens where you left off. Its open and close animation is on the Dial page's Layout and
 animation tab.
+
+### Groups and callouts
 
 Your own callouts live on the Groups page. Add callout opens an editor for the name, the text, the
 channel, an emote, a ping, a raid marker, a world marker, a macro, a cooldown and an icon; the text can carry tokens such as `{target}` or
@@ -89,14 +95,7 @@ Right-click a group's title on a pad to edit it. The Pad and Dial pages set how 
 New pad or New dial makes another; the first four dials each have their own key. A pad shows its groups
 as sections, one list or tabs that the mouse wheel switches.
 
-The whole addon wears a skin: Ka0s Default (WoW Forever on that client) or one of eight others. A
-picker asks the first time you log in, and `/qc skin` or Open skin selector on the minimap menu brings
-it back. Picking a skin previews it on the windows and pads, and Apply keeps it; its close button and
-Escape put back the skin you had. The eye turns test mode on or off so the pads show placeholder
-buttons while you choose, and test mode goes back the way it was when the picker closes. The gear keeps
-your pick and opens General → Skin, which also holds Font outline and the font and texture pickers. The
-skin sets the windows' colors and the pads' and dials' fonts and borders. Colors you give a pad or a
-dial stay yours, and unticking *Use the skin's font* or *Use the skin's border* keeps your own.
+### Test mode and Preview as
 
 `/qc test`, or Test mode on General → Master controls, fills every pad with placeholder buttons, opens
 dial 1 under an amber TEST MODE strip and shows a sample thank toast, so you can place everything before
@@ -108,12 +107,23 @@ pad's header or the dial's middle, or type `/qc why`. That and the other read-ou
 callout's id, `/qc probe`, `/qc preview list`) write to the debug window, where **Copy** lets you share
 them.
 
+### Skins and fades
+
+The whole addon wears a skin: Ka0s Default (WoW Forever on that client) or one of eight others. A
+picker asks the first time you log in, and `/qc skin` or Open skin selector on the minimap menu brings
+it back. Picking a skin previews it on the windows and pads, and Apply keeps it; its close button and
+Escape put back the skin you had. The eye turns test mode on or off so the pads show placeholder
+buttons while you choose, and test mode goes back the way it was when the picker closes. The gear keeps
+your pick and opens General → Skin, which also holds Font outline and the font and texture pickers. The
+skin sets the windows' colors and the pads' and dials' fonts and borders. Colors you give a pad or a
+dial stay yours, and unticking *Use the skin's font* or *Use the skin's border* keeps your own.
+
 The pads, the Preview as window, the callout editor and the debug window fade in when they open,
 and the Preview as window and the debug window fade out when they close. General → Window sets how
 long each fade takes, or turns them off; the dial keeps its own open and close animation.
 
-Everything else is under **Settings → AddOns → Ka0s Quick Comms**, and `/qc help` (or
-`/quickcomms help`) lists the commands.
+Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/qc` on its own opens, and
+`/qc help` (or `/quickcomms help`) lists the commands.
 
 ## How the callouts work
 
