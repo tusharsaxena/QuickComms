@@ -11,7 +11,7 @@ local addonName, NS = ...
 -- the opener's `lift`) is the library's: its document is LibKa0s docs/api/IconBrowser/
 -- version-1.1.1-docs.md. What is this addon's is the spec handed to it:
 --
---     title    NS.BRAND, the window's title
+--     title    NS.BRAND_SHORT ("Quick Comms"), the window's title (WT-QC)
 --     layers   the modals' strata and the band over the callout popup's (core/Constants.lua LAYERS:
 --              STRATA.MODAL, LEVEL.MODAL_OVER), and POPUP for the link window over it (QC-06, #14;
 --              settings/ModalWindow.lua STACKING)
