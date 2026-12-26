@@ -125,9 +125,9 @@ end)
 
 test("env: the version falls back to the in-code constant when the TOC cannot be read", function()
     local NS = T.newAddon()
-    assertEqual(NS.Version(), "2.1.1")
+    assertEqual(NS.Version(), "2.2.0")
     local D = T.newAddon{ skip = NO_LIBKA0S }
-    assertEqual(D.Version(), "2.1.1")
+    assertEqual(D.Version(), "2.2.0")
 end)
 
 -- ── Bus ─────────────────────────────────────────────────────────────────────────────────────
