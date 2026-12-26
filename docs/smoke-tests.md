@@ -660,7 +660,7 @@ combat → it sends its line. Leave combat, `/qc preview arena`, then attack aga
 `PREVIEW` strip going and your live buttons back. Fail: placeholder or previewed buttons left on the pad or the
 dial during the fight, a `TEST MODE` or `PREVIEW` strip still showing, a press in combat that echoes instead of
 sending, the stale hint on a pad that never changed, or an "action blocked" error.
-Result:
+Result: ruled passed (owner, 2026-12-26)
 
 ## Editors
 
