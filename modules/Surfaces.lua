@@ -823,8 +823,6 @@ local function stepPad(r, p, id)
     return true
 end
 
--- The dials, in one step: each kept whose print held, the rest drawn. Answers whether any was drawn
--- or released.
 --- Forget the prints of the dials `old` had and `plans` no longer does. @return boolean any forgotten
 local function dropGoneDials(old, plans, fp)
     local gone = false
@@ -853,6 +851,8 @@ local function warmDials(r, p, drawn, plans, fp)
     return false
 end
 
+-- The dials, in one step: each kept whose print held, the rest drawn. Answers whether any was drawn
+-- or released.
 local function stepDials(r, p)
     local ctx = rebuildContext()
     local old, fp, stale = State.dialPlans or {}, prints(), staleSet()
