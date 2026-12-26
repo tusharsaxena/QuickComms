@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2355%2F2355_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2356%2F2356_passing-green)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif)
 
@@ -93,7 +93,8 @@ most in), or one you pick on General → Behavior → Role, saved per character.
 ordinary groups, so change or delete what you like; Restore built-in groups puts back what you deleted.
 Right-click a group's title on a pad to edit it. The Pad and Dial pages set how each one looks, and
 New pad or New dial makes another; the first four dials each have their own key. A pad shows its groups
-as sections, one list or tabs that the mouse wheel switches.
+as sections, one list or tabs that the mouse wheel switches. All of this is saved in a profile:
+`/qc profile` lists your profiles, and `/qc profile Name` switches to one.
 
 ### Test mode and Preview as
 
@@ -122,7 +123,7 @@ The pads, the Preview as window, the callout editor and the debug window fade in
 and the Preview as window and the debug window fade out when they close. General → Window sets how
 long each fade takes, or turns them off; the dial keeps its own open and close animation.
 
-Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/qc` on its own opens, and
+Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/qc` on its own (or `/qc config`) opens, and
 `/qc help` (or `/quickcomms help`) lists the commands.
 
 ## How the callouts work

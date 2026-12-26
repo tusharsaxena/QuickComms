@@ -1564,7 +1564,7 @@ Total.
 - surfaces: [CA-M2-11] no addon file reads or writes slot.chatType or meta.chatType
 - surfaces: [CA-M2-11] an armed button's meta carries chatTypes and no single chatType
 
-### test_surface_steps.lua (11)
+### test_surface_steps.lua (12)
 
 - surface steps: the first build draws nothing in its own frame, then its frames a few a step, then a pad, then the dials
 - surface steps: a warm step makes at most Pad.WARM_CAP frames, and a warm pad draws making none
@@ -1577,6 +1577,7 @@ Total.
 - surface steps: a request under a run files every surface again, drawn from the newest state
 - surface steps: Flush takes every step left in the caller's frame; S.Print is the same for two builds
 - surface steps: a pad disabled under a run already pruned is released when the run takes the request in
+- surface steps: [TS-1] a mode ended at the combat edge draws the live surfaces before lockdown
 
 ### test_pad_render.lua (28)
 
@@ -2748,7 +2749,7 @@ Total.
 | test_pad_layout.lua | 21 |
 | test_dial_layout.lua | 31 |
 | test_surfaces.lua | 39 |
-| test_surface_steps.lua | 11 |
+| test_surface_steps.lua | 12 |
 | test_pad_render.lua | 28 |
 | test_pad_looks.lua | 21 |
 | test_pad_header.lua | 11 |
@@ -2797,4 +2798,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2355** |
+| **Total** | **2356** |

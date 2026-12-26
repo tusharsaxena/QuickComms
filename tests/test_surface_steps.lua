@@ -258,3 +258,39 @@ test("surface steps: a pad disabled under a run already pruned is released when 
     assertFalse(NS.Pad.Instance("p1").live, "the disabled pad is released")
     assertTrue(NS.Surfaces.Plans().p1 == nil, "its plan forgotten")
 end)
+
+test("surface steps: [TS-1] a mode ended at the combat edge draws the live surfaces before lockdown", function()
+    -- red under: S.Request filing the edge's rebuild for a later frame (S.Schedule), which the
+    -- stepper then holds for combat's end: the pad and dial keep the mode's disarmed plan for the fight
+    -- (docs/test-sim/2026-12-26 TS-1).
+    local pull = function(NS)
+        return NS.Pad.ButtonsFor("p1", T.seeded(NS, "bi.mplus.pull"))[1]
+    end
+    local function ended(NS, m, label)
+        frame(m)
+        assertTrue(NS.Surfaces.Plans().p1.test ~= true, label .. ": the pad's plan is live")
+        assertTrue(NS.Surfaces.DialPlans().d2.test ~= true, label .. ": the dial's plan is live")
+        assertFalse(NS.Pad.Instance("p1").handle:IsShown(), label .. ": locked and live, no strip")
+        assertEqual(pull(NS):GetAttribute("macrotext"), "/p Pulling next pack", label .. ": armed")
+        assertEqual(#m.blocked, 0, label .. ": nothing blocked")
+    end
+    local NS, m = drawn()
+    assertTrue(NS.SchemaRuntime.Set("locked", true))
+    settle(NS, m)
+    assertTrue(NS.Preview.SetTestMode(true))
+    settle(NS, m)
+    assertTrue(NS.Surfaces.Plans().p1.test == true, "test mode drawn")
+    assertTrue(NS.Surfaces.DialPlans().d2.test == true, "test mode opens the dial")
+    combat(m, true)
+    assertFalse(NS.Preview.IsTestMode())
+    ended(NS, m, "test mode")
+    combat(m, false)
+    settle(NS, m)
+    assertTrue(NS.Preview.SetPreviewAs("arena"))
+    settle(NS, m)
+    assertEqual(NS.Surfaces.Plans().p1.preview, "arena", "Preview as drawn")
+    assertTrue(pull(NS) == nil or pull(NS):GetAttribute("macrotext") == nil, "previewed: disarmed")
+    combat(m, true)
+    assertTrue(NS.Preview.PreviewAs() == nil)
+    ended(NS, m, "Preview as")
+end)

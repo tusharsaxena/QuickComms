@@ -246,6 +246,14 @@ all of it, and pinned what nothing asserted:
 - Test mode and Preview as fade in a pad its visibility hid, and ending them hides it at once. The strip's TEST
   MODE or PREVIEW label stays opaque (TS-5, `test_fade`).
 
+Every mode case runs flushed. Since the stepped rebuild (QC-PL-1) a rebuild is filed and drawn one surface a
+frame, and `tests/run.lua` flushes each filed rebuild in the caller's frame, so a mode case pins what a mode
+draws, not when. The one moment the timing is the bug is the edge into combat: a mode that combat ends must
+draw the live surfaces in that frame, before lockdown, or the pad and dial keep the mode's disarmed plan for
+the fight. The 2026-12-26 re-look ([`test-sim/2026-12-26/`](test-sim/2026-12-26/03_FIX_LIST.md)) pins that edge
+with a `stepped` case: test mode and Preview as ended at the edge leave live, armed surfaces after one frame
+(TS-1, `test_surface_steps`).
+
 The round 8 presses have no scenario either. A world marker, a shipped macro and a wording each act or send
 when pressed, and a simulator may do neither, so the preview's echo is what shows them.
 
