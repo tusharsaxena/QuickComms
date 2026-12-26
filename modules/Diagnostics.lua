@@ -104,6 +104,13 @@ local function library(out)
     out:add("Library", "active=%s", table.concat(ids, ","))
 end
 
+-- The stepped rebuild (QC-PL-1): whether a run is filed, and the last run's counts.
+local function rebuildRun(out)
+    local st = NS.Surfaces.RunStats and NS.Surfaces.RunStats() or {}
+    out:add("Pad", "rebuild run=%s steps=%s largest=%s ms over=%s runs=%s", NS.Surfaces.Pending() and "filed" or "idle",
+        st.steps or 0, st.largest and ("%.1f"):format(st.largest) or "-", st.over or 0, st.runs or 0)
+end
+
 -- The surfaces (spec §16): each pad's active groups, its stale hint, its lockdown chip; then each pad's
 -- button shine.
 local function surfaces(out)
@@ -114,11 +121,7 @@ local function surfaces(out)
     out:add("Pad", "previewAs=%s", NS.Preview.PreviewAs() or "off")
     out:add("Pad", "previewWindow=%s", NS.PreviewWindow and NS.PreviewWindow.IsShown() and "shown" or "hidden")
     out:add("Pad", "editPreview=%s", NS.Preview.EditGroup() or "off")
-    -- The stepped rebuild (QC-PL-1): whether a run is filed, and the last run's counts.
-    local st = NS.Surfaces.RunStats and NS.Surfaces.RunStats()
-    out:add("Pad", "rebuild run=%s steps=%s largest=%s ms over=%s runs=%s", NS.Surfaces.Pending() and "filed" or "idle",
-        st and st.steps or 0, st and st.largest and ("%.1f"):format(st.largest) or "-", st and st.over or 0,
-        st and st.runs or 0)
+    rebuildRun(out)
     out:add("Pad", "padsHidden=%s (this character)", not NS.SlashVerbs.PadsShown())
     out:joined("Pad", "closed with their X (this character)", NS.SlashVerbs.ClosedIds())
     local ids = {}

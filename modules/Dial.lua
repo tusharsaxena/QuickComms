@@ -388,6 +388,28 @@ function Dial.Apply(index, id, plan)
     return true
 end
 
+--- Dial.Warm's second half: each ring's wedges, up to `cap` frames made in all (`made` so far).
+--- @return number frames made in all
+local function warmWedges(inst, plan, made, cap)
+    local rings = inst.rings
+    -- The order Apply hands rings out in: its release parks the rings in use backward behind the
+    -- free ones (LibKa0s-Pool's ReleaseAll), and each acquire takes the last.
+    local order = {}
+    for _, ring in ipairs(rings.free) do order[#order + 1] = ring end
+    for i = #rings.active, 1, -1 do order[#order + 1] = rings.active[i] end
+    for r, spec in ipairs(plan.rings) do
+        local ring = order[#order - r + 1]
+        local pool = ring and ring.qcWedges
+        while pool and #pool.free + #pool.active < #(spec.items or {}) and made < cap do
+            local w = newWedge(inst, ring)
+            w:Hide()
+            pool.free[#pool.free + 1] = w
+            made = made + 1
+        end
+    end
+    return made
+end
+
 --- Make the frames the dial at `index` draws `plan` with, ahead of its draw (modules/Surfaces.lua's
 --- stepped rebuild, QC-PL-1): its header, then parked rings, then each ring's wedges, at most `cap`
 --- frames (Dial.WARM_CAP). Each ring is warmed with the wedges of the plan's ring it will be handed
@@ -409,22 +431,7 @@ function Dial.Warm(index, id, plan, cap)
         rings.free[#rings.free + 1] = ring
         made = made + 1
     end
-    -- The order Apply hands rings out in: its release parks the rings in use backward behind the
-    -- free ones (LibKa0s-Pool's ReleaseAll), and each acquire takes the last.
-    local order = {}
-    for _, ring in ipairs(rings.free) do order[#order + 1] = ring end
-    for i = #rings.active, 1, -1 do order[#order + 1] = rings.active[i] end
-    for r, spec in ipairs(plan.rings) do
-        local ring = order[#order - r + 1]
-        local pool = ring and ring.qcWedges
-        while pool and #pool.free + #pool.active < #(spec.items or {}) and made < cap do
-            local w = newWedge(inst, ring)
-            w:Hide()
-            pool.free[#pool.free + 1] = w
-            made = made + 1
-        end
-    end
-    return made
+    return warmWedges(inst, plan, made, cap)
 end
 
 --- Take the dial at `index` away: closed, its wedges disarmed and parked, nothing left to open. Out of

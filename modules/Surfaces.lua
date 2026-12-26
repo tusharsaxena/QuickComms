@@ -825,6 +825,34 @@ end
 
 -- The dials, in one step: each kept whose print held, the rest drawn. Answers whether any was drawn
 -- or released.
+--- Forget the prints of the dials `old` had and `plans` no longer does. @return boolean any forgotten
+local function dropGoneDials(old, plans, fp)
+    local gone = false
+    for id in pairs(old) do
+        if not plans[id] then
+            fp["dial:" .. id] = nil
+            gone = true
+        end
+    end
+    return gone
+end
+
+--- A dial's first draw makes its frames: a step of their own first, a few at a time (Dial.Warm).
+--- When one still has frames to make, the drawn dials' prints are forgotten and the dials step is
+--- queued again at the front. @return boolean true when the step was put back for warming
+local function warmDials(r, p, drawn, plans, fp)
+    for _, id in ipairs(drawn) do
+        if NS.Dial.Warm(dialPlace(p, id), id, plans[id]) > 0 then
+            for _, back in ipairs(drawn) do fp["dial:" .. back] = nil end
+            table.insert(r.queue, 1, DIALS)
+            r.queued[DIALS] = true
+            r.warmed = r.warmed + 1
+            return true
+        end
+    end
+    return false
+end
+
 local function stepDials(r, p)
     local ctx = rebuildContext()
     local old, fp, stale = State.dialPlans or {}, prints(), staleSet()
@@ -843,26 +871,12 @@ local function stepDials(r, p)
             moved = true
         end
     end
-    for id in pairs(old) do
-        if not plans[id] then
-            fp["dial:" .. id] = nil
-            moved = true
-        end
-    end
+    if dropGoneDials(old, plans, fp) then moved = true end
     if not moved then
         State.dialPlans = plans
         return false
     end
-    -- A dial's first draw makes its frames: a step of their own first, a few at a time (Dial.Warm).
-    for _, id in ipairs(drawn) do
-        if NS.Dial.Warm(dialPlace(p, id), id, plans[id]) > 0 then
-            for _, back in ipairs(drawn) do fp["dial:" .. back] = nil end
-            table.insert(r.queue, 1, DIALS)
-            r.queued[DIALS] = true
-            r.warmed = r.warmed + 1
-            return true
-        end
-    end
+    if warmDials(r, p, drawn, plans, fp) then return true end
     State.dialPlans = plans
     NS.Dial.Sync(plans, p.dialOrder, keep)
     for _, id in ipairs(drawn) do
@@ -983,7 +997,9 @@ end
 function S.Request(reason)
     if NS.IsStoodDown() or not State.situation then return false end
     local build = S.Schedule
-    if NS.Restrictions.InCombat() and not NS.Compat.InCombat() then build = S.ApplyAll end
+    -- State.combatEdge is R.InCombat()'s own edge flag, read first so a frame out of combat asks the
+    -- client nothing (R.InCombat() falls through to InCombatLockdown() while the flag is nil).
+    if State.combatEdge == true and not NS.Compat.InCombat() then build = S.ApplyAll end
     if NS.SendEngine.RunOrQueue("surfaces", function() build(reason) end) then return true end
     local stale = staleSet()
     local function mark(ids, setStale)
