@@ -16,7 +16,7 @@ edge draws the live surfaces before lockdown, a fix), 912006cf, edd3db10 and ba0
 page drawing), 6cb894ba (skin picker after combat), 309c34de (window titles wording), da057911 (icon crop 0.08),
 3c82a478 (pooled editor lists), the review fixes (0b6ab937, ed060100, c960f8c5) and the LibKa0s re-vendors v1.137.0
 to v1.142.0. c957da8 (README names `/qc config` and `/qc profile`) and a09913b (Documentation map) are docs only; 1ec5b6f
-(complexity refactor, no behaviour change) is patch.
+(complexity refactor, no behavior change) is patch.
 
 Checked against the diffs:
 - `git diff 2.1.0-release..HEAD -- defaults/` changes comments only: no default key added or removed. `proposal.flags` is empty.

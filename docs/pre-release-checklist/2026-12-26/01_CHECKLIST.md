@@ -9,7 +9,7 @@ Last release 2.1.0-release (2026-12-17), 59 commits since (46 without merges). H
 This is the day's second run. The first pass at 1c1a81d (this morning) found B3, B6 and B16, cleared by a74fa05 and
 c957da8; a pass at fabd562 found B13 (the Documentation map did not name `docs/pre-release-checklist/`), cleared by
 a09913b. The bump's Step 2 then found three functions above CCN 15 and five perf budgets one API call over (the
-TS3-1 edge check asking `InCombatLockdown()` out of combat); 1ec5b6f fixed both with no behaviour change, and the
+TS3-1 edge check asking `InCombatLockdown()` out of combat); 1ec5b6f fixed both with no behavior change, and the
 helper was re-run there (facts.json). This record is of the tree at 1ec5b6f, the tree the release battery
 20261226-114034 measured.
 
