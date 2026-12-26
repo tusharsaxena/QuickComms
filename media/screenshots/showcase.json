@@ -489,61 +489,61 @@
   "published": {
     "curseforge": {
       "projectId": 1765410,
-      "date": "2026-12-13",
+      "date": "2026-12-27",
       "images": [
         {
-          "id": 2387906,
-          "file": "showcase.gif",
+          "id": 2505600,
+          "file": "showcase.webp",
           "title": "Quick Comms: Group callouts one click or one key away",
-          "url": "https://media.forgecdn.net/attachments/2387/906/quickcomms-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2505/600/quickcomms-showcase-webp.webp"
         },
         {
-          "id": 2387844,
+          "id": 2505601,
           "file": "01-hero.jpg",
           "title": "Your callouts, one click away",
-          "url": "https://media.forgecdn.net/attachments/2387/844/quickcomms-showcase-01-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/601/quickcomms-showcase-01-jpg.jpg"
         },
         {
-          "id": 2387845,
+          "id": 2505602,
           "file": "02-pad.jpg",
           "title": "Right callouts, right place",
-          "url": "https://media.forgecdn.net/attachments/2387/845/quickcomms-showcase-02-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/602/quickcomms-showcase-02-jpg.jpg"
         },
         {
-          "id": 2387846,
+          "id": 2505603,
           "file": "03-dial.jpg",
           "title": "One key, every callout",
-          "url": "https://media.forgecdn.net/attachments/2387/846/quickcomms-showcase-03-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/603/quickcomms-showcase-03-jpg.jpg"
         },
         {
-          "id": 2387847,
+          "id": 2505604,
           "file": "04-group-editor.jpg",
           "title": "Every group, yours to shape",
-          "url": "https://media.forgecdn.net/attachments/2387/847/quickcomms-showcase-04-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/604/quickcomms-showcase-04-jpg.jpg"
         },
         {
-          "id": 2387848,
+          "id": 2505605,
           "file": "05-callout-editor.jpg",
           "title": "One press, four actions",
-          "url": "https://media.forgecdn.net/attachments/2387/848/quickcomms-showcase-05-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/605/quickcomms-showcase-05-jpg.jpg"
         },
         {
-          "id": 2387849,
+          "id": 2505606,
           "file": "06-when.jpg",
           "title": "You decide when it shows",
-          "url": "https://media.forgecdn.net/attachments/2387/849/quickcomms-showcase-06-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/606/quickcomms-showcase-06-jpg.jpg"
         },
         {
-          "id": 2387850,
+          "id": 2505607,
           "file": "07-thank-toast.jpg",
           "title": "Got a buff? Say thanks",
-          "url": "https://media.forgecdn.net/attachments/2387/850/quickcomms-showcase-07-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/607/quickcomms-showcase-07-jpg.jpg"
         },
         {
-          "id": 2387907,
+          "id": 2505608,
           "file": "08-skins.jpg",
           "title": "Nine skins, one click",
-          "url": "https://media.forgecdn.net/attachments/2387/907/quickcomms-showcase-08-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/608/quickcomms-showcase-08-jpg.jpg"
         }
       ]
     }
