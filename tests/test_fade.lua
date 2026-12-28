@@ -133,7 +133,9 @@ test("window tab: a composed row's tooltip says its default once", function()
     local H = NS.addon.Settings.Helpers
     local ctx, tip = H.__panelFor("general"), m.GameTooltip
     for path, want in pairs({ scale = "Default: 1.", ["window.fadeIn"] = "Default: 0.2 seconds.",
-                              ["window.toolScale"] = "Default: 1." }) do
+                              ["window.toolScale"] = "Default: 1.",
+                              -- reworded after the composer (settings/SchemaIcons.lua)
+                              ["pad.icon.borderShow"] = "Default: off.", ["dial.icon.borderShow"] = "Default: off." }) do
         local widget, body = H.RenderField(ctx, NS.SchemaRuntime.FindRow(path), H.EnsureScroll(ctx)), ""
         tip.AddLine = function(_, text) body = body .. tostring(text) end
         widget:__fire("OnEnter")

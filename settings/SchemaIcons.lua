@@ -176,6 +176,8 @@ function NS.addon.Settings.IconRows(kind, C, afterSize)
             for k, v in pairs(c) do
                 if k ~= "validate" or row.validate == nil then row[k] = v end
             end
+            -- The library's default sentence goes after these words (LibKa0s#168).
+            if c.tooltip and row.defaultAfter ~= nil then row.defaultAfter = c.tooltip end
             at(subgroup, row)
         end
     end

@@ -3844,7 +3844,7 @@ Result:
 Forever. Hover General → Master controls → *Master scale*, then General → Window → *Fade-in duration (s)* and
 *Tool window scale*. Each tooltip gives the default once (`Default: 1.`, `Default: 0.2 seconds.` and
 `Default: 1.`), before any "Needs ..." line. Then a pad's Layout → Position → *Y offset* → `Default: -150.`,
-where its Reset puts the pad. Fail: no default, the default twice, or a Lua error.
+where its Reset puts the pad. Then its Icons → *Show border* → `Default: off.` Fail: no default, the default twice, or a Lua error.
 Result:
 
 ## Pending sign-off
