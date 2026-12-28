@@ -359,7 +359,7 @@ them get no row each.
 | Doc | Covers |
 |---|---|
 | `brainstorm/` | The pre-scaffold record, kept as history: the research notes, the brainstorm and its decisions D1–D12, the clickable UX mockup and the in-game go/no-go test with its harness and screenshots |
-| `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds` runs: the game-id lists per client (`retail`, `forever`), re-validated against each client's own DB2 on wago.tools by `tools/seeds/seeds.py` (clients-§10) |
+| `validate-seeds.md` | The seed-validation contract `/dev-copilot:wow-validate-seeds` runs: the game-id lists per client (`retail`, `forever`), re-validated against each client's own DB2 on wago.tools by `tools/seeds/seeds.py` (clients-§10) |
 | `seed-research/` | The frozen seed-validation bundles, one per run and flavor (`<date>-<flavor>/`: the raw tables, `SOURCES.md`, `candidates.json`, `RULINGS.md`, `ANALYSIS.md`), registered once as a store; the documents under it get no row each |
 | `skins.md` | How the addon wears a `LibKa0s-Skin-1.0` skin: the seam and its owner tokens, what each surface takes from the skin, the first-run picker, EllesmereUI, and the degraded facade |
 | `tooltip-placement.md` | Where every tooltip the addon places itself opens, through `core/TooltipSetup.lua` onto `LibKa0s-Tooltip-1.0`, and what the rule does not bind |
