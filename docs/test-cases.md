@@ -1735,10 +1735,13 @@ Total.
 - pad close: deleting a closed pad drops it from the closed set
 - pad close: in test mode the X says the pad hides when test mode ends, and a second click says so too
 
-### test_fade.lua (11)
+### test_fade.lua (14)
 
-- fade: General > Window carries the library's three rows on the profile, on at 0.2 s
+- fade: General > Window carries the library's three fade rows on the profile, on at 0.2 s
 - fade: the profile's window table is this addon's fade config, read at every fade
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
+- window tab: a composed row's tooltip says its default once
 - fade: the Preview as window fades in from 0 to its resting alpha
 - fade: ending the preview fades the window out; it reads hidden at once and hides at the end
 - fade: a preview started during the fade-out reverses it; the window is never hidden
@@ -2612,12 +2615,13 @@ Total.
 - diagnostics contract: both forms run while the addon is disabled
 - diagnostics contract: no other name runs the report
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -2756,7 +2760,7 @@ Total.
 | test_pad.lua | 47 |
 | test_pad_fold.lua | 10 |
 | test_pad_close.lua | 21 |
-| test_fade.lua | 11 |
+| test_fade.lua | 14 |
 | test_pad_place.lua | 4 |
 | test_dial.lua | 43 |
 | test_dial_catcher.lua | 13 |
@@ -2791,11 +2795,11 @@ Total.
 | test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 37 |
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2356** |
+| **Total** | **2360** |

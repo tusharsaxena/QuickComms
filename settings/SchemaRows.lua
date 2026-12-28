@@ -119,21 +119,25 @@ NS.SchemaRuntime.AddRows({ roleRow })
 -- Preview as… (spec §13.3) is not here: it is General › Master controls' extra (settings/Panel.lua).
 
 -- ── General ▸ Window: the fade (LibKa0s#98, FF-2; options-ui, *The Window tab*, standard v2.133.0) ──
--- The library's three rows (O.FadeRows, OptionsAppearance minor 9): Fade windows and displays, then
+-- The library's rows (O.FadeRows, OptionsAppearance minor 9): Fade windows and displays, then
 -- the Fade-in and Fade-out durations, 0 to 1 s in 0.05 s steps, 0 for none; the sliders are disabled
 -- while the fade is off (the library reads this addon's config, registered in OnInitialize). On the
 -- profile's `window` table, profile-scoped and additive (defaults/Profile.lua, no schema step). Added
 -- after Behavior's rows and before the Skin rows, so the tab sits after Behavior and before Skin and
--- Keybindings. No onChange: the fader reads the table at every show and hide. The words are this
+-- Keybindings. No onChange of ours: the fader reads the table at every show and hide. The fourth row, Tool
+-- window scale (`window.toolScale`, 0.5 to 2, LibKa0s#167), sizes the library's own windows and carries
+-- the library's onChange, which resizes the open ones. The words are this
 -- addon's locale (the "(s)" in the two labels is the standard's ratified exception, options-ui-§21).
 local WINDOW_DEFAULTS = NS.C.PROFILE.window
-local fadeRows = NS.addon.Settings.Helpers.FadeRows({ base = "window", page = "general", group = L["Window"],
+local fadeRows = NS.addon.Settings.Helpers.FadeRows({ base = "window", page = "general", group = L["Window"], toolScale = true,
     strings = { TAB = L["Window"], FADE = L["Fade windows and displays"],
         FADE_TIP = L["Fade this addon's windows and displays in when they open and out when they close, instead of showing and hiding them at once."],
         FADE_IN = L["Fade-in duration (s)"],
         FADE_IN_TIP = L["How long a window or display takes to fade in, in seconds. 0 shows it at once."],
         FADE_OUT = L["Fade-out duration (s)"],
-        FADE_OUT_TIP = L["How long a window or display takes to fade out, in seconds. 0 hides it at once."] } })
+        FADE_OUT_TIP = L["How long a window or display takes to fade out, in seconds. 0 hides it at once."],
+        TOOL_SCALE = L["Tool window scale"],
+        TOOL_SCALE_TIP = L["Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."] } })
 for _, row in ipairs(fadeRows) do
     -- The default from defaults/Profile.lua (savedvariables-§2), the same figures as the library's.
     row.default = WINDOW_DEFAULTS[row.key]

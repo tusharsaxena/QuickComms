@@ -18,6 +18,7 @@
 -- QC-8 (macro text, #8) adds callout.macro, a callout's fifth action.
 -- R8-QC1 (world markers, owner feedback round 8) adds callout.worldMarker, none (-1), Clear all (0) and 1 to 8.
 -- FF-2 (the window fade, LibKa0s#98) adds window.fade, window.fadeIn and window.fadeOut, General > Window.
+-- RV-QC (Tool window scale, LibKa0s#167) adds window.toolScale, the Window tab's fourth row.
 local CLIENT_SKIN = dofile("tests/_kit/mock_client.lua").current() == "forever" and "forever" or "ka0s"
 return {
     ["enabled"] = "bool|true|nil|nil|nil|nil|false",
@@ -27,6 +28,7 @@ return {
     ["window.fade"] = "bool|true|nil|nil|nil|nil|false",
     ["window.fadeIn"] = "number|0.2|0|1|0.05|nil|false",
     ["window.fadeOut"] = "number|0.2|0|1|0.05|nil|false",
+    ["window.toolScale"] = "number|1|0.5|2|0.05|nil|false",
     ["locked"] = "bool|false|nil|nil|nil|nil|false",
     ["state.debugConsole"] = "bool|false|nil|nil|nil|nil|true",
     ["global.minimap.shown"] = "bool|true|nil|nil|nil|nil|false",

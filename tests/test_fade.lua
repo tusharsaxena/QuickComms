@@ -1,8 +1,8 @@
 -- tests/test_fade.lua — the window fade (LibKa0s#98; Ka0sAddonsCommonTasks
 -- docs/2026-12-15-FADE_AND_FOLDED_MARKER, item FF-2, calls C1-C5 and C8).
 --
--- General > Window carries the library's three rows (Fade windows and displays, Fade-in and Fade-out
--- duration) on the profile's `window` table, and this addon registers that table as its fade config,
+-- General > Window carries the library's rows (Fade windows and displays, Fade-in and Fade-out
+-- duration, and Tool window scale, LibKa0s#167) on the profile's `window` table, and this addon registers that table as its fade config,
 -- so the library's own windows (debug console, perf panel, sim step panel, icon browser) follow it
 -- too. Routed through the fader:
 --   the Preview as window (modules/PreviewWindow.lua)  fades in and out; PW.IsShown is LOGICAL
@@ -45,7 +45,7 @@ local function root(NS) return NS.Pad.Instance("p1").root end
 
 -- ── the Window tab ──────────────────────────────────────────────────────────────────────────
 
-test("fade: General > Window carries the library's three rows on the profile, on at 0.2 s", function()
+test("fade: General > Window carries the library's three fade rows on the profile, on at 0.2 s", function()
     local NS = live()
     local L = NS.L
     -- red under: no FadeRows in settings/SchemaRows.lua (no rows on the Window tab)
@@ -80,6 +80,68 @@ test("fade: the profile's window table is this addon's fade config, read at ever
     NS.SchemaRuntime.Set("window.fade", false)
     on = W.FadeConfig("QuickComms")
     assertFalse(on, "off follows the row")
+end)
+
+-- ── Tool window scale and the composed tooltips (LibKa0s v1.148.0, RV-QC) ─────────────────────
+
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+    -- red under: FadeRows without `toolScale = true` (three rows), or no `window.toolScale` default
+    local NS, _, W = live()
+    local L, rows = NS.L, {}
+    for _, r in ipairs(NS.SchemaRuntime.AllRows()) do
+        if r.page == "general" and r.group == L["Window"] then rows[#rows + 1] = r end
+    end
+    assertEqual(#rows, 4)
+    local row = rows[4]
+    assertEqual(row.path, "window.toolScale")
+    assertEqual(row.type, "number")
+    assertEqual(row.label, "Tool window scale")
+    assertEqual(row.default, 1)
+    assertEqual(row.min, 0.5)
+    assertEqual(row.max, 2)
+    near(row.step, 0.05, "step")
+    assertEqual(row.disabledIf, nil, "the fade switch does not dim it")
+    assertEqual(NS.db.profile.window.toolScale, 1, "the profile default")
+    assertEqual(W.ToolScale("QuickComms"), 1)
+    NS.SchemaRuntime.Set("window.toolScale", 1.5)
+    near(W.ToolScale("QuickComms"), 1.5, "the library reads the profile")
+    NS.SchemaRuntime.Set("window.toolScale", 5)
+    near(NS.db.profile.window.toolScale, 2, "a write past the range is held to it")
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+    -- red under: a host onChange put over the library's (the console keeps its size until reopened)
+    local NS = live()
+    NS.DebugLog:Show()
+    local f = NS.DebugLog._frameForTest
+    assertTrue(f ~= nil and f:IsShown(), "the console is open")
+    local got = {}
+    f.SetScale = function(_, s) got[#got + 1] = s end
+    f.GetScale = function() return got[#got] or 1 end
+    NS.SchemaRuntime.Set("window.toolScale", 1.5)
+    NS.SchemaRuntime.Set("window.toolScale", 1)
+    NS.DebugLog:Hide()
+    assertEqual(#got, 2, "resized on each write, while open")
+    near(got[1], 1.5, "first")
+    near(got[2], 1, "second")
+end)
+
+-- LibKa0s#168: the library adds "Default: <value>." to a composed row's tooltip at the hover.
+test("window tab: a composed row's tooltip says its default once", function()
+    -- red under: a row rebuilt without the library's stamp, or words that already say the default
+    local NS, m = live()
+    local H = NS.addon.Settings.Helpers
+    local ctx, tip = H.__panelFor("general"), m.GameTooltip
+    for path, want in pairs({ scale = "Default: 1.", ["window.fadeIn"] = "Default: 0.2 seconds.",
+                              ["window.toolScale"] = "Default: 1." }) do
+        local widget, body = H.RenderField(ctx, NS.SchemaRuntime.FindRow(path), H.EnsureScroll(ctx)), ""
+        tip.AddLine = function(_, text) body = body .. tostring(text) end
+        widget:__fire("OnEnter")
+        tip.AddLine = nil
+        local _, n = body:gsub("Default: ", "")
+        assertEqual(n, 1, path .. ": " .. body)
+        assertTrue(body:find(want, 1, true) ~= nil, path .. ": " .. body)
+    end
 end)
 
 -- ── the Preview as window ───────────────────────────────────────────────────────────────────

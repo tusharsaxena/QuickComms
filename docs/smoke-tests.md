@@ -53,7 +53,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | MS-1..6, MS-F1 | [Macro sets](#macro-sets) | R8-QC2 (owner feedback round 8): the built-in Leader tools, Loot and status and Focus and assist sets (shipped macros, a line first where they say something), library-only: on no seeded pad or dial, in a fresh and a stored profile's library (step 25); the Raid set's Pull in 10 gaining `/countdown 10` on unedited copies; every shipped macro's preview echo (2026-12-16 TS-4); the WoW Forever probe MS-F1 |
 | SW-1..5 | [Social and wordings](#social-and-wordings) | R8-QC3 (owner feedback round 8): the built-in Social set (eight friendly lines on Smart group, several wordings each, most with an emote), library-only: on no seeded pad or dial, in a fresh and a stored profile's library (step 26); the In Group and Solo callouts' new wordings, on unedited stored copies only; their fresh pick in a preview (2026-12-16 TS-3) |
 | MACRO-1..5 | [Macro action](#macro-action) | QC-8 (the 2026-12-13 issue batch): a callout's Macro box typed, saved and reopened, a macro run on the press out of combat and in combat, a macro-only callout, the 255-byte budget leaving the macro out while the rest goes, Lua and pipes in a macro |
-| FADE-1..9 | [Fade](#fade) | The window fade (LibKa0s#98, FF-2): General → Window's three rows; the Preview as window fading in and out, reversed by a double toggle, at 0 s and with the fade off; a pad fading in and hiding at once, ending at Master alpha; the callout popup fading in and closing at once; the library's windows following the setting; test mode and Preview as fading in a hidden pad (2026-12-16 TS-5); Retail, then Forever |
+| FADE-1..11 | [Fade](#fade) | The window fade (LibKa0s#98, FF-2): General → Window's three rows; the Preview as window fading in and out, reversed by a double toggle, at 0 s and with the fade off; a pad fading in and hiding at once, ending at Master alpha; the callout popup fading in and closing at once; the library's windows following the setting; test mode and Preview as fading in a hidden pad (2026-12-16 TS-5); Tool window scale and a composed row's default sentence (2026-12-28 RV-QC); Retail, then Forever |
 | SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
 | GLYPH-1 | [Help glyph](#help-glyph-2026-11-27) | The handles' **?** help mark drawn as Phosphor's `ph:question`, its help tooltip kept |
 | PL-1..13 | [Stepped work](#stepped-work-2026-12-20) | The perf/loads/windows run (2026-12-20): the first build after a reload stepped, its `[TIMING]` line and diagnostics row, a library write in a battleground keeping unshown surfaces, the stale hint clearing pad by pad after combat, test mode on and off, the Groups page's edit preview a frame later, its Callouts and What it sends lists filling in stepped, the Pad and Dial Groups tabs, the skin picker held through combat, the windows' and transitions' `[TIMING]` lines, a pad turned off mid-rebuild, the Reuse list after a skin switch; Retail, then Forever |
@@ -3831,6 +3831,22 @@ the pad hides at once, with no fade-out. `/qc preview world` → the same fade-i
 fades with the pad, a pad that fades out or stays on screen after the mode ends, or a Lua error.
 Result: pass (owner-marked 2026-12-17)
 
+**FADE-10. Tool window scale (2026-12-28, RV-QC, LibKa0s#167).** Retail, then WoW Forever. General → Window →
+a fourth row, *Tool window scale*, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/qc debug`) →
+the console grows around its own center. Open the copy window (the console's Copy), the performance panel
+(`/qc perf`), the icon browser (Choose icon… in a callout's editor) and the skin picker (`/qc skin`) → each is
+larger, and each opens where it did before. The pads, the dial, the callout popup and the Preview as window do
+not change size. Set the row back to 1 → every open window returns to its size. Fail: a window that jumps,
+opens somewhere else or off screen, a pad or dial that changes size, or a Lua error.
+Result:
+
+**FADE-11. A composed row's tooltip says its default (2026-12-28, RV-QC, LibKa0s#168).** Retail, then WoW
+Forever. Hover General → Master controls → *Master scale*, then General → Window → *Fade-in duration (s)* and
+*Tool window scale*. Each tooltip gives the default once (`Default: 1.`, `Default: 0.2 seconds.` and
+`Default: 1.`), before any "Needs ..." line. Then a pad's Layout → Position → *Y offset* → `Default: -150.`,
+where its Reset puts the pad. Fail: no default, the default twice, or a Lua error.
+Result:
+
 ## Pending sign-off
 
 The owner ran every check above on 2026-10-21 and reported all of them passed (the client build was
@@ -3983,6 +3999,8 @@ Owed from the 2026-12-16 test/sim re-look (`docs/test-sim/2026-12-16/`): PAD-34 
 Owed from the window-titles run (2026-12-18, WT-QC, Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`): PREVIEW-17, new, owed on Retail, then Forever. The quoted titles in the callout popup, icon browser and preview checks are amended to the bare name; their passes stand for everything else they check.
 
 Owed from the 2026-12-26 test/sim re-look (`docs/test-sim/2026-12-26/`): PAD-36 (TS-1), new, owed on Retail, then Forever.
+
+Owed from the LibKa0s v1.148.0 re-vendor (2026-12-28, RV-QC, Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, `docs/revendor/2026-12-28-v1.148.0/`): FADE-10 (Tool window scale) and FADE-11 (a composed row's default sentence), new, each owed on Retail, then Forever.
 
 ## Help glyph (2026-11-27)
 

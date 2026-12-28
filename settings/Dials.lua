@@ -253,7 +253,7 @@ local function renderLayout(ctx, rows)
     end
     local place, reset = Ed.PositionRows({
         page = "dials", group = LAYOUT, tooltip = L["Pixels from the middle of the screen. Press Enter to apply."],
-        point = function() return DD.Point(id) end,
+        point = function() return DD.Point(id) end, default = NS.Library.DIAL_DEFAULT_POINT,
         setOffset = function(axis, text) return DD.SetOffset(id, axis, text) end,
         resetText = L["Reset this dial's position"], resetTooltip = L["Put this dial back in the middle of the screen."],
         onReset = function() DD.ResetPoint(id) end,

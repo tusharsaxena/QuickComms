@@ -108,8 +108,8 @@ are unchanged.
 
 ## General → Window
 
-The fade (LibKa0s#98; FF-2, 2026-12-15; options-ui's Window tab, standard v2.133.0). The library's three
-rows, `O.FadeRows{ base = "window" }` in this addon's words (`settings/SchemaRows.lua`), declared after
+The fade (LibKa0s#98; FF-2, 2026-12-15; options-ui's Window tab, standard v2.133.0) and Tool window scale
+(LibKa0s#167; RV-QC, 2026-12-28). The library's four rows, `O.FadeRows{ base = "window", toolScale = true }` in this addon's words (`settings/SchemaRows.lua`), declared after
 Behavior's rows and before the skin rows, so the tab sits after Behavior and before Skin:
 
 | Row | Path | What it does |
@@ -117,13 +117,14 @@ Behavior's rows and before the skin rows, so the tab sits after Behavior and bef
 | Fade windows and displays | `window.fade` (on) | every own window and display fades in on show and out on hide |
 | Fade-in duration (s) | `window.fadeIn` (0.2) | 0 to 1 in 0.05 steps; 0 shows at once; disabled while the fade is off |
 | Fade-out duration (s) | `window.fadeOut` (0.2) | the same range; 0 hides at once; disabled while the fade is off |
+| Tool window scale | `window.toolScale` (1) | 0.5 to 2 in 0.05 steps; the size of the debug console, copy, performance, icon browser and skin picker windows, separate from Master scale; a change resizes the open ones at once, each around its own center |
 
 What fades: the Preview as window (in and out, a show during the fade-out reverses it), each Comms Pad
 (in only: its root is protected, so a hide is immediate and nothing fades in combat), the callout popup
 (in only; it closes at once) and the library's own windows (debug console, perf panel,
 icon browser and skin picker), which read the same rows through `NS.RegisterFade`. The Comms Dial keeps
-its own Open and Close animations (Dial → Layout and animation) and does not use the fade. No `onChange`:
-the fader reads the profile at every show and hide.
+its own Open and Close animations (Dial → Layout and animation) and does not use the fade. No `onChange` of
+ours: the fader reads the profile at every show and hide, and Tool window scale carries the library's own.
 
 ## General → Skin
 

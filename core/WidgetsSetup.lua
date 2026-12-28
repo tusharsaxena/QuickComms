@@ -106,7 +106,7 @@ end
 -- ── the fade (LibKa0s#98) ───────────────────────────────────────────────────────────────────
 
 --- Register this addon's fade config: `source` is a table, or fn() answering one, holding `fade`,
---- `fadeIn` and `fadeOut`. Read at every show and hide, so a write or a profile switch needs nothing.
+--- `fadeIn`, `fadeOut` and `toolScale`. Read at every show and hide, so a write or a profile switch needs nothing.
 function NS.RegisterFade(source)
     if W and W.RegisterFade then W.RegisterFade(addonName, source) end
 end
