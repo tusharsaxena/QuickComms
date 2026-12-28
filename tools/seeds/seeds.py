@@ -2,7 +2,7 @@
 """tools/seeds/seeds.py: re-validate QuickComms' game-id seed lists against one wago.tools build.
 
 WHAT THIS IS
-    The seed-validation tool `/dev-copilot:validate-seeds QuickComms <flavor>` runs, under the
+    The seed-validation tool `/dev-copilot:wow-validate-seeds QuickComms <flavor>` runs, under the
     contract in docs/validate-seeds.md. A flavor is a client: `retail` reads wago.tools product
     `wow`, `forever` reads product `wowf`, each client's own tables and never a filtered copy of the
     other's (clients-§5, clients-§10). Every shipped id is checked against one pinned build, and what

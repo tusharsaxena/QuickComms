@@ -1,6 +1,6 @@
 # Seed validation — Ka0s Quick Comms
 
-The seed-validation contract `/dev-copilot:validate-seeds QuickComms <flavor>` runs. The command
+The seed-validation contract `/dev-copilot:wow-validate-seeds QuickComms <flavor>` runs. The command
 supplies the loop (clean tree, one date, status, derive, rule, apply, gate, hand-back) and its
 standing rules. This file supplies Quick Comms' procedure: the tool, the files it writes, the
 precedent a ruling follows and each client's nuances. The headings below are the interface the

@@ -158,7 +158,7 @@ repository against them; neither is loaded by the client, and `.pkgmeta` ignores
 them: `docs/common-tasks.md` → "Re-derive the client-data extractions".
 
 **Python 3.8+ (standard library only), network access to wago.tools, and pytest for its tests**, and
-only for **re-validating the game-id seed lists** (`/dev-copilot:validate-seeds QuickComms retail` or
+only for **re-validating the game-id seed lists** (`/dev-copilot:wow-validate-seeds QuickComms retail` or
 `forever`): `tools/seeds/seeds.py` reads the builds API (`https://wago.tools/api/builds`) and each table
 at a pinned build (`https://wago.tools/db2/<Table>/csv?build=<version>`, product `wow` for Retail and
 `wowf` for WoW Forever), sending the User-Agent `ka0s-seed-validation`; downloads are cached in the
