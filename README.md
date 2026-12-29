@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2360%2F2360_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2361%2F2361_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2505/600/quickcomms-showcase-webp.webp)
 

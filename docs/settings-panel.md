@@ -109,7 +109,8 @@ are unchanged.
 ## General → Window
 
 The fade (LibKa0s#98; FF-2, 2026-12-15; options-ui's Window tab, standard v2.133.0) and Tool window scale
-(LibKa0s#167; RV-QC, 2026-12-28). The library's four rows, `O.FadeRows{ base = "window", toolScale = true }` in this addon's words (`settings/SchemaRows.lua`), declared after
+(LibKa0s#167; RV-QC, 2026-12-28). The library's four rows, `O.FadeRows{ base = "window", toolScale = { windows, masterScale } }`
+in this addon's words but for the scale row's tooltip (`settings/SchemaRows.lua`), declared after
 Behavior's rows and before the skin rows, so the tab sits after Behavior and before Skin:
 
 | Row | Path | What it does |
@@ -118,6 +119,10 @@ Behavior's rows and before the skin rows, so the tab sits after Behavior and bef
 | Fade-in duration (s) | `window.fadeIn` (0.2) | 0 to 1 in 0.05 steps; 0 shows at once; disabled while the fade is off |
 | Fade-out duration (s) | `window.fadeOut` (0.2) | the same range; 0 hides at once; disabled while the fade is off |
 | Tool window scale | `window.toolScale` (1) | 0.5 to 2 in 0.05 steps; the size of the debug console, copy, performance, icon browser and skin picker windows, separate from Master scale; a change resizes the open ones at once, each around its own center |
+
+The scale row's tooltip is the library's, composed from the windows `settings/SchemaRows.lua`'s `TOOL_SCALE` names
+(LibKa0s#179): "Scales this addon's debug console, copy, performance, icon and skin picker windows. Separate from Master
+scale."
 
 What fades: the Preview as window (in and out, a show during the fade-out reverses it), each Comms Pad
 (in only: its root is protected, so a hide is immediate and nothing fades in combat), the callout popup
