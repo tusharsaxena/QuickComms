@@ -355,7 +355,9 @@ end
 -- firstBuildRequest, 7392 on both profiles (was 7048), and its ceiling is 7600. No count moved.
 local BUDGET_CEIL = {
     debugConsoleFirstOpen         = { bytes = 337400, api = 75, widgets = 0, frames = 17 },
-    debugConsoleReopen            = { bytes = 200, api = 0, widgets = 0, frames = 0 },
+    -- RV-QC (LibKa0s v1.148.0, 2026-12-28): showing the console applies the Tool window scale, 144 bytes
+    -- (96 -> 240 here, and in reportCheck, 6824 -> 6968).
+    debugConsoleReopen            = { bytes = 250, api = 0, widgets = 0, frames = 0 },
     perfPanelFirstOpen            = { bytes = 316800, api = 73, widgets = 0, frames = 14 },
     perfPanelReopen               = { bytes = 7600, api = 0, widgets = 0, frames = 0 },
     skinPickerFirstOpen           = { bytes = 122400, api = 24, widgets = 6, frames = 0 },
@@ -395,7 +397,9 @@ local BUDGET_CEIL = {
     padPageTabWindow              = { bytes = 523500, api = 13, frames = 0, widgets = 28 },
     padPageTabHeader              = { bytes = 830400, api = 17, widgets = 57, frames = 0 },
     padPageTabSectiontitles       = { bytes = 872200, api = 17, widgets = 57, frames = 0 },
-    padPageTabButtons             = { bytes = 1007300, api = 25, widgets = 87, frames = 0 },
+    -- RV-QC: every composed row carries the default sentence's stamp (998931 -> 1011443 here,
+    -- 722969 -> 767289 on dialPageTabText; API calls and widgets unchanged).
+    padPageTabButtons             = { bytes = 1031700, api = 25, widgets = 87, frames = 0 },
     padPageTabIcons               = { bytes = 1207700, api = 7, widgets = 78, frames = 0 },
     dialPageFirstOpen             = { bytes = 563600, api = 14, widgets = 14, frames = 10 },
     dialPageReshow                = { bytes = 200, api = 2, widgets = 0, frames = 0 },
@@ -404,7 +408,7 @@ local BUDGET_CEIL = {
     dialPageTabLayoutandanimation = { bytes = 875000, api = 3, frames = 0, widgets = 40 },
     dialPageTabWheel              = { bytes = 1350300, api = 15, widgets = 93, frames = 0 },
     dialPageTabPaging             = { bytes = 901500, api = 3, widgets = 82, frames = 0 },
-    dialPageTabText               = { bytes = 727900, api = 11, widgets = 62, frames = 0 },
+    dialPageTabText               = { bytes = 782700, api = 11, widgets = 62, frames = 0 },
     dialPageTabIcons              = { bytes = 913600, api = 7, widgets = 81, frames = 0 },
     dialPageTabRingmap            = { bytes = 267500, api = 16, widgets = 4, frames = 0 },
     autothankPageFirstOpen        = { bytes = 256300, api = 8, widgets = 10, frames = 4 },
@@ -416,7 +420,7 @@ local BUDGET_CEIL = {
     reportDiagnostics             = { bytes = 286400, api = 208, widgets = 0, frames = 1, lines = 168 },
     reportList                    = { bytes = 231600, api = 339, widgets = 0, frames = 0, lines = 339 },
     reportWhy                     = { bytes = 10800, api = 16, widgets = 0, frames = 0, lines = 15 },
-    reportCheck                   = { bytes = 6900, api = 5, widgets = 0, frames = 0, lines = 4 },
+    reportCheck                   = { bytes = 7110, api = 5, widgets = 0, frames = 0, lines = 4 },
     reportProbe                   = { bytes = 69200, api = 12, widgets = 0, frames = 0, lines = 6 },
     reportProbeIds                = { bytes = 16800, api = 10, widgets = 0, frames = 0, lines = 7 },
     reportProfileList             = { bytes = 3300, api = 6, widgets = 0, frames = 0, lines = 5 },

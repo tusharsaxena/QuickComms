@@ -263,7 +263,8 @@ local OFFSET_INDEX = { x = 3, y = 4 }
 --- point takes any place on the screen, and the seam's refusal, printed by `spec.setOffset`, is put
 --- back by the refresh every row write runs.
 --- @param spec table page; group (optional, the tab: L["Layout"] by default, the Dial's L["Layout and
----   animation"]); point() the point as an array; setOffset(axis, text); tooltip; resetText;
+---   animation"]); point() the point as an array; default the point Reset restores, whose offsets the
+---   library says as each box's default (LibKa0s#168); setOffset(axis, text); tooltip; resetText;
 ---   resetTooltip; onReset
 --- @return table rows, function|nil hook key the hook by L["Position"] in RenderRows' afterSubgroup
 function Ed.PositionRows(spec)
@@ -271,6 +272,7 @@ function Ed.PositionRows(spec)
         page = spec.page, group = spec.group or L["Layout"], subgroup = L["Position"],
         labels = { x = L["X offset"], y = L["Y offset"] },
         tooltips = { x = spec.tooltip, y = spec.tooltip },
+        defaults = { x = spec.default[OFFSET_INDEX.x], y = spec.default[OFFSET_INDEX.y] },
         bind = {
             get = function(axis) return tostring(spec.point()[OFFSET_INDEX[axis]]) end,
             set = function(axis, text) return spec.setOffset(axis, text) end,
