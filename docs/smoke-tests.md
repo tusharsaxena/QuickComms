@@ -3838,14 +3838,14 @@ the console grows around its own center. Open the copy window (the console's Cop
 larger, and each opens where it did before. The pads, the dial, the callout popup and the Preview as window do
 not change size. Set the row back to 1 → every open window returns to its size. Fail: a window that jumps,
 opens somewhere else or off screen, a pad or dial that changes size, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-29)
 
 **FADE-11. A composed row's tooltip says its default (2026-12-28, RV-QC, LibKa0s#168).** Retail, then WoW
 Forever. Hover General → Master controls → *Master scale*, then General → Window → *Fade-in duration (s)* and
 *Tool window scale*. Each tooltip gives the default once (`Default: 1.`, `Default: 0.2 seconds.` and
 `Default: 1.`), before any "Needs ..." line. Then a pad's Layout → Position → *Y offset* → `Default: -150.`,
 where its Reset puts the pad. Then its Icons → *Show border* → `Default: off.` Fail: no default, the default twice, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-29)
 
 ## Pending sign-off
 
