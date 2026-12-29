@@ -1735,12 +1735,13 @@ Total.
 - pad close: deleting a closed pad drops it from the closed set
 - pad close: in test mode the X says the pad hides when test mode ends, and a second click says so too
 
-### test_fade.lua (14)
+### test_fade.lua (15)
 
 - fade: General > Window carries the library's three fade rows on the profile, on at 0.2 s
 - fade: the profile's window table is this addon's fade config, read at every fade
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
 - window tab: a new Tool window scale reaches the open debug console at once
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a composed row's tooltip says its default once
 - fade: the Preview as window fades in from 0 to its resting alpha
 - fade: ending the preview fades the window out; it reads hidden at once and hides at the end
@@ -2760,7 +2761,7 @@ Total.
 | test_pad.lua | 47 |
 | test_pad_fold.lua | 10 |
 | test_pad_close.lua | 21 |
-| test_fade.lua | 14 |
+| test_fade.lua | 15 |
 | test_pad_place.lua | 4 |
 | test_dial.lua | 43 |
 | test_dial_catcher.lua | 13 |
@@ -2802,4 +2803,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2360** |
+| **Total** | **2361** |

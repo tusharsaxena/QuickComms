@@ -127,17 +127,23 @@ NS.SchemaRuntime.AddRows({ roleRow })
 -- Keybindings. No onChange of ours: the fader reads the table at every show and hide. The fourth row, Tool
 -- window scale (`window.toolScale`, 0.5 to 2, LibKa0s#167), sizes the library's own windows and carries
 -- the library's onChange, which resizes the open ones. The words are this
--- addon's locale (the "(s)" in the two labels is the standard's ratified exception, options-ui-§21).
+-- addon's locale (the "(s)" in the two labels is the standard's ratified exception, options-ui-§21),
+-- but for the scale row's tooltip: that is the library's, composed from TOOL_SCALE (LibKa0s#179), which names
+-- the library windows this addon opens and no others, so one added here one day joins the list. masterScale
+-- because Master controls hold a Master scale row.
+local TOOL_SCALE = {
+    windows = { "debugConsole", "copy", "performance", "icon", "skinPicker" },
+    masterScale = true,
+}
 local WINDOW_DEFAULTS = NS.C.PROFILE.window
-local fadeRows = NS.addon.Settings.Helpers.FadeRows({ base = "window", page = "general", group = L["Window"], toolScale = true,
+local fadeRows = NS.addon.Settings.Helpers.FadeRows({ base = "window", page = "general", group = L["Window"], toolScale = TOOL_SCALE,
     strings = { TAB = L["Window"], FADE = L["Fade windows and displays"],
         FADE_TIP = L["Fade this addon's windows and displays in when they open and out when they close, instead of showing and hiding them at once."],
         FADE_IN = L["Fade-in duration (s)"],
         FADE_IN_TIP = L["How long a window or display takes to fade in, in seconds. 0 shows it at once."],
         FADE_OUT = L["Fade-out duration (s)"],
         FADE_OUT_TIP = L["How long a window or display takes to fade out, in seconds. 0 hides it at once."],
-        TOOL_SCALE = L["Tool window scale"],
-        TOOL_SCALE_TIP = L["Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."] } })
+        TOOL_SCALE = L["Tool window scale"] } })
 for _, row in ipairs(fadeRows) do
     -- The default from defaults/Profile.lua (savedvariables-§2), the same figures as the library's.
     row.default = WINDOW_DEFAULTS[row.key]

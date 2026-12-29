@@ -108,10 +108,9 @@ L["How long a window or display takes to fade in, in seconds. 0 shows it at once
 L["Fade-out duration (s)"] = "Fade-out duration (s)"
 L["How long a window or display takes to fade out, in seconds. 0 hides it at once."] =
     "How long a window or display takes to fade out, in seconds. 0 hides it at once."
--- Its fourth row (LibKa0s#167): the scale of the library's own windows, in the library's words.
+-- Its fourth row (LibKa0s#167): the scale of the library's own windows. Its tooltip is the
+-- library's, composed from the windows settings/SchemaRows.lua names (LibKa0s#179).
 L["Tool window scale"] = "Tool window scale"
-L["Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."] =
-    "Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."
 L["When you are solo"] = "When you are solo"
 L["What a Smart group or Smart lead callout does when you are not in a group."] = "What a Smart group or Smart lead callout does when you are not in a group."
 L["Do nothing"] = "Do nothing"
