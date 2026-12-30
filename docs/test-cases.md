@@ -174,13 +174,14 @@ Total.
 - database: [QCS-4] NS.MoveProbeStore moves global.probes into global.probe, keeps a client already there, and is idempotent
 - database: [QCS-4] the runner from 21 runs step 22 once, moving the stored probes
 
-### test_profile.lua (12)
+### test_profile.lua (13)
 
 - profile: behavior defaults match spec §5.1
 - profile: collections exist; default nextId is 1, past every seeded id after boot
 - profile: every behavior row resolves through the seam
 - profile: the spam guard clamps to 0.6-2.0 and fallback refuses unknown values
 - profile: schema version target is 15 (a dial still on the old animation defaults moved)
+- profile: a switch, a copy and a reset each drop the boxes' unsaved text, before anything else
 - prepare: a callout held by two groups is split into a copy
 - prepare: a split copy of a seeded callout keeps no origin
 - prepare: a callout held by no group is dropped
@@ -2702,7 +2703,7 @@ Total.
 | test_surface_parity.lua | 21 |
 | test_setup.lua | 29 |
 | test_database.lua | 36 |
-| test_profile.lua | 12 |
+| test_profile.lua | 13 |
 | test_schema.lua | 32 |
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
@@ -2803,4 +2804,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2361** |
+| **Total** | **2362** |

@@ -63,11 +63,17 @@ end
 
 -- ── profiles ────────────────────────────────────────────────────────────────────────────────
 
--- The three profile events share one reaction: migrations, the skin, panel refresh, the latch
--- re-read (an incoming profile carries its own answer to `enabled`), then PROFILE_CHANGED for every
--- module that caches a profile value.
+-- The three profile events share one reaction: unsaved settings text dropped, migrations,
+-- the skin, panel refresh, the latch re-read (an incoming profile carries its own answer to
+-- `enabled`), then PROFILE_CHANGED for every module that caches a profile value.
 local function reloadProfile(self)
-    -- FIRST, the first-run skin picker down, quietly (core/SkinSetup.lua): a showing belongs to the
+    -- Text typed into a settings box and not saved goes before anything else (options-ui-§36): it was
+    -- typed under the profile that is gone, and the refresh below would bring it back into a box of the
+    -- new one, whose members can carry the same ids.
+    local S = self.Settings
+    local H = S and S.Helpers
+    if H and H.DropSaveDrafts then H.DropSaveDrafts() end
+    -- Then the first-run skin picker down, quietly (core/SkinSetup.lua): a showing belongs to the
     -- profile it opened on, and taking it down puts back a pending preview (the stored skin, through
     -- the library's revert), so it lands before NS.ApplySkinChoice below and the new profile's whole
     -- pair, exceptions and overrides with it, is the last skin written.
@@ -78,8 +84,6 @@ local function reloadProfile(self)
     -- anything refreshes or rebuilds: Skin:SetChoice repaints every recorded frame and fires
     -- OnLooksChanged, whether or not a page or a surface was ever built.
     NS.ApplySkinChoice()
-    local S = self.Settings
-    local H = S and S.Helpers
     if H and H.RefreshAll then H.RefreshAll() end
     if S and S.RefreshProfilesPage then S.RefreshProfilesPage() end
     if NS.Lifecycle then

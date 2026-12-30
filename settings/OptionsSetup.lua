@@ -144,6 +144,11 @@ if not lib then
     H.KeepDefer              = function()
         return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
     end
+    -- The save box (LibKa0s v1.151.0, OptionsSaveBox minor 1). No box is drawn on this path: none is
+    -- made, none has a state, and there is no unsaved text to drop.
+    H.SaveBox                = function() return nil end
+    H.SaveBoxState           = function() return nil end
+    H.DropSaveDrafts         = function() end
     H.CreateOptionsPanel   = function() sayAtLoad() end
     H.OpenOptionsPanel     = function() sayOnConfig() end
     return
