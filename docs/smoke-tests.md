@@ -28,6 +28,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
 | DIAL-1..46 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge; a preview flavor's strip |
 | LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
+| SAVE-1..6 | [Save boxes](#save-boxes-2026-12-31) | A stored text box saves on Enter or its Save button and shows whether it is saved: the key levels, the Name and offset rows, unsaved text through a redraw and a profile switch, the callout editor left alone, no trace on another addon's box |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
 | KEY-1..6 | Key bindings | A dial's key as WoW's own binding in Options → Keybindings, Character Specific Keybindings, Toggle Comms Pads; item 015: the Ka0s Quick Comms section of its own, the General → Keybindings tab in sync both ways, its capture and combat refusal |
 | LOOK-1..7 | Window, Header, Section titles (Pad header and Section header before item 020) | The Comms Pad's three window tabs: the section titles' font, the pad's border and background, the header's look, size and alignment, the tab strip and headings, the section header's band and height; the pad's window repainting only when its look moves |
@@ -1805,9 +1806,9 @@ look as they did, `/qc list` shows every setting (the Behavior rows in their new
 
 **LAYOUT-6. The Position block (2026-11-01).** The block now comes from the options library (LibKa0s#59)
 and should look as it did. Pad → Layout: one Position heading, X offset | Y offset as typed boxes, then
-Reset this pad's position. Type 40 in X offset and press Enter → the pad moves; type *left* → a line says
-a position is a number of pixels and the box goes back to 40; Reset puts the pad back and both boxes
-follow. Drag the unlocked pad → the boxes follow. Dial → Layout and animation: the same under Position, with Open at
+Reset this pad's position. Type 40 in X offset and press Enter → the pad moves; type *left* and press Enter → a line says
+a position is a number of pixels and *left* stays in the box, orange, not saved; Escape brings 40 back; Reset
+puts the pad back and both boxes follow. Drag the unlocked pad → the boxes follow. Dial → Layout and animation: the same under Position, with Open at
 first. Result:
 
 **LAYOUT-7. A note sits one row gap above the control under it (2026-12-08, LibKa0s#127, LibKa0s v1.129.0
@@ -4086,6 +4087,25 @@ each check on Retail, then on WoW Forever.
 
 Owed from the IR follow-ups run (2026-12-22, FU-QC-LISTS): FU-QC-1 to FU-QC-6, new, each owed on
 Retail, then Forever. FU-QC-7 added by its review (FU-QC-REV), owed the same way.
+
+## Save boxes (2026-12-31)
+
+From the save box run (SB-QC, Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`, LibKa0s v1.151.0,
+options-ui-§36): a box whose text is stored saves on Enter or on the Save button inside its right end, and shows
+whether it is saved. Orange edge and a lit *Save*: not saved. Then a check mark and *Saved*. Run each check on
+Retail, then on WoW Forever.
+
+| ID | Check | Result |
+|---|---|---|
+| SAVE-1 | Groups → a group of yours → When → Key level (Retail; WoW Forever has no key level). Type 10 in **Lowest key level** and click elsewhere: the edge is orange, *Save* is lit and the drawer's summary still says *Any*. Click General, then When: 10 is still there, still orange. Click *Save*: the box reads a check mark and *Saved*, and the summary says *10 or higher*. Type 12 and press Escape: 10 is back and the box lets go of the keys. Clear it and press Enter: the summary says *Any*. | |
+| SAVE-2 | On the same drawer save Lowest 10, then type 8 in **Highest key level** and press Enter: chat says the lowest key level is above the highest, and 8 stays in the box, orange. Pick another group in the band's picker and open its Key level: neither box shows 8. Pick the first group again: 8 is back, orange. Type 15 and press Enter: the summary says *10 to 15*. | |
+| SAVE-3 | The library's text rows. On the Groups page type a new **Name** for a group without saving, then pick another group and come back: the text is still there, orange, and the other group showed its own name. Click *Save*: the picker and the pad show the new name. The same for **Name** on the Pad and Dial pages, and for **X offset** on the Pad page's Layout tab and the Dial page's Layout and animation tab: the pad or dial moves only on Enter or *Save*. | |
+| SAVE-4 | A profile switch. Type into **Whisper text** on Auto-thank and into a group's **Name** without saving, then switch profile on the Profiles page and look at both boxes, then switch back and look again: only stored text shows, nothing orange. Do the same with a profile copy and with Reset all settings. | |
+| SAVE-5 | The callout editor is unchanged: Groups → Callouts → a callout's edit glyph. Its **Name** box has no *Save* or *Saved* inside it and no orange edge. Type a new name without pressing Enter and click the editor's own Save: the row shows the new name. Cancel instead: nothing changed. | |
+| SAVE-6 | After SAVE-5, open an editor page with a Name box, close the settings window and open another addon's settings page with text boxes: none of them carries a *Save* button, a *Saved* mark or an orange edge of ours. | |
+
+Owed from the save box run (2026-12-31, SB-QC-02): SAVE-1 to SAVE-6, new, each owed on Retail, then Forever
+(SAVE-1 and SAVE-2 on Retail alone). LAYOUT-6 reworded for a refused offset, which stays in its box now.
 
 ## Release load check
 

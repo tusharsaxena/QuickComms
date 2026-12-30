@@ -313,6 +313,7 @@ Kit.run{
         "test_page_groups",
         "test_page_groups_nesting",
         "test_page_pads",
+        "test_save_boxes",
         "test_page_dials",
         "test_flush_notes",
         "test_check",

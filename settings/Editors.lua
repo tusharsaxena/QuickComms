@@ -260,9 +260,9 @@ local OFFSET_INDEX = { x = 3, y = 4 }
 --- A member's Position block for its Layout tab: the X and Y rows, and the hook that draws Reset
 --- under them, from the options library's composer (LibKa0s#59). The stored point is one table row, so
 --- the rows bind to it rather than name a path. They stay typed boxes, not the composer's sliders: a
---- point takes any place on the screen, and the seam's refusal, printed by `spec.setOffset`, is put
---- back by the refresh every row write runs.
---- @param spec table page; group (optional, the tab: L["Layout"] by default, the Dial's L["Layout and
+--- point takes any place on the screen, and an offset `spec.setOffset` refuses, saying why, stays in
+--- its box, not saved. The rows have no path, so `spec.member` says whose unsaved text it is.
+--- @param spec table page; member, the pad's or dial's own table; group (optional, the tab: L["Layout"] by default, the Dial's L["Layout and
 ---   animation"]); point() the point as an array; default the point Reset restores, whose offsets the
 ---   library says as each box's default (LibKa0s#168); setOffset(axis, text); tooltip; resetText;
 ---   resetTooltip; onReset
@@ -279,7 +279,9 @@ function Ed.PositionRows(spec)
         },
         resetText = spec.resetText, resetTooltip = spec.resetTooltip, onReset = spec.onReset,
     })
-    for _, row in ipairs(rows) do row.type, row.dialogControl = "string", "EditBox" end
+    for _, row in ipairs(rows) do
+        row.type, row.dialogControl, row.draftKey = "string", "EditBox", spec.member
+    end
     return rows, hook
 end
 

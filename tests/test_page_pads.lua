@@ -70,19 +70,14 @@ test("pads page: X and Y move the pad through its pad.point row; Reset puts it b
     assertEqual(pointOf(inst), "TOP,CENTER,40,-60", "the rebuild re-anchors the pad by its growth edge")
     m.prints = {}
     w = P.tab("pads", "Layout")
-    local xbox = P.find(w, "EditBox", "X offset")
-    xbox:SetText("left")   -- as the player's typing leaves it
+    local xbox = P.find(w, "EditBox", "X offset")   -- what the refused box shows: tests/test_save_boxes.lua
     xbox:__fire("OnEnterPressed", "left")
     assertTrue(table.concat(m.prints, "\n"):find("A position is a number of pixels.", 1, true) ~= nil)
     assertEqual(NS.db.profile.pads.p1.point[3], 40)
-    -- red under: leave a refused box holding the refused text
-    assertEqual(xbox.text, "40", "[final 27] the box shows the stored offset again")
     m.prints = {}
-    xbox:SetText("90000")
     xbox:__fire("OnEnterPressed", "90000")
     assertEqual(NS.db.profile.pads.p1.point[3], 40, "[final 4] off the screen: refused")
     assertTrue(table.concat(m.prints, "\n"):find("off the screen", 1, true) ~= nil, "with its reason")
-    assertEqual(xbox.text, "40")
     w = P.tab("pads", "Layout")
     P.find(w, "Button", "Reset this pad's position"):__fire("OnClick")
     assertNil(NS.db.profile.pads.p1.point)

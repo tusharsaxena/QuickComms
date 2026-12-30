@@ -1008,13 +1008,45 @@ Total.
 - page pads: [polish] the page is titled Pad
 - page pads: [polish] no user-facing string sends the player to a Comms Pad or Comms Dial page
 
+### test_save_boxes.lua (29)
+
+- save box: Lowest key level: typing, leaving and a page redraw store nothing and keep the text
+- save box: Lowest key level: Enter stores the level, and so does the Save button
+- save box: Lowest key level: Escape puts the stored level back and lets go of the keys
+- save box: Lowest key level: a refused level is said in chat and stays in the box, not saved
+- save box: Lowest key level: emptied and saved, that end has no limit
+- save box: Lowest key level: unsaved text stays with its group and its end of the range
+- save box: Lowest key level: a level written elsewhere shows, or waits under unsaved text
+- save box: Highest key level: typing, leaving and a page redraw store nothing and keep the text
+- save box: Highest key level: Enter stores the level, and so does the Save button
+- save box: Highest key level: Escape puts the stored level back and lets go of the keys
+- save box: Highest key level: a refused level is said in chat and stays in the box, not saved
+- save box: Highest key level: emptied and saved, that end has no limit
+- save box: Highest key level: unsaved text stays with its group and its end of the range
+- save box: Highest key level: a level written elsewhere shows, or waits under unsaved text
+- save box: a group that inherits its When shows its parent's stored levels, never unsaved text
+- save box: Groups Name: unsaved text survives a redraw, and stays with its group
+- save box: Groups Name: a refused value stays in the box, not saved
+- save box: Pad Name: unsaved text survives a redraw, and stays with its pad
+- save box: Pad Name: a refused value stays in the box, not saved
+- save box: Dial Name: unsaved text survives a redraw, and stays with its dial
+- save box: Dial Name: a refused value stays in the box, not saved
+- save box: Pad X offset: unsaved text survives a redraw, and stays with its pad
+- save box: Pad X offset: a refused value stays in the box, not saved
+- save box: Dial Y offset: unsaved text survives a redraw, and stays with its dial
+- save box: Dial Y offset: a refused value stays in the box, not saved
+- save box: Whisper text keeps unsaved text through a redraw, and a profile switch drops it
+- save box: a profile switch drops a group's unsaved key level
+- save box: the callout editor's Name is a plain box, stored by the editor's own Save
+- save box: every EditBox a settings file makes is a save box, but the callout editor's
+
 ### test_page_dials.lua (28)
 
 - dials page: New dial makes a second dial holding every built-in, selects it, and builds QuickCommsDial2
 - dials page: New dial takes the lowest free number, so a delete never leads to two names alike
 - dials page: General has no Preview as (it is in Master controls); Enabled off takes the dial down
 - dials page: Layout and animation writes slices per ring and where it opens; X and Y move the dial; Reset puts it back
-- dials page: a refused X or Y says why and puts the box back to the stored offset
+- dials page: a refused X or Y says why and moves nothing
 - dials page: Defaults puts the dial's rows back as one act, and keeps its key and position
 - dials page: [dial rework] no Binding tab: the key is set in Options -> Keybindings alone
 - dials page: Groups switches Categories and Flat, and reorders the dial's groups
@@ -2732,6 +2764,7 @@ Total.
 | test_page_groups.lua | 65 |
 | test_page_groups_nesting.lua | 19 |
 | test_page_pads.lua | 28 |
+| test_save_boxes.lua | 29 |
 | test_page_dials.lua | 28 |
 | test_flush_notes.lua | 7 |
 | test_check.lua | 9 |
@@ -2804,4 +2837,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2362** |
+| **Total** | **2391** |

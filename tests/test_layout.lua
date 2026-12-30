@@ -406,7 +406,7 @@ test("layout: [position] the pad's block is typed boxes under one heading, with 
     assertEqual(y.text, "-150")
     assertEqual(x.relativeWidth, 0.5)
     assertEqual(y.relativeWidth, 0.5)
-    assertEqual(tipOf(m, y), "Y offset|Pixels from the pad's anchor. Press Enter to apply. Default: -150.",
+    assertEqual(tipOf(m, y), "Y offset|Pixels from the pad's anchor. Press Enter or click Save to store it. Default: -150.",
         "the default is where Reset puts the pad (LibKa0s#168), not the composer's 0")
 end)
 
@@ -419,7 +419,7 @@ test("layout: [position] the dial's block holds Open at, then the boxes, with th
     local x = P.find(w, "EditBox", "X offset")
     assertEqual(x.text, "0")
     assertEqual(x.relativeWidth, 0.5)
-    assertEqual(tipOf(m, x), "X offset|Pixels from the middle of the screen. Press Enter to apply. Default: 0.")
+    assertEqual(tipOf(m, x), "X offset|Pixels from the middle of the screen. Press Enter or click Save to store it. Default: 0.")
 end)
 
 test("layout: [position] the box follows the stored point on a refresh", function()

@@ -247,7 +247,8 @@ local function renderLayout(ctx, rows)
     end
     local list = Ed.Scalar(rows)
     local place, reset = Ed.PositionRows({
-        page = "pads", tooltip = L["Pixels from the pad's anchor. Press Enter to apply."],
+        page = "pads", member = NS.db.profile.pads[id],
+        tooltip = L["Pixels from the pad's anchor. Press Enter or click Save to store it."],
         point = function() return PD.Point(id) end, default = NS.Pad.DEFAULT_POINT,
         setOffset = function(axis, text) return PD.SetOffset(id, axis, text) end,
         resetText = L["Reset this pad's position"], resetTooltip = L["Put this pad back in its default place."],
