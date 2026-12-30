@@ -368,6 +368,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SEED:tool:seeds.py:fetch_table",
+      "asked_by": "seeds",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the seed tools accept wago.tools' new download header, which names the file without quotes, while still refusing an export of another build?",
+      "evidence": "tools/seeds/seeds.py:242",
+      "before": "wago.tools now sends filename=Map.12.1.7.71586.csv. The build check only reads a quoted name, so it refuses the right export and no seed list can be checked on either client. tools/client_tables.py:35 has the same check.",
+      "after": "Both checks read the name with or without quotes and still require the exact build. Offline tests in tools/seeds/test_seeds.py cover both forms and a wrong build.",
+      "recommendation": "Yes: a small change to development tools, nothing changes in game. The seed step can then check Retail 12.1.7.71586 and WoW Forever 1.60.1.71619.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
