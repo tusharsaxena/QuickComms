@@ -42,7 +42,7 @@ local _, NS = ...
 -- fallback), so there is no delay or tap-action control, and depth is no control (owner ruling R5).
 -- The Ring map tab is a listing, not a drawn wheel (owner ruling R3): the wheel itself shows in game
 -- (test mode and Preview as… open dial 1). As settings/Pads.lua: New dial takes the lowest free
--- number, a refused X or Y says why and puts the box back, and Defaults is one act (Library.Batch)
+-- number, a refused X or Y says why and stays in its box, not saved, and Defaults is one act (Library.Batch)
 -- that keeps the dial's position.
 
 local QC = NS.addon
@@ -124,7 +124,9 @@ function DD.SetOffset(id, axis, text)
 end
 
 function DD.ResetPoint(id)
-    return (NS.SchemaRuntime.Set("dial.point", nil, id)) == true
+    local ok = NS.SchemaRuntime.Set("dial.point", nil, id) == true
+    if ok then Ed.DropOffsets(PAGE, NS.db.profile.dials[id]) end   -- typed and not saved: the reset's too
+    return ok
 end
 
 -- Plans the page builds to look at (the Ring map listing) are not a surface's bake: they stay out of

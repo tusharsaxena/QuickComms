@@ -135,7 +135,9 @@ function PD.SetOffset(id, axis, text)
 end
 
 function PD.ResetPoint(id)
-    return (NS.SchemaRuntime.Set("pad.point", nil, id)) == true
+    local ok = NS.SchemaRuntime.Set("pad.point", nil, id) == true
+    if ok then Ed.DropOffsets(PAGE, NS.db.profile.pads[id]) end   -- typed and not saved: the reset's too
+    return ok
 end
 
 local function groupLabel(gid, active)

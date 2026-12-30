@@ -161,8 +161,8 @@ local O = lib:New({
     print = function(line) NS.Print(line) end,
     debug = function(tag, fmt, ...) NS.Debug(tag, fmt, ...) end,
     get          = NS.SchemaRuntime.Get,
-    -- A refused write says why, as the CLI does (the library drops set's answer); the widget's own
-    -- refresh puts it back to the stored value.
+    -- A refused write says why, as the CLI does. The library reads the answer: a refused text stays in its
+    -- box, not saved (options-ui-§36), and any other widget's refresh puts it back to the stored value.
     set          = function(path, value, id)
         local ok, err, why = NS.SchemaRuntime.Set(path, value, id)
         if not ok then NS.Print(tostring(why or err)) end

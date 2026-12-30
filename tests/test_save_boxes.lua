@@ -318,3 +318,53 @@ test("save box: every EditBox a settings file makes is a save box, but the callo
     -- the callout editor's one is exempt; the When tab's is handed over when made and on each refresh
     assertEqual(table.concat(made, ","), "settings/CalloutPopup.lua:1:0,settings/Groups_When.lua:1:2")
 end)
+
+-- ── the position resets ─────────────────────────────────────────────────────────────────────
+
+local PLACES = {
+    { title = "Pad", kind = "pad", page = "pads", tab = "Layout", reset = "Reset this pad's position" },
+    { title = "Dial", kind = "dial", page = "dials", tab = "Layout and animation", reset = "Reset this dial's position" },
+}
+
+for _, row in ipairs(PLACES) do
+    -- Two members of the kind, the first on screen at X 40 with `left` refused in the box, the second with
+    -- 77 typed and not saved.
+    local function onOffsets()
+        local E = open(row.title, "X offset")
+        local one, two = E.NS.Library.CreateSurface(row.kind, "One"), E.NS.Library.CreateSurface(row.kind, "Two")
+        E.P.flush()
+        function E.show(id)
+            E.Ed.Select(row.kind, id)
+            E.widgets = E.P.tab(row.page, row.tab)
+            E.P.flush()
+        end
+        function E.x(id) return (E.NS.db.profile[row.page][id].point or {})[3] end
+        E.show(two); E.B.type(E.box(), "77")
+        E.show(one); E.B.type(E.box(), "40"); E.B.press(E.box(), "Enter"); E.P.flush()
+        assertEqual(E.x(one), 40)
+        E.B.type(E.box(), "left"); E.B.press(E.box(), "Enter")
+        assertEqual(E.state(E.box()), "unsaved")
+        return E, one, two
+    end
+
+    test("save box: " .. row.reset .. " drops that " .. row.kind .. "'s unsaved offsets and no other's", function()
+        -- red under: a Reset that moves it and leaves the refused text orange over the new place
+        local E, one, two = onOffsets()
+        E.P.find(E.widgets, "Button", row.reset):__fire("OnClick"); E.P.flush()
+        assertNil(E.x(one))
+        assertEqual(E.box():GetText(), "0"); assertEqual(E.state(E.box()), "saved")
+        E.show(two); assertEqual(E.box():GetText(), "77"); assertEqual(E.state(E.box()), "unsaved")
+        E.show(one); assertEqual(E.box():GetText(), "0")
+    end)
+
+    test("save box: General's Reset position drops every " .. row.kind .. "'s unsaved offsets", function()
+        -- red under: the reset of every place leaving typed offsets behind in the boxes
+        local E, one, two = onOffsets()
+        E.P.find(E.P.show("General"), "Button", "Reset position"):__fire("OnClick"); E.P.flush()
+        E.P.show(row.title)
+        for _, id in ipairs({ one, two }) do
+            E.show(id)
+            assertEqual(E.box():GetText(), "0"); assertEqual(E.state(E.box()), "saved")
+        end
+    end)
+end

@@ -889,8 +889,8 @@ all and Clear (Any) at its bottom right. Tick M+, then Raid → the name turns g
 reads "M+, Raid"; in a key the group shows. Click Difficulty → both drawers are open. Select all →
 every difficulty is ticked and the summary lists them, cut with an ellipsis before the edge. Clear
 (Any) → all unticked, the name white, the summary "Any", the drawer still open. Key level: Lowest
-`10` → "10 or higher"; Highest `15` → "10 to 15"; Highest `5` is refused with a line and the box goes
-back. Instance: an add box and Add the instance you are in, no Select all; add two dungeons → "2
+`10` → "10 or higher"; Highest `15` → "10 to 15"; Highest `5` is refused with a line and stays in
+the box, orange, not saved; Escape brings 15 back. Instance: an add box and Add the instance you are in, no Select all; add two dungeons → "2
 instances"; Clear (Any) empties the list. Specialization with a class picked → Select all ticks that
 class's specs only. Battleground: "All battlegrounds" sits on top of the drawer, unticked; add one
 battleground, then tick it → the summary reads "All battlegrounds", the add box, the list and both
@@ -906,7 +906,7 @@ the top. Click an open header → its drawer closes and its summary stays. Pick 
 group and come back → the drawers you left open are still open, and the other group's are its own;
 `/qc profile Other` and back → all closed; `/reload` → all closed, every condition kept. In combat
 the panel cannot be opened; with it open on the pull, the combat cover lies over the tab and no
-header opens. Result: 2026-10-21, pass (the owner's run; client build not recorded).
+header opens. Result:
 
 **EDIT-23. Inherit when conditions.** Out of a key, in the open world: Groups → "Arathi Basin" →
 pick a node inside it ("Lumber Mill") → General → Inherit when conditions beside Parent group is
@@ -1808,7 +1808,8 @@ look as they did, `/qc list` shows every setting (the Behavior rows in their new
 and should look as it did. Pad → Layout: one Position heading, X offset | Y offset as typed boxes, then
 Reset this pad's position. Type 40 in X offset and press Enter → the pad moves; type *left* and press Enter → a line says
 a position is a number of pixels and *left* stays in the box, orange, not saved; Escape brings 40 back; Reset
-puts the pad back and both boxes follow. Drag the unlocked pad → the boxes follow. Dial → Layout and animation: the same under Position, with Open at
+puts the pad back and both boxes follow. Type *left* in X offset again, do not press Escape, and press Reset → both boxes show the
+default place, *Saved*, nothing orange. Drag the unlocked pad → the boxes follow. Dial → Layout and animation: the same under Position, with Open at
 first. Result:
 
 **LAYOUT-7. A note sits one row gap above the control under it (2026-12-08, LibKa0s#127, LibKa0s v1.129.0
@@ -4105,7 +4106,8 @@ Retail, then on WoW Forever.
 | SAVE-6 | After SAVE-5, open an editor page with a Name box, close the settings window and open another addon's settings page with text boxes: none of them carries a *Save* button, a *Saved* mark or an orange edge of ours. | |
 
 Owed from the save box run (2026-12-31, SB-QC-02): SAVE-1 to SAVE-6, new, each owed on Retail, then Forever
-(SAVE-1 and SAVE-2 on Retail alone). LAYOUT-6 reworded for a refused offset, which stays in its box now.
+(SAVE-1 and SAVE-2 on Retail alone). LAYOUT-6 and EDIT-22 reworded for a refused text, which stays in its box now,
+and LAYOUT-6 for a Reset over unsaved text; EDIT-22 lost its pass mark (owner, 2026-10-21) with the rewording.
 
 ## Release load check
 

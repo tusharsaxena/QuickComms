@@ -52,7 +52,8 @@ the stored text back. A refused text stays in the box, not saved, with its reaso
 
 Unsaved text comes back after a tab click, another member or a redraw, and never shows on another member.
 It lasts until it is saved, taken back or the session ends; a profile switch, copy or reset drops it, and so
-does the page's Defaults for that page's rows. A key level or a Name saved draws its page again on the next frame
+does the page's Defaults for that page's rows. *Reset this pad's position* and *Reset this dial's position* drop
+that member's unsaved offsets, and General's *Reset position* drops every pad's and dial's. A key level or a Name saved draws its page again on the next frame
 (`Ed.STRUCTURAL`), so its green shows for that frame only and the box then reads *Saved*.
 
 Not save boxes: the callout editor's Name, Text and Macro (its own Save is the save), the When tab's *Add

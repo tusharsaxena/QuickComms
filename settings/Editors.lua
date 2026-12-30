@@ -256,6 +256,26 @@ function Ed.Scalar(rows)
 end
 
 local OFFSET_INDEX = { x = 3, y = 4 }
+local OFFSET_LABEL = { x = L["X offset"], y = L["Y offset"] }
+-- Each page's X and Y rows as last drawn: a row with no path is known to its box on screen by itself.
+local drawnOffsets = {}
+
+--- Forget the unsaved X and Y text of `page`'s members, as the library's own Defaults do for the rows
+--- they reset: a position reset shows the place it put the member in.
+--- @param page string "pads" or "dials"
+--- @param member table|nil the one that was reset; nil for every one of the page's
+function Ed.DropOffsets(page, member)
+    local rows = {}
+    for _, m in pairs(member and { member } or NS.db.profile[page]) do
+        for _, label in pairs(OFFSET_LABEL) do
+            rows[#rows + 1] = { dialogControl = "EditBox", label = label, draftKey = m }
+        end
+    end
+    for _, row in ipairs(drawnOffsets[page] or {}) do
+        if not member or row.draftKey == member then rows[#rows + 1] = row end
+    end
+    H().DropSaveDrafts(rows)
+end
 
 --- A member's Position block for its Layout tab: the X and Y rows, and the hook that draws Reset
 --- under them, from the options library's composer (LibKa0s#59). The stored point is one table row, so
@@ -270,7 +290,7 @@ local OFFSET_INDEX = { x = 3, y = 4 }
 function Ed.PositionRows(spec)
     local rows, hook = H().PositionBlock({
         page = spec.page, group = spec.group or L["Layout"], subgroup = L["Position"],
-        labels = { x = L["X offset"], y = L["Y offset"] },
+        labels = OFFSET_LABEL,
         tooltips = { x = spec.tooltip, y = spec.tooltip },
         defaults = { x = spec.default[OFFSET_INDEX.x], y = spec.default[OFFSET_INDEX.y] },
         bind = {
@@ -282,6 +302,7 @@ function Ed.PositionRows(spec)
     for _, row in ipairs(rows) do
         row.type, row.dialogControl, row.draftKey = "string", "EditBox", spec.member
     end
+    drawnOffsets[spec.page] = rows
     return rows, hook
 end
 
