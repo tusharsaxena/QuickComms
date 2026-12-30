@@ -18,6 +18,14 @@ def fail(msg):
     sys.exit(1)
 
 
+def export_build(disposition):
+    """The build in an export's file name (`Map.1.2.3.4.csv`), or None. wago.tools has sent the
+    name both quoted and bare (seen 2026-12-31), and both are valid in a Content-Disposition."""
+    name = re.search(r'filename=(?:"([^"]*)"|([^";\s]+))', disposition or "")
+    named = name and re.search(r"\.([0-9.]+)\.csv$", name.group(1) or name.group(2) or "")
+    return named.group(1) if named else None
+
+
 def fetch(directory, tables, build=None):
     """Download each table into `directory` (made new; it must not already hold files). Answers the
     client build the export names (from its Content-Disposition file name). Every table must name
@@ -32,12 +40,12 @@ def fetch(directory, tables, build=None):
         url = URL.format(t) + ("?build=" + urllib.parse.quote(pinned) if pinned else "")
         req = urllib.request.Request(url, headers={"User-Agent": "QuickComms-seed-check"})
         with urllib.request.urlopen(req, timeout=120) as r:
-            m = re.search(r'filename="[^.]+\.([0-9.]+)\.csv"', r.headers.get("Content-Disposition") or "")
-            if not m:
+            named = export_build(r.headers.get("Content-Disposition"))
+            if not named:
                 fail(t + "'s export names no client build (its Content-Disposition has none)")
-            build = build or m.group(1)
-            if m.group(1) != build:
-                fail("{} is build {}, {} {}".format(t, m.group(1), "asked for" if pinned else "the others", build))
+            build = build or named
+            if named != build:
+                fail("{} is build {}, {} {}".format(t, named, "asked for" if pinned else "the others", build))
             with open(os.path.join(directory, t + ".csv"), "wb") as f:
                 f.write(r.read())
     return build

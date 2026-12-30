@@ -20,6 +20,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seeds  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import client_tables  # noqa: E402
 
 GAMEIDS = """local _, NS = ...
 -- fixture header
@@ -381,6 +383,16 @@ class TestStatusAndFetch(Fixture):
             with self.assertRaises(SystemExit):
                 seeds.fetch_table("Map", "1.2.3.5", self.dir / "cache")
             self.assertFalse((self.dir / "cache" / "1.2.3.5" / "Map.csv").exists())
+
+    def test_the_game_id_fetch_reads_a_quoted_and_an_unquoted_file_name(self):
+        for name in ('"Map.1.2.3.4.csv"', "Map.1.2.3.4.csv"):
+            class Response(io.BytesIO):
+                headers = {"Content-Disposition": "attachment; filename=" + name}
+
+            into = self.dir / ("quoted" if name[0] == '"' else "bare")
+            with mock.patch.object(client_tables.urllib.request, "urlopen",
+                                   lambda req, timeout: Response(b"ID\n1\n")):
+                self.assertEqual(client_tables.fetch(str(into), ["Map"]), "1.2.3.4", name)
 
     def test_rulings_files_are_well_formed(self):
         for flavor in seeds.FLAVORS:
