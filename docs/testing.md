@@ -207,7 +207,7 @@ Test mode has three flavors, and each one draws through the live render path. `/
 buttons and wedges in four groups, plus the sample toast. Preview as draws the real engine's plans from
 a made-up situation. The edit preview draws the group being edited. Each builder is deterministic and
 session-only. The dial's test-mode marker is the library's TestStrip (TS-1). A click on a placeholder or
-previewed button plays the sent flash and the After sending glow (TS-4). `test_preview`,
+previewed button plays the sent flash, the After sending glow (TS-4) and the send sound. `test_preview`,
 `test_edit_preview`, `test_surfaces`, `test_dial` and `test_autothank_testmode` cover them.
 
 The 2026-12-13 batch's features in test mode and the previews come from the 2026-12-14 re-look
@@ -269,6 +269,16 @@ The release since `2.2.0-release` is in the modes as far as a mode can show it. 
   SREV-4 and SREV-5 check them in game.
 - A click on a placeholder or previewed button plays the flash, the glow and, with Play a sound on send on,
   the picked sound on its channel; nothing is sent (TS-1, `test_preview`).
+
+The 2027-01-01 re-look ([`test-sim/2027-01-01/`](test-sim/2027-01-01/03_FIX_LIST.md)) covers what the same release
+added after that:
+
+- The send sound is heard in test mode, under Preview as and in the edit preview, and a click the preview
+  cooldown holds is silent (TS-1, `test_preview`).
+- Preview as lists WoW Forever's two new raids, Hyjal Summit and The Barrow Deeps, from the place list
+  (`test_client_data`, FOREVER-29).
+- Not in a mode, on purpose: the debug log's and the report's new lines draw nothing (`test_debug_trace`,
+  DBG-1 to DBG-8).
 
 Quick Comms ships **no simulator** (`LibKa0s-Sim-1.0` is not adopted). The decision is recorded as
 Deferred in [`test-sim/2026-12-09/04_PLAN.md`](test-sim/2026-12-09/04_PLAN.md), D1. A simulator could

@@ -4144,7 +4144,7 @@ Every new setting starts at what the addon did before it. Run each check on Reta
 | SREV-11 | Hover rows on Pad → Layout and Buttons and on Dial → Wheel, Paging and Text: each says what it changes, then "Default: ...", then any "Needs ...", and nothing is cut off or said twice. Compare one default with a new pad's own value. | |
 | SREV-12 | Look through the same tabs for the labels: every pixel value ends in (px) or (px, 0 = automatic), and *Section title height (px, 0 = automatic)*, the longest, is not cut off beside its slider at the settings window's own size. | |
 | SREV-13 | Untick **Show callout tooltips**, then `/qc test`: a test button on the pad and a test slice on the dial show no tooltip. `/qc preview world`: the previewed buttons and slices show none either. Tick it with the preview still on: both show theirs again. | |
-| SREV-14 | Tick **Play a sound on send**, pick a **Sound** and run `/qc test`: a click on a test button on the pad, then on a test slice on the dial, plays that sound once, on its **Sound channel**, and nothing is sent. `/qc preview world`: a click on a previewed button plays it too. Untick **Play a sound on send**: the same clicks flash and stay silent. | |
+| SREV-14 | Tick **Play a sound on send**, pick a **Sound** and run `/qc test`: a click on a test button on the pad, then on a test slice on the dial, plays that sound once, on its **Sound channel**, and nothing is sent. `/qc preview world`: a click on a previewed button plays it too, and so does one while the Groups page previews the group you edit. Set **Callout cooldown** to 5 seconds and click a previewed button twice: the second click says it is still cooling down and stays silent. Put it back. Untick **Play a sound on send**: the same clicks flash and stay silent. | |
 | SREV-15 | Pad → Icons, **Show glow** on and **Glow style** on Auto cast sparkles: the row that was Sparkle size reads **Sparkle scale** on one line, still at the value it had (1 on a new pad), and the sparkles look as before. Hover it: "Scales the sparkles. Default: 1. Needs Show glow." Set it to 2: the sparkles grow. Dial → Icons reads the same. | |
 
 Owed from the settings review (2026-12-31): SREV-1 to SREV-12, new, each owed on Retail, then Forever.
@@ -4152,6 +4152,7 @@ Owed from the 2026-12-31 test/sim re-look (`docs/test-sim/2026-12-31/`): SREV-13
 owed on Retail, then Forever. SREV-2 gains its profile switch (TS-2), still owed.
 Owed from the owner's yes to TS-1 (2026-12-31): SREV-14, new, owed on Retail, then Forever.
 Owed from the second settings review's one label (2026-12-31, SR-1): SREV-15, new, owed on Retail, then Forever.
+SREV-14 gains the edit preview and the cooldown's held click (the 2027-01-01 test/sim re-look, TS-1), still owed.
 
 ## Debug coverage (2026-12-31)
 

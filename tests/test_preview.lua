@@ -817,6 +817,36 @@ test("preview: [TS-1] a click on a test or previewed button plays the picked sou
     assertTrue(NS.State.lastSendAt == nil, "no guard stamp")
 end)
 
+test("preview: [TS-1] the send sound is heard on every preview flavor, and a click the preview cooldown holds is silent", function()
+    local NS, m = live()
+    local S = NS.SchemaRuntime
+    local rung = 0
+    m.PlaySound = function() rung = rung + 1 end
+    m.PlaySoundFile = m.PlaySound
+    assertTrue(S.Set("behavior.sounds", true))
+    assertTrue(S.Set("behavior.calloutCooldown", 5))
+    local cid, gid = echoGroup(NS, "Stack", "party")
+    m.__now = 500
+    for name, start in pairs({
+        testMode = function() return NS.Preview.SetTestMode(true) and "test.1.1" end,
+        previewAs = function() return NS.Preview.SetPreviewAs("world") and cid end,
+        editPreview = function() return NS.Preview.SetEditPreview(gid) and cid end,
+    }) do
+        m.__now, rung = m.__now + 100, 0
+        local btn = NS.Pad.ButtonsFor("p1", start())[1]
+        m.__click(btn)
+        assertEqual(rung, 1, name .. ": the first click is heard")
+        m.__now = m.__now + 2
+        m.__click(btn)
+        -- red under: pressEcho (modules/SendEngine.lua) painting the feedback before it asks previewCooling
+        assertEqual(rung, 1, name .. ": a held click is silent, as a held press is live")
+        NS.Preview.SetEditPreview(nil)
+        NS.Preview.SetPreviewAs("off")
+        NS.Preview.SetTestMode(false)
+    end
+    assertEqual(#m.sentMacros, 0, "nothing sent")
+end)
+
 -- ── an empty pad (docs/test-sim/2026-12-31, TS-4; row 11 of 2026-12-09) ─────────────────────────────
 
 test("preview: [TS-4] a situation no group on the pad is for previews an empty pad, marked, with no button left behind", function()
