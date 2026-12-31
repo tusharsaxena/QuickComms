@@ -9,6 +9,7 @@ local _, NS = ...
 NS.AutoThank = NS.AutoThank or {}
 local AT = NS.AutoThank
 local State = NS.State
+local TAG = "Thank"
 local Perf = NS.Perf -- a load-time upvalue: core/PerfSetup.lua loads first (QuickComms.toc)
 local L = NS.L
 
@@ -38,29 +39,51 @@ end
 -- thank.* write, a profile switch and the stand-up.
 local minDuration, interval = NS.C.PROFILE.thank.minDuration, NS.C.PROFILE.thank.interval
 
+-- The mute that catches `caster`: "strangers", "known", or nil.
 local function muted(caster, mute)
-    if mute == "strangers" then return caster.known == false end
-    if mute == "known" then return caster.known == true end
-    return false
+    if mute == "strangers" and caster.known == false then return mute end
+    if mute == "known" and caster.known == true then return mute end
+    return nil
 end
 
---- True when the player's aura `aura`, cast by `caster` (Compat.AuraCaster's answer, nil when it is
---- no other player outside the group), is one to thank under `settings` (the profile's `thank`) at
---- `now` (D3). Every field must read plain: a secret reads as a refusal. isFromPlayerOrPlayerPet is
---- true for ANY player's aura (the old castByPlayer); the caster read already rejects self and pets.
+-- What makes `aura` itself no buff to thank, whoever cast it: a reason of AT.Verdict's, or nil.
+local function auraFault(aura)
+    if type(aura) ~= "table" or NS.Compat.IsSecret(aura) then return "aura" end
+    local helpful = plain(aura.isHelpful)
+    if helpful ~= true then return helpful == false and "harmful" or "aura" end
+    if plain(aura.isFromPlayerOrPlayerPet) ~= true then return "notPlayer" end
+    local duration = NS.Compat.PlainNumber(aura.duration)
+    if not duration then return "duration" end
+    if duration < minDuration then return "short", duration end
+    if not NS.Compat.PlainNumber(aura.spellId) then return "spell" end
+    return nil
+end
+
+--- Why the player's aura `aura`, cast by `caster` (Compat.AuraCaster's answer, nil when it is no
+--- other player outside the group), is not one to thank under `settings` (the profile's `thank`) at
+--- `now` (D3): a key of REFUSED below ("harmful" aside, which nothing says), and the seconds "short"
+--- and "recent" name; nil when it is one. Every field must read plain: a secret reads as a refusal.
+--- isFromPlayerOrPlayerPet is true for ANY player's aura (the old castByPlayer); the caster read
+--- already rejects self and pets.
+--- @return string|nil why, number|nil seconds
+function AT.Verdict(aura, caster, settings, now)
+    if type(caster) ~= "table" then return "caster" end
+    local why, seconds = auraFault(aura)
+    if why then return why, seconds end
+    settings = settings or {}
+    local spellId = aura.spellId
+    if settings.raidBuffsOnly and not (NS.GameIds.THANK_RAID_BUFFS or {})[spellId] then return "notRaidBuff" end
+    why = muted(caster, settings.mute)
+    if why then return why end
+    local last = State.thankCooldown[cooldownKey(caster, spellId)]
+    if last and now - last < interval then return "recent", math.floor(now - last) end
+    return nil
+end
+
+--- True when `aura` is one to thank (AT.Verdict finds nothing against it).
 --- @return boolean
 function AT.Accept(aura, caster, settings, now)
-    if type(aura) ~= "table" or NS.Compat.IsSecret(aura) or type(caster) ~= "table" then return false end
-    if plain(aura.isHelpful) ~= true or plain(aura.isFromPlayerOrPlayerPet) ~= true then return false end
-    local duration = NS.Compat.PlainNumber(aura.duration)
-    if not duration or duration < minDuration then return false end
-    local spellId = NS.Compat.PlainNumber(aura.spellId)
-    if not spellId then return false end
-    settings = settings or {}
-    if settings.raidBuffsOnly and not (NS.GameIds.THANK_RAID_BUFFS or {})[spellId] then return false end
-    if muted(caster, settings.mute) then return false end
-    local last = State.thankCooldown[cooldownKey(caster, spellId)]
-    return last == nil or now - last >= interval
+    return AT.Verdict(aura, caster, settings, now) == nil
 end
 
 -- The bytes `ch` takes once escaped: a pipe is doubled.
@@ -149,14 +172,18 @@ local function thankSettings()
     return db and db.profile and db.profile.thank
 end
 
--- True when auto-thank should hear the player's auras now.
-local function wanted()
-    if NS.IsStoodDown() then return false end
+-- Why auto-thank should not hear the player's auras now: "stoodDown", "off", or "content" with the
+-- content kind that is not switched on; nil when it should.
+local function deaf()
+    if NS.IsStoodDown() then return "stoodDown" end
     local t = thankSettings()
-    if not (t and t.enabled) then return false end
+    if not (t and t.enabled) then return "off" end
     local content = NS.Situation.Current().content
-    return type(t.content) == "table" and t.content[content] == true
+    if type(t.content) == "table" and t.content[content] == true then return nil end
+    return "content", content
 end
+
+local function wanted() return deaf() == nil end
 
 -- ── detection (spec §9 Detection, D3) ───────────────────────────────────────────────────────────
 -- State.thankKnown is the plain set of the player's helpful auraInstanceIDs, so a buff is offered
@@ -164,8 +191,53 @@ end
 -- the after-combat diff (CA-M4-7) catches it up. State.thankNeedsBaseline says the last snapshot was
 -- restricted (a login, /reload or registration in combat), so the set is no baseline at all: the next
 -- diff re-snapshots quietly instead of taking every buff the player holds as new.
+-- State.thankHeld is why a read outside combat is still owed (a fight's is SendEngine's queue line);
+-- State.thankRefused counts the buffs turned down, by AT.Verdict's or AuraCaster's reason. Both are for
+-- the debug log and the diagnostics report (DC-2, DC-10). Session-only.
 
 State.thankKnown = State.thankKnown or {}
+State.thankRefused = State.thankRefused or {}
+
+-- The verdict lines (debug-logging-§8): who, the spell, then the reason and its seconds.
+local REFUSED = {
+    aura        = "%s, spell %s: no toast (the buff could not be read)",
+    notPlayer   = "%s, spell %s: no toast (not marked as a player's buff)",
+    duration    = "%s, spell %s: no toast (its duration could not be read)",
+    short       = "%s, spell %s: no toast (%s s, under the minimum)",
+    spell       = "%s, spell %s: no toast (its spell could not be read)",
+    notRaidBuff = "%s, spell %s: no toast (not a raid buff)",
+    strangers   = "%s, spell %s: no toast (strangers are muted)",
+    known       = "%s, spell %s: no toast (friends and guildmates are muted)",
+    recent      = "%s, spell %s: no toast (thanked %s s ago)",
+    inGroup     = "%s, spell %s: no toast (in your group)",
+    name        = "%s, spell %s: no toast (their name could not be read)",
+}
+
+-- One line per new buff from another player. A group member's is written once per member and spell: a
+-- healer's buffs renew all day. A caster the game hides is said once, for it may be anyone.
+local function trace(aura, who, guid, why, seconds)
+    if not NS.DebugEnabled() then return end
+    if not guid then
+        NS.DebugOnce("thank.caster", TAG, "a new buff's caster could not be read: no toast")
+        return
+    end
+    who = who or NS.Compat.PlayerLabel(guid)
+    local spellId = NS.Compat.PlainNumber(aura.spellId)
+    if why == "inGroup" then
+        local key = "thank." .. guid .. ":" .. tostring(spellId)
+        NS.DebugChanged(key, TAG, REFUSED.inGroup, who, spellId)
+    else
+        NS.Debug(TAG, why and REFUSED[why] or "%s, spell %s: toast offered", who, spellId, seconds)
+    end
+end
+
+-- A read is owed: the set is dirty, and the first cause since it was last clean is said.
+local function hold(why)
+    State.thankDirty = true
+    if State.thankHeld then return end
+    State.thankHeld = why
+    NS.Debug(TAG, "buffs held: %s", why)
+end
 
 --- Where a candidate goes: { aura, caster, key = guid .. ":" .. spellId }. The toast host
 --- (modules/AutoThank_Toast.lua, CA-M4-9) replaces this.
@@ -177,7 +249,8 @@ end
 function AT.Snapshot()
     local ids = NS.Compat.HelpfulAuraIds()
     if not ids then
-        State.thankDirty, State.thankNeedsBaseline = true, true
+        hold("your buffs could not be read")
+        State.thankNeedsBaseline = true
         return false
     end
     local known = {}
@@ -188,8 +261,16 @@ end
 
 -- Offer `aura` (a plain table, its id already plain) when it is one to thank.
 local function consider(aura, id, settings)
-    local caster = NS.Compat.AuraCaster(id, aura)
-    if not AT.Accept(aura, caster, settings, GetTime()) then return end
+    if plain(aura.isHelpful) == false then return end
+    local caster, why, guid = NS.Compat.AuraCaster(id, aura)
+    if not (caster or why) then return end   -- yours, a pet's or a creature's
+    local seconds
+    if caster then why, seconds = AT.Verdict(aura, caster, settings, GetTime()) end
+    trace(aura, caster and caster.whisperName, caster and caster.guid or guid, why, seconds)
+    if why then
+        State.thankRefused[why] = (State.thankRefused[why] or 0) + 1
+        return
+    end
     AT.Offer({ aura = aura, caster = caster, key = caster.guid .. ":" .. aura.spellId })
 end
 
@@ -203,14 +284,11 @@ end
 
 local function addAuras(list, settings)
     if list == nil then return end
-    if type(list) ~= "table" or NS.Compat.IsSecret(list) then
-        State.thankDirty = true
-        return
-    end
+    if type(list) ~= "table" or NS.Compat.IsSecret(list) then return hold("the new buffs could not be read") end
     for _, aura in ipairs(list) do
         local id = type(aura) == "table" and not NS.Compat.IsSecret(aura) and NS.Compat.PlainNumber(aura.auraInstanceID)
         if not id then
-            State.thankDirty = true
+            hold("a new buff could not be read")
         elseif not State.thankKnown[id] then
             State.thankKnown[id] = true
             consider(aura, id, settings)
@@ -231,6 +309,12 @@ end
 
 local function byNewest(a, b) return a > b end
 
+-- What was held is read: the hold ends, with its line.
+local function caughtUp(fmt, ...)
+    State.thankHeld = nil
+    NS.Debug(TAG, fmt, ...)
+end
+
 --- Catch a dirty known set up: every helpful aura the player holds that the set lacks, the newest
 --- C.THANK.COMBAT_QUEUE first, is offered when it passes AT.Accept; an expired aura or an unreadable
 --- caster drops quietly. Does nothing when the set is clean, while fighting, when auto-thank is off
@@ -242,10 +326,14 @@ function AT.Diff()
     if State.thankNeedsBaseline then
         if not AT.Snapshot() then return false end
         State.thankDirty = false
+        caughtUp("held buffs read: all taken as known")
         return true
     end
     local current = NS.Compat.HelpfulAuraIds()
-    if not current then return false end
+    if not current then
+        hold("your buffs could not be read")
+        return false
+    end
     local fresh = {}
     for _, id in ipairs(current) do
         if not State.thankKnown[id] then fresh[#fresh + 1] = id end
@@ -255,7 +343,9 @@ function AT.Diff()
     for _, id in ipairs(current) do known[id] = true end
     State.thankKnown, State.thankDirty = known, false
     local settings = thankSettings()
-    for i = 1, math.min(#fresh, NS.Constants.THANK.COMBAT_QUEUE) do
+    local n = math.min(#fresh, NS.Constants.THANK.COMBAT_QUEUE)
+    if State.thankHeld or n < #fresh then caughtUp("held buffs read: %s new, %s looked at", #fresh, n) end
+    for i = 1, n do
         local aura = NS.Compat.AuraByInstance(fresh[i])
         if aura then consider(aura, fresh[i], settings) end
     end
@@ -292,13 +382,8 @@ local function onAura(info)
         if not NS.SendEngine.Queued(DIFF_KEY) then NS.SendEngine.Queue(DIFF_KEY, diffAfterCombat) end
         return
     end
-    if NS.Compat.IsSecret(info) or type(info) ~= "table" then
-        State.thankDirty = true
-        return
-    end
-    if NS.Compat.IsSecret(info.isFullUpdate) then
-        State.thankDirty = true
-        return
+    if NS.Compat.IsSecret(info) or type(info) ~= "table" or NS.Compat.IsSecret(info.isFullUpdate) then
+        return hold("the update could not be read")
     end
     if info.isFullUpdate == true then
         AT.Snapshot()
@@ -319,6 +404,40 @@ end
 AT.frame = AT.frame or CreateFrame("Frame")
 AT.frame:SetScript("OnEvent", function(_, _, unit, info) AT.OnAura(unit, info) end)
 
+local DEAF = { stoodDown = "the addon is off", off = "auto-thank is off", refused = "the client refused UNIT_AURA" }
+
+-- Why nothing is heard now, the refused registration included: deaf()'s answers, "refused", or nil.
+local function notListening()
+    local why, content = deaf()
+    if why then return why, content end
+    return not AT.frame.qcAuraOn and "refused" or nil
+end
+
+local function traceListening()
+    if not NS.DebugEnabled() then return end
+    local why, content = notListening()
+    if why == "content" then
+        NS.DebugChanged("thank.listening", TAG, "listening: no (%s is not switched on)", content)
+    elseif why then
+        NS.DebugChanged("thank.listening", TAG, "listening: no (%s)", DEAF[why])
+    else
+        NS.DebugChanged("thank.listening", TAG, "listening: yes")
+    end
+end
+
+--- Auto-thank's state, for the diagnostics report (DC-10): whether it listens and why not, the bounds in
+--- force, the buffs known, what is held, and the buffs turned down by reason. Reads only.
+function AT.State()
+    local why, content = notListening()
+    local off = why == "content" and content .. " is not switched on" or why and DEAF[why]
+    local known, refused = 0, {}
+    for _ in pairs(State.thankKnown) do known = known + 1 end
+    for reason, n in pairs(State.thankRefused) do refused[#refused + 1] = reason .. " " .. n end
+    table.sort(refused)
+    return { listening = off and "no (" .. off .. ")" or "yes", minimum = minDuration, interval = interval, known = known,
+        held = State.thankHeld or State.thankDirty and "until combat ends" or "no", refused = refused }
+end
+
 --- Register the frame's UNIT_AURA when auto-thank is on, the addon is up and the current content kind
 --- is switched on; otherwise unregister it. Runs on SITUATION_CHANGED, PROFILE_CHANGED, a thank.*
 --- setting change (the rows' onChange) and the stand-up.
@@ -335,6 +454,7 @@ function AT.Rewire()
         frame:UnregisterAllEvents()
         frame.qcAuraOn = nil
     end
+    traceListening()
 end
 
 -- Its own target (core/Bus.lua); on the tracked bus the stand-down and stand-up take it down and

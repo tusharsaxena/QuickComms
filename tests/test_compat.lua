@@ -437,9 +437,9 @@ test("compat: [CA-M4-2] AuraCaster reads the caster's GUID first, then the aura'
     assertNil(C.AuraCaster(b.auraInstanceID, T.secret(b)), "a secret aura is never indexed")
 end)
 
--- The caster's debug line with logging off builds nothing: RegionalNames is read once, by
--- WhisperName, and not again for the line (review F-004, QCS-14).
-test("compat: [QCS-14] AuraCaster with logging off builds no debug argument", function()
+-- The caster read builds nothing for the log, on or off: the verdict line is modules/AutoThank.lua's
+-- (review F-004, QCS-14; DC-2). RegionalNames is read once, by WhisperName.
+test("compat: [QCS-14] AuraCaster reads nothing for the debug log", function()
     local NS, m = T.newAddon()
     m.issecretvalue = T.isSecret
     local C = NS.Compat
@@ -453,8 +453,8 @@ test("compat: [QCS-14] AuraCaster with logging off builds no debug argument", fu
     NS.State.debug = true
     assertEqual(C.AuraCaster(a.auraInstanceID, a).guid, STRANGER)
     C.RegionalNames = real
-    -- red under: `if NS.Debug then` (which tests that the seam exists, not that logging is on)
-    assertEqual(calls - off, 1, "only the debug line's read differs")
+    -- red under: a debug line of AuraCaster's own
+    assertEqual(calls, off, "the same reads with logging on")
 end)
 
 test("compat: [CA-M4-2] AuraCaster rejects an NPC, a pet, the player and a group member (a secret answer reads as in group)", function()
@@ -472,6 +472,7 @@ test("compat: [CA-M4-2] AuraCaster rejects an NPC, a pet, the player and a group
     m.auraCasters[a.auraInstanceID] = STRANGER
     m.groupGUIDs[STRANGER] = true
     assertNil(C.AuraCaster(a.auraInstanceID, a), "a group member")
+    assertEqual(select(2, C.AuraCaster(a.auraInstanceID, a)), "inGroup", "with the reason (DC-2)")
     m.groupGUIDs[STRANGER] = T.secret(false)
     -- red under: plainTrue(IsGUIDInGroup) (a secret reads as not in group)
     assertNil(C.AuraCaster(a.auraInstanceID, a), "a secret group answer is the safe side")

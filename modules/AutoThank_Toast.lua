@@ -327,7 +327,10 @@ function TH.Offer(candidate)
         key = candidate.key, caster = caster, aura = aura, name = caster.name,
         buff = NS.Compat.PlainString(aura.name), icon = NS.Compat.PlainNumber(aura.icon),
     }
-    while #pending > PENDING_CAP do table.remove(pending, 1) end
+    while #pending > PENDING_CAP do
+        local lost = table.remove(pending, 1)
+        NS.Debug("Thank", "%s: toast dropped, too many waiting", lost.key)
+    end
     TH.Pump()
 end
 

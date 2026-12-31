@@ -803,13 +803,16 @@ function Compat.WhisperName(name, realm)
 end
 
 -- The caster's GUID: C_UnitAuras.GetAuraCasterGUID first (no unit token needed), else the aura's
--- sourceUnit read through UnitGUID. Nil when neither reads plain.
+-- sourceUnit read through UnitGUID. Nil when neither reads plain, with "caster" when a secret hid it.
 local function casterGUID(auraInstanceID, aura)
     local ua = C_UnitAuras
-    local guid = ua and ua.GetAuraCasterGUID and PlainString(ua.GetAuraCasterGUID("player", auraInstanceID)) or nil
-    if guid or not UnitGUID or type(aura) ~= "table" or Compat.IsSecret(aura) then return guid end
-    local unit = PlainString(aura.sourceUnit)
-    return unit and PlainString(UnitGUID(unit)) or nil
+    local raw = ua and ua.GetAuraCasterGUID and ua.GetAuraCasterGUID("player", auraInstanceID)
+    local guid = PlainString(raw)
+    if not guid and UnitGUID and type(aura) == "table" and not Compat.IsSecret(aura) then
+        local unit = PlainString(aura.sourceUnit)
+        guid = unit and PlainString(UnitGUID(unit)) or nil
+    end
+    return guid, not guid and Compat.IsSecret(raw) and "caster" or nil
 end
 
 -- True only when the GUID is plainly not in the player's group; a secret answer, or no API, reads
@@ -821,11 +824,11 @@ local function outsideGroup(guid)
     return not Compat.IsSecret(inGroup) and inGroup ~= true
 end
 
--- The Thank caster trace, built only while debug is on (a hot path tests the flag first).
-local function debugCaster(guid, name, realm, whisperName)
-    if not (NS.DebugEnabled and NS.DebugEnabled()) then return end
-    NS.Debug("Thank", "caster %s: name=%q realm=%q regional=%s -> whisper=%q emote=%q", guid,
-        PlainString(name), PlainString(realm), Compat.RegionalNames(), whisperName, PlainString(name))
+--- What the debug log calls the player behind `guid`: the whisper name, else the GUID itself.
+function Compat.PlayerLabel(guid)
+    if not GetPlayerInfoByGUID then return guid end
+    local _, _, _, _, _, name, realm = GetPlayerInfoByGUID(guid)
+    return Compat.WhisperName(name, realm) or guid
 end
 
 --- Who cast the player's aura `auraInstanceID`, as { guid, name, whisperName, emoteName, known }
@@ -833,16 +836,19 @@ end
 --- "/thank <Name>" typed by hand reaches; owner's smoke, 2026-11-11), or nil when
 --- it is not another player outside the group, or any needed read is nil or secret. NPCs, pets and
 --- vehicles fail the "Player-" GUID test; `known` is a friend or a guildmate (a secret reads not known).
+--- A nil for another player's aura, or one that may be, says why: "inGroup" (or the game would not say),
+--- "name" or "caster" (unreadable), then the GUID when it read. The debug log's words (DC-2).
+--- @return table|nil caster, string|nil why, string|nil guid
 function Compat.AuraCaster(auraInstanceID, aura)
-    local guid = casterGUID(auraInstanceID, aura)
-    if not guid or not guid:find("^Player%-") then return nil end
+    local guid, hidden = casterGUID(auraInstanceID, aura)
+    if not guid or not guid:find("^Player%-") then return nil, hidden end
     local me = UnitGUID and PlainString(UnitGUID("player")) or nil
-    if not me or guid == me or not outsideGroup(guid) then return nil end
-    if not GetPlayerInfoByGUID then return nil end
+    if not me or guid == me then return nil end
+    if not outsideGroup(guid) then return nil, "inGroup", guid end
+    if not GetPlayerInfoByGUID then return nil, "name", guid end
     local _, _, _, _, _, name, realm = GetPlayerInfoByGUID(guid)
     local whisperName = Compat.WhisperName(name, realm)
-    debugCaster(guid, name, realm, whisperName)
-    if not whisperName then return nil end
+    if not whisperName then return nil, "name", guid end
     local friends = C_FriendList
     local known = (friends ~= nil and friends.IsFriend ~= nil and plainTrue(friends.IsFriend(guid)))
         or (IsGuildMember ~= nil and plainTrue(IsGuildMember(guid)))

@@ -29,6 +29,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | DIAL-1..46 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge; a preview flavor's strip |
 | LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
 | SREV-1..15 | [Settings review](#settings-review-2026-12-31) | The settings the review of 2026-12-30 added, the rows it reworded, and callout tooltips and the send sound in test mode and a preview: the thank toast's duration, scale, sound and reset button; the shortest buff and how often; the send sound and its channel; callout tooltips; the rows that gray and say why; percent readouts and units |
+| DBG-1..3 | [Debug coverage](#debug-coverage-2026-12-31) | What the debug console says when a send, a pad or a thank toast does nothing, and that it stays quiet when nothing changed |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
 | KEY-1..6 | Key bindings | A dial's key as WoW's own binding in Options → Keybindings, Character Specific Keybindings, Toggle Comms Pads; item 015: the Ka0s Quick Comms section of its own, the General → Keybindings tab in sync both ways, its capture and combat refusal |
 | LOOK-1..7 | Window, Header, Section titles (Pad header and Section header before item 020) | The Comms Pad's three window tabs: the section titles' font, the pad's border and background, the header's look, size and alignment, the tab strip and headings, the section header's band and height; the pad's window repainting only when its look moves |
@@ -4151,6 +4152,20 @@ Owed from the 2026-12-31 test/sim re-look (`docs/test-sim/2026-12-31/`): SREV-13
 owed on Retail, then Forever. SREV-2 gains its profile switch (TS-2), still owed.
 Owed from the owner's yes to TS-1 (2026-12-31): SREV-14, new, owed on Retail, then Forever.
 Owed from the second settings review's one label (2026-12-31, SR-1): SREV-15, new, owed on Retail, then Forever.
+
+## Debug coverage (2026-12-31)
+
+From the debug coverage check of 2026-12-31 (`docs/debug-coverage/2026-12-31/`, the owner's yes to DC-1 to
+DC-13). Turn logging on (`/qc debug on`) and open the console (`/qc debug`). Run each check on Retail,
+then on WoW Forever.
+
+| ID | Check | Result |
+|---|---|---|
+| DBG-1 | In the open world, alone, have a stranger give you Arcane Intellect, then the same again at once, then a short buff. The console reads `[Thank] <name>, spell <id>: toast offered`, then `no toast (thanked N s ago)`, then `no toast (N s, under the minimum)`. A buff of your own writes no `[Thank]` line. | |
+| DBG-2 | Join a group and let a healer renew a buff on you for a minute: one `no toast (in your group)` line per spell, not one per renewal. Walk into a dungeon: `[Thank] listening: no (dungeon is not switched on)`. Walk out: `listening: yes`. | |
+| DBG-3 | `/qc diagnostics` after DBG-1 and DBG-2: the `thank` section says whether it listens, the bounds, and the buffs turned down by reason. Run it again in combat and after `/qc disable`: it still writes both lines, with no Lua error. | |
+
+Owed from the debug coverage check (2026-12-31): DBG-1 to DBG-3, new, each owed on Retail, then Forever.
 
 ## Release load check
 

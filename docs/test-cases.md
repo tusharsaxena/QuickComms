@@ -301,10 +301,15 @@ Total.
 - diagnostics: [PL-R review] test mode, a pad fold and the editor pages' draws are timed
 - diagnostics: [PL-R review] the report carries the timing section, and the long-frame watch runs with logging
 
-### test_debug_trace.lua (2)
+### test_debug_trace.lua (7)
 
 - debug trace: [DC-1] no debug call joins, formats or stringifies its own arguments
 - debug trace: [DC-1] a session with logging off builds no text at a debug call, and writes nothing
+- debug trace: [DC-2] each refusal of a stranger's buff names its reason, and an offer says so
+- debug trace: [DC-2] your own, a creature's and a harmful aura write nothing, nor does a group member's repeat
+- debug trace: [DC-2] listening turning on or off, a held read and its catch-up are each one line
+- debug trace: [DC-2] logging off, a buff's verdict reads no name for the log
+- debug trace: [DC-10] the report's thank section: listening, the bounds, what is held, what was turned down
 
 ### test_compat.lua (33)
 
@@ -334,7 +339,7 @@ Total.
 - mock: [CA-M4-1] GUIDs, player info, group, friend and guild answers are settable
 - mock: [CA-M4-1] every frame answers its alpha and whether the cursor is over it
 - compat: [CA-M4-2] AuraCaster reads the caster's GUID first, then the aura's sourceUnit, and drops when neither reads
-- compat: [QCS-14] AuraCaster with logging off builds no debug argument
+- compat: [QCS-14] AuraCaster reads nothing for the debug log
 - compat: [CA-M4-2] AuraCaster rejects an NPC, a pet, the player and a group member (a secret answer reads as in group)
 - compat: [CA-M4-2] AuraCaster drops an unreadable name, and marks a friend or a guildmate known
 - compat: [CA-M4-2] AuraByInstance answers the player's plain aura, nil when secret or gone
@@ -2747,7 +2752,7 @@ Total.
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
 | test_diagnostics.lua | 18 |
-| test_debug_trace.lua | 2 |
+| test_debug_trace.lua | 7 |
 | test_compat.lua | 33 |
 | test_identity.lua | 12 |
 | test_probe.lua | 18 |
@@ -2847,4 +2852,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2389** |
+| **Total** | **2394** |

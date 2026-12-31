@@ -220,6 +220,14 @@ local function send(out)
         e.unknown, e.ignored)
 end
 
+-- Auto-thank (DC-10): whether it listens here, its bounds, what waits, and the buffs it turned down.
+local function thank(out)
+    local s = NS.AutoThank.State()
+    out:add("Thank", "listening=%s minimum=%s interval=%s buffsKnown=%s held=%s waiting=%s", s.listening, s.minimum,
+        s.interval, s.known, s.held, #NS.AutoThankToast.pending)
+    out:add("Thank", "turned down: %s", #s.refused > 0 and table.concat(s.refused, ", ") or "none")
+end
+
 --- The sections, in report order. Read at RUN time by core/DebugLogSetup.lua's descriptor.
 --- @return table
 function NS.Diagnostics.Sections()
@@ -235,6 +243,7 @@ function NS.Diagnostics.Sections()
         { "dials",        dials },
         { "bindings",     bindings },
         { "send",         send },
+        { "thank",        thank },
         -- The library's open-timer counts (DebugLogTiming 1): each timed window open and transition
         -- (NS.TimeOpen), with its first, last and largest ms. Resolved at report time.
         { "timing",       function(out)

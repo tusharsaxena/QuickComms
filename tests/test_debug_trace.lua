@@ -28,6 +28,28 @@ local function live(opts)
     return NS, m, go
 end
 
+-- The console's lines without their clock, those under `tag` alone when one is given; then an empty console.
+local function drain(NS, tag)
+    local out = {}
+    for _, line in ipairs(NS.DebugLog.buffer) do
+        local t, msg = line:match("%[(.-)%] (.*)$")
+        if t and (tag == nil or t == tag) then out[#out + 1] = tag and msg or ("[" .. t .. "] " .. msg) end
+    end
+    NS.DebugLog:Clear()
+    return out
+end
+
+local function has(lines, want)
+    for _, line in ipairs(lines) do
+        if line == want then return true end
+    end
+    return false
+end
+
+local function assertLine(lines, want)
+    assertTrue(has(lines, want), "missing: " .. want .. "\ngot:\n" .. table.concat(lines, "\n"))
+end
+
 -- ── DC-1: nothing is built with logging off ─────────────────────────────────────────────────────
 
 -- The lines each `NS.Debug*(...)` call of a shipped file spans, and its text: { [line] = call text }.
@@ -123,4 +145,120 @@ test("debug trace: [DC-1] a session with logging off builds no text at a debug c
     table.sort(list)
     assertEqual(table.concat(list, " "), "")
     assertEqual(#NS.DebugLog.buffer, 0, "nothing written")
+end)
+
+-- ── DC-2, DC-10: a buff that brings no toast ────────────────────────────────────────────────────
+
+local nextCaster = 100
+
+-- A new buff on the player from a fresh stranger, `over` changing the aura's fields: the caster's GUID.
+local function buff(NS, m, over)
+    over = over or {}
+    local guid = over.casterGUID
+    if guid == nil then
+        nextCaster = nextCaster + 1
+        guid = ("Player-2-%08d"):format(nextCaster)
+        m.players[guid] = { name = "Caster" .. nextCaster, realm = "Realm" }
+    end
+    local a = { casterGUID = guid, spellId = 1459 }
+    for k, v in pairs(over) do a[k] = v end
+    NS.AutoThank.OnAura("player", m.auraUpdate{ addedAuras = { m.addAura(a) } })
+    return guid
+end
+
+test("debug trace: [DC-2] each refusal of a stranger's buff names its reason, and an offer says so", function()
+    -- red under: AT.Verdict's answer dropped in consider (modules/AutoThank.lua)
+    local NS, m = live()
+    m.issecretvalue = T.isSecret
+    local function said(over, want)
+        local guid = buff(NS, m, over)
+        assertLine(drain(NS, "Thank"), (m.players[guid].name .. "-Realm, spell %s: " .. want):format(over.spellId or 1459))
+        return guid
+    end
+    local again = said({}, "toast offered")
+    m.__now = (m.__now or 0) + 4
+    said({ casterGUID = again }, "no toast (thanked 4 s ago)")
+    said({ duration = 10 }, "no toast (10 s, under the minimum)")
+    said({ duration = T.secret(3600) }, "no toast (its duration could not be read)")
+    NS.SchemaRuntime.Set("thank.mute", "strangers")
+    said({}, "no toast (strangers are muted)")
+    NS.SchemaRuntime.Set("thank.mute", "none")
+    NS.SchemaRuntime.Set("thank.raidBuffsOnly", true)
+    said({ spellId = 10060 }, "no toast (not a raid buff)")
+    local friend = "Player-2-00000099"
+    m.players[friend] = { name = "Friend", realm = "Realm" }
+    m.groupGUIDs[friend] = true
+    said({ casterGUID = friend }, "no toast (in your group)")
+end)
+
+test("debug trace: [DC-2] your own, a creature's and a harmful aura write nothing, nor does a group member's repeat", function()
+    local NS, m = live()
+    buff(NS, m, { casterGUID = "Creature-0-1" })
+    buff(NS, m, { casterGUID = m.playerGUID })
+    buff(NS, m, { isHelpful = false })
+    assertEqual(table.concat(drain(NS), "\n"), "")
+    local friend = "Player-2-00000099"
+    m.players[friend] = { name = "Friend", realm = "Realm" }
+    m.groupGUIDs[friend] = true
+    -- red under: NS.Debug for the group's line too (a healer's buffs renew all day)
+    for _ = 1, 100 do buff(NS, m, { casterGUID = friend }) end
+    assertEqual(#drain(NS), 1)
+end)
+
+test("debug trace: [DC-2] listening turning on or off, a held read and its catch-up are each one line", function()
+    local NS, m, go = live()
+    m.issecretvalue = T.isSecret
+    go(DUNGEON)
+    assertLine(drain(NS, "Thank"), "listening: no (dungeon is not switched on)")
+    go({})
+    assertLine(drain(NS, "Thank"), "listening: yes")
+    NS.SchemaRuntime.Set("thank.enabled", false)
+    assertLine(drain(NS, "Thank"), "listening: no (auto-thank is off)")
+    NS.SchemaRuntime.Set("thank.enabled", true)
+    drain(NS)
+    -- red under: State.thankDirty set with no AT hold
+    for _ = 1, 3 do NS.AutoThank.OnAura("player", T.secret({})) end
+    assertEqual(table.concat(drain(NS, "Thank"), "\n"), "buffs held: the update could not be read")
+    NS.AutoThank.Diff()
+    assertLine(drain(NS, "Thank"), "held buffs read: 0 new, 0 looked at")
+end)
+
+test("debug trace: [DC-2] logging off, a buff's verdict reads no name for the log", function()
+    local NS, m = live{ off = true }
+    local friend, reads = "Player-2-00000099", 0
+    m.groupGUIDs[friend] = true
+    local label = NS.Compat.PlayerLabel
+    NS.Compat.PlayerLabel = function(...) reads = reads + 1; return label(...) end
+    buff(NS, m, { casterGUID = friend })
+    NS.Compat.PlayerLabel = label
+    assertEqual(reads, 0)
+    assertEqual(#NS.DebugLog.buffer, 0)
+end)
+
+local function report(NS)
+    NS.DebugLog:Clear()
+    NS.DebugLog:RunDiagnostics()
+    return drain(NS)
+end
+
+test("debug trace: [DC-10] the report's thank section: listening, the bounds, what is held, what was turned down", function()
+    -- red under: no thank section in modules/Diagnostics.lua
+    local NS, m = live()
+    m.issecretvalue = T.isSecret
+    buff(NS, m, { duration = 10 })
+    buff(NS, m, { duration = 10 })
+    local D = NS.C.PROFILE.thank
+    local bounds = (" minimum=%s interval=%s "):format(D.minDuration, D.interval)
+    local lines = report(NS)
+    assertLine(lines, "[Thank] listening=yes" .. bounds .. "buffsKnown=2 held=no waiting=0")
+    assertLine(lines, "[Thank] turned down: short 2")
+    NS.SchemaRuntime.Set("thank.enabled", false)
+    assertLine(report(NS), "[Thank] listening=no (auto-thank is off)" .. bounds .. "buffsKnown=2 held=no waiting=0")
+    NS.SchemaRuntime.Set("thank.enabled", true)
+    combat(m, true)
+    NS.AutoThank.OnAura("player", T.secret({}))
+    assertTrue(table.concat(report(NS), "\n"):find("held=until combat ends", 1, true) ~= nil, "in combat")
+    combat(m, false)
+    NS.addon:OnSlashCommand("disable")
+    assertTrue(table.concat(report(NS), "\n"):find("listening=no (the addon is off)", 1, true) ~= nil, "stood down")
 end)

@@ -67,6 +67,7 @@ The addon's sections (`modules/Diagnostics.lua`), in order:
 | `dials` | each built dial: its id, header (`QuickCommsDial<n>`), key, ring count, the ring it opens on, whether it is open, its ordered active groups, its stale hint and its lockdown chip; the ring on screen (`shown=`, or `closed`); its look (`look`: mode, slices, radius, icon offset, open at; `slices`: slice gap, pointer show, size and offset, slice labels show, size and offset, tooltip side and offset, shine look and strength; `paging`: offset, arrow size and gap, dot size, pill width, dot gap, whether the indicator background shows, its padding, dot border; `hub`: style, size, circle size, line width, border size, and whether group labels show); and one line per ring of its plan (title, page of pages, wedge count, start, item count, and the rings its hub, previous and next lead to) |
 | `bindings` | each Open Comms Dial entry and Toggle Comms Pads: the key WoW binds to it (or `none`) and the command (`G -> CLICK QuickCommsDial1:Toggle`) |
 | `send` | the send buttons and how many are armed, each armed one with its pad or dial, callout and escaped line; the combat-end queue's pending keys; the guard (window, last press, time remaining); the callout cooldown (`Cooldown`: the *Callout cooldown* default, whether the restricted snippet keeps time, `restrictedClock=`, and each callout still cooling down with its seconds left, QC-3); the echo tracker's counts (pending, sent, dropped, unknown sender, ignored) |
+| `thank` | auto-thank: whether it listens here and why not, the shortest buff and the interval in force, the buffs known, whether a read is held and why, the toasts waiting; and the buffs turned down since login, counted by reason (`short 2, inGroup 14`) |
 | `timing` | the library's open-timer counts (`NS.TimeOpen`, LibKa0s-DebugLog's timing section): each timed window open and transition, with its first, last and largest ms |
 
 The report reads state only: it calls no client API that changes anything, takes no hold, starts no
@@ -87,6 +88,9 @@ radius) or released, each open and close, each ring the snippets show (an open, 
 turn), and after each rebuild what every dial shows), `Pads` (`/qc toggle` and the Toggle Comms Pads
 key hiding or showing the pads, 2026-10-21: no chat line any more) and `Bind` (the diagnostics report's
 bindings section; the Dial page no longer sets a key, since the dial rework of 2026-10-21), and auto-thank's `Thank` (#19: a toast's Thank button armed,
-its press, a toast move refused). The libraries add their own: `Cmd`, `Cfg`, `Launcher`,
+its press, a toast move refused; since DC-2 one line per new buff from another player, `<name>, spell <id>:
+toast offered` or `no toast (<why>)`, a group member's once per member and spell; `listening: yes` or
+`no (<why>)` on change; and `buffs held: <why>` when a read outside combat fails, then `held buffs
+read:` when it is caught up). Your own buffs, a pet's or creature's and debuffs write nothing. The libraries add their own: `Cmd`, `Cfg`, `Launcher`,
 `Lifecycle`, `Perf`. The design's `Resolver` and `Bake` tags (spec §16) are not used: the resolve
 and the bake run inside a rebuild, which `Pad` logs.

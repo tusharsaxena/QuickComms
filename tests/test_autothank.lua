@@ -1062,8 +1062,9 @@ test("autothank: [CA-THX-2] the debug log traces the caster, the armed macro and
     NS2.State.debug = true
     offer(NS2, m2, 1)
     local trail = table.concat(NS2.DebugLog.buffer, "\n")
-    assertTrue(trail:find('name="Caster1" realm="Mock Realm"', 1, true) ~= nil, "the caster as read: " .. trail)
-    assertTrue(trail:find('emote="Caster1"', 1, true) ~= nil, "the emote name")
+    -- the verdict replaced the caster line (DC-2, 2026-12-31); the emote's name is in the armed macro
+    assertTrue(trail:find("Caster1-MockRealm, spell", 1, true) ~= nil, "the caster as read: " .. trail)
+    assertTrue(trail:find("toast offered", 1, true) ~= nil, "the verdict: " .. trail)
     assertTrue(trail:find("arm ", 1, true) ~= nil, "the arm")
 end)
 
