@@ -1012,9 +1012,13 @@ is the stub's and no page is drawn (nor any `thank.*` row added). Two tabs, the 
 input of "why did this buff toast, or not?" is on Filter (the settings rework of 2026-12-09, P5: Where
 and Filter were two tabs until then, Filter a single row, and Mute sat on General):
 
-- **General:** Enable auto-thank (`thank.enabled`); Thank button sends (`thank.send`: Emote, Whisper,
-  Both); Whisper text (`thank.text`, its tooltip naming the tokens: *{name} is the caster, {buff} the
-  buff.*). The toast's position (`thank.position`) is a row drawn by nothing: the toast is dragged.
+- **General:** Enable auto-thank (`thank.enabled`) leads the tab with no heading, as its master switch.
+- **General > Thank button:** Thank button sends (`thank.send`: Emote, Whisper, Both); Whisper text
+  (`thank.text`, its tooltip naming the tokens: *{name} is the caster, {buff} the buff.*).
+- **General > Toast** (settings review 2026-12-30, D-1): Toast duration (`thank.duration`), Toast scale
+  (`thank.scale`), Play a sound (`thank.sound`), grayed while auto-thank is off, then the *Reset toast
+  position* button (the tab's `afterSubgroup` hook). The position itself (`thank.position`) is a row drawn
+  by nothing: the toast is dragged.
 - **Filter > Where:** one check box per content kind this client offers, in `NS.Resolver.TOKENS.content`'s order
   and labeled as the pad's situation chip (World, Dungeon, M+, Raid, ...). The kinds are
   `Settings.GroupsWhen.ContentValues()`, the When editor's own list, lifted out of `settings/Groups_When.lua`

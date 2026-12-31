@@ -31,6 +31,15 @@ local function thankSettings()
     return db and db.profile and db.profile.thank
 end
 
+-- One of the toast's own settings (Auto-thank > General > Toast), or its default while there is no
+-- profile yet. Read as a toast shows, never on a hot path.
+local function toastSetting(leaf)
+    local t = thankSettings()
+    local v = t and t[leaf]
+    if v == nil then return NS.C.PROFILE.thank[leaf] end
+    return v
+end
+
 -- ── the builder ─────────────────────────────────────────────────────────────────────────────────
 
 local ICON = 32
@@ -202,7 +211,7 @@ local function startFade(frame, sticky)
         frame:HookScript("OnDragStart", dragStart)
         frame:HookScript("OnDragStop", dragStop)
     end
-    frame.qcDue = not sticky and GetTime() + C.THANK.DURATION or nil
+    frame.qcDue = not sticky and GetTime() + toastSetting("duration") or nil
     frame.qcHovered = nil
     frame:SetAlpha(1)
 end
@@ -245,7 +254,10 @@ end
 TH.toast = TH.toast or NS.NewToast{
     name = "QuickCommsThankToast",
     build = function(frame, payload) return TH.Build(frame, payload) end,
-    duration = C.THANK.DURATION,
+    duration = function() return toastSetting("duration") end,
+    scale = function() return toastSetting("scale") end,
+    -- The library's own alert: the toast names no sound kit and no file.
+    sound = function() return toastSetting("sound") == true end,
     stack = C.THANK.STACK,
     stackGrow = "UP",
     maxQueue = C.THANK.MAX_QUEUE,
@@ -258,6 +270,17 @@ TH.toast = TH.toast or NS.NewToast{
     -- The library's point form, { point, relativePoint, x, y }: clear of the default pad (CENTER 0,-150).
     defaultPosition = { "TOP", "TOP", 0, -180 },
 }
+
+--- Read the toast's settings again for what is on screen: its scale and its spot. The frame holds a
+--- secure button, so a change made in combat waits for the end of it.
+function TH.Refresh()
+    NS.SendEngine.RunOrQueue("thank.refresh", function() TH.toast:Refresh() end)
+end
+
+--- Put the toast back at its default spot (Auto-thank > General > Toast's button).
+function TH.ResetPosition()
+    if TH.SavePosition(nil) then TH.Refresh() end
+end
 
 -- ── the pump ────────────────────────────────────────────────────────────────────────────────────
 
@@ -402,6 +425,7 @@ local function listen()
     if receiver then
         receiver:RegisterMessage(NS.MSG.RESTRICTION_CHANGED, onRestrictionChanged)
         receiver:RegisterMessage(NS.MSG.TEST_MODE_CHANGED, onTestModeChanged)
+        receiver:RegisterMessage(NS.MSG.PROFILE_CHANGED, TH.Refresh)
     end
 end
 listen()
@@ -424,5 +448,6 @@ NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     if receiver and not NS.Bus.tracked then
         receiver:UnregisterMessage(NS.MSG.RESTRICTION_CHANGED)
         receiver:UnregisterMessage(NS.MSG.TEST_MODE_CHANGED)
+        receiver:UnregisterMessage(NS.MSG.PROFILE_CHANGED)
     end
 end

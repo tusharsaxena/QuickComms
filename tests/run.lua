@@ -328,6 +328,7 @@ Kit.run{
         "test_round8_sets",
         "test_autothank",
         "test_autothank_testmode",
+        "test_settings_review",
         "test_sample_names",
         "test_dial_secure",
         "test_preview",

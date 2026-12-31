@@ -460,7 +460,8 @@ test("layout: [autothank] the page's tabs are General and Filter, with a Default
     assertTrue(P.ctx("autothank") ~= nil, "the page")
     -- red under: the three-tab strip (General, Where, Filter) with a one-row Filter tab
     assertEqual(strip(NS, "autothank"), "General,Filter")
-    assertEqual(paths(rowsOf(NS, "autothank", "General")), "thank.enabled,thank.send,thank.text,thank.position")
+    assertEqual(paths(rowsOf(NS, "autothank", "General")), "thank.enabled,thank.send,thank.text,"
+        .. "thank.duration,thank.scale,thank.sound,thank.position")
     assertEqual(P.ctx("autothank").panel.defaultsTooltip,
         "Put auto-thank's settings back to their defaults. The toast's position is kept.")
     local w = P.tab("autothank", "General")

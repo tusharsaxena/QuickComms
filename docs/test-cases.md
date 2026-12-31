@@ -1349,6 +1349,15 @@ Total.
 - autothank test mode: a reused pool frame is armed again for a real offer after the sample
 - autothank test mode: test mode refused in combat shows no sample
 
+### test_settings_review.lua (6)
+
+- settings review: [D-1] an untouched profile's toast lasts 10 seconds at scale 1, silent
+- settings review: [D-1] duration, scale and sound reach the toast, and a write keeps the range
+- settings review: [D-1] a scale written in combat waits for the end of it
+- settings review: [D-1] the test mode sample takes the scale and the sound
+- settings review: [D-1] General: the switch, then Thank button and Toast, whose last line puts the toast back
+- settings review: [D-1] the toast rows are grayed while auto-thank is off
+
 ### test_sample_names.lua (9)
 
 - sample names: the test-mode toast's caster is the library crowd's first person, seeded
@@ -2790,6 +2799,7 @@ Total.
 | test_round8_sets.lua | 15 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
+| test_settings_review.lua | 6 |
 | test_sample_names.lua | 9 |
 | test_dial_secure.lua | 20 |
 | test_preview.lua | 44 |
@@ -2850,4 +2860,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2396** |
+| **Total** | **2402** |

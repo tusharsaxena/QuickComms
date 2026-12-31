@@ -175,6 +175,10 @@ test("profile: [CA-M4-3] the thank defaults: on in the open world alone (R-B), a
     assertEqual(t.mute, "none")
     assertEqual(t.raidBuffsOnly, false)
     assertEqual(t.position, false)
+    -- the toast's own settings (settings review 2026-12-30, D-1): what the toast did before them
+    assertEqual(t.duration, 10)
+    assertEqual(t.scale, 1)
+    assertEqual(t.sound, false)
     local on = 0
     for kind, v in pairs(t.content) do
         if v then on = on + 1 end
@@ -196,6 +200,5 @@ test("profile: [CA-M4-3] the auto-thank constants (spec §9)", function()
     assertEqual(C.STACK, 3)
     assertEqual(C.MAX_QUEUE, 5)
     assertEqual(C.COMBAT_QUEUE, 10)
-    assertEqual(C.DURATION, 10)
     assertEqual(C.FADE, 2)
 end)

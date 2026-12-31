@@ -33,7 +33,6 @@ C.THANK = {
     STACK = 3,           -- the most toasts on screen at once
     MAX_QUEUE = 5,       -- the most toasts waiting behind the stack
     COMBAT_QUEUE = 10,   -- the most candidates the after-combat diff takes, newest first
-    DURATION = 10,       -- the toast's seconds on screen
     FADE = 2,            -- the last seconds over which an unclicked toast fades (D26)
 }
 

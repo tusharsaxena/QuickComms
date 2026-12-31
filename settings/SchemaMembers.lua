@@ -76,6 +76,8 @@ local function clamp(lo, hi, whole)
     end
 end
 local NUMBER = check(function(v) return isNumber(v), "badChoice" end)
+-- The number rows of settings/AutoThank.lua hold their range the same way.
+NS.addon.Settings.NumberCheck, NS.addon.Settings.Clamp = NUMBER, clamp
 
 -- An icon typed into a text box: digits are a texture id, nothing is "no icon" (false, a value the
 -- seam stores; nil would be a refusal), anything else a texture path.

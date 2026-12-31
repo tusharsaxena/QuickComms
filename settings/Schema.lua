@@ -237,6 +237,32 @@ function Settings.RowsForPage(pageKey)
     return out
 end
 
+-- ── the tooltip's order (options-ui-§32) ────────────────────────────────────────────────────────
+
+--- The tail that names what a row waits for: "Needs Show pointer.".
+--- @param what string the switch's own label, localized (with its place when it is on another page or tab)
+--- @return string
+function Settings.Needs(what) return L["Needs %s."]:format(what) end
+
+--- Finish hand-written rows' tooltips: the row's words, then its default, then its tails. The default
+--- sentence is the library's (OptionsDefaultLine.lua), worked out at the hover from `row.default`, so
+--- it is never typed; `defaultAfter` says where it goes. `row.needs` is the label the row waits for and
+--- `row.tail` any later sentence. A row that already has a tooltip or a stamp of its own is left alone.
+--- @param rows table
+--- @return table rows
+function Settings.StampWords(rows)
+    for _, row in ipairs(rows) do
+        if type(row.desc) == "string" and rawget(row, "tooltip") == nil and rawget(row, "defaultAfter") == nil then
+            row.defaultAfter = row.desc
+            local tail = {}
+            if row.needs then tail[#tail + 1] = Settings.Needs(row.needs) end
+            if row.tail then tail[#tail + 1] = row.tail end
+            if #tail > 0 then row.tooltip = row.desc .. " " .. table.concat(tail, " ") end
+        end
+    end
+    return rows
+end
+
 -- `point` and `when` are the structured member rows (settings/SchemaMembers.lua): each drawn by its
 -- own control on its editor page and typed and printed on the CLI by settings/Slash.lua's parse and
 -- format hooks. `color` is a pad's Window and Button swatches (phase 5), which the options library draws

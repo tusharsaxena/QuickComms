@@ -56,6 +56,9 @@ NS.C = {
             mute = "none",             -- "none" | "strangers" | "known" (friends and guild)
             raidBuffsOnly = false,     -- D3's allowlist: only NS.GameIds.THANK_RAID_BUFFS toast
             position = false,
+            -- The toast itself (settings review 2026-12-30, D-1): seconds on screen, its scale, and
+            -- whether it plays the library's alert when it shows.
+            duration = 10, scale = 1, sound = false,
         },
 
         -- The fade (LibKa0s#98; General > Window, FF-2): every own window and display fades in on show

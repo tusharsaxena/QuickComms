@@ -847,7 +847,7 @@ local function near(a, b) return math.abs(a - b) < 1e-6 end
 
 test("autothank: [CA-M4-11] alpha is 1 until the last FADE seconds, then falls to 0", function()
     local NS, _, _, f, tick = fading()
-    local due = 1000 + NS.Constants.THANK.DURATION
+    local due = 1000 + NS.C.PROFILE.thank.duration
     local FADE = NS.Constants.THANK.FADE
     -- red under: no OnUpdate hooked on the frame
     assertTrue(f:GetScript("OnUpdate") ~= nil, "the fade is hooked")
@@ -866,7 +866,7 @@ end)
 
 test("autothank: [CA-M4-11] hover holds alpha at 1 and pushes the due time by what it held", function()
     local NS, _, _, f, tick = fading()
-    local due = 1000 + NS.Constants.THANK.DURATION
+    local due = 1000 + NS.C.PROFILE.thank.duration
     tick(due - 1.5, due - 1.5 - 1000)
     assertTrue(f:GetAlpha() < 1, "fading")
     f.__mouseOver = true
@@ -881,7 +881,7 @@ end)
 
 test("autothank: [CA-M4-11] leaving with under a second left gives one second", function()
     local NS, _, _, f, tick = fading()
-    local due = 1000 + NS.Constants.THANK.DURATION
+    local due = 1000 + NS.C.PROFILE.thank.duration
     f.__mouseOver = true
     tick(due - 0.2, 0)
     f.__mouseOver = false
@@ -895,7 +895,7 @@ end)
 test("autothank: [CA-M4-11] OnUpdate is hooked once per frame, and a new draw starts at full alpha", function()
     local NS, m, TH, f, tick = fading()
     local hook = f:GetScript("OnUpdate")
-    tick(1000 + NS.Constants.THANK.DURATION, 10)
+    tick(1000 + NS.C.PROFILE.thank.duration, 10)
     assertEqual(f:GetAlpha(), 0)
     TH.toast:Dismiss()
     m.__now = 2000
@@ -911,7 +911,7 @@ end)
 test("autothank: [CA-M4-11] the fade does nothing in combat", function()
     local NS, m, _, f, tick = fading()
     m.inCombat = true
-    tick(1000 + NS.Constants.THANK.DURATION, 10)
+    tick(1000 + NS.C.PROFILE.thank.duration, 10)
     assertEqual(f:GetAlpha(), 1, "untouched in lockdown")
 end)
 
@@ -919,9 +919,9 @@ test("autothank: [CA-M4-11] the library hides the toast at DURATION", function()
     local NS, m, TH, f = fading()
     local fired = false
     for i, t in ipairs(m.__timers) do
-        if t.delay == NS.Constants.THANK.DURATION then
+        if t.delay == NS.C.PROFILE.thank.duration then
             table.remove(m.__timers, i)
-            m.__now = 1000 + NS.Constants.THANK.DURATION
+            m.__now = 1000 + NS.C.PROFILE.thank.duration
             t.fn()
             fired = true
             break
@@ -942,17 +942,17 @@ test("autothank: [CA-M4-R1] a drag holds every toast's fade as the library holds
     assertTrue(head ~= nil and follower ~= nil and head ~= follower, "two toasts up")
     local t0 = m.__now
     head:__fire("OnDragStart")
-    m.__now = t0 + C.DURATION + 5
-    follower:__fire("OnUpdate", C.DURATION + 5)
-    head:__fire("OnUpdate", C.DURATION + 5)
+    m.__now = t0 + NS.C.PROFILE.thank.duration + 5
+    follower:__fire("OnUpdate", NS.C.PROFILE.thank.duration + 5)
+    head:__fire("OnUpdate", NS.C.PROFILE.thank.duration + 5)
     -- red under: a fade that holds only the frame under the pointer
     assertEqual(follower:GetAlpha(), 1, "the follower is held through the drag")
     assertEqual(head:GetAlpha(), 1, "and the head")
     head:__fire("OnDragStop")
     follower:__fire("OnUpdate", 0)
     assertTrue(follower:GetAlpha() > 0, "it fades from where the drag held it")
-    m.__now = m.__now + C.DURATION
-    follower:__fire("OnUpdate", C.DURATION)
+    m.__now = m.__now + NS.C.PROFILE.thank.duration
+    follower:__fire("OnUpdate", NS.C.PROFILE.thank.duration)
     assertEqual(follower:GetAlpha(), 0, "and runs out after the drag")
 end)
 
@@ -998,8 +998,8 @@ test("autothank: [CA-M5-2] a drag the combat edge cuts short holds no later toas
     fightOver(m)
     local g = TH.toast:FrameFor(TH.toast:Visible()[1])
     assertTrue(g ~= nil, "released after the fight")
-    m.__now = m.__now + C.DURATION - C.FADE / 2
-    g:__fire("OnUpdate", C.DURATION - C.FADE / 2)
+    m.__now = m.__now + NS.C.PROFILE.thank.duration - C.FADE / 2
+    g:__fire("OnUpdate", NS.C.PROFILE.thank.duration - C.FADE / 2)
     assertTrue(g:GetAlpha() < 1, "the released toast fades")
 end)
 

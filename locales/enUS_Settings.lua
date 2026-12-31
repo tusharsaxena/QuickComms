@@ -881,6 +881,9 @@ L["  group finder: %d activities; shipped ids it does not list: %s; maps it list
 L["  group finder: not checked, the group finder listed no activities"] =
     "  group finder: not checked, the group finder listed no activities"
 
+-- The tail of a tooltip whose row waits for another (settings/Schema.lua Settings.Needs)
+L["Needs %s."] = "Needs %s."
+
 -- Auto-thank's rows (#19, settings/AutoThank.lua): General, then Filter's Where and Casters and buffs
 L["Filter"] = "Filter"
 L["Where"] = "Where"
@@ -904,6 +907,17 @@ L["Whose buffs show no toast: no one's, strangers', or your friends' and guildma
     "Whose buffs show no toast: no one's, strangers', or your friends' and guildmates'."
 L["Toast position"] = "Toast position"
 L["Where the thank toast sits. Drag the toast to move it."] = "Where the thank toast sits. Drag the toast to move it."
+L["Thank button"] = "Thank button"
+L["Toast"] = "Toast"
+L["Toast duration (seconds)"] = "Toast duration (seconds)"
+L["How long the thank toast lasts. The last 2 seconds fade."] =
+    "How long the thank toast lasts. The last 2 seconds fade."
+L["Toast scale"] = "Toast scale"
+L["Scales the thank toast."] = "Scales the thank toast."
+L["Play a sound"] = "Play a sound"
+L["Play a sound when the thank toast shows."] = "Play a sound when the thank toast shows."
+L["Reset toast position"] = "Reset toast position"
+L["Move the thank toast back to where it started."] = "Move the thank toast back to where it started."
 L["Show thank toasts here."] = "Show thank toasts here."
 L["Raid buffs only"] = "Raid buffs only"
 L["Auto-thank guesses at a buff: one of a minute or more that another player cast on you. With this on, only the raid buffs a stranger can give you show a toast."] =

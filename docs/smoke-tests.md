@@ -29,6 +29,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | DIAL-1..46 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge; a preview flavor's strip |
 | LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
 | SAVE-1..7 | [Save boxes](#save-boxes-2026-12-31) | A stored text box saves on Enter or its Save button and shows whether it is saved: the key levels, the Name and offset rows, unsaved text through a redraw and a profile switch, the callout editor left alone, no trace on another addon's box |
+| SREV-1..3 | [Settings review](#settings-review-2026-12-31) | The settings the review of 2026-12-30 added and the rows it reworded: the thank toast's duration, scale, sound and reset button |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
 | KEY-1..6 | Key bindings | A dial's key as WoW's own binding in Options → Keybindings, Character Specific Keybindings, Toggle Comms Pads; item 015: the Ka0s Quick Comms section of its own, the General → Keybindings tab in sync both ways, its capture and combat refusal |
 | LOOK-1..7 | Window, Header, Section titles (Pad header and Section header before item 020) | The Comms Pad's three window tabs: the section titles' font, the pad's border and background, the header's look, size and alignment, the tab strip and headings, the section header's band and height; the pad's window repainting only when its look moves |
@@ -4110,6 +4111,19 @@ Owed from the save box run (2026-12-31, SB-QC-02): SAVE-1 to SAVE-6, new, each o
 (SAVE-1 and SAVE-2 on Retail alone). LAYOUT-6 and EDIT-22 reworded for a refused text, which stays in its box now,
 and LAYOUT-6 for a Reset over unsaved text; EDIT-22 lost its pass mark (owner, 2026-10-21) with the rewording.
 Owed from the v1.151.1 re-vendor (2026-12-31): SAVE-7, new, on Retail, then Forever.
+
+## Settings review (2026-12-31)
+
+From the settings review of 2026-12-30 (`docs/settings/2026-12-30/`, the owner's answers of 2026-12-31).
+Every new setting starts at what the addon did before it. Run each check on Retail, then on WoW Forever.
+
+| ID | Check | Result |
+|---|---|---|
+| SREV-1 | Auto-thank → General: Enable auto-thank, then a *Thank button* heading over Thank button sends and Whisper text, then a *Toast* heading. Set **Toast duration (seconds)** to 5 and have a stranger buff you: the toast fades over its last two seconds and is gone after five. | |
+| SREV-2 | `/qc test`, then drag the sample toast somewhere else and set **Toast scale** to 2: the toast on screen doubles at once and stays where you put it. Set it to 0.5: half size, same place. Press **Reset toast position**: the toast goes back to where it started, under the top of the screen. | |
+| SREV-3 | Tick **Play a sound** in the *Toast* heading and run `/qc test`: one alert plays as the sample shows. Untick it and run it again: silent. | |
+
+Owed from the settings review (2026-12-31): SREV-1 to SREV-3, new, each owed on Retail, then Forever.
 
 ## Release load check
 

@@ -353,6 +353,9 @@ end
 -- The LibKa0s v1.140.0 re-vendor (LN-RV-QuickComms) moved one: Stepper 2's New makes the announcer's
 -- end and drop closures and two more run fields, so the surfaces' stepper allocates 344 bytes more on
 -- firstBuildRequest, 7392 on both profiles (was 7048), and its ceiling is 7600. No count moved.
+-- The settings review of 2026-12-30 (the owner's answers of 2026-12-31) moved the Auto-thank page: D-1 puts
+-- two headings, three rows and the Reset toast position button on its General tab, so its first draw makes
+-- 25 widgets (was 10) and allocates 419076 bytes, and a click onto the tab 23 widgets and 286292 bytes.
 local BUDGET_CEIL = {
     debugConsoleFirstOpen         = { bytes = 337400, api = 75, widgets = 0, frames = 17 },
     -- RV-QC (LibKa0s v1.148.0, 2026-12-28): showing the console applies the Tool window scale, 144 bytes
@@ -411,9 +414,9 @@ local BUDGET_CEIL = {
     dialPageTabText               = { bytes = 782700, api = 11, widgets = 62, frames = 0 },
     dialPageTabIcons              = { bytes = 913600, api = 7, widgets = 81, frames = 0 },
     dialPageTabRingmap            = { bytes = 267500, api = 16, widgets = 4, frames = 0 },
-    autothankPageFirstOpen        = { bytes = 256300, api = 8, widgets = 10, frames = 4 },
+    autothankPageFirstOpen        = { bytes = 427500, api = 8, widgets = 25, frames = 4 },
     autothankPageReshow           = { bytes = 200, api = 2, widgets = 0, frames = 0 },
-    autothankPageTabGeneral       = { bytes = 120500, api = 3, widgets = 8, frames = 0 },
+    autothankPageTabGeneral       = { bytes = 292100, api = 3, widgets = 23, frames = 0 },
     autothankPageTabFilter        = { bytes = 375800, api = 3, widgets = 30, frames = 0 },
     groupsTabGeneral              = { bytes = 467100, api = 3, widgets = 31, frames = 0 },
     groupsTabWhen                 = { bytes = 964200, api = 15, widgets = 48, frames = 13 },
@@ -664,6 +667,11 @@ do
     B:frame("groupsEditPreviewRedraw", function() bm.__fireTimers() end,
         spec("groupsEditPreviewRedraw", { counters = runCounters }))
     settleRun()
+    -- The kit's own registry of frames doubles as it fills, 640 KB in one step, and the widgets the
+    -- Auto-thank page gained (settings review D-1) moved that step into groupsTabWhen (689059 bytes to
+    -- 1508257, no widget, frame or API call more). It is grown here instead, outside every measured frame.
+    bm.__spareFrames = {}
+    for i = 1, 3000 do bm.__spareFrames[i] = bm.CreateFrame("Frame") end
     tabs("groupsTab", "groups", { "General", "When" })
     -- QC-PL-3: the long lists. The Callouts tab on a 20-callout group, and What it sends on the seeded
     -- set with the most rows; each tab's frame draws a screen of rows (Editors.Fill), and each later

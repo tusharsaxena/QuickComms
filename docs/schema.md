@@ -63,7 +63,10 @@ Exactly two (savedvariables-§4):
 | `thank.mute` | `"none"` | the Filter tab's Casters and buffs heading (General until the settings rework of 2026-12-09), `/qc set` | whose buffs show no toast: `none`, `strangers` or `known` (friends and guildmates) |
 | `thank.content.<kind>` | `openWorld` `true`, the other eight `false` | the Filter tab's Where heading (one box per kind this client offers; the Where tab until the settings rework of 2026-12-09), `/qc set` | the content kinds auto-thank listens in; a row for each of the nine kinds on both clients, so the stored set has one shape |
 | `thank.raidBuffsOnly` | `false` | the Filter tab's Casters and buffs heading, `/qc set` | toast only the buffs in `NS.GameIds.THANK_RAID_BUFFS` |
-| `thank.position` | `false` (the library's spot, TOP 0,-180) | the toast's drag (`TH.SavePosition`, through the seam, so `ValidPoint` refuses a bad point), `/qc reset thank.position` | the toast's saved anchor, `{ point, relativePoint, x, y }`; drawn by no widget, reset-exempt, so a page's Defaults keeps it |
+| `thank.duration` | `10` | the General tab's Toast heading, `/qc set` | the toast's seconds on screen, 3 to 60 whole; its last two fade (`C.THANK.FADE`). Read as a toast shows, by the library's countdown and the fade alike. This row and the two under it are the settings review's (2026-12-30, D-1): new keys with defaults, no migration |
+| `thank.scale` | `1` | the same heading, `/qc set` | the toast's scale, 0.5 to 2 in 0.05 steps, about its saved spot; Master scale does not reach it. A write or a profile switch rescales a toast on screen (`TH.Refresh`, held to the end of combat) |
+| `thank.sound` | `false` | the same heading, `/qc set` | whether the toast plays the library's alert when it shows |
+| `thank.position` | `false` (the library's spot, TOP 0,-180) | the toast's drag (`TH.SavePosition`, through the seam, so `ValidPoint` refuses a bad point), the General tab's Reset toast position button (`TH.ResetPosition`), `/qc reset thank.position` | the toast's saved anchor, `{ point, relativePoint, x, y }`; drawn by no widget, reset-exempt, so a page's Defaults keeps it |
 
 **Member rows** are how a member's fields are reached. Every field a player sets on a member is a
 row whose path starts with the member's kind (`callout.*`, `group.*`, `pad.*`, `dial.*`). The seam's
