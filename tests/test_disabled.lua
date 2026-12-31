@@ -118,16 +118,22 @@ end)
 test("disabled 4: every reserved verb keeps answering while disabled", function()
     local NS, _, m = T.enableAddon()
     NS.addon:OnSlashCommand("disable")
-    for _, verb in ipairs({ "help", "version", "list", "get enabled", "diagnostics", "profile", "perf" }) do
+    -- Both forms of the report run it, each printing its pointer to the console (debug-logging-§14).
+    -- red under: leave `debug` out of liveVerbs in settings/Slash.lua
+    local REPORTS = { diagnostics = true, ["debug diagnostics"] = true }
+    for _, verb in ipairs({ "help", "version", "list", "get enabled", "diagnostics", "debug diagnostics",
+        "profile", "perf" }) do
         m.prints = {}
         NS.addon:OnSlashCommand(verb)
-        local refused = false
+        local refused, reported = false, false
         for _, line in ipairs(m.prints) do
             if line:find("is disabled", 1, true) and not line:find("slash commands", 1, true) then
                 refused = verb ~= "help"
             end
+            reported = reported or line:find("Diagnostic report written to the debug console", 1, true) ~= nil
         end
         assertFalse(refused, verb .. " was refused")
+        assertEqual(reported, REPORTS[verb] == true, verb .. ": the diagnostic report")
     end
 end)
 
