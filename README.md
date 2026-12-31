@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2385%2F2385_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2386%2F2386_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2505/600/quickcomms-showcase-webp.webp)
 
@@ -102,7 +102,7 @@ as sections, one list or tabs that the mouse wheel switches. All of this is save
 dial 1 under an amber TEST MODE strip and shows a sample thank toast, so you can place everything before
 a run. Combat ends it. To see how things look somewhere else, pick a situation in **Preview as** on the
 same tab, or type `/qc preview`; a small window switches situations or ends the preview. In test mode
-and preview a click sends nothing: the button flashes and chat shows the line it would have sent. A callout with a cooldown sweeps as it would live, and one with several wordings shows a fresh pick at each click.
+and preview a click sends nothing: the button flashes, your send sound plays if you turned it on, and chat shows the line it would have sent. A callout with a cooldown sweeps as it would live, and one with several wordings shows a fresh pick at each click.
 Editing a group on the Groups page previews just that group. To see why a group is showing, hover the
 pad's header or the dial's middle, or type `/qc why`. That and the other read-outs (`/qc check` with a
 callout's id, `/qc probe`, `/qc preview list`) write to the debug window, where **Copy** lets you share

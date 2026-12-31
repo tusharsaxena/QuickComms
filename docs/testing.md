@@ -267,8 +267,8 @@ The release since `2.2.0-release` is in the modes as far as a mode can show it. 
 - Not in a mode, on purpose: Toast duration, because the sample stays up until test mode ends so that it can be
   placed; Minimum buff duration and Thanks interval, because they turn away a real buff and draw nothing. SREV-1,
   SREV-4 and SREV-5 check them in game.
-- A click on a placeholder or previewed button plays the flash and the glow but not the send sound. Whether it
-  should is the owner's to rule (TS-1 of the same bundle).
+- A click on a placeholder or previewed button plays the flash, the glow and, with Play a sound on send on,
+  the picked sound on its channel; nothing is sent (TS-1, `test_preview`).
 
 Quick Comms ships **no simulator** (`LibKa0s-Sim-1.0` is not adopted). The decision is recorded as
 Deferred in [`test-sim/2026-12-09/04_PLAN.md`](test-sim/2026-12-09/04_PLAN.md), D1. A simulator could

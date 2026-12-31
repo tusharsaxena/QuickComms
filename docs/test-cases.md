@@ -1372,7 +1372,7 @@ Total.
 - dial secure: [QF-01] a live dial (no preview, or false) closes on a pick, in and out of combat
 - dial secure: [QF-01] a reload from preview to live clears the flag
 
-### test_preview.lua (45)
+### test_preview.lua (46)
 
 - preview: test mode turns on and off, announcing each edge once
 - preview: a start in combat is refused with one line
@@ -1418,6 +1418,7 @@ Total.
 - preview: [CA-M2-6] a Line beside a marker: with no target the Line's %t prints its mock, the marker its icon
 - preview: [TS-4] a click on a test placeholder plays the sent flash and the after-sending glow, and sends nothing
 - preview: [TS-4] a previewed button flashes on a click too, and a live button's flash still waits for its result
+- preview: [TS-1] a click on a test or previewed button plays the picked sound once with Play a sound on send on, none with it off, and sends nothing
 - preview: [TS-4] a situation no group on the pad is for previews an empty pad, marked, with no button left behind
 
 ### test_edit_preview.lua (18)
@@ -2781,7 +2782,7 @@ Total.
 | test_settings_review.lua | 23 |
 | test_sample_names.lua | 9 |
 | test_dial_secure.lua | 20 |
-| test_preview.lua | 45 |
+| test_preview.lua | 46 |
 | test_edit_preview.lua | 18 |
 | test_preview_window.lua | 25 |
 | test_menu_selected.lua | 2 |
@@ -2839,4 +2840,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2385** |
+| **Total** | **2386** |

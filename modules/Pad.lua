@@ -42,7 +42,7 @@ local _, NS = ...
 -- loses its glow (Glow.ReleaseFree) and is disarmed (disarmFree); one the rebuild takes back keeps its
 -- armed line until arm() gives it another (F-006); a send result starts an After sending glow (Glow.Sent).
 -- A press on a placeholder or previewed button plays the same sent flash and glow on that button
--- alone (qcPreviewSent, TS-4): insecure paint, with nothing on the bus and no guard stamp.
+-- alone, with the send sound (qcPreviewSent, TS-4, TS-1): insecure, with nothing on the bus and no guard stamp.
 
 NS.Pad = NS.Pad or {}
 local Pad = NS.Pad
@@ -141,8 +141,9 @@ function Pad.Cooldown(window)
 end
 
 -- A press on a placeholder or previewed button (SendEngine's echo branch, TS-4): the sent flash and
--- the After sending glow on this button alone, as a send result would paint them. Insecure paint;
--- the flash timer is the stand-down's to cancel, with the others.
+-- the After sending glow on this button alone, as a send result would paint them, with the send sound
+-- when Play a sound on send is on (TS-1). Insecure; the flash timer is the stand-down's to cancel, with
+-- the others.
 local function previewSent(btn)
     R.Flash(btn, "sent")
     NS.Glow.Sent(btn)
@@ -153,6 +154,7 @@ local function previewSent(btn)
         R.Unflash(btn)
     end, FLASH_SECONDS)
     timers[handle] = true
+    NS.PlaySendSound()
 end
 
 local function newButton(inst)

@@ -702,14 +702,14 @@ end
 
 -- A previewed button or wedge (disarmed, spec §13.3) or a test placeholder: the line it would have
 -- sent, its tokens filled at the click (NS.Preview.FillEcho, QC-07), or why it would send
--- nothing, printed locally, with the sent flash and glow painted (TS-4). No attribute is read or written, no guard stamped
+-- nothing, printed locally, with the sent flash, glow and sound (TS-4, TS-1). No attribute is read or written, no guard stamped
 -- and no echo awaited, so a press in combat stays safe.
 local function pressEcho(b, meta)
     if previewCooling(meta) then return end
     -- TS-3: a previewed callout with several wordings echoes a fresh pick at each click.
     printEcho(meta.echoFresh and meta.echoFresh() or meta.echo)
-    -- The send feedback a player tunes (TS-4): the surface's sent flash and After sending glow on
-    -- this button alone. Insecure paint; no SEND_RESULT, no guard stamp.
+    -- The send feedback a player tunes (TS-4, TS-1): the surface's sent flash and After sending glow
+    -- on this button alone, and the send sound. Insecure; no SEND_RESULT, no guard stamp.
     if b.qcPreviewSent then b.qcPreviewSent(b) end
 end
 

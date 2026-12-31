@@ -787,6 +787,36 @@ test("preview: [TS-4] a previewed button flashes on a click too, and a live butt
     assertFalse(liveButton.qcFlash:IsShown(), "a live press flashes on its send result, not on the click")
 end)
 
+test("preview: [TS-1] a click on a test or previewed button plays the picked sound once with Play a sound on send on, none with it off, and sends nothing", function()
+    local NS, m = live()
+    local S = NS.SchemaRuntime
+    local got = {}
+    m.PlaySound = function(id, channel) got[#got + 1] = tostring(id) .. ":" .. tostring(channel) end
+    m.PlaySoundFile = function(file, channel) got[#got + 1] = tostring(file) .. ":" .. tostring(channel) end
+    local function rang(btn)
+        got = {}
+        m.__click(btn)
+        return table.concat(got, ",")
+    end
+    local cid = echoGroup(NS, "Pull {target}", "party")
+    assertTrue(NS.Preview.SetTestMode(true))
+    local button = NS.Pad.ButtonsFor("p1", "test.1.1")[1]
+    local wedge = NS.Dial.WedgesFor("d2", "test.1.2")[1]
+    assertTrue(S.Set("behavior.sounds", false))
+    assertEqual(rang(button), "", "silent with the setting off")
+    assertEqual(rang(wedge), "", "on the dial too")
+    assertTrue(S.Set("behavior.sounds", true))
+    assertTrue(S.Set("behavior.soundChannel", "Music"))
+    -- red under: previewSent (modules/Pad.lua) without NS.PlaySendSound
+    assertEqual(rang(button), "3081:Music", "one sound on the pad, on the picked channel")
+    -- red under: Dial.PreviewSent (modules/Dial.lua) without it
+    assertEqual(rang(wedge), "3081:Music", "one on the dial")
+    assertTrue(NS.Preview.SetPreviewAs("world"))
+    assertEqual(rang(NS.Pad.ButtonsFor("p1", cid)[1]), "3081:Music", "and one under Preview as")
+    assertEqual(#m.sentMacros, 0, "nothing sent")
+    assertTrue(NS.State.lastSendAt == nil, "no guard stamp")
+end)
+
 -- ── an empty pad (docs/test-sim/2026-12-31, TS-4; row 11 of 2026-12-09) ─────────────────────────────
 
 test("preview: [TS-4] a situation no group on the pad is for previews an empty pad, marked, with no button left behind", function()

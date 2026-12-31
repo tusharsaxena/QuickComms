@@ -63,7 +63,8 @@ end
 --- Play the sound of a sent callout, for a pad and a dial alike (General > Behavior > Sending; settings
 --- review 2026-12-30, D-3): nothing while Play a sound on send is off; the LibSharedMedia sound the
 --- player picked, or the game's whisper sound when none is picked or nothing registers the pick on this
---- machine; on the picked channel. Read as a send lands, never on a hot path.
+--- machine; on the picked channel. Read as a send lands, or on a click in test mode or a preview (TS-1),
+--- never on a hot path.
 function NS.PlaySendSound()
     if not NS.Setting("behavior.sounds") then return end
     local key, channel = NS.Setting("behavior.sound"), NS.Setting("behavior.soundChannel")
