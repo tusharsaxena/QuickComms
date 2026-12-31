@@ -671,9 +671,7 @@ local function onSendResult(_, calloutId, surfaceId, what)
         for _, w in ipairs(list) do R.Unflash(w) end
     end, what == "dropped" and Dial.DROP_SECONDS or FLASH_SECONDS)
     timers[handle] = true
-    if what == "sent" and NS.Setting("behavior.sounds") then
-        PlaySound(SOUNDKIT and SOUNDKIT.TELL_MESSAGE or 3081, "Master")
-    end
+    if what == "sent" then NS.PlaySendSound() end
 end
 
 --- A press on a placeholder or previewed wedge (SendEngine's echo branch, TS-4): the sent flash and the

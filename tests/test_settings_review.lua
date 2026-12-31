@@ -200,3 +200,65 @@ test("settings review: [D-2] both bounds move with their rows, on a write, a nam
     S.Set("thank.interval", 99999)
     assertEqual(NS.db.profile.thank.interval, 3600)
 end)
+
+-- ── D-3: the send sound ─────────────────────────────────────────────────────────────────────────
+
+-- An enabled addon in a keystone dungeon, its default pad and dial drawn, and `sent(surface)`: the
+-- shipped Pull callout, on both, reports a send there. `opts` goes to the loader.
+local function sending(opts)
+    local NS, _, m = T.enableAddon(opts)
+    NS.Situation.ReadInputs = function()
+        return { inInstance = true, instanceType = "party", difficultyID = 8, keystoneActive = true, keyLevel = 12,
+            inGroup = true }
+    end
+    NS.Situation.RefreshNow("test")
+    m.__fireTimers()
+    return NS, m, function(surface)
+        NS.addon:SendMessage(NS.MSG.SEND_RESULT, T.seeded(NS, "bi.mplus.pull"), surface, "sent")
+    end
+end
+
+-- A LibSharedMedia that knows one sound, there before core/MediaSetup.lua reads it.
+local function withBell(mm)
+    local lsm = mm.LibStub:NewLibrary("LibSharedMedia-3.0", 1)
+    if not lsm then return end
+    lsm.HashTable = function(_, kind) return kind == "sound" and { ["QC Bell"] = "Interface\\Bell.ogg" } or {} end
+    lsm.Fetch = function(_, kind, key) return kind == "sound" and key == "QC Bell" and "Interface\\Bell.ogg" or nil end
+    lsm.Register = function() return true end
+end
+
+test("settings review: [D-3] a send plays the whisper sound on Master by default, from the pad and from the dial", function()
+    local NS, m, sent = sending()
+    local got = sounds(m)
+    sent("p1")
+    assertEqual(#got, 0, "off by default")
+    NS.SchemaRuntime.Set("behavior.sounds", true)
+    sent("p1")
+    sent("d2")
+    -- red under: a surface with a call of its own
+    assertEqual(table.concat(got, ","), "kit:3081:Master,kit:3081:Master")
+    assertEqual(tip(NS, m, "behavior.sound"),
+        "The sound played when a callout is sent. Default: Whisper. Needs Play a sound on send.")
+    assertEqual(tip(NS, m, "behavior.soundChannel"),
+        "The game's volume slider the sound follows. Default: Master. Needs Play a sound on send.")
+end)
+
+test("settings review: [D-3] the picked sound and channel reach the call, and a pick nothing registers is the whisper", function()
+    local NS, m = sending({ mock = withBell })
+    local S = NS.SchemaRuntime
+    S.Set("behavior.sounds", true)
+    assertTrue((S.Set("behavior.sound", "QC Bell")))
+    assertTrue((S.Set("behavior.soundChannel", "Music")))
+    assertFalse((S.Set("behavior.soundChannel", "Loud")), "no such channel")
+    local got = sounds(m)
+    NS.PlaySendSound()
+    S.Set("behavior.sound", "A pack this machine lacks")
+    NS.PlaySendSound()
+    assertEqual(table.concat(got, ","), "file:Interface\\Bell.ogg:Music,kit:3081:Music")
+    local r = row(NS, "behavior.sound")
+    local list = r.values()
+    assertEqual(list[1].text .. "," .. list[2].text, "Whisper,QC Bell", "the game's own leads the list")
+    assertEqual(r.disabledIf(), false)
+    S.Set("behavior.sounds", false)
+    assertEqual(r.disabledIf(), true, "grayed while the sound is off")
+end)

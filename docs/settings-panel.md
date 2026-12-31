@@ -116,6 +116,7 @@ show:
 |---|---|---|
 | Sending | When you are solo (`behavior.soloFallback`) | Spam guard (seconds) (`behavior.spamGuard`) |
 | | Callout cooldown (seconds) (`behavior.calloutCooldown`, QC-3) | Play a sound on send (`behavior.sounds`) |
+| | Sound (`behavior.sound`, D-3) | Sound channel (`behavior.soundChannel`, D-3), both grayed while the sound is off |
 | | Note dropped callouts in chat (`behavior.dropNotes`) | |
 | Pads and dials | Put instance-specific groups first (`behavior.autoPromote`) | Show the LOCKDOWN tag (`behavior.lockdownChip`) |
 | | Explain why groups show (tooltips) (`behavior.whyTooltips`) | Role (`role`) |

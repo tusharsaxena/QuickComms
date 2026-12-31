@@ -1349,7 +1349,7 @@ Total.
 - autothank test mode: a reused pool frame is armed again for a real offer after the sample
 - autothank test mode: test mode refused in combat shows no sample
 
-### test_settings_review.lua (8)
+### test_settings_review.lua (10)
 
 - settings review: [D-1] an untouched profile's toast lasts 10 seconds at scale 1, silent
 - settings review: [D-1] duration, scale and sound reach the toast, and a write keeps the range
@@ -1359,6 +1359,8 @@ Total.
 - settings review: [D-1] the toast rows are grayed while auto-thank is off
 - settings review: [D-2] by default a 59 second buff shows no toast, a 60 second one does, and the same one waits 600 seconds
 - settings review: [D-2] both bounds move with their rows, on a write, a named reset and a profile switch
+- settings review: [D-3] a send plays the whisper sound on Master by default, from the pad and from the dial
+- settings review: [D-3] the picked sound and channel reach the call, and a pick nothing registers is the whisper
 
 ### test_sample_names.lua (9)
 
@@ -2801,7 +2803,7 @@ Total.
 | test_round8_sets.lua | 15 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
-| test_settings_review.lua | 8 |
+| test_settings_review.lua | 10 |
 | test_sample_names.lua | 9 |
 | test_dial_secure.lua | 20 |
 | test_preview.lua | 44 |
@@ -2862,4 +2864,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2404** |
+| **Total** | **2406** |

@@ -822,9 +822,7 @@ local function onSendResult(_, calloutId, surfaceId, what)
         for _, btn in ipairs(list) do R.Unflash(btn) end
     end, FLASH_SECONDS)
     timers[handle] = true
-    if what == "sent" and NS.Setting("behavior.sounds") then
-        PlaySound(SOUNDKIT and SOUNDKIT.TELL_MESSAGE or 3081, "Master")
-    end
+    if what == "sent" then NS.PlaySendSound() end
 end
 
 -- The combat edge while a pad is being dragged. The strip forgets the drag first, so its

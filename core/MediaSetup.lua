@@ -1,6 +1,6 @@
 local addonName, NS = ...
 -- core/MediaSetup.lua — NS.Icon / NS.MediaFont from LibKa0s-Media-1.0, the one RegisterLSM call, and
--- NS.MediaFetch, a LibSharedMedia entry by its name.
+-- NS.MediaFetch, a LibSharedMedia entry by its name; and NS.PlaySendSound, the sound of a sent callout.
 --
 -- The icon catalog, the monospace face and the bar textures ship inside the vendored payload
 -- (library-stack-§8). Every call passes the addon's own FOLDER name: the library is vendored and
@@ -58,4 +58,16 @@ function NS.MediaFetch(kind, name)
     local ok, path = pcall(LSM.Fetch, LSM, kind, name, true)
     if ok and type(path) == "string" and path ~= "" then return path end
     return nil
+end
+
+--- Play the sound of a sent callout, for a pad and a dial alike (General > Behavior > Sending; settings
+--- review 2026-12-30, D-3): nothing while Play a sound on send is off; the LibSharedMedia sound the
+--- player picked, or the game's whisper sound when none is picked or nothing registers the pick on this
+--- machine; on the picked channel. Read as a send lands, never on a hot path.
+function NS.PlaySendSound()
+    if not NS.Setting("behavior.sounds") then return end
+    local key, channel = NS.Setting("behavior.sound"), NS.Setting("behavior.soundChannel")
+    local file = LSM and type(key) == "string" and key ~= "" and LSM:Fetch("sound", key, true) or nil
+    if file and PlaySoundFile then return PlaySoundFile(file, channel) end
+    PlaySound(SOUNDKIT and SOUNDKIT.TELL_MESSAGE or 3081, channel)
 end

@@ -50,7 +50,7 @@ read_globals = {
   -- settings/Editors.lua: the color picker a swatch of ours opened goes with the swatch.
   "ColorPickerFrame",
   -- modules/Pad.lua: the sent-button sound.
-  "PlaySound", "SOUNDKIT",
+  "PlaySound", "PlaySoundFile", "SOUNDKIT",
   -- modules/Dial_Render.lua: the pointer follows the cursor.
   "GetCursorPosition",
   -- core/Compat.lua: the editors' display names (shown, never matched).
