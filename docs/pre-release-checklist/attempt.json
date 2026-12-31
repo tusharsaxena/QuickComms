@@ -397,8 +397,8 @@
       "recommendation": "Yes: a one-line check and a test. The only side effect is that the skin picker may open once more, once per account, after you turn the addon back on and log in.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -413,8 +413,8 @@
       "recommendation": "Yes: a label change that settles the last glossary word (options-ui-§33); nothing stored moves.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -429,9 +429,9 @@
       "recommendation": "Yes: report it on LibKa0s as UP-3; an addon never patches a composed row.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
+      "applied": true
     },
     {
       "id": "SEED:retail:classes:TRAVELER",
@@ -445,8 +445,8 @@
       "recommendation": "Reject again (yes): the data does not show it is a class players can choose. If you know it as a class a player's character turns into, say accept; that also needs its specs.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes: keep leaving it out",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -461,8 +461,8 @@
       "recommendation": "Accept (yes): the list's own rule is every raid the group finder lists (D5), as for Storm Cliffs and Scarlet Enclave. The data shows it exists, not that it is open to players yet.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended: accept",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -477,8 +477,8 @@
       "recommendation": "Accept (yes): the list's own rule is every raid the group finder lists (D5), as for Storm Cliffs and Scarlet Enclave. The data shows it exists, not that it is open to players yet.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended: accept",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -493,8 +493,8 @@
       "recommendation": "Yes. The standard requires it, and no line changes.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -509,8 +509,8 @@
       "recommendation": "Yes. \"It did not offer to thank them\" cannot be explained today.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -525,8 +525,8 @@
       "recommendation": "Yes. \"I pressed it and nothing happened\" is the likeliest report for this addon.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -541,8 +541,8 @@
       "recommendation": "Yes. \"My pad disappeared\" can only be half answered today.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -557,8 +557,8 @@
       "recommendation": "Yes. The present line is misleading.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -573,8 +573,8 @@
       "recommendation": "Yes. It is one line.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -589,8 +589,8 @@
       "recommendation": "Yes. \"My group is gone\" needs it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -605,8 +605,8 @@
       "recommendation": "Yes. Three short lines.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -621,8 +621,8 @@
       "recommendation": "Yes. It answers \"why is this button gray\" from the report alone.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -637,8 +637,8 @@
       "recommendation": "Yes, together with the auto-thank log lines.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -653,8 +653,8 @@
       "recommendation": "Yes. Nothing is written unless something fails.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -669,8 +669,8 @@
       "recommendation": "Yes. It keeps useful lines in the log for longer.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -685,8 +685,8 @@
       "recommendation": "Yes. Each is on the screen, in the report, or far too frequent.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -701,8 +701,8 @@
       "recommendation": "Yes: one call on the pad and one on the dial, with a test.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -717,8 +717,8 @@
       "recommendation": "Leave it: it is a feature of its own, and this addon's risk is in combat, where a simulator may not run.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -733,8 +733,8 @@
       "recommendation": "Yes, with that text: only a comment changes, and it stays right when another set is added.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -749,8 +749,8 @@
       "recommendation": "Yes: it lost its only caller on 2026-11-11, the day it was added.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -765,8 +765,8 @@
       "recommendation": "Yes: nothing in the addon calls it now.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -781,8 +781,8 @@
       "recommendation": "Yes: a player reading it would look for a feature that is not there. It can come back with sharing (issue #12).",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -797,8 +797,8 @@
       "recommendation": "Yes, with that text.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -813,8 +813,8 @@
       "recommendation": "Yes, with that text. The section stays within its word budget.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -829,8 +829,8 @@
       "recommendation": "Yes, with that text.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -845,8 +845,8 @@
       "recommendation": "Yes, with that text: a pad hidden by its rule otherwise looks broken. The sub-section stays under 300 words.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -861,8 +861,8 @@
       "recommendation": "Yes, with that text: it answers why a button does nothing when you are alone.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
