@@ -540,9 +540,10 @@ function R.WedgeLines(item)
     return { item.title or "?", L["Click to open."] }
 end
 
+--- A wedge's tooltip, unless Show callout tooltips is off (modules/Pad_Render.lua R.CalloutTips).
 function R.ShowTooltip(btn)
     local item = btn.qcItem
-    if not item then return end
+    if not item or not NS.PadRender.CalloutTips() then return end
     local lines = R.WedgeLines(item)
     return R.ShowTip(btn, lines[1], lines, 2)
 end

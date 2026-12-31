@@ -119,7 +119,10 @@ show:
 | | Sound (`behavior.sound`, D-3) | Sound channel (`behavior.soundChannel`, D-3), both grayed while the sound is off |
 | | Note dropped callouts in chat (`behavior.dropNotes`) | |
 | Pads and dials | Put instance-specific groups first (`behavior.autoPromote`) | Show the LOCKDOWN tag (`behavior.lockdownChip`) |
-| | Explain why groups show (tooltips) (`behavior.whyTooltips`) | Role (`role`) |
+| | Explain why groups show (tooltips) (`behavior.whyTooltips`) | Show callout tooltips (`behavior.calloutTooltips`, D-4) |
+| | Role (`role`) | |
+
+D-3 and D-4 are the settings review of 2026-12-30's decisions (`docs/settings/2026-12-30/`).
 
 **Role** (QFE-F4, the Forever port design §4.4) is the role the When editor's Role condition matches,
 for this character: it is stored in `db.char.role`, not the profile, so a profile switch leaves it.

@@ -21,7 +21,7 @@
 -- RV-QC (Tool window scale, LibKa0s#167) adds window.toolScale, the Window tab's fourth row.
 -- The settings review of 2026-12-30 adds the thank toast's own rows (D-1): thank.duration, thank.scale
 -- and thank.sound, each starting at what the toast did; thank.minDuration and thank.interval (D-2);
--- behavior.sound and behavior.soundChannel (D-3).
+-- behavior.sound and behavior.soundChannel (D-3); behavior.calloutTooltips (D-4).
 local CLIENT_SKIN = dofile("tests/_kit/mock_client.lua").current() == "forever" and "forever" or "ka0s"
 return {
     ["enabled"] = "bool|true|nil|nil|nil|nil|false",
@@ -42,6 +42,7 @@ return {
     ["behavior.calloutCooldown"] = "number|0|0|60|1|nil|false",
     ["behavior.dropNotes"] = "bool|true|nil|nil|nil|nil|false",
     ["behavior.whyTooltips"] = "bool|true|nil|nil|nil|nil|false",
+    ["behavior.calloutTooltips"] = "bool|true|nil|nil|nil|nil|false",
     ["behavior.lockdownChip"] = "bool|true|nil|nil|nil|nil|false",
     ["behavior.sounds"] = "bool|false|nil|nil|nil|nil|false",
     ["behavior.sound"] = "string|\"\"|nil|nil|nil|<fn>|false",

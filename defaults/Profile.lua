@@ -27,6 +27,7 @@ NS.C = {
             calloutCooldown = 0,     -- QC-3: seconds before the same callout sends again, 0 (off) to 60; a callout may set its own
             dropNotes    = true,     -- the [QC] chat note when a drop is inferred (spec §9.3)
             whyTooltips  = true,
+            calloutTooltips = true,
             lockdownChip = true,     -- shown only when lockdown affects a visible callout (spec §8.4)
             sounds       = false,
             sound = "",               -- which one: "" is the game's whisper sound, else a LibSharedMedia sound key

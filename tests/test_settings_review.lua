@@ -262,3 +262,48 @@ test("settings review: [D-3] the picked sound and channel reach the call, and a 
     S.Set("behavior.sounds", false)
     assertEqual(r.disabledIf(), true, "grayed while the sound is off")
 end)
+
+-- ── D-4: callout tooltips ───────────────────────────────────────────────────────────────────────
+
+-- What shows when the pointer enters the pad's Pull button, the dial's Pull slice and the pad's
+-- header row, as "button,slice,header" of yes and no.
+local function tipsShown(NS, m)
+    local pull = T.seeded(NS, "bi.mplus.pull")
+    local function shows(enter)
+        m.GameTooltip:Hide()
+        enter()
+        return m.GameTooltip:IsShown() and "yes" or "no"
+    end
+    return table.concat({
+        shows(function() NS.Pad.ButtonsFor("p1", pull)[1]:__fire("OnEnter") end),
+        shows(function() NS.DialRender.ShowTooltip(NS.Dial.WedgesFor("d2", pull)[1]) end),
+        shows(function() NS.Pad.ShowWhy("p1", NS.Pad.Instance("p1").header) end),
+    }, ",")
+end
+
+test("settings review: [D-4] on by default, a pad button and a dial slice show their tooltip; off, neither does and the header's still shows", function()
+    local NS, m = sending()
+    assertEqual(tipsShown(NS, m), "yes,yes,yes")
+    assertEqual(tip(NS, m, "behavior.calloutTooltips"),
+        "Show what a pad button or a dial slice sends while the mouse is over it. While it is off, an icon "
+        .. "only button never shows its callout's name or why it is locked. Default: on.")
+    assertTrue((NS.SchemaRuntime.Set("behavior.calloutTooltips", false)))
+    -- red under: either surface's tooltip shown without asking the row
+    assertEqual(tipsShown(NS, m), "no,no,yes")
+end)
+
+test("settings review: [D-4] the cached switch follows a profile switch, and a login that finds it off", function()
+    local NS = sending()
+    NS.SchemaRuntime.Set("behavior.calloutTooltips", false)
+    local start = NS.addon.db:GetCurrentProfile()
+    NS.addon.db:SetProfile("Other")
+    -- red under: a cache only the row's own write refreshes
+    assertTrue(NS.PadRender.CalloutTips(), "the other profile has it on")
+    NS.addon.db:SetProfile(start)
+    assertFalse(NS.PadRender.CalloutTips())
+    NS.db.profile.behavior.calloutTooltips = true
+    NS.PadRender.ReadCalloutTips()
+    NS.db.profile.behavior.calloutTooltips = false
+    NS.addon:OnInitialize()
+    assertFalse(NS.PadRender.CalloutTips(), "read at login")
+end)

@@ -84,6 +84,7 @@ local function reloadProfile(self)
     -- anything refreshes or rebuilds: Skin:SetChoice repaints every recorded frame and fires
     -- OnLooksChanged, whether or not a page or a surface was ever built.
     NS.ApplySkinChoice()
+    NS.PadRender.ReadCalloutTips()   -- a cached row (modules/Pad_Render.lua): read again even while stood down
     if H and H.RefreshAll then H.RefreshAll() end
     if S and S.RefreshProfilesPage then S.RefreshProfilesPage() end
     if NS.Lifecycle then
@@ -140,6 +141,7 @@ function QC:OnInitialize()
     -- migrations exist: the owner registered at file load, before AceDB, and has worn Ka0s Default
     -- since. Before any page, pad or dial is built, so the first paint is the profile's.
     NS.ApplySkinChoice()
+    NS.PadRender.ReadCalloutTips()
     -- The fade's config (LibKa0s#98): the profile's `window` table, read live at every show and hide,
     -- so a write or a profile switch needs nothing more. The library's own windows follow it too.
     NS.RegisterFade(function() return NS.db and NS.db.profile and NS.db.profile.window end)

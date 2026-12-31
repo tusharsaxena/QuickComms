@@ -356,7 +356,8 @@ end
 -- The settings review of 2026-12-30 (the owner's answers of 2026-12-31) moved the Auto-thank page: D-1 puts
 -- two headings, three rows and the Reset toast position button on its General tab, so its first draw makes
 -- 25 widgets (was 10) and allocates 419076 bytes, and a click onto the tab 23 widgets and 286292 bytes.
--- D-2 puts two rows on its Filter tab: 33 widgets (was 30) and 410286 bytes.
+-- D-2 puts two rows on its Filter tab: 33 widgets (was 30) and 410286 bytes. The eight rows of D-1 to D-4
+-- are eight more lines of `/qc list`: 341 lines and API calls (was 333), 231699 bytes.
 local BUDGET_CEIL = {
     debugConsoleFirstOpen         = { bytes = 337400, api = 75, widgets = 0, frames = 17 },
     -- RV-QC (LibKa0s v1.148.0, 2026-12-28): showing the console applies the Tool window scale, 144 bytes
@@ -422,7 +423,7 @@ local BUDGET_CEIL = {
     groupsTabGeneral              = { bytes = 467100, api = 3, widgets = 31, frames = 0 },
     groupsTabWhen                 = { bytes = 964200, api = 15, widgets = 48, frames = 13 },
     reportDiagnostics             = { bytes = 286400, api = 208, widgets = 0, frames = 1, lines = 168 },
-    reportList                    = { bytes = 231600, api = 339, widgets = 0, frames = 0, lines = 339 },
+    reportList                    = { bytes = 236000, api = 348, widgets = 0, frames = 0, lines = 348 },
     reportWhy                     = { bytes = 10800, api = 16, widgets = 0, frames = 0, lines = 15 },
     reportCheck                   = { bytes = 7110, api = 5, widgets = 0, frames = 0, lines = 4 },
     reportProbe                   = { bytes = 69200, api = 12, widgets = 0, frames = 0, lines = 6 },

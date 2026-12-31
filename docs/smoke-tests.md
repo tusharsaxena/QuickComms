@@ -29,7 +29,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | DIAL-1..46 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge; a preview flavor's strip |
 | LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
 | SAVE-1..7 | [Save boxes](#save-boxes-2026-12-31) | A stored text box saves on Enter or its Save button and shows whether it is saved: the key levels, the Name and offset rows, unsaved text through a redraw and a profile switch, the callout editor left alone, no trace on another addon's box |
-| SREV-1..7 | [Settings review](#settings-review-2026-12-31) | The settings the review of 2026-12-30 added and the rows it reworded: the thank toast's duration, scale, sound and reset button; the shortest buff and how often; the send sound and its channel |
+| SREV-1..8 | [Settings review](#settings-review-2026-12-31) | The settings the review of 2026-12-30 added and the rows it reworded: the thank toast's duration, scale, sound and reset button; the shortest buff and how often; the send sound and its channel; callout tooltips |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
 | KEY-1..6 | Key bindings | A dial's key as WoW's own binding in Options → Keybindings, Character Specific Keybindings, Toggle Comms Pads; item 015: the Ka0s Quick Comms section of its own, the General → Keybindings tab in sync both ways, its capture and combat refusal |
 | LOOK-1..7 | Window, Header, Section titles (Pad header and Section header before item 020) | The Comms Pad's three window tabs: the section titles' font, the pad's border and background, the header's look, size and alignment, the tab strip and headings, the section header's band and height; the pad's window repainting only when its look moves |
@@ -1763,7 +1763,8 @@ groups first | Show the LOCKDOWN tag, then Explain why groups show (tooltips) | 
 heading. Each still writes what it did (tick Show the LOCKDOWN tag off → no LOCKDOWN on a pad; Role
 still reads this character's pick, as ROLE-1). Hover the header's Defaults → the same text as Master
 controls' Reset all settings tooltip, ending "Key bindings are not changed." (Rewritten by the settings
-rework; the 2026-10-24 pass covered the three-heading layout.) Result: pass (owner-marked 2026-12-10).
+rework; the 2026-10-24 pass covered the three-heading layout. The settings review of 2026-12-30 adds Sound,
+Sound channel and Show callout tooltips to the tab: SREV-6 to SREV-8.) Result: pass (owner-marked 2026-12-10).
 
 **LAYOUT-2 (SM-QC-LY). Groups (QUI-L03 to L08, L34, L-new3).** Groups → the band is one row: the
 Group picker, New group, then Preview while editing, all level, and the strip starts at the same
@@ -4126,8 +4127,9 @@ Every new setting starts at what the addon did before it. Run each check on Reta
 | SREV-5 | Set **Thanks interval (seconds)** to 0 and have a stranger give you the same buff twice, with a minute between: two toasts. Set it to 600: the second shows none. | |
 | SREV-6 | General → Behavior → *Sending*. Tick **Play a sound on send** and send a callout from the pad, then from the dial: the whisper sound each time, as before. Pick another **Sound** (each entry can be heard from the list) and send again: that one plays, from both. | |
 | SREV-7 | Set **Sound channel** to Music, turn the game's music volume down to nothing and send: silent. Set it back to Master: heard. Untick **Play a sound on send**: Sound and Sound channel are gray. | |
+| SREV-8 | General → Behavior → *Pads and dials*. Untick **Show callout tooltips** and point at a pad button, then at a dial slice: no tooltip on either, and the hub still names the slice. The pad's header and the dial's hub still say why the groups show. Tick it: both tooltips are back. | |
 
-Owed from the settings review (2026-12-31): SREV-1 to SREV-7, new, each owed on Retail, then Forever.
+Owed from the settings review (2026-12-31): SREV-1 to SREV-8, new, each owed on Retail, then Forever.
 
 ## Release load check
 

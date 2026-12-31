@@ -102,6 +102,10 @@ NS.SchemaRuntime.AddRows(Settings.StampWords({
     { path = "behavior.whyTooltips", type = "bool", default = B.whyTooltips, page = "general",
       group = BEHAVIOR, subgroup = SURFACES, label = L["Explain why groups show (tooltips)"],
       desc = L["Show which conditions matched in the pad and dial tooltips."] },
+    { path = "behavior.calloutTooltips", type = "bool", default = B.calloutTooltips, page = "general",
+      group = BEHAVIOR, subgroup = SURFACES, label = L["Show callout tooltips"],
+      desc = L["Show what a pad button or a dial slice sends while the mouse is over it. While it is off, an icon only button never shows its callout's name or why it is locked."],
+      onChange = function() NS.PadRender.ReadCalloutTips() end },
     -- Drawn by the Groups page's band, under its picker (settings/Groups.lua), never by a tab: on
     -- that page so its Defaults reaches it (options-ui-§13, what the page draws).
     { path = "behavior.previewOnEdit", type = "bool", default = B.previewOnEdit, page = "groups",
