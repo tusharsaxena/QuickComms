@@ -90,11 +90,14 @@ for _, row in ipairs(KEYS) do
         assertEqual(E.stored(E.one)[row.field], tonumber(row.new))
         assertEqual(w:GetText(), row.new); assertEqual(E.state(w), "justSaved")
         assertEqual(B.word(w), "Saved"); assertTrue(B.edge(w))
+        E.P.flush()                                -- the write's own redraw: a new widget
+        local again = E.box()
+        assertTrue(again ~= w, "the redraw kept the widget, so the case proves nothing")
+        w = again
+        -- red under: LibKa0s v1.151.0, whose green did not outlive the box that was saved
+        assertEqual(w:GetText(), row.new); assertEqual(E.state(w), "justSaved"); assertTrue(B.edge(w))
         B.wait()
         assertEqual(E.state(w), "saved"); assertFalse(B.edge(w))
-        E.P.flush()                                -- the write's own redraw
-        w = E.box()
-        assertEqual(w:GetText(), row.new); assertEqual(E.state(w), "saved")
         B.type(w, row.old)
         B.click(w)
         assertEqual(E.stored(E.one)[row.field], tonumber(row.old))
@@ -232,7 +235,7 @@ for _, row in ipairs(ROWS) do
         E.P.flush()
         assertEqual(row.stored(E.NS, E.one), row.new)
         assertEqual(E.box():GetText(), row.new)
-        assertTrue(E.state(E.box()) ~= "unsaved")
+        assertEqual(E.state(E.box()), "justSaved")   -- green through the save's own redraw
     end)
 
     test("save box: " .. name .. ": a refused value stays in the box, not saved", function()
@@ -263,6 +266,21 @@ test("save box: Whisper text keeps unsaved text through a redraw, and a profile 
     E.P.flush()
     assertEqual(E.box():GetText(), old, "and it does not come back with the old profile")
     assertTrue(w ~= nil)
+end)
+
+test("save box: a page's Defaults drops the unsaved text of a row it puts back, and keeps a Name's", function()
+    -- red under: LibKa0s v1.151.0, which dropped the text of every row of the page
+    local A = open("Auto-thank", "Whisper text")
+    A.B.type(A.box(), "Cheers {name}")
+    A.P.ctx("autothank").panel.defaultsOnClick(); A.P.flush()
+    assertEqual(A.box():GetText(), A.NS.Setting("thank.text")); assertEqual(A.state(A.box()), "saved")
+    local E = open("Pad", "Name")
+    local id = E.NS.Library.CreateSurface("pad", "One")
+    E.P.flush(); E.Ed.Select("pad", id); E.P.tab("pads", "General"); E.P.flush()
+    E.B.type(E.box(), "Omega")
+    E.P.ctx("pads").panel.defaultsOnClick(); E.P.flush()
+    assertEqual(E.box():GetText(), "Omega"); assertEqual(E.state(E.box()), "unsaved")
+    assertEqual(E.NS.db.profile.pads[id].name, "One")
 end)
 
 test("save box: a profile switch drops a group's unsaved key level", function()

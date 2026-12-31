@@ -1008,7 +1008,7 @@ Total.
 - page pads: [polish] the page is titled Pad
 - page pads: [polish] no user-facing string sends the player to a Comms Pad or Comms Dial page
 
-### test_save_boxes.lua (33)
+### test_save_boxes.lua (34)
 
 - save box: Lowest key level: typing, leaving and a page redraw store nothing and keep the text
 - save box: Lowest key level: Enter stores the level, and so does the Save button
@@ -1036,6 +1036,7 @@ Total.
 - save box: Dial Y offset: unsaved text survives a redraw, and stays with its dial
 - save box: Dial Y offset: a refused value stays in the box, not saved
 - save box: Whisper text keeps unsaved text through a redraw, and a profile switch drops it
+- save box: a page's Defaults drops the unsaved text of a row it puts back, and keeps a Name's
 - save box: a profile switch drops a group's unsaved key level
 - save box: the callout editor's Name is a plain box, stored by the editor's own Save
 - save box: every EditBox a settings file makes is a save box, but the callout editor's
@@ -2768,7 +2769,7 @@ Total.
 | test_page_groups.lua | 65 |
 | test_page_groups_nesting.lua | 19 |
 | test_page_pads.lua | 28 |
-| test_save_boxes.lua | 33 |
+| test_save_boxes.lua | 34 |
 | test_page_dials.lua | 28 |
 | test_flush_notes.lua | 7 |
 | test_check.lua | 9 |
@@ -2841,4 +2842,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2395** |
+| **Total** | **2396** |

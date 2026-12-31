@@ -38,9 +38,9 @@ write, a profile change, Preview as… or a skin switch builds the tab afresh (K
 
 ## Text boxes
 
-Every one-line box whose text is stored is the library's save box (options-ui-§36, LibKa0s v1.151.0). It
+Every one-line box whose text is stored is the library's save box (options-ui-§36, LibKa0s v1.151.1). It
 stores on Enter or on the Save button inside it, never on leaving it. Its edge is orange while the text is
-not saved and green for a moment after a save; then the button reads *Saved* with a check mark. Escape puts
+not saved and green for two seconds after a save; then the button reads *Saved* with a check mark. Escape puts
 the stored text back. A refused text stays in the box, not saved, with its reason in chat.
 
 | Box | Page | Drawn by | Unsaved text is kept for |
@@ -52,9 +52,10 @@ the stored text back. A refused text stays in the box, not saved, with its reaso
 
 Unsaved text comes back after a tab click, another member or a redraw, and never shows on another member.
 It lasts until it is saved, taken back or the session ends; a profile switch, copy or reset drops it, and so
-does the page's Defaults for that page's rows. *Reset this pad's position* and *Reset this dial's position* drop
+does the page's Defaults for each row it puts back, on the member the page shows; a Name has no default, so its
+unsaved text stays. *Reset this pad's position* and *Reset this dial's position* drop
 that member's unsaved offsets, and General's *Reset position* drops every pad's and dial's. A key level or a Name saved draws its page again on the next frame
-(`Ed.STRUCTURAL`), so its green shows for that frame only and the box then reads *Saved*.
+(`Ed.STRUCTURAL`), and the new box keeps the green for what is left of the two seconds.
 
 Not save boxes: the callout editor's Name, Text and Macro (its own Save is the save), the When tab's *Add
 a…* boxes (the library's id lists, with their own Add), the icon browser's search, the Wowhead address (a copy
