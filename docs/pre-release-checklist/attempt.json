@@ -400,6 +400,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SETTINGS:words:Pad/Icons:sparkle-scale",
+      "asked_by": "settings",
+      "apply_in": "settings",
+      "kind": "settings",
+      "question": "Should Sparkle size on both Icons tabs be called Sparkle scale, the glossary's word for a multiplier?",
+      "evidence": "settings/SchemaIcons.lua:66",
+      "before": "Sparkle size: How big the sparkles are. Default: 1. Needs Show glow.",
+      "after": "Sparkle scale: Scales the sparkles. Default: 1. Needs Show glow. The stored setting stays as it is.",
+      "recommendation": "Yes: a label change that settles the last glossary word (options-ui-§33); nothing stored moves.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "SETTINGS:words:LibKa0s/dependent tails",
+      "asked_by": "settings",
+      "apply_in": "settings",
+      "kind": "other",
+      "question": "Should LibKa0s be told that its fade duration rows and its border rows go gray without saying which switch they need?",
+      "evidence": "libs/LibKa0s/OptionsWindowTab.lua:193",
+      "before": "Fade-in and Fade-out duration, and the border style, thickness and skin rows under Show border, go gray with no \"Needs ...\" in the tooltip.",
+      "after": "The library adds \"Needs Fade windows and displays.\" and \"Needs Show border.\" itself. No file in QuickComms changes.",
+      "recommendation": "Yes: report it on LibKa0s as UP-3; an addon never patches a composed row.",
+      "changes_files": false,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
