@@ -36,12 +36,12 @@ local function P() return NS.db.profile end
 -- While Lib.Batch runs, the kinds announced, to send once each when it ends; nil otherwise.
 local batched
 
+-- Writes no debug line: each act below says what it did (DC-7), and a member row's write is [Set]'s.
 local function announce(kind, id, field)
     if batched then
         batched[kind] = true
         return
     end
-    NS.Debug(TAG, field and "%s %s %s" or "%s %s", kind, id, field)
     NS.addon:SendMessage(NS.MSG.LIBRARY_CHANGED, kind, id, field)
 end
 
@@ -561,9 +561,7 @@ function Lib.CopyName(name, suffix)
     return firstChars(tostring(name or ""), Lib.NAME_MAX - chars(suffix)) .. suffix
 end
 
---- Create a user callout. Its `iconColor` is kept only when its icon is a glyph.
---- @return string|nil id, string|nil reason
-function Lib.CreateCallout(fields)
+local function newCallout(fields)
     local ok, why = validCallout(fields)
     if not ok then return nil, why end
     ok, why = actionRule(fields)
@@ -578,12 +576,20 @@ function Lib.CreateCallout(fields)
     return id
 end
 
+--- Create a user callout. Its `iconColor` is kept only when its icon is a glyph.
+--- @return string|nil id, string|nil reason
+function Lib.CreateCallout(fields)
+    local id, why = newCallout(fields)
+    if id then NS.Debug(TAG, "created callout %s", id) end
+    return id, why
+end
+
 -- ── groups ──────────────────────────────────────────────────────────────────────────────────
 
 -- A new user callout with `src`'s fields (its icon's color too) and its name unchanged (the copy
 -- lives in another group, or the player renames it), checked as any new callout is.
 local function copyCallout(src)
-    return Lib.CreateCallout({ name = src.name, text = src.text, channel = src.channel, icon = src.icon,
+    return newCallout({ name = src.name, text = src.text, channel = src.channel, icon = src.icon,
         iconColor = src.iconColor, emote = src.emote, ping = src.ping, marker = src.marker,
         worldMarker = src.worldMarker, variants = src.variants,
         cooldown = src.cooldown, macro = src.macro })
@@ -609,6 +615,8 @@ local function validGroup(fields)
     return Lib.ValidParent(fields.parent)
 end
 
+local newGroup
+
 --- Create a user group, its `iconColor` kept only when its icon is a glyph. `fields.callouts`
 --- (optional) are user callout ids, in order; an id that is not a user callout is dropped. One owner:
 --- a callout no group holds is taken as it is, and one a group holds (or that the list repeats) is
@@ -617,6 +625,12 @@ end
 --- parent's When (inheritWhen, Resolver.WhenOf) unless `fields.inheritWhen` is false.
 --- @return string|nil id, string|nil reason
 function Lib.CreateGroup(fields)
+    local id, why = newGroup(fields)
+    if id then NS.Debug(TAG, "created group %s (%s callouts)", id, #P().groups[id].callouts) end
+    return id, why
+end
+
+function newGroup(fields)
     local ok, why = validGroup(fields)
     if not ok then return nil, why end
     local p = P()
@@ -685,6 +699,7 @@ function Lib.DeleteGroup(id)
             for _, s in pairs(set) do vacate(s, id, kids) end
         end
         announce("group", id)
+        NS.Debug(TAG, "deleted group %s (%s callouts)", id, #callouts)
     end)
     return true
 end
@@ -696,9 +711,11 @@ end
 function Lib.DuplicateGroup(id)
     local g = P().groups[id]
     if not g then return nil, "noGroup" end
-    return Lib.CreateGroup({ name = Lib.CopyName(g.name), icon = g.icon, iconColor = g.iconColor, when = g.when,
+    local new, why = newGroup({ name = Lib.CopyName(g.name), icon = g.icon, iconColor = g.iconColor, when = g.when,
         enabled = g.enabled, callouts = g.callouts,
         parent = isChild(id) and g.parent or nil, inheritWhen = g.inheritWhen })
+    if new then NS.Debug(TAG, "copied group %s to %s", id, new) end
+    return new, why
 end
 
 --- The group.parent row's reaction (settings/SchemaMembers.lua): a group that now sits inside another
@@ -715,6 +732,7 @@ function Lib.SettleParent(id)
             end
         end
     end
+    if n > 0 then NS.Debug(TAG, "took group %s off %s surface(s): it is inside another now", id, n) end
     return n
 end
 
@@ -731,6 +749,7 @@ local function addToGroup(g, groupId, calloutId, index)
     if not src then return nil, "noCallout" end
     local id, why = copyCallout(src)
     if not id then return nil, why end
+    NS.Debug(TAG, "copied callout %s to %s in %s", calloutId, id, groupId)
     return insertAt(g, groupId, id, index)
 end
 
@@ -755,7 +774,11 @@ function Lib.CreateCalloutIn(groupId, fields, index)
     if not ok then return nil, why end
     ok, why = actionRule(fields)
     if not ok then return nil, why end
-    return Lib.Batch(function() return insertAt(g, groupId, Lib.CreateCallout(fields), index) end)
+    return Lib.Batch(function()
+        local id = newCallout(fields)
+        NS.Debug(TAG, "created callout %s in %s", id, groupId)
+        return insertAt(g, groupId, id, index)
+    end)
 end
 
 --- Take the callout at `index` out of a user group and delete it: nothing else holds it (one owner).
@@ -766,6 +789,7 @@ function Lib.RemoveFromGroup(groupId, index)
     if not (g and g.callouts[index]) then return false end
     Lib.Batch(function()
         local cid = table.remove(g.callouts, index)
+        NS.Debug(TAG, "deleted callout %s from %s", cid, groupId)
         announce("group", groupId)
         if p.callouts[cid] and not held(cid) then
             p.callouts[cid] = nil
@@ -780,6 +804,7 @@ function Lib.MoveInGroup(groupId, from, to)
     if not (g and g.callouts[from]) or type(to) ~= "number" then return false end
     to = math.max(1, math.min(to, #g.callouts))
     table.insert(g.callouts, to, table.remove(g.callouts, from))
+    NS.Debug(TAG, "moved callout %s to place %s in %s", g.callouts[to], to, groupId)
     announce("group", groupId)
     return true
 end
@@ -879,6 +904,7 @@ local function newSurface(kind, name, groups)
     set[id] = s
     local order = kind == "pad" and p.padOrder or p.dialOrder
     order[#order + 1] = id
+    NS.Debug(TAG, "created %s %s", kind, id)
     announce(kind, id)
     return id
 end
@@ -898,6 +924,7 @@ function Lib.DeleteSurface(kind, id)
     removeAll(kind == "pad" and p.padOrder or p.dialOrder, id)
     -- a deleted pad's id may be taken again: forget it in this character's closed set (AF-STRIP-QC)
     if kind == "pad" and NS.SlashVerbs and NS.SlashVerbs.ForgetClosed then NS.SlashVerbs.ForgetClosed(id) end
+    NS.Debug(TAG, "deleted %s %s", kind, id)
     announce(kind, id)
     return true
 end
@@ -907,9 +934,7 @@ local function surface(kind, sid)
     return s and s[sid]
 end
 
---- Put a top-level user group on a pad or a dial at `index` (end by default). A group inside another
---- is refused: it shows wherever its parent does.
-function Lib.AddGroupToSurface(kind, sid, gid, index)
+local function putOnSurface(kind, sid, gid, index)
     local s = surface(kind, sid)
     local known = P().groups[gid] and not isChild(gid)
     if not s or not known or indexOf(s.groups, gid) then return false end
@@ -919,9 +944,18 @@ function Lib.AddGroupToSurface(kind, sid, gid, index)
     return true
 end
 
+--- Put a top-level user group on a pad or a dial at `index` (end by default). A group inside another
+--- is refused: it shows wherever its parent does.
+function Lib.AddGroupToSurface(kind, sid, gid, index)
+    if not putOnSurface(kind, sid, gid, index) then return false end
+    NS.Debug(TAG, "put group %s on %s", gid, sid)
+    return true
+end
+
 function Lib.RemoveGroupFromSurface(kind, sid, gid)
     local s = surface(kind, sid)
     if not s or removeAll(s.groups, gid) == 0 then return false end
+    NS.Debug(TAG, "took group %s off %s", gid, sid)
     announce(kind, sid)
     return true
 end
@@ -939,9 +973,10 @@ function Lib.OfferGroup(groupId)
             for sid in pairs(surfaces()[kind]) do ids[#ids + 1] = sid end
             table.sort(ids)
             for _, sid in ipairs(ids) do
-                if Lib.AddGroupToSurface(kind, sid, groupId, 1) then n = n + 1 end
+                if putOnSurface(kind, sid, groupId, 1) then n = n + 1 end
             end
         end
+        if n > 0 then NS.Debug(TAG, "put group %s first on %s surface(s)", groupId, n) end
         return n
     end)
 end
@@ -952,6 +987,7 @@ function Lib.MoveGroupOnSurface(kind, sid, from, to)
     if not (s and s.groups[from]) or type(to) ~= "number" then return false end
     to = math.max(1, math.min(to, #s.groups))
     table.insert(s.groups, to, table.remove(s.groups, from))
+    NS.Debug(TAG, "moved group %s to place %s on %s", s.groups[to], to, sid)
     announce(kind, sid)
     return true
 end

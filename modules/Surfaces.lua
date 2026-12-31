@@ -614,14 +614,16 @@ local function buildPlans(ctx, p)
     return plans, dialPlans
 end
 
--- What each enabled surface of `kind` shows, to the debug log under `tag`. Joins nothing with logging off.
+-- What each enabled surface of `kind` shows, to the debug log under `tag` when it changed (DC-12). Joins
+-- nothing with logging off.
 local function logShows(kind, tag, plans)
     if not NS.DebugEnabled() then return end
     for _, id in ipairs(enabledIds(kind)) do
         local plan = plans[id]
         if plan then
             local shows = #plan.order > 0 and table.concat(plan.order, ",") or "nothing"
-            NS.Debug(tag, "%s shows %s", id, shows)
+            local key = "shows." .. id
+            NS.DebugChanged(key, tag, "%s shows %s", id, shows)
         end
     end
 end
@@ -903,7 +905,12 @@ local function finish(r)
     run = nil
     if not NS.DebugEnabled() then return end
     local reasons = table.concat(r.reasons, ",")
-    NS.Debug(TAG, "rebuilt %s surface(s), kept %s, %s warm step(s) (%s)", r.n, r.kept, r.warmed, reasons)
+    if r.n > 0 then
+        NS.Debug(TAG, "rebuilt %s surface(s), kept %s, %s warm step(s) (%s)", r.n, r.kept, r.warmed, reasons)
+    else
+        -- nothing was drawn: said once until the count or the cause changes
+        NS.DebugChanged("rebuild.idle", TAG, "rebuilt no surface, kept %s (%s)", r.kept, reasons)
+    end
     logShows("pad", TAG, S.Plans())
     logShows("dial", "Dial", S.DialPlans())
 end

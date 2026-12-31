@@ -178,6 +178,7 @@ function V.Set(id, list)
     local ok, why = V.Valid(list)
     if not ok then return false, why end
     c.variants = V.Copy(list)
+    NS.Debug("Library", "wrote %s more wording(s) of %s", c.variants and #c.variants or 0, id)
     NS.Library.Touch("callout", id, "variants")
     return true
 end

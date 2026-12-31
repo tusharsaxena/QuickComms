@@ -780,7 +780,10 @@ end
 -- the click handling of every widget on the frame with it. The error is printed, not swallowed.
 local function guarded(fn, ...)
     local ok, err = pcall(fn, ...)
-    if not ok then NS.Print(tostring(err)) end
+    if not ok then
+        NS.Print(tostring(err))
+        NS.DebugError("Cfg", "groups page control", err)
+    end
 end
 
 local function bandPicker(AceGUI, list, order, selected)

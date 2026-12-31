@@ -340,6 +340,21 @@ function PL.VisibilityDriver(master, padVis, hasActive, testMode, hidden)
     return "show"
 end
 
+local DRIVER_TEXT = { show = "shown", ["[combat] show; hide"] = "shown only in combat",
+    ["[combat] hide; show"] = "shown only out of combat" }
+
+--- What VisibilityDriver's answer `driver` means, for the debug log and the report (DC-4): shown, when,
+--- or why not. `hidden` is `/qc toggle`'s flag and `closed` the pad's own X.
+function PL.VisibilityText(driver, hidden, closed, master, padVis)
+    if DRIVER_TEXT[driver] then return DRIVER_TEXT[driver] end
+    if hidden then return "hidden: every pad is hidden with /qc toggle" end
+    if closed then return "hidden: closed with its X" end
+    if master == "never" then return "hidden: the master visibility is Never" end
+    if padVis == "never" then return "hidden: its visibility is Never" end
+    if padVis == "whenActive" then return "hidden: no group is active" end
+    return "hidden: its visibility and the master one leave it no time to show"
+end
+
 --- The pad's alpha (SetAlpha is allowed in combat): the master alpha, faded out of combat or
 --- until the mouse is over the pad, as the pad's look says.
 function PL.Alpha(masterAlpha, look, inCombat, hovered)

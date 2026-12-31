@@ -175,12 +175,18 @@ function Ed.Live(ctx, fn)
     end
 end
 
+-- One live line's repaint; an error it raises goes to the debug log, never to the page (DC-11).
+local function runLine(fn)
+    local ok, err = pcall(fn)
+    if not ok then NS.DebugError("Cfg", "live line", err) end
+end
+
 --- Run `ctx`'s live lines, and nothing else of its refreshers.
 function Ed.RunLive(ctx)
     for _, fn in ipairs(ctx.refreshers or {}) do
-        if Ed.liveFns[fn] then pcall(fn) end
+        if Ed.liveFns[fn] then runLine(fn) end
     end
-    for _, fn in ipairs(ctx.qcLive or {}) do pcall(fn) end
+    for _, fn in ipairs(ctx.qcLive or {}) do runLine(fn) end
 end
 
 function Ed.RefreshLive()

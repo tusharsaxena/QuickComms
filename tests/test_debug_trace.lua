@@ -28,14 +28,15 @@ local function live(opts)
     return NS, m, go
 end
 
--- The console's lines without their clock, those under `tag` alone when one is given; then an empty console.
+-- The console's lines without their clock, those under `tag` alone when one is given; then an empty
+-- console. Emptied by hand: Clear would let the "said once" lines be said again.
 local function drain(NS, tag)
     local out = {}
     for _, line in ipairs(NS.DebugLog.buffer) do
         local t, msg = line:match("%[(.-)%] (.*)$")
         if t and (tag == nil or t == tag) then out[#out + 1] = tag and msg or ("[" .. t .. "] " .. msg) end
     end
-    NS.DebugLog:Clear()
+    for i = #NS.DebugLog.buffer, 1, -1 do NS.DebugLog.buffer[i] = nil end
     return out
 end
 
@@ -261,4 +262,194 @@ test("debug trace: [DC-10] the report's thank section: listening, the bounds, wh
     combat(m, false)
     NS.addon:OnSlashCommand("disable")
     assertTrue(table.concat(report(NS), "\n"):find("listening=no (the addon is off)", 1, true) ~= nil, "stood down")
+end)
+
+-- ── DC-3, DC-5: a press that sends nothing, and a held change that fails ────────────────────────
+
+-- A send button of the named callout, armed or not, with its slot's meta: `over` changes the callout.
+local function pressed(NS, m, fields)
+    local gid = NS.Library.CreateGroup({ name = "Scratch" })
+    local cid = NS.Library.CreateCalloutIn(gid, fields)
+    local slot = NS.Surfaces.Slot(cid, NS.Library.Callout(cid), NS.Situation.Current(), NS.Surfaces.Deps(NS.Situation.Current()))
+    slot.surfaceId = "p1"
+    local b = NS.SendEngine.NewButton("QuickCommsTraceButton" .. cid, m.UIParent)
+    b.qcOnPress = function() end
+    NS.Pad.ArmSlot(b, slot)
+    drain(NS)
+    m.__click(b)
+    return cid, drain(NS, "Send")
+end
+
+test("debug trace: [DC-3] a press line names the chat it goes to, or why nothing is sent", function()
+    -- red under: debugPress's own line, which read "-> PARTY" or "-> " and no more
+    local NS, m, go = live()
+    local cid, lines = pressed(NS, m, { name = "Line", text = "hello", channel = "smartGroup" })
+    assertLine(lines, "press " .. cid .. " on p1: nothing to send (solo)")
+    m.__targetExists = false
+    cid, lines = pressed(NS, m, { name = "Mark", text = "", channel = "party", marker = 8 })
+    assertTrue(lines[1]:find("press " .. cid .. " on p1 -> marker: no target", 1, true) ~= nil, lines[1])
+    go(DUNGEON)
+    cid, lines = pressed(NS, m, { name = "Line", text = "hello", channel = "party" })
+    assertLine(lines, "press " .. cid .. " on p1 -> PARTY")
+end)
+
+test("debug trace: [DC-3] a locked chat line, a preview and a locked Thank button say so", function()
+    local NS, m, go = live()
+    go(DUNGEON)
+    local lock0 = NS.Channels.LockState
+    NS.Channels.LockState = function() return "lockdown" end
+    local cid, lines = pressed(NS, m, { name = "Line", text = "hello", channel = "party" })
+    assertLine(lines, "press " .. cid .. " on p1 -> PARTY: locked (lockdown)")
+    local b = NS.SendEngine.NewThankButton("QuickCommsTraceThank", m.UIParent)
+    b.qcArmed, b.qcMeta = true, { kind = "thank", name = "Thank", calloutId = "key", surfaceId = "thank",
+        actions = { { kind = "emote", chatType = "EMOTE" } } }
+    drain(NS)
+    m.__click(b)
+    -- red under: pressThank with no line of its own
+    assertLine(drain(NS, "Thank"), "key: locked (lockdown)")
+    NS.Channels.LockState = lock0
+    NS.Preview.SetTestMode(true)
+    drain(NS)
+    m.__click(NS.Pad.Instance("p1").buttons.active[1])
+    assertTrue((drain(NS, "Send")[1] or ""):find(": previewed, nothing sent", 1, true) ~= nil)
+end)
+
+test("debug trace: [DC-5] a held change that fails is said once per error, and the drain counts it", function()
+    -- red under: SE.Drain printing the error in chat alone
+    local NS, m = live()
+    local function round()
+        combat(m, true)
+        NS.SendEngine.Queue("trace.bad", function() error("broken", 0) end)
+        NS.SendEngine.Queue("trace.good", function() end)
+        combat(m, false)
+        return drain(NS, "Queue")
+    end
+    local first = round()
+    assertLine(first, "trace.bad failed: broken")
+    assertTrue(table.concat(first, "\n"):find("1 failed (", 1, true) ~= nil, table.concat(first, "\n"))
+    assertTrue(not has(round(), "trace.bad failed: broken"), "the same error once")
+end)
+
+-- ── DC-4, DC-8, DC-9: a pad that is not on screen ───────────────────────────────────────────────
+
+test("debug trace: [DC-4] a pad says why it is hidden, once per change, and the report repeats it", function()
+    -- red under: finishApply with no line for its driver
+    local NS = live()
+    local S = NS.SchemaRuntime
+    S.Set("pad.look.visibility", "never", "p1")
+    NS.Surfaces.ApplyAll("test")
+    assertLine(drain(NS, "Pad"), "p1 hidden: its visibility is Never")
+    NS.Surfaces.ApplyAll("test")
+    assertTrue(not has(drain(NS, "Pad"), "p1 hidden: its visibility is Never"), "nothing changed")
+    assertTrue(table.concat(report(NS), "\n"):find("visibility=hidden: its visibility is Never", 1, true) ~= nil, "report")
+    S.Set("pad.look.visibility", "inCombat", "p1")
+    NS.Surfaces.ApplyAll("test")
+    assertLine(drain(NS, "Pad"), "p1 shown only in combat")
+    S.Set("pad.look.visibility", "always", "p1")
+    NS.SlashVerbs.ClosePad("p1")
+    NS.Surfaces.ApplyAll("test")
+    assertLine(drain(NS, "Pad"), "p1 hidden: closed with its X")
+    NS.SlashVerbs.ShowPads()
+    NS.Surfaces.ApplyAll("test")
+    assertLine(drain(NS, "Pad"), "p1 shown")
+    S.Set("pad.enabled", false, "p1")
+    NS.Surfaces.ApplyAll("test")
+    assertLine(drain(NS, "Pad"), "p1 hidden: turned off or deleted")
+end)
+
+test("debug trace: [DC-8] test mode, a preview and a fold refused in combat each write a line", function()
+    local NS, m = live()
+    combat(m, true)
+    drain(NS)
+    NS.Preview.SetTestMode(true)
+    NS.Preview.SetPreviewAs("world")
+    NS.Pad.ToggleCollapsed("p1")
+    combat(m, false)
+    local lines = drain(NS, "Pad")
+    -- red under: the chat print alone
+    assertLine(lines, "test mode refused: in combat")
+    assertLine(lines, "preview world refused: in combat")
+    assertLine(lines, "p1 fold refused: in combat")
+end)
+
+test("debug trace: [DC-9] the report counts each surface's buttons that cannot send, by reason", function()
+    local NS, _, go = live()
+    local gid = NS.Library.CreateGroup({ name = "Scratch" })
+    NS.Library.CreateCalloutIn(gid, { name = "Line", text = "hello", channel = "smartGroup" })
+    NS.Library.AddGroupToSurface("pad", "p1", gid)
+    NS.Surfaces.ApplyAll("test")
+    -- red under: no cannotSend in the report's send section
+    local text = table.concat(report(NS), "\n")
+    assertTrue(text:find("%[Send%] p1 cannot send: [%w ,]*solo %d+") ~= nil, "p1's line")
+    NS.Library.RemoveGroupFromSurface("pad", "p1", gid)
+    go(DUNGEON)
+    NS.Surfaces.ApplyAll("test")
+    assertTrue(not table.concat(report(NS), "\n"):find("p1 cannot send", 1, true), "no line when every button can")
+end)
+
+-- ── DC-6, DC-7, DC-11, DC-12 ────────────────────────────────────────────────────────────────────
+
+test("debug trace: [DC-6] deleting a profile writes a line", function()
+    local NS = live()
+    -- red under: the callback without its line (the mock's AceDB fires none, so the handler is called)
+    NS.addon:OnProfileDeleted(nil, nil, "Alt")
+    assertLine(drain(NS, "Profile"), "deleted 'Alt'")
+end)
+
+test("debug trace: [DC-7] a library act says what it did, once; a setting's write is [Set]'s alone", function()
+    -- red under: announce's "callout c1" line, which never said created, moved or deleted
+    local NS = live()
+    local Lib = NS.Library
+    local gid = Lib.CreateGroup({ name = "Scratch" })
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), "created group " .. gid .. " (0 callouts)")
+    local cid = Lib.CreateCalloutIn(gid, { name = "Line", text = "hello", channel = "party" })
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), "created callout " .. cid .. " in " .. gid)
+    local two = Lib.AddToGroup(gid, cid)
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), ("copied callout %s to %s in %s"):format(cid, two, gid))
+    Lib.MoveInGroup(gid, 1, 2)
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), "moved callout " .. cid .. " to place 2 in " .. gid)
+    local dup = Lib.DuplicateGroup(gid)
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), ("copied group %s to %s"):format(gid, dup))
+    Lib.OfferGroup(dup)
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), "put group " .. dup .. " first on 2 surface(s)")
+    Lib.MoveGroupOnSurface("pad", "p1", 1, 2)
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), "moved group " .. dup .. " to place 2 on p1")
+    Lib.RemoveGroupFromSurface("pad", "p1", dup)
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), "took group " .. dup .. " off p1")
+    Lib.RemoveFromGroup(gid, 1)
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), "deleted callout " .. two .. " from " .. gid)
+    Lib.DeleteGroup(gid)
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), "deleted group " .. gid .. " (1 callouts)")
+    local pid = Lib.CreateSurface("pad", "Second")
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), "created pad " .. pid)
+    Lib.DeleteSurface("pad", pid)
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), "deleted pad " .. pid)
+    NS.Variants.Set(Lib.CreateCalloutIn(dup, { name = "Line", text = "hello", channel = "party" }), { "hi" })
+    assertTrue(table.concat(drain(NS, "Library"), "\n"):find("wrote 1 more wording(s) of ", 1, true) ~= nil)
+    NS.SchemaRuntime.Set("group.name", "Renamed", dup)
+    assertEqual(table.concat(drain(NS, "Library"), "\n"), "", "[Set] has it")
+end)
+
+test("debug trace: [DC-11] a control's repaint that fails is said, once per error", function()
+    -- red under: Ed.RunLive's bare pcall
+    local NS = live()
+    local Ed = NS.addon.Settings.Editors
+    local ctx = { qcLive = { function() error("broken", 0) end } }
+    Ed.RunLive(ctx)
+    Ed.RunLive(ctx)
+    assertEqual(table.concat(drain(NS, "Cfg"), "\n"), "live line failed: broken")
+end)
+
+test("debug trace: [DC-12] a rebuild that drew nothing says so once, and what a surface shows on change", function()
+    -- red under: NS.Debug for the shows lines and the count line (modules/Surfaces.lua)
+    local NS, _, go = live()
+    NS.Surfaces.ApplyAll("test")
+    drain(NS)
+    for _ = 1, 20 do NS.Surfaces.ApplyAll("test") end
+    for _, line in ipairs(drain(NS)) do
+        assertTrue(not line:find(" shows g%d"), "unchanged, and said again: " .. line)
+    end
+    go(DUNGEON)
+    NS.Surfaces.ApplyAll("test")
+    assertTrue(table.concat(drain(NS, "Pad"), "\n"):find("p1 shows ", 1, true) ~= nil, "a change is said")
 end)

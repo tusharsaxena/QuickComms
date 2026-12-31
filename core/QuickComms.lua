@@ -121,6 +121,11 @@ function QC:OnProfileReset()
     reloadProfile(self)
 end
 
+function QC:OnProfileDeleted(_, _, key) -- luacheck: ignore 212
+    NS.Debug("Profile", "deleted '%s'", key)
+    if NS.SlashVerbs then NS.SlashVerbs.ForgetClosed(nil, key) end
+end
+
 -- ── AceAddon lifecycle ──────────────────────────────────────────────────────────────────────
 
 function QC:OnInitialize()
@@ -146,9 +151,7 @@ function QC:OnInitialize()
         self.db.RegisterCallback(self, "OnProfileChanged", function(...) self:OnProfileChanged(...) end)
         self.db.RegisterCallback(self, "OnProfileCopied",  function(...) self:OnProfileCopied(...) end)
         self.db.RegisterCallback(self, "OnProfileReset",   function(...) self:OnProfileReset(...) end)
-        self.db.RegisterCallback(self, "OnProfileDeleted", function(_, _, key)
-            if NS.SlashVerbs then NS.SlashVerbs.ForgetClosed(nil, key) end
-        end)
+        self.db.RegisterCallback(self, "OnProfileDeleted", function(...) self:OnProfileDeleted(...) end)
     end
 
     self:RegisterChatCommand(NS.SLASH:sub(2), "OnSlashCommand")

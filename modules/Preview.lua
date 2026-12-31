@@ -58,6 +58,7 @@ function P.SetTestMode(on)
         end
         if fighting() then
             NS.Print(L["Test mode is not available in combat."])
+            NS.Debug("Pad", "test mode refused: in combat")
             return false
         end
     end
@@ -260,6 +261,7 @@ function P.SetPreviewAs(key)
         end
         if fighting() then
             NS.Print(L["Preview is not available in combat."])
+            NS.Debug("Pad", "preview %s refused: in combat", want)
             return false
         end
         State.testMode = nil

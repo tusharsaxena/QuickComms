@@ -137,7 +137,7 @@ Saved:
 | `profile.previewWindow` | `modules/PreviewWindow.lua` | `remember`, the window's drag stop | the Preview as window's place (above) |
 | `char.role.last` | `libs/LibKa0s/Role.lua` (vendored) | `Role.Resolve`, called by `core/Compat.lua` `Compat.PlayerRole` on every situation read | the last role read on this character (above); `char.role.override` is the `role` row's, through the seam |
 | `char.padsHidden` | `settings/SlashVerbs.lua` | `V.TogglePads`, reached by `/qc toggle`, the launcher's Show window entry and the Toggle Comms Pads key | whether this character's Comms Pads are hidden (above) |
-| `char.padsClosed` | `settings/SlashVerbs.lua` | `V.ClosePad` (a pad's X, on its header row or drag strip), `V.ShowPad` (the Pad page's Show this pad), `V.ShowPads` (`/qc show`) and `V.TogglePads` (showing the pads clears the current profile's set); `V.ForgetClosed` from `QC:OnProfileReset` / `OnProfileCopied` / the `OnProfileDeleted` callback (core/QuickComms.lua) and `Lib.DeleteSurface` (modules/Library.lua) | the pads closed with their X (above) |
+| `char.padsClosed` | `settings/SlashVerbs.lua` | `V.ClosePad` (a pad's X, on its header row or drag strip), `V.ShowPad` (the Pad page's Show this pad), `V.ShowPads` (`/qc show`) and `V.TogglePads` (showing the pads clears the current profile's set); `V.ForgetClosed` from `QC:OnProfileReset` / `OnProfileCopied` / `OnProfileDeleted` (core/QuickComms.lua) and `Lib.DeleteSurface` (modules/Library.lua) | the pads closed with their X (above) |
 | `global.probe` | `settings/SlashVerbs.lua` | `V.ProbeLines`, reached by `/qc probe` and `/qc probe ids` (each appends) and `/qc probe clear` (removes it) | the probe records (above) |
 | `global.minimap.minimapPos` | LibDBIcon | LibDBIcon's own drag write, into the table `core/LauncherSetup.lua` hands it | the minimap button's angle |
 | the structural registry: membership of `callouts`, `groups`, `pads` and `dials`, `padOrder`, `dialOrder`, each group's `callouts` and each surface's `groups`, `nextId`, `seeded`, `seededSets`, a seeded member's `origin` | `modules/Library.lua` | Library's own functions, its seeding in `modules/Library_Seed.lua` and its schemaVersion steps in `modules/Library_Migrate.lua` (the same `NS.Library`); panel pages and slash verbs call it or the seam and never write these keys | above |
@@ -163,10 +163,10 @@ Session-only, in `NS.State` (`core/State.lua` declares the shared ones) and rese
 | `thankDirty` | `modules/AutoThank.lua` | `AT.OnAura` (in combat, or a secret payload), `AT.Snapshot`, `AT.Diff` | a change went unread: the after-combat diff catches it up |
 | `thankNeedsBaseline` | `modules/AutoThank.lua` | `AT.Snapshot` (set when its read is restricted, cleared when it succeeds) | the known set is no baseline (a login, /reload or registration in combat): the next diff re-snapshots quietly and offers nothing |
 | `thankHeld` | `modules/AutoThank.lua` | `hold` (a read outside combat failed), cleared when `AT.Diff` catches up | why a read is still owed, for the debug log and the report |
-| `thankRefused` | `modules/AutoThank.lua` | `consider` | the buffs turned down since login, by reason, for the report |
 | `thankCooldown` | `modules/AutoThank.lua` | `AT.Stamp`, at the offer | the last toast time per caster GUID and spell id, read against `thank.interval` |
 
-Local to one file, never in `NS.State`: the callout popup's draft (`settings/CalloutPopup.lua`,
+Local to one file, never in `NS.State`: the count of buffs auto-thank turned down, by reason
+(`modules/AutoThank.lua`, for the report); the callout popup's draft (`settings/CalloutPopup.lua`,
 dropped whenever the popup closes); the icon browser's open request, tab, filter, selection and color
 (the LibKa0s-IconBrowser-1.0 browser built through `settings/IconBrowser.lua`'s lease, dropped whenever it closes), its
 search text (kept for the session) and the library's game icon lists (kept for the session once the

@@ -191,12 +191,13 @@ local function wanted() return deaf() == nil end
 -- the after-combat diff (CA-M4-7) catches it up. State.thankNeedsBaseline says the last snapshot was
 -- restricted (a login, /reload or registration in combat), so the set is no baseline at all: the next
 -- diff re-snapshots quietly instead of taking every buff the player holds as new.
--- State.thankHeld is why a read outside combat is still owed (a fight's is SendEngine's queue line);
--- State.thankRefused counts the buffs turned down, by AT.Verdict's or AuraCaster's reason. Both are for
--- the debug log and the diagnostics report (DC-2, DC-10). Session-only.
+-- State.thankHeld is why a read outside combat is still owed (a fight's is SendEngine's queue line),
+-- for the debug log and the diagnostics report (DC-2, DC-10). Session-only.
 
 State.thankKnown = State.thankKnown or {}
-State.thankRefused = State.thankRefused or {}
+
+-- The buffs turned down since login, counted by AT.Verdict's or AuraCaster's reason, for the report.
+local refusals = {}
 
 -- The verdict lines (debug-logging-§8): who, the spell, then the reason and its seconds.
 local REFUSED = {
@@ -268,7 +269,7 @@ local function consider(aura, id, settings)
     if caster then why, seconds = AT.Verdict(aura, caster, settings, GetTime()) end
     trace(aura, caster and caster.whisperName, caster and caster.guid or guid, why, seconds)
     if why then
-        State.thankRefused[why] = (State.thankRefused[why] or 0) + 1
+        refusals[why] = (refusals[why] or 0) + 1
         return
     end
     AT.Offer({ aura = aura, caster = caster, key = caster.guid .. ":" .. aura.spellId })
@@ -432,7 +433,7 @@ function AT.State()
     local off = why == "content" and content .. " is not switched on" or why and DEAF[why]
     local known, refused = 0, {}
     for _ in pairs(State.thankKnown) do known = known + 1 end
-    for reason, n in pairs(State.thankRefused) do refused[#refused + 1] = reason .. " " .. n end
+    for reason, n in pairs(refusals) do refused[#refused + 1] = reason .. " " .. n end
     table.sort(refused)
     return { listening = off and "no (" .. off .. ")" or "yes", minimum = minDuration, interval = interval, known = known,
         held = State.thankHeld or State.thankDirty and "until combat ends" or "no", refused = refused }

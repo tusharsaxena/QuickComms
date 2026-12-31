@@ -301,7 +301,7 @@ Total.
 - diagnostics: [PL-R review] test mode, a pad fold and the editor pages' draws are timed
 - diagnostics: [PL-R review] the report carries the timing section, and the long-frame watch runs with logging
 
-### test_debug_trace.lua (7)
+### test_debug_trace.lua (17)
 
 - debug trace: [DC-1] no debug call joins, formats or stringifies its own arguments
 - debug trace: [DC-1] a session with logging off builds no text at a debug call, and writes nothing
@@ -310,6 +310,16 @@ Total.
 - debug trace: [DC-2] listening turning on or off, a held read and its catch-up are each one line
 - debug trace: [DC-2] logging off, a buff's verdict reads no name for the log
 - debug trace: [DC-10] the report's thank section: listening, the bounds, what is held, what was turned down
+- debug trace: [DC-3] a press line names the chat it goes to, or why nothing is sent
+- debug trace: [DC-3] a locked chat line, a preview and a locked Thank button say so
+- debug trace: [DC-5] a held change that fails is said once per error, and the drain counts it
+- debug trace: [DC-4] a pad says why it is hidden, once per change, and the report repeats it
+- debug trace: [DC-8] test mode, a preview and a fold refused in combat each write a line
+- debug trace: [DC-9] the report counts each surface's buttons that cannot send, by reason
+- debug trace: [DC-6] deleting a profile writes a line
+- debug trace: [DC-7] a library act says what it did, once; a setting's write is [Set]'s alone
+- debug trace: [DC-11] a control's repaint that fails is said, once per error
+- debug trace: [DC-12] a rebuild that drew nothing says so once, and what a surface shows on change
 
 ### test_compat.lua (33)
 
@@ -2752,7 +2762,7 @@ Total.
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
 | test_diagnostics.lua | 18 |
-| test_debug_trace.lua | 7 |
+| test_debug_trace.lua | 17 |
 | test_compat.lua | 33 |
 | test_identity.lua | 12 |
 | test_probe.lua | 18 |
@@ -2852,4 +2862,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2394** |
+| **Total** | **2404** |

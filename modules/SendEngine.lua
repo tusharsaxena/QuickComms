@@ -422,12 +422,17 @@ function SE.Drain(cause)
     if inCombat() then return 0 end
     local q = State.sendQueue
     if not q or G.Count(q) == 0 then return 0 end
-    local entries = G.Take(q)
+    local entries, failed = G.Take(q), 0
     for _, e in ipairs(entries) do
         local ok, err = pcall(e.fn)
-        if not ok then NS.Print(L["A deferred update failed (%s): %s"]:format(e.key, tostring(err))) end
+        if not ok then
+            failed = failed + 1
+            NS.Print(L["A deferred update failed (%s): %s"]:format(e.key, tostring(err)))
+            NS.DebugError(TAG_Q, e.key, err)
+        end
     end
-    NS.Debug(TAG_Q, "drained %s (%s)", #entries, cause)
+    NS.Debug(TAG_Q, failed > 0 and "drained %s, %s failed (%s)" or "drained %s (%s)", #entries,
+        failed > 0 and failed or cause, cause)
     NS.addon:SendMessage(NS.MSG.COMBAT_QUEUE_DRAINED, #entries)
     return #entries
 end
@@ -629,6 +634,10 @@ local function pressThank(b, meta)
         if lock then locked[#locked + 1] = lock else open[#open + 1] = a end
     end
     lockNotes(meta, locked)
+    if locked[1] and NS.DebugEnabled() then
+        local why = table.concat(locked, ", ")
+        NS.Debug("Thank", "%s: locked (%s)", meta.calloutId, why)
+    end
     if #locked == #meta.actions then return end
     track(meta, open, GetTime())
     if b.qcOnPress then b.qcOnPress(b) end
@@ -692,12 +701,37 @@ local function previewCooling(meta)
     return false
 end
 
--- The press (combined actions §4). One G.Decide, one lastSendAt stamp and one qcOnPress per press,
--- however many actions it has (D7).
-local function debugPress(b, meta)
+-- What a press does for the debug log (DC-3): where its baked actions go, then what keeps one from
+-- landing (a preview, a lock, no target...). Called with logging on only.
+local function pressTargets(meta)
+    local to = {}
+    for _, a in ipairs(meta.actions or {}) do to[#to + 1] = a.chatType or a.kind end
+    return table.concat(to, "+")
+end
+
+local function pressTrouble(b, meta, notes)
+    if meta.echo then return "previewed, nothing sent" end
+    local live = b.qcArmed and hasActions(meta)
+    if not live and not meta.selfText then return ("nothing to send (%s)"):format(meta.reason or "no action") end
+    local out = {}
+    if meta.selfText then out[1] = "its text printed to you alone (solo)" end
+    if not live then return out[1] end
+    local _, locked = chatActions(meta)
+    if locked[1] then out[#out + 1] = ("locked (%s)"):format(table.concat(locked, ", ")) end
+    for _, why in ipairs(notes and notes.why or {}) do out[#out + 1] = why end
+    if meta.lineNote then out[#out + 1] = "its text left out, too long" end
+    return out[1] and table.concat(out, ", ") or nil
+end
+
+local function debugPress(b, meta, notes)
     if not NS.DebugEnabled() then return end
-    local to = table.concat(meta.chatTypes or {}, "+")
-    NS.Debug(TAG_S, "press %s on %s -> %s%s", meta.calloutId, meta.surfaceId, to, b.qcArmed and "" or " (disarmed)")
+    local trouble, to = pressTrouble(b, meta, notes), pressTargets(meta)
+    if to == "" then
+        NS.Debug(TAG_S, "press %s on %s: %s", meta.calloutId, meta.surfaceId, trouble)
+    else
+        NS.Debug(TAG_S, trouble and "press %s on %s -> %s: %s" or "press %s on %s -> %s", meta.calloutId,
+            meta.surfaceId, to, trouble)
+    end
 end
 
 -- A previewed button or wedge (disarmed, spec §13.3) or a test placeholder: the line it would have
@@ -713,12 +747,14 @@ local function pressEcho(b, meta)
     if b.qcPreviewSent then b.qcPreviewSent(b) end
 end
 
+-- The press (combined actions §4). One G.Decide, one lastSendAt stamp and one qcOnPress per press,
+-- however many actions it has (D7).
 local function press(b)
     local meta, notes = b.qcMeta, b.qcPressNotes
     b.qcPressNotes = nil
     if not meta or NS.IsStoodDown() then return end
     if meta.kind == "thank" then return pressThank(b, meta) end
-    debugPress(b, meta)
+    debugPress(b, meta, notes)
     -- The echo (pressEcho) comes before the self line, so a previewed press prints what every action
     -- would do and never acts.
     if meta.echo then return pressEcho(b, meta) end
@@ -765,40 +801,49 @@ function SE.OnClick(b, mouseButton, down)
 end
 
 local PING_NOTE = { off = L["%s: pings are turned off."], cooldown = L["%s: your ping is on cooldown."] }
+local PING_WHY = { off = "pings are off", cooldown = "ping on cooldown" }
+
+-- One note for chat and, with logging on (out.why), its words for the debug log.
+local function note(out, text, name, why)
+    out[#out + 1] = text:format(name)
+    if out.why then out.why[#out.why + 1] = why end
+end
 
 local function markerNotes(out, name, C)
     local target = C.TargetExists()
     if target == false then
-        out[#out + 1] = L["%s: no target to mark."]:format(name)
+        note(out, L["%s: no target to mark."], name, "no target")
     elseif target and C.CanMark("target") == false then
-        out[#out + 1] = L["%s: that target cannot be marked."]:format(name)
+        note(out, L["%s: that target cannot be marked."], name, "target cannot be marked")
     end
     if C.MarkerRights() == "noRights" then
-        out[#out + 1] = L["%s: you need leader or assist to mark in a raid."]:format(name)
+        note(out, L["%s: you need leader or assist to mark in a raid."], name, "no marking rights")
     end
 end
 
 -- A world marker (R8-QC1) needs no target; in a raid it needs leader or assist, as a mark does.
 local function worldMarkerNotes(out, name, C)
     if C.MarkerRights() == "noRights" then
-        out[#out + 1] = L["%s: you need leader or assist to place world markers in a raid."]:format(name)
+        note(out, L["%s: you need leader or assist to place world markers in a raid."], name, "no marking rights")
     end
 end
 
 local function pingNotes(out, name, C)
-    if C.TargetExists() == false then out[#out + 1] = L["%s: no target to ping."]:format(name) end
-    local note = PING_NOTE[C.PingState()]
-    if note then out[#out + 1] = note:format(name) end
+    if C.TargetExists() == false then note(out, L["%s: no target to ping."], name, "no target") end
+    local state = C.PingState()
+    if PING_NOTE[state] then note(out, PING_NOTE[state], name, PING_WHY[state]) end
 end
 
 --- Why a press's baked pings, marks and world markers cannot land (D15): no target, a target that
 --- cannot be marked, no marking rights in a raid (a world marker's too, R8-QC1), pings off or cooling down. Plain Compat reads only, safe in combat;
 --- an unknown (secret) answer gives no note. Reads, never writes an attribute.
 --- @param meta table the button's meta (actions, name)
---- @return table|nil notes, each text named with meta.name; nil when there is nothing to say
+--- @return table|nil notes, each text named with meta.name; nil when there is nothing to say; with
+---        logging on, its `why` holds the same in the debug log's words (DC-3)
 function SE.PressNotes(meta)
     if not (meta and hasActions(meta)) then return nil end
     local C, name, out = NS.Compat, tostring(meta.name), {}
+    if NS.DebugEnabled() then out.why = {} end
     for _, a in ipairs(meta.actions) do
         if a.kind == "ping" then pingNotes(out, name, C)
         elseif a.kind == "marker" then markerNotes(out, name, C)
