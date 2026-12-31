@@ -289,20 +289,15 @@ test("compat: [CA-M1-2] TargetExists and CanMark are plain booleans, nil on a se
     assertNil(C.CanMark("target"), "no API")
 end)
 
-test("compat: [CA-M1-2] InRaid and EveryoneAssistant are plain, a secret reads false", function()
+test("compat: [CA-M1-2] InRaid is plain, a secret reads false", function()
     local NS, m = T.newAddon()
     m.issecretvalue = T.isSecret
     local C = NS.Compat
     assertFalse(C.InRaid())
-    assertFalse(C.EveryoneAssistant())
-    m.__context.inRaid, m.everyoneAssist = true, true
+    m.__context.inRaid = true
     assertTrue(C.InRaid())
-    assertTrue(C.EveryoneAssistant())
-    m.__context.inRaid, m.everyoneAssist = T.secret(true), T.secret(true)
+    m.__context.inRaid = T.secret(true)
     assertFalse(C.InRaid())
-    assertFalse(C.EveryoneAssistant())
-    m.IsEveryoneAssistant = nil
-    assertFalse(C.EveryoneAssistant(), "no API")
 end)
 
 test("compat: [CA-M1-2] MarkerRights: a raid needs leader, assist or everyone-assistant; a party may mark", function()

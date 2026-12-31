@@ -3281,7 +3281,7 @@ Result: pass (owner-marked 2026-12-16)
 
 **Client: Retail, then WoW Forever**, every check here (QuickComms#18, the combined-actions design §6).
 **Code:** `modules/Bake.lua` (`B.BakeActions`: `/tm [@target,exists] !<n>`), `core/Compat.lua`
-(`MarkerCommand`, `TargetExists`, `CanMark`, `MarkerRights`, `InRaid`, `EveryoneAssistant`),
+(`MarkerCommand`, `TargetExists`, `CanMark`, `MarkerRights`, `InRaid`),
 `modules/SendEngine.lua` (`SE.PressNotes`), `modules/Preview.lua` and `settings/SlashVerbs.lua`.
 
 **Set-up, for every check here.** A marker callout, as for the pings: a Game emote callout, then

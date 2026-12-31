@@ -738,11 +738,6 @@ function Compat.InRaid()
     return IsInRaid ~= nil and plainTrue(IsInRaid())
 end
 
---- True when the raid has made everyone an assistant (a secret reads false).
-function Compat.EveryoneAssistant()
-    return IsEveryoneAssistant ~= nil and plainTrue(IsEveryoneAssistant())
-end
-
 -- A rights answer read plain: true, false, or nil when secret; a missing API reads false.
 local function rightsRead(fn, ...)
     if not fn then return false end

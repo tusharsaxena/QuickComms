@@ -321,7 +321,7 @@ Total.
 - compat: [CA-M1-2] PingCommand and MarkerCommand read the localized commands, nil when absent or secret
 - compat: [CA-M1-2] PingState answers off, cooldown or ok, and nil when it cannot read
 - compat: [CA-M1-2] TargetExists and CanMark are plain booleans, nil on a secret or a missing API
-- compat: [CA-M1-2] InRaid and EveryoneAssistant are plain, a secret reads false
+- compat: [CA-M1-2] InRaid is plain, a secret reads false
 - compat: [CA-M1-2] MarkerRights: a raid needs leader, assist or everyone-assistant; a party may mark
 - compat: [CA-M1-R3] MarkerRights: a secret leader, assist or everyone-assistant answer is unknown, never noRights
 - mock: [CA-M4-1] the player's auras answer by instance id, their casters by GUID, and the helpful id list
