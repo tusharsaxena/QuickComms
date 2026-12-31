@@ -364,7 +364,7 @@ function S.TestPlan(surfaceId)
 end
 
 -- What Auto's icon fit reads off a dial (Dial_Layout.AutoCap, dial polish): its radius, Icon offset,
--- icon size (0 or unset: automatic, Dial_Layout.ResolveIconSize), Slice gap and Hub size.
+-- icon size (0 or unset: automatic, Dial_Layout.ResolveIconSize), Slice spacing and Hub size.
 local function dialFit(dial)
     local icon, slice = type(dial.icon) == "table" and dial.icon or {}, type(dial.slice) == "table" and dial.slice or {}
     local hub = type(dial.hub) == "table" and tonumber(dial.hub.size) or nil

@@ -353,6 +353,10 @@ end
 -- The LibKa0s v1.140.0 re-vendor (LN-RV-QuickComms) moved one: Stepper 2's New makes the announcer's
 -- end and drop closures and two more run fields, so the surfaces' stepper allocates 344 bytes more on
 -- firstBuildRequest, 7392 on both profiles (was 7048), and its ceiling is 7600. No count moved.
+-- The words of the settings review (D-8 to D-15) give every member row its default sentence and what it
+-- waits for: a longer tooltip and an `isPercent` or a `disabledIf` more a row, no widget. dialPageTabIcons
+-- reads 913842 bytes (was under 913600). padPageTabHeader reads 729778 on Retail and 848562 on Forever,
+-- where the kit's frame registry now doubles inside it; the ceiling covers the larger.
 -- The settings review of 2026-12-30 (the owner's answers of 2026-12-31) moved the Auto-thank page: D-1 puts
 -- two headings, three rows and the Reset toast position button on its General tab, so its first draw makes
 -- 25 widgets (was 10) and allocates 419076 bytes, and a click onto the tab 23 widgets and 286292 bytes.
@@ -400,7 +404,7 @@ local BUDGET_CEIL = {
     padPageTabGroups              = { bytes = 1396000, api = 4, widgets = 68, frames = 0 },
     padPageTabLayout              = { bytes = 481000, api = 3, widgets = 28, frames = 0 },
     padPageTabWindow              = { bytes = 523500, api = 13, frames = 0, widgets = 28 },
-    padPageTabHeader              = { bytes = 830400, api = 17, widgets = 57, frames = 0 },
+    padPageTabHeader              = { bytes = 865600, api = 17, widgets = 57, frames = 0 },
     padPageTabSectiontitles       = { bytes = 872200, api = 17, widgets = 57, frames = 0 },
     -- RV-QC: every composed row carries the default sentence's stamp (998931 -> 1011443 here,
     -- 722969 -> 767289 on dialPageTabText; API calls and widgets unchanged).
@@ -414,7 +418,7 @@ local BUDGET_CEIL = {
     dialPageTabWheel              = { bytes = 1350300, api = 15, widgets = 93, frames = 0 },
     dialPageTabPaging             = { bytes = 901500, api = 3, widgets = 82, frames = 0 },
     dialPageTabText               = { bytes = 782700, api = 11, widgets = 62, frames = 0 },
-    dialPageTabIcons              = { bytes = 913600, api = 7, widgets = 81, frames = 0 },
+    dialPageTabIcons              = { bytes = 932200, api = 7, widgets = 81, frames = 0 },
     dialPageTabRingmap            = { bytes = 267500, api = 16, widgets = 4, frames = 0 },
     autothankPageFirstOpen        = { bytes = 427500, api = 8, widgets = 25, frames = 4 },
     autothankPageReshow           = { bytes = 200, api = 2, widgets = 0, frames = 0 },

@@ -311,7 +311,7 @@ end
 
 --- A dial's look for one rebuild: its radius (clamped); its Text tab's Slice labels (`dial.label`) as a font
 --- (Pad_Render.LabelFont), whether labels show, their line height (0 when they do not) and where
---- the tooltip goes; its Wheel tab (`dial.slice`: the fill, the Slice gap in pixels, the highlight, the
+--- the tooltip goes; its Wheel tab (`dial.slice`: the fill, the Slice spacing in pixels, the highlight, the
 --- Shine heading as `shine`, NS.Shine.Resolve, and the Pointer heading) and Paging tab
 --- (`dial.page`, from `dial`: the indicators' background and border included) with each color
 --- resolved through its class color companion; the hub (`dial.hub`, hubLook); the Text tab's Group labels

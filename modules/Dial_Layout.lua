@@ -18,7 +18,7 @@ local _, NS = ...
 -- most 12; or a fixed 4, 6, 8 or 12, never grown and never changed by the gap. A ring that holds
 -- rings takes at most 8 either way (spec §11.3: the number keys 1-8 reach every ring wedge). Auto
 -- also fits its icons (dial polish, owner 2026-10-21): a page holds no more wedges than leave each
--- icon its size plus FIT_MARGIN of arc at the icon reach, less the Slice gap (AutoCap); past that the
+-- icon its size plus FIT_MARGIN of arc at the icon reach, less the Slice spacing (AutoCap); past that the
 -- ring pages. In Flat a node's callout is titled with its node ("INC · Lumber Mill"); the slot keeps
 -- its own name.
 --

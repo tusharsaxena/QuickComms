@@ -263,6 +263,16 @@ function Settings.StampWords(rows)
     return rows
 end
 
+--- A row's whole tooltip, its default included, for a control the host draws by hand (the library's own
+--- row renderer puts the default in by itself).
+--- @param row table
+--- @return string
+function Settings.RowTip(row)
+    local lib = LibStub and LibStub("LibKa0s-Options-1.0", true)
+    local body = row.tooltip or row.desc
+    return lib and lib.__withDefault and lib.__withDefault(row, body) or body
+end
+
 -- `point` and `when` are the structured member rows (settings/SchemaMembers.lua): each drawn by its
 -- own control on its editor page and typed and printed on the CLI by settings/Slash.lua's parse and
 -- format hooks. `color` is a pad's Window and Button swatches (phase 5), which the options library draws

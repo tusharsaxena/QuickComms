@@ -63,14 +63,14 @@ test("pads page: X and Y move the pad through its pad.point row; Reset puts it b
     local NS, m, P = open()
     local inst = NS.Pad.Instance("p1")
     local w = P.tab("pads", "Layout")
-    P.find(w, "EditBox", "X offset"):__fire("OnEnterPressed", "40")
+    P.find(w, "EditBox", "X offset (px)"):__fire("OnEnterPressed", "40")
     assertEqual(table.concat(NS.db.profile.pads.p1.point, ","), "CENTER,CENTER,40,-150")
     w = P.tab("pads", "Layout")
-    P.find(w, "EditBox", "Y offset"):__fire("OnEnterPressed", "-60")
+    P.find(w, "EditBox", "Y offset (px)"):__fire("OnEnterPressed", "-60")
     assertEqual(pointOf(inst), "TOP,CENTER,40,-60", "the rebuild re-anchors the pad by its growth edge")
     m.prints = {}
     w = P.tab("pads", "Layout")
-    local xbox = P.find(w, "EditBox", "X offset")   -- what the refused box shows: tests/test_save_boxes.lua
+    local xbox = P.find(w, "EditBox", "X offset (px)")   -- what the refused box shows: tests/test_save_boxes.lua
     xbox:__fire("OnEnterPressed", "left")
     assertTrue(table.concat(m.prints, "\n"):find("A position is a number of pixels.", 1, true) ~= nil)
     assertEqual(NS.db.profile.pads.p1.point[3], 40)
@@ -225,7 +225,7 @@ test("pads page: [window tabs] Header carries Size, Font, Background and Border 
     assertTrue(P.find(w, "ColorPicker", "Background color") ~= nil)
     P.find(w, "CheckBox", "Font shadow"):__fire("OnValueChanged", false)
     assertFalse(NS.db.profile.pads.p1.header.fontShadow)
-    P.find(w, "Slider", "Header height"):__fire("OnMouseUp", 30)
+    P.find(w, "Slider", "Header height (px)"):__fire("OnMouseUp", 30)
     assertEqual(NS.db.profile.pads.p1.header.height, 30)
     assertEqual(NS.Pad.Instance("p1").header.__h, 30, "the pad's header row follows")
 end)
@@ -240,7 +240,7 @@ test("pads page: [window tabs] Section titles carries Size, Font, Background and
     P.find(w, "CheckBox", "Font shadow"):__fire("OnValueChanged", false)
     assertFalse(NS.db.profile.pads.p1.section.fontShadow)
     -- red under: no pad.section.height row
-    P.find(w, "Slider", "Section title height (0 = automatic)"):__fire("OnMouseUp", 22)
+    P.find(w, "Slider", "Section title height (px, 0 = automatic)"):__fire("OnMouseUp", 22)
     assertEqual(NS.db.profile.pads.p1.section.height, 22)
 end)
 
@@ -283,12 +283,12 @@ test("pads page: [button] Buttons carries Size, Font, Background, Border and But
     assertTrue(P.find(w, "Slider", "Glow style") == nil, "a dropdown, not a slider")
     -- red under: the Glow style row without its disabledIf
     assertTrue(P.find(w, "Dropdown", "Glow style").disabled, "the glow is off by default")
-    P.find(w, "Slider", "Button width"):__fire("OnMouseUp", 140)
-    P.find(w, "CheckBox", "Glow"):__fire("OnValueChanged", true)
+    P.find(w, "Slider", "Button width (px)"):__fire("OnMouseUp", 140)
+    P.find(w, "CheckBox", "Show glow"):__fire("OnValueChanged", true)
     assertEqual(NS.db.profile.pads.p1.button.width, 140)
     assertTrue(NS.db.profile.pads.p1.button.glowEnabled)
     assertFalse(P.find(P.tab("pads", "Buttons"), "Dropdown", "Glow style").disabled)
-    assertNil(P.find(P.tab("pads", "Layout"), "Slider", "Button width"), "moved to the Buttons tab")
+    assertNil(P.find(P.tab("pads", "Layout"), "Slider", "Button width (px)"), "moved to the Buttons tab")
     assertNil(NS.db.profile.pads.p1.layout.width, "and out of the layout table")
 end)
 
@@ -297,8 +297,8 @@ test("page pads: [shine] the Buttons tab has a Shine heading", function()
     local rows = {}
     for _, r in ipairs(NS.addon.Settings.RowsForPage("pads")) do rows[r.path] = r end
     -- red under: no shine rows in settings/SchemaMembers.lua buttonRows
-    for path, want in pairs({ ["pad.button.shineLook"] = "Shine look", ["pad.button.shineStrength"] = "Shine strength",
-        ["pad.button.shineTint"] = "Shine tint", ["pad.button.shineBloomA"] = "Bloom color A",
+    for path, want in pairs({ ["pad.button.shineLook"] = "Shine look", ["pad.button.shineStrength"] = "Shine strength (%)",
+        ["pad.button.shineTint"] = "Shine color", ["pad.button.shineBloomA"] = "Bloom color A",
         ["pad.button.shineBloomB"] = "Bloom color B" }) do
         local r = rows[path]
         assertTrue(r ~= nil, path)
@@ -327,14 +327,14 @@ test("page pads: [shine] the Buttons tab has a Shine heading", function()
     assertEqual(#P.all(w, "Heading", "Shine"), 1, "Shine drawn once")
     assertEqual(#P.all(w, "CheckBox", "Use class color"), 5, "four, then the tint's; the blooms are Fluid glass's")
     -- red under: no disabledIf on the shine rows
-    assertTrue(P.find(w, "Slider", "Shine strength").disabled, "None grays Strength")
-    assertTrue(P.find(w, "ColorPicker", "Shine tint").disabled, "and Tint")
+    assertTrue(P.find(w, "Slider", "Shine strength (%)").disabled, "None grays Strength")
+    assertTrue(P.find(w, "ColorPicker", "Shine color").disabled, "and Tint")
     assertNil(P.find(w, "ColorPicker", "Bloom color A"), "the blooms are not drawn at all")
     P.find(w, "Dropdown", "Shine look"):__fire("OnValueChanged", "orb")
     assertEqual(NS.db.profile.pads.p1.button.shineLook, "orb")
     w = P.tab("pads", "Buttons")
-    assertFalse(P.find(w, "Slider", "Shine strength").disabled)
-    assertFalse(P.find(w, "ColorPicker", "Shine tint").disabled)
+    assertFalse(P.find(w, "Slider", "Shine strength (%)").disabled)
+    assertFalse(P.find(w, "ColorPicker", "Shine color").disabled)
     assertNil(P.find(w, "ColorPicker", "Bloom color A"), "the blooms are Fluid glass's only")
     assertNil(P.find(w, "ColorPicker", "Bloom color B"))
     NS.SchemaRuntime.Set("pad.button.shineLook", "fluid", "p1")
@@ -380,11 +380,11 @@ test("pads page: [B9] Icons carries its headings once each, a companion beside e
     -- red under: no shownWhen on a style's knob (every style's knobs)
     assertEqual(styleHeadings(P, w), "Pixel border", "the glow is off by default: the picked style's knobs, grayed")
     assertEqual(#P.all(w, "CheckBox", "Use class color"), 3, "tint, border and glow (options-ui-§17)")
-    assertTrue(P.find(w, "ColorPicker", "Tint") ~= nil)
+    assertTrue(P.find(w, "ColorPicker", "Icon color") ~= nil)
     assertTrue(P.find(w, "ColorPicker", "Glow color") ~= nil)
     assertTrue(P.find(w, "CheckBox", "Show border") ~= nil, "the composed Border block")
-    P.find(w, "Slider", "Icon size"):__fire("OnMouseUp", 30)
-    P.find(w, "CheckBox", "Glow"):__fire("OnValueChanged", true)
+    P.find(w, "Slider", "Icon size (px)"):__fire("OnMouseUp", 30)
+    P.find(w, "CheckBox", "Show glow"):__fire("OnValueChanged", true)
     assertEqual(NS.db.profile.pads.p1.icon.size, 30)
     assertTrue(NS.db.profile.pads.p1.icon.glowEnabled)
 end)
@@ -392,15 +392,15 @@ end)
 test("pads page: [B9] the offsets are grayed out while the glow is off or in Button; its color never is", function()
     local NS, _, P = open()
     local w = P.tab("pads", "Icons")
-    assertTrue(P.find(w, "Slider", "Glow X offset").disabled, "the glow is off by default, and Offset still shows")
-    assertTrue(P.find(w, "Slider", "Glow Y offset").disabled)
+    assertTrue(P.find(w, "Slider", "Glow X offset (px)").disabled, "the glow is off by default, and Offset still shows")
+    assertTrue(P.find(w, "Slider", "Glow Y offset (px)").disabled)
     assertFalse(P.find(w, "ColorPicker", "Glow color").disabled)
     assertTrue(P.find(w, "Slider", "Border thickness (px)").disabled, "the border is off by default")
     NS.SchemaRuntime.Set("pad.icon.glowEnabled", true, "p1")
     NS.SchemaRuntime.Set("pad.icon.borderShow", true, "p1")
     w = P.tab("pads", "Icons")
     assertFalse(P.find(w, "Slider", "Lines").disabled, "pixel, the default style")
-    assertFalse(P.find(w, "Slider", "Glow X offset").disabled)
+    assertFalse(P.find(w, "Slider", "Glow X offset (px)").disabled)
     -- QC-03: the thickness is the skin's icon border while Use the skin's border is on (the default)
     assertTrue(P.find(w, "Slider", "Border thickness (px)").disabled, "it follows the skin")
     NS.SchemaRuntime.Set("pad.icon.borderStyleFromSkin", false, "p1")
@@ -409,8 +409,8 @@ test("pads page: [B9] the offsets are grayed out while the glow is off or in But
     NS.SchemaRuntime.Set("pad.icon.glowType", "button", "p1")
     w = P.tab("pads", "Icons")
     assertFalse(P.find(w, "Slider", "Ray speed").disabled)
-    assertTrue(P.find(w, "Slider", "Glow X offset").disabled, "Button ignores the offsets")
-    assertTrue(P.find(w, "Slider", "Glow Y offset").disabled)
+    assertTrue(P.find(w, "Slider", "Glow X offset (px)").disabled, "Button ignores the offsets")
+    assertTrue(P.find(w, "Slider", "Glow Y offset (px)").disabled)
 end)
 
 test("pads page: [glow knobs] only the selected style's knobs show, grayed while the glow is off", function()
@@ -432,7 +432,7 @@ test("pads page: [glow knobs] only the selected style's knobs show, grayed while
     -- red under: a knob's shownWhen ANDed with Glow (options-ui-22, Hidden is not disabled)
     assertEqual(styleHeadings(P, w), "Pixel border", "the glow off: the picked style stays, grayed")
     assertTrue(P.find(w, "Slider", "Lines").disabled)
-    assertTrue(P.find(w, "Slider", "Glow X offset") ~= nil, "Offset always shows")
+    assertTrue(P.find(w, "Slider", "Glow X offset (px)") ~= nil, "Offset always shows")
     -- The rows stay in the schema: /qc set and Defaults still reach a hidden knob.
     assertTrue(NS.SchemaRuntime.Set("pad.icon.procDuration", 2, "p1"))
     assertEqual(NS.db.profile.pads.p1.icon.procDuration, 2)
@@ -456,7 +456,7 @@ test("pads page: [glow knobs] the offsets come right after Glow color, under Ico
     assertEqual(paths[at + 4], "pad.icon.pixelLines", "then the styles' knobs")
     NS.SchemaRuntime.Set("pad.icon.glowEnabled", true, "p1")
     local w = P.tab("pads", "Icons")
-    local color, offset, pixel = indexOf(w, "ColorPicker", "Glow color"), indexOf(w, "Slider", "Glow X offset"),
+    local color, offset, pixel = indexOf(w, "ColorPicker", "Glow color"), indexOf(w, "Slider", "Glow X offset (px)"),
         indexOf(w, "Heading", "Pixel border")
     assertTrue(color < offset and offset < pixel, "Glow color, then the offsets, then the style's knobs")
     -- red under: KNOB_TEXT's offsets under their own Offset heading (item 020, QUI-L14)
@@ -472,7 +472,7 @@ test("pads page: [glow knobs] a Glow style write drops the old style's knobs and
     end
     local w = P.tab("pads", "Icons")
     assertEqual(styleHeadings(P, w), "Pixel border")
-    P.find(w, "CheckBox", "Glow"):__fire("OnValueChanged", true)
+    P.find(w, "CheckBox", "Show glow"):__fire("OnValueChanged", true)
     assertFalse(Ed.Pending(), "the box only lifts the gray, in place")
     assertFalse(P.find(w, "Slider", "Lines").disabled)
     P.find(w, "Dropdown", "Glow style"):__fire("OnValueChanged", "proc")
@@ -484,7 +484,7 @@ test("pads page: [glow knobs] a Glow style write drops the old style's knobs and
     w = P.during(P.flush)
     assertEqual(styleHeadings(P, w), "Pixel border", "and comes back")
     assertTrue(P.find(w, "Slider", "Lines") ~= nil)
-    assertTrue(P.find(w, "Slider", "Glow X offset") ~= nil, "the offsets are not a style's group")
+    assertTrue(P.find(w, "Slider", "Glow X offset (px)") ~= nil, "the offsets are not a style's group")
     assertTrue(NS.SchemaRuntime.Set("pad.icon.procDuration", 2, "p1"), "a hidden knob stays in the schema")
 end)
 
@@ -502,7 +502,7 @@ test("pads page: [shine] the blooms show only under Fluid glass, through the lib
     P.find(w, "Dropdown", "Shine look"):__fire("OnValueChanged", "none")
     w = P.during(P.flush)
     assertNil(P.find(w, "ColorPicker", "Bloom color A"), "and drop again")
-    assertTrue(P.find(w, "Slider", "Shine strength").disabled, "Strength still grays at None")
+    assertTrue(P.find(w, "Slider", "Shine strength (%)").disabled, "Strength still grays at None")
     assertTrue(NS.SchemaRuntime.Set("pad.button.shineBloomA", { r = 1, g = 0, b = 0, a = 1 }, "p1"),
         "a hidden bloom stays in the schema")
 end)

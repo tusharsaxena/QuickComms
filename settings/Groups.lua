@@ -125,7 +125,7 @@ end
 --- idle then), which groups it holds and why it cannot go inside another.
 function G.ParentTooltip(gid)
     local kids = NS.Library.Children(gid)
-    if #kids == 0 then return Ed.Row("group.parent").desc end
+    if #kids == 0 then return NS.addon.Settings.RowTip(Ed.Row("group.parent")) end
     local names = {}
     for i, kid in ipairs(kids) do names[i] = NS.db.profile.groups[kid].name or kid end
     return L["%s holds %s, so it cannot go inside another group: groups go one level deep."]
@@ -182,7 +182,7 @@ function G.InheritItem(gid)
             local ok, err, why = NS.SchemaRuntime.Set("group.inheritWhen", v and true or false, gid)
             if not ok then NS.Print(tostring(why or err)) end
         end)
-        h.AttachTooltip(cb, row.label, row.desc)
+        h.AttachTooltip(cb, row.label, NS.addon.Settings.RowTip(row))
         parent:AddChild(cb)
         return cb
     end }
@@ -830,7 +830,7 @@ local function bandToggle(AceGUI, row)
             if not ok then NS.Print(tostring(why or err)) end
         end)
     end)
-    H().AttachTooltip(cb, row.label, row.desc)
+    H().AttachTooltip(cb, row.label, NS.addon.Settings.RowTip(row))
     return cb
 end
 

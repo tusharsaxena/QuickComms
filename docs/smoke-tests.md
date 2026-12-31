@@ -29,7 +29,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | DIAL-1..46 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge; a preview flavor's strip |
 | LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
 | SAVE-1..7 | [Save boxes](#save-boxes-2026-12-31) | A stored text box saves on Enter or its Save button and shows whether it is saved: the key levels, the Name and offset rows, unsaved text through a redraw and a profile switch, the callout editor left alone, no trace on another addon's box |
-| SREV-1..8 | [Settings review](#settings-review-2026-12-31) | The settings the review of 2026-12-30 added and the rows it reworded: the thank toast's duration, scale, sound and reset button; the shortest buff and how often; the send sound and its channel; callout tooltips |
+| SREV-1..12 | [Settings review](#settings-review-2026-12-31) | The settings the review of 2026-12-30 added and the rows it reworded: the thank toast's duration, scale, sound and reset button; the shortest buff and how often; the send sound and its channel; callout tooltips; the rows that gray and say why; percent readouts and units |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
 | KEY-1..6 | Key bindings | A dial's key as WoW's own binding in Options → Keybindings, Character Specific Keybindings, Toggle Comms Pads; item 015: the Ka0s Quick Comms section of its own, the General → Keybindings tab in sync both ways, its capture and combat refusal |
 | LOOK-1..7 | Window, Header, Section titles (Pad header and Section header before item 020) | The Comms Pad's three window tabs: the section titles' font, the pad's border and background, the header's look, size and alignment, the tab strip and headings, the section header's band and height; the pad's window repainting only when its look moves |
@@ -399,7 +399,7 @@ shows, no error; after combat the pad is the other profile's. Result: 2026-10-21
 its button shows a small gold padlock in its top-right corner (the LibKa0s catalog's `lock` mark, not the pet-battle lock). With LibKa0s removed (DEGRADED-1)
 the pet-battle padlock draws instead, with no error. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
-**PAD-9. Up growth.** Pad → Layout → Growth offers Right and down, Left and down, Right and up
+**PAD-9. Up growth.** Pad → Layout → Growth direction offers Right and down, Left and down, Right and up
 and Left and up (no Upward). Right and up → the header row sits at the bottom of the pad and the
 sections stack upward above it; `/qc unlock` → the drag strip sits below the pad. Drag the strip
 somewhere, then add a group to the pad → the pad grows upward and the strip stays where you left it;
@@ -588,7 +588,7 @@ that fits on the screen. Fail: a strip drawn off the screen, a strip that flips 
 or a pad whose saved position moves because the strip flipped.
 Result: owed
 
-**PAD-29. A preview click shows the send feedback (2026-12-09, TS-4).** Icons → Glow on, When: After sending.
+**PAD-29. A preview click shows the send feedback (2026-12-09, TS-4).** Icons → Show glow on, When: After sending.
 `/qc test` → click a placeholder button → it flashes the sent color for a moment and glows for about a
 second and a half; no other button flashes or glows, chat shows its `(test-mode placeholder: nothing sent)`
 line, and nothing is sent (no chat line from you, no spam-guard dim on the other buttons). Turn test mode
@@ -1260,7 +1260,7 @@ Result: pass (owner-marked 2026-12-19)
 bind G (Settings → Dial has no Binding tab: General, Groups, Wheel, Slices, Hub, Paging, Slice labels, Group labels,
 Icons, Preview).
 In a key (any content with an active group), press G → the dial opens in the middle of the screen: a
-dark disc made of slices with no lines between them (Slice gap 0), wedges with bare icons (no
+dark disc made of slices with no lines between them (Slice spacing 0), wedges with bare icons (no
 round backdrop behind them) and white labels wholly outside the disc, clear space between each icon
 and the disc's edge, a gold solid circle on a dark hub, and a gold chevron pointer just outside the hub that follows the
 cursor. Press G → it closes. Open it; Escape → it closes and the game menu does not open. Open
@@ -1441,7 +1441,7 @@ lines between its slices and no rim; Dial → Slices has no Border heading; `/qc
 → an unknown setting. `/qc diagnostics` → its `dials` section's `slices` line reads `gap=0` and names no
 border. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
-**DIAL-26. The slice gap (dial polish, 2026-10-21).** Dial → Slices → Gap → Slice gap 10 → a clear,
+**DIAL-26. The slice gap (dial polish, 2026-10-21).** Dial → Slices → Gap → Slice spacing 10 → a clear,
 even strip 10 pixels wide between every pair of slices, straight-edged (parallel, not a wedge), the
 slices' outer edges still on the disc; the lit slice's fill moves with it. On a one-callout Auto ring
 → the whole disc, no gap. 20 → wider strips, no Lua error. On Auto with 12 or more callouts and Slice
@@ -1466,7 +1466,7 @@ its "Why is this showing?" tooltip shows; move out → both clear. A click insid
 ring (or closes on the first ring), and so does one with Shift, Ctrl or Alt held. The dial's key
 still opens and closes it; a click on an empty place sends nothing; a right-click anywhere on the disc closes the dial
 and sends nothing. Then in combat on a target dummy, repeat each click → the same, with no "action
-blocked" error and no Lua error. With Slice gap 10, a click in a gap sends the slice whose direction
+blocked" error and no Lua error. With Slice spacing 10, a click in a gap sends the slice whose direction
 it is in. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
 **DIAL-29. The hub styles (dial polish, 2026-10-21).** Dial → Hub → Hub: Hub style Solid circle (the
@@ -1572,7 +1572,7 @@ outlined slice labels, 16-point outlined group labels, the Orb shine on the slic
 slice does nothing. Result: 2026-10-25, pass (the owner's run; client build not recorded).
 
 **DIAL-43. The slice highlight on reopen (2026-10-25, F-001).** Open a dial, hover a slice, close
-it, and reopen it with the cursor on the same slice → it lights in place. Change Slice gap, reopen and
+it, and reopen it with the cursor on the same slice → it lights in place. Change Slice spacing, reopen and
 hover → the highlight sits on the shifted slice. Result: 2026-10-25, pass (the owner's run; client build not recorded).
 
 **DIAL-44. Test mode's strip on the dial (2026-12-09, TS-1, preview-mode *Where the strip sits*).** Out of
@@ -1585,7 +1585,7 @@ A preview flavor's strip is DIAL-46's. Fail: a strip over the slices or
 the ring title, a strip narrower than the disc, a TEST MODE left on the hub, or a strip that takes a click.
 Result: pass (owner-marked 2026-12-10).
 
-**DIAL-45. A preview click on a wedge shows the send feedback (2026-12-09, TS-4).** Dial → Icons → Glow on,
+**DIAL-45. A preview click on a wedge shows the send feedback (2026-12-09, TS-4).** Dial → Icons → Show glow on,
 When: After sending. `/qc test` → dial 1 opens → open a test group, click a placeholder wedge → that wedge
 flashes and glows, the dial stays open (QF-01), chat shows its placeholder line, and nothing is sent. Preview
 as → any dungeon → click a callout wedge → the same, with its echo. Fail: no flash or glow, the dial
@@ -1642,7 +1642,7 @@ skin's border* still ticked. Result:
 **LOOK-4. The header's text sits on the titles' edge (2026-10-20).** Stand where the pad shows a section
 title under the header (a party in the open world: `World` over `In Party`). The `W` of World and the
 `I` of In Party start at the same distance from the pad's left edge (before, World sat a few pixels to
-the right). Layout → Growth → Left and down, Right and up, Left and up in turn → still aligned in each;
+the right). Layout → Growth direction → Left and down, Right and up, Left and up in turn → still aligned in each;
 Spacing 20 → still aligned. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
 **LOOK-5. Three window tabs (2026-10-20).** Pad → the strip reads General, Groups, Layout, Pad
@@ -1682,12 +1682,12 @@ buttons again. In combat, `/qc set pad.button.width 150` → no error, "updates 
 combat end. (Amended by QC-05, 2026-10-29: the skinning rollout's Use the skin's font and border,
 SKIN-6.) Result: Passed (owner, 2026-11-02).
 
-**BUTTON-2. The button glow (2026-10-20).** Buttons → Glow is off by default and Glow style is grayed out.
-Tick Glow → every button glows around its whole edge in Pixel border, gold; Glow style Auto cast
+**BUTTON-2. The button glow (2026-10-20).** Buttons → Show glow is off by default and Glow style is grayed out.
+Tick Show glow → every button glows around its whole edge in Pixel border, gold; Glow style Auto cast
 sparkles, Button (rotating rays), Proc (flipbook) → each looks different; Glow color green → green;
 Use class color → your class color. With the Icons tab's glow on too, both glows show (one around the
 icon, one around the button) and turning either off leaves the other. A full pad glowing keeps the frame
-rate where it was; untick Glow → every button glow stops. Result: 2026-10-21, pass (the owner's run; client build not recorded).
+rate where it was; untick Show glow → every button glow stops. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
 ## Key bindings
 
@@ -1788,7 +1788,7 @@ and Buttons reads Background color. Result: 2026-10-24, pass (the owner's run; c
 P1 to P4).** Dial → the strip reads General, Groups, Layout and animation, Wheel, Paging, Text, Icons,
 Ring map, eight tabs on one row at your UI scale (it wrapped to two at ten). General → Enable this dial,
 then the gray line pointing at the General page > Keybindings, then Delete dial… (no key box). Layout
-and animation → Shape and size (Slices per ring | Ring radius, Slice gap alone), then Position (Open
+and animation → Shape and size (Slices per ring | Ring radius, Slice spacing alone), then Position (Open
 at, X | Y, Reset, the Position heading once), then Open and Close (Style, Duration, and Direction on
 Slide); set Close to Fade → the dial closes fading, as the Animation tab did. Wheel → Slices (Slice
 color, Highlight color), Shine, Hub, Hub border, Hub circle, Pointer, each heading once. Paging → Page
@@ -1825,7 +1825,7 @@ two. Check on Retail and on WoW Forever. Fail: a line touching its control, or a
 Result:
 
 **LAYOUT-8. The rest of the settings rework (2026-12-09, P3, P5, P7).** Pad → Layout → a Shape and size
-heading over Orientation | Grid columns, Growth | Button style, Pad scale | Button spacing, then
+heading over Orientation | Grid columns, Growth direction | Button style, Pad scale | Button spacing, then
 Position. Hover the Pad page's Defaults → "…visibility, groups-as, layout, window, header, section
 titles, buttons and icons…", in strip order. Auto-thank → the strip reads General, Filter. General
 holds Enable auto-thank, Thank button sends | Whisper text, and no Mute. Filter → a Where heading over
@@ -1901,18 +1901,18 @@ pad too. Result: Passed (owner, 2026-11-02).
 
 **ICONS-1. Look.** Pad → Icons: Icon size reads 16 on a new pad (an icon-only button is 24
 pixels square); Icon size 32 → the buttons grow taller around the bigger icons;
-Zoom 0.1 → each icon's edge is cropped; Desaturate → gray; Icon opacity 50% → faint; Tint red → a
+Zoom 0.1 → each icon's edge is cropped; Desaturate → gray; Icon opacity 50% → faint; Icon color red → a
 white glyph turns red and a colored glyph darker. Show border → the skin's icon border (Solid, 2
 pixels, on Ka0s Default); untick Use the skin's border, thickness 3, color white → a square
 edge over each icon. Dial → Icons: Show border → a round ring behind each wedge's icon; Icon size
 20 → smaller icons, the wedges keep their size. Defaults on each page → the icons at their defaults again (16 on a pad, 32 on a dial). (Amended by QC-05, 2026-10-29: the skinning rollout's Use the skin's border, SKIN-6.) Result: pass (owner-marked 2026-10-30).
 
 **ICONS-2. Glow styles.** (Amended by QC-67, 2026-11-01: with the glow off the picked style's knobs now show, grayed.) Pad → Icons, glow off → Offset sits right under Glow color, its two
-sliders grayed out, and no style's heading shows below it. Tick Glow → the Pixel border heading and
+sliders grayed out, and no style's heading shows below it. Tick Show glow → the Pixel border heading and
 its knobs appear under Offset at once, the scroll where it was, and the offsets come alive; lines run
 around every icon. Glow style Auto cast sparkles, Button (rotating rays) and Proc (flipbook) → each
 looks different, and each swaps in only its own heading and knobs; under Button the offsets gray out.
-Untick Glow → the style's heading goes, Offset stays. Dial → Icons → the same. With a full pad
+Untick Show glow → the style's heading goes, Offset stays. Dial → Icons → the same. With a full pad
 glowing in Pixel border, the frame rate stays where it was. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
 **ICONS-3. Glow triggers.** Glow when On hover → only the icon under the mouse glows; in combat too,
@@ -1931,7 +1931,7 @@ no taint message. Result: 2026-10-23, pass (the owner's run; client build not re
 
 **ICONS-5. Sections a choice does not use (2026-11-01, LibKa0s#67).** Pad → Icons, glow off → the Pixel
 border heading and its knobs show, grayed. Glow style Proc → Pixel border goes and Proc comes, grayed, on the
-next frame, the scroll kept. Tick Glow → the knobs come alive in place. Pad → Buttons, Shine look Gloss fade →
+next frame, the scroll kept. Tick Show glow → the knobs come alive in place. Pad → Buttons, Shine look Gloss fade →
 no Bloom color rows and no gap where they were; Fluid glass → Bloom color A and B appear, live; None → they
 go, and Shine strength and Shine tint gray. Dial → Wheel the same, and Dial → Icons as the pad's.
 `/qc list` still shows every knob and bloom. Result:
@@ -2094,7 +2094,7 @@ left behind. Layout → Button style Label only → the buttons keep their shine
 the icon). Result: Passed (owner, 2026-11-02).
 
 **SHINE-2. Each look on a dial (2026-10-21).** Open a dial. Dial → Wheel → Shine look each of the seven
-in turn, at Layout and animation → Slices per ring 4, 8 and 12, Slice gap 0 and 8, and Ring radius 100 and 180 → every
+in turn, at Layout and animation → Slices per ring 4, 8 and 12, Slice spacing 0 and 8, and Ring radius 100 and 180 → every
 slice takes the look inside its own edges, moving with its slice when the gap opens, and the icons and
 labels sit over it, uncovered. Each look matches its tile in
 `docs/superpowers/specs/2026-10-21-shine-overlay/render-dial-4.png`, `-8.png` and `-12.png` (the
@@ -4128,8 +4128,12 @@ Every new setting starts at what the addon did before it. Run each check on Reta
 | SREV-6 | General → Behavior → *Sending*. Tick **Play a sound on send** and send a callout from the pad, then from the dial: the whisper sound each time, as before. Pick another **Sound** (each entry can be heard from the list) and send again: that one plays, from both. | |
 | SREV-7 | Set **Sound channel** to Music, turn the game's music volume down to nothing and send: silent. Set it back to Master: heard. Untick **Play a sound on send**: Sound and Sound channel are gray. | |
 | SREV-8 | General → Behavior → *Pads and dials*. Untick **Show callout tooltips** and point at a pad button, then at a dial slice: no tooltip on either, and the hub still names the slice. The pad's header and the dial's hub still say why the groups show. Tick it: both tooltips are back. | |
+| SREV-9 | Auto-thank, both tabs. Untick **Enable auto-thank**: every other row goes gray, and each tooltip ends "Needs Enable auto-thank." Tick it and set **Thank button sends** to Emote: Whisper text stays gray. Set it to Both: Whisper text can be typed in. | |
+| SREV-10 | Pad → General. With **Fade** on Never, Faded opacity is gray. Set Fade to Out of combat: it comes back at once and reads as a percent. Drag it to 20%: the pad fades to that. Pad → Icons → **Icon opacity** reads as a percent too. | |
+| SREV-11 | Hover rows on Pad → Layout and Buttons and on Dial → Wheel, Paging and Text: each says what it changes, then "Default: ...", then any "Needs ...", and nothing is cut off or said twice. Compare one default with a new pad's own value. | |
+| SREV-12 | Look through the same tabs for the labels: every pixel value ends in (px) or (px, 0 = automatic), and *Section title height (px, 0 = automatic)*, the longest, is not cut off beside its slider at the settings window's own size. | |
 
-Owed from the settings review (2026-12-31): SREV-1 to SREV-8, new, each owed on Retail, then Forever.
+Owed from the settings review (2026-12-31): SREV-1 to SREV-12, new, each owed on Retail, then Forever.
 
 ## Release load check
 

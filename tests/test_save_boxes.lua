@@ -193,10 +193,10 @@ local ROWS = {
     { title = "Dial", page = "dials", kind = "dial", tab = "General", label = "Name", old = "One", new = "Omega",
       make = function(NS, name) return NS.Library.CreateSurface("dial", name) end,
       stored = function(NS, id) return NS.db.profile.dials[id].name end },
-    { title = "Pad", page = "pads", kind = "pad", tab = "Layout", label = "X offset", old = "0", new = "40",
+    { title = "Pad", page = "pads", kind = "pad", tab = "Layout", label = "X offset (px)", old = "0", new = "40",
       make = function(NS, name) return NS.Library.CreateSurface("pad", name) end,
       stored = function(NS, id) return tostring(NS.addon.Settings.Pads.Point(id)[3]) end },
-    { title = "Dial", page = "dials", kind = "dial", tab = "Layout and animation", label = "Y offset", old = "0", new = "40",
+    { title = "Dial", page = "dials", kind = "dial", tab = "Layout and animation", label = "Y offset (px)", old = "0", new = "40",
       make = function(NS, name) return NS.Library.CreateSurface("dial", name) end,
       stored = function(NS, id) return tostring(NS.addon.Settings.Dials.Point(id)[4]) end },
 }
@@ -348,7 +348,7 @@ for _, row in ipairs(PLACES) do
     -- Two members of the kind, the first on screen at X 40 with `left` refused in the box, the second with
     -- 77 typed and not saved.
     local function onOffsets()
-        local E = open(row.title, "X offset")
+        local E = open(row.title, "X offset (px)")
         local one, two = E.NS.Library.CreateSurface(row.kind, "One"), E.NS.Library.CreateSurface(row.kind, "Two")
         E.P.flush()
         function E.show(id)

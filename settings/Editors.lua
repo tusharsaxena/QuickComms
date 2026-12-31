@@ -256,7 +256,7 @@ function Ed.Scalar(rows)
 end
 
 local OFFSET_INDEX = { x = 3, y = 4 }
-local OFFSET_LABEL = { x = L["X offset"], y = L["Y offset"] }
+local OFFSET_LABEL = { x = L["X offset (px)"], y = L["Y offset (px)"] }
 -- Each page's X and Y rows as last drawn: a row with no path is known to its box on screen by itself.
 local drawnOffsets = {}
 

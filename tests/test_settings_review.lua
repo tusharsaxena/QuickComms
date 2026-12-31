@@ -358,3 +358,106 @@ test("settings review: [D-16] each place box names its place", function()
         said[words:match("^[^.]+")] = true
     end
 end)
+
+-- ── D-8 to D-15: the member rows' words, on the Groups, Pad and Dial pages and in the callout editor ──
+
+-- The member rows a page or the editor draws, by path.
+local function memberRows(NS)
+    local out = {}
+    for _, r in ipairs(NS.SchemaRuntime.AllRows()) do
+        local path = r.path or ""
+        if path:find("^callout%.") or path:find("^group%.") or path:find("^pad%.") or path:find("^dial%.") then
+            if r.type ~= "point" and r.type ~= "when" then out[#out + 1] = r end
+        end
+    end
+    return out
+end
+
+-- Free text, an icon, a color: nothing a default sentence can name.
+local NO_DEFAULT = { ["callout.name"] = true, ["callout.text"] = true, ["callout.macro"] = true,
+    ["callout.icon"] = true, ["callout.iconColor"] = true, ["group.name"] = true, ["group.icon"] = true,
+    ["group.iconColor"] = true, ["pad.name"] = true, ["dial.name"] = true }
+
+test("settings review: [D-8..D-15] every member row says its default", function()
+    local NS, _, m = T.enableAddon()
+    local bare = {}
+    for _, r in ipairs(memberRows(NS)) do
+        local says = tip(NS, m, r.path):find("Default: ", 1, true) ~= nil
+        if says == (NO_DEFAULT[r.path] == true) and r.type ~= "color" then bare[#bare + 1] = r.path end
+    end
+    -- red under: a hand-written row left out of Settings.StampWords
+    assertEqual(table.concat(bare, ","), "")
+    assertEqual(tip(NS, m, "callout.cooldown"), "After this callout is sent, it cannot be sent again for this long, "
+        .. "and its buttons show a sweep. Profile default uses Callout cooldown (seconds) (the General page > Behavior). "
+        .. "Default: Profile default.")
+    assertEqual(tip(NS, m, "callout.marker"):match("Default: .+$"), "Default: None.")
+    assertEqual(tip(NS, m, "group.parent"):match("Default: .+$"), "Default: None.")
+    assertEqual(tip(NS, m, "pad.layout.scale"),
+        "Scales this pad. Default: 1. Multiplied by Master scale on the General page > Master controls.")
+    assertEqual(tip(NS, m, "pad.layout.spacing"):match("Default: .+$"),
+        ("Default: %d px."):format(NS.Library.TEMPLATES.pad.layout.spacing))
+    assertEqual(tip(NS, m, "pad.button.shineStrength"):match("Default: [^.]+%."),
+        ("Default: %d%%."):format(NS.Library.TEMPLATES.pad.button.shineStrength))
+end)
+
+test("settings review: [D-9] Faded opacity is a percent, and gray while Fade is Never", function()
+    local NS, _, m = T.enableAddon()
+    local r = row(NS, "pad.look.fadeAlpha")
+    NS.State.editing.pad = "p1"
+    assertTrue(r.isPercent)
+    local want = "Opacity of the pad while it is faded. Default: %d%%. Needs Fade."
+    assertEqual(tip(NS, m, "pad.look.fadeAlpha"), want:format(r.default * 100 + 0.5))
+    NS.SchemaRuntime.Set("pad.look.fade", "none", "p1")
+    assertTrue(r.disabledIf())
+    NS.SchemaRuntime.Set("pad.look.fade", "outOfCombat", "p1")
+    assertFalse(r.disabledIf())
+end)
+
+test("settings review: [D-10..D-15] a pixel row names its unit, and no label runs past 40 characters", function()
+    local NS, _, m = T.enableAddon()
+    local bad = {}
+    for _, r in ipairs(memberRows(NS)) do
+        local words = tip(NS, m, r.path)
+        if r.type == "number" and words:find("in pixels", 1, true) and not r.label:find("(px", 1, true) then
+            bad[#bad + 1] = r.path
+        end
+        if #r.label > 40 then bad[#bad + 1] = r.path .. " is long" end
+        if r.label:find("[Tt]int") or r.label:find("[Gg]ap$") then bad[#bad + 1] = r.path .. " word" end
+    end
+    assertEqual(table.concat(bad, ","), "")
+end)
+
+-- A row that a switch grays says which, unless its own companion does ("Use the skin's ...").
+local COMPANION_SAYS = { borderStyle = true, borderSize = true, borderStyleFromSkin = true, font = true, fontFlags = true,
+    fontShadow = true }
+
+test("settings review: [D-10..D-15] a row a switch grays says what it needs", function()
+    local NS, _, m = T.enableAddon()
+    local bad = {}
+    for _, r in ipairs(memberRows(NS)) do
+        local gray = rawget(r, "disabledIf") ~= nil and not COMPANION_SAYS[r.path:match("[^.]+$")]
+        if gray and not tip(NS, m, r.path):find(" Needs ", 1, true) then bad[#bad + 1] = r.path end
+    end
+    assertEqual(table.concat(bad, ","), "")
+    for path, needs in pairs({
+        ["dial.hub.lineWidth"] = "Needs Hub style set to Hollow ring or Target.",
+        ["dial.slice.pointerSize"] = "Needs Show pointer.", ["dial.slice.useClassColorPointer"] = "Needs Show pointer.",
+        ["dial.page.dotBorderColor"] = "Needs Dot border thickness above 0.",
+        ["dial.page.dotBackPadding"] = "Needs Show indicator background.",
+        ["dial.label.fontSize"] = "Needs Show slice labels.", ["dial.title.fontSize"] = "Needs Show group labels.",
+        ["pad.icon.glowType"] = "Needs Show glow.", ["pad.icon.pixelLines"] = "Needs Show glow.",
+        ["pad.layout.columns"] = "Needs Orientation set to Grid.",
+        ["pad.button.shineTint"] = "Needs Shine look set to anything but None.",
+    }) do
+        local words = tip(NS, m, path)
+        assertEqual(words:sub(-#needs), needs, path)
+    end
+    -- red under: the shine's own companion told to wait for the look it replaces
+    assertNil(tip(NS, m, "pad.button.shineFromSkin"):find("Needs", 1, true))
+end)
+
+test("settings review: [D-8] a control the page draws by hand says its default too", function()
+    local NS = T.enableAddon()
+    local said = NS.addon.Settings.RowTip(row(NS, "group.inheritWhen"))
+    assertTrue(said:find("inherits. Default: on. Needs Parent group (Groups > General).", 1, true) ~= nil, said)
+end)

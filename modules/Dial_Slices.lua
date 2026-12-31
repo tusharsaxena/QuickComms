@@ -7,7 +7,7 @@ local addonName, NS = ...
 -- included, so a three-item Auto ring still reads as four quarters), each a tinted pie-slice texture
 -- (media/textures/dial/dial-sector-<n>.tga, written by tools/gen-dial-textures.py; one slice is the whole
 -- disc, dial-disc.tga) turned onto its place about the ring's center. No lines are drawn between
--- slices (the Slices tab's Border retired, dial polish 2026-10-21): the Slice gap parts them instead,
+-- slices (the Slices tab's Border retired, dial polish 2026-10-21): the Slice spacing parts them instead,
 -- an "exploded pie": each fill moves out along its own bisector by DL.SliceShift(gap, size) and
 -- shrinks to the disc's radius less that shift, so its rim stays on the disc and its straight edges
 -- sit gap/2 off the spoke line (one slice has no gap). The slice the cursor points into takes the

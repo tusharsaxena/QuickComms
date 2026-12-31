@@ -1037,10 +1037,10 @@ Total.
 - save box: Pad Name: a refused value stays in the box, not saved
 - save box: Dial Name: unsaved text survives a redraw, and stays with its dial
 - save box: Dial Name: a refused value stays in the box, not saved
-- save box: Pad X offset: unsaved text survives a redraw, and stays with its pad
-- save box: Pad X offset: a refused value stays in the box, not saved
-- save box: Dial Y offset: unsaved text survives a redraw, and stays with its dial
-- save box: Dial Y offset: a refused value stays in the box, not saved
+- save box: Pad X offset (px): unsaved text survives a redraw, and stays with its pad
+- save box: Pad X offset (px): a refused value stays in the box, not saved
+- save box: Dial Y offset (px): unsaved text survives a redraw, and stays with its dial
+- save box: Dial Y offset (px): a refused value stays in the box, not saved
 - save box: Whisper text keeps unsaved text through a redraw, and a profile switch drops it
 - save box: a page's Defaults drops the unsaved text of a row it puts back, and keeps a Name's
 - save box: a profile switch drops a group's unsaved key level
@@ -1349,7 +1349,7 @@ Total.
 - autothank test mode: a reused pool frame is armed again for a real offer after the sample
 - autothank test mode: test mode refused in combat shows no sample
 
-### test_settings_review.lua (12)
+### test_settings_review.lua (21)
 
 - settings review: [D-1] an untouched profile's toast lasts 10 seconds at scale 1, silent
 - settings review: [D-1] duration, scale and sound reach the toast, and a write keeps the range
@@ -1363,6 +1363,15 @@ Total.
 - settings review: [D-3] the picked sound and channel reach the call, and a pick nothing registers is the whisper
 - settings review: [D-4] on by default, a pad button and a dial slice show their tooltip; off, neither does and the header's still shows
 - settings review: [D-4] the cached switch follows a profile switch, and a login that finds it off
+- settings review: [D-7] General's rows say what they do, whose they are and their default
+- settings review: [D-16] with auto-thank off, every row under the switch is gray and says so
+- settings review: [D-16] Whisper text is gray while only the emote is sent
+- settings review: [D-16] each place box names its place
+- settings review: [D-8..D-15] every member row says its default
+- settings review: [D-9] Faded opacity is a percent, and gray while Fade is Never
+- settings review: [D-10..D-15] a pixel row names its unit, and no label runs past 40 characters
+- settings review: [D-10..D-15] a row a switch grays says what it needs
+- settings review: [D-8] a control the page draws by hand says its default too
 
 ### test_sample_names.lua (9)
 
@@ -2805,7 +2814,7 @@ Total.
 | test_round8_sets.lua | 15 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
-| test_settings_review.lua | 12 |
+| test_settings_review.lua | 21 |
 | test_sample_names.lua | 9 |
 | test_dial_secure.lua | 20 |
 | test_preview.lua | 44 |
@@ -2866,4 +2875,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2408** |
+| **Total** | **2417** |
