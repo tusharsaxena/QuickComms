@@ -65,13 +65,13 @@ local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     -- canonical set and before the button pair. options-ui-§15 as amended in v2.84.0 sanctions host
     -- rows through the composer's `extra` slot, after the mandated rows and never interleaved with
     -- them. The Minimap button / Test mode line is full, so it opens its own line.
-    extra            = {
+    extra            = Settings.StampWords({
         { path = "state.previewAs", type = "string", sessionOnly = true, default = "off",
           startsLine = true, label = L["Preview as"],
           desc = L["Draw every pad, and open dial 1, as it would look in another situation. Nothing on them sends. A small window lets you switch it or end it; combat ends it."],
           values = function() return NS.Preview.Choices() end,
           validate = function(v) return v == NS.Preview.OFF or NS.Preview.FindPreset(v) ~= nil end },
-    },
+    }),
     -- Reset position resets every pad and dial anchor (spec §10.4).
     onResetPosition  = function()
         if not (NS.Surfaces and NS.Surfaces.ResetPositions) then return end

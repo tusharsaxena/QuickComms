@@ -40,6 +40,8 @@ end
 -- Nothing below the switch is read while auto-thank is off.
 local ENABLE = L["Enable auto-thank"]
 local function off() return NS.SchemaRuntime.Get("thank.enabled") == false end
+-- The emote alone reads no text.
+local function noWhisper() return off() or NS.SchemaRuntime.Get("thank.send") == "emote" end
 
 local function oneOf(list)
     local set = {}
@@ -59,10 +61,11 @@ local ROWS = {
     { path = "thank.enabled", type = "bool", default = D.enabled, label = ENABLE,
       desc = L["When another player buffs you, show a toast with a Thank button."] },
     { path = "thank.send", type = "string", default = D.send, values = SEND, validate = oneOf(SEND),
-      subgroup = BUTTON, label = L["Thank button sends"],
+      subgroup = BUTTON, label = L["Thank button sends"], needs = ENABLE, disabledIf = off,
       desc = L["What the Thank button does: the game's /thank emote at the caster, a whisper of your text, or both."] },
     { path = "thank.text", type = "string", default = D.text, dialogControl = "EditBox",
       maxLetters = NS.Bake.MAX_BYTES, validate = isString, subgroup = BUTTON, label = L["Whisper text"],
+      needs = L["Enable auto-thank, and Thank button sends set to Whisper or Both"], disabledIf = noWhisper,
       desc = L["The whisper the Thank button sends. {name} is the caster, {buff} the buff."] },
     { path = "thank.duration", type = "number", default = D.duration, min = 3, max = 60, step = 1,
       subgroup = TOAST, label = L["Toast duration (seconds)"], validate = NUMBER, normalize = clamp(3, 60, true),
@@ -84,19 +87,26 @@ local ROWS = {
 -- the pad's situation chip. Every kind has a row on every client, so the stored set and `/qc set` are one shape;
 -- the page draws only the kinds Settings.GroupsWhen.ContentValues offers on this client (the When
 -- editor's own list), read when the page draws (`skipRender` below), never at load.
+local HERE = {
+    openWorld = L["Show thank toasts in the open world."], dungeon = L["Show thank toasts in a dungeon."],
+    mythicPlus = L["Show thank toasts in a Mythic+ dungeon."], raid = L["Show thank toasts in a raid."],
+    delve = L["Show thank toasts in a delve."], scenario = L["Show thank toasts in a scenario."],
+    battleground = L["Show thank toasts in a battleground."], arena = L["Show thank toasts in an arena."],
+    housing = L["Show thank toasts in player housing."],
+}
 for _, kind in ipairs(NS.Resolver.TOKENS.content) do
     ROWS[#ROWS + 1] = { path = "thank.content." .. kind, type = "bool", default = D.content[kind],
         group = FILTER, subgroup = WHERE, label = NS.PadRender.CONTENT[kind] or kind,
-        desc = L["Show thank toasts here."], qcKind = kind }
+        desc = HERE[kind], needs = ENABLE, disabledIf = off, qcKind = kind }
 end
 
 -- Filter > Casters and buffs: who cast the buff, then which buffs. After the content kinds, so the
 -- heading follows Where's run.
 ROWS[#ROWS + 1] = { path = "thank.mute", type = "string", default = D.mute, values = MUTE, validate = oneOf(MUTE),
-    group = FILTER, subgroup = CASTERS, label = L["Mute"],
+    group = FILTER, subgroup = CASTERS, label = L["Mute"], needs = ENABLE, disabledIf = off,
     desc = L["Whose buffs show no toast: no one's, strangers', or your friends' and guildmates'."] }
 ROWS[#ROWS + 1] = { path = "thank.raidBuffsOnly", type = "bool", default = D.raidBuffsOnly, group = FILTER,
-    subgroup = CASTERS, label = L["Raid buffs only"],
+    subgroup = CASTERS, label = L["Raid buffs only"], needs = ENABLE, disabledIf = off,
     desc = L["Auto-thank guesses at a buff: one that another player cast on you, no shorter than Minimum buff duration (seconds). With this on, only the raid buffs a stranger can give you show a toast."] }
 ROWS[#ROWS + 1] = { path = "thank.minDuration", type = "number", default = D.minDuration, min = 10, max = 1800, step = 10,
     group = FILTER, subgroup = CASTERS, label = L["Minimum buff duration (seconds)"],

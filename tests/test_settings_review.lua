@@ -307,3 +307,54 @@ test("settings review: [D-4] the cached switch follows a profile switch, and a l
     NS.addon:OnInitialize()
     assertFalse(NS.PadRender.CalloutTips(), "read at login")
 end)
+
+-- ── D-7, D-16: the words and the grayed rows of General and Auto-thank ──────────────────────────
+
+test("settings review: [D-7] General's rows say what they do, whose they are and their default", function()
+    local NS, _, m = T.enableAddon()
+    assertEqual(tip(NS, m, "behavior.sounds"), "Play a sound when a callout is sent. Default: off.")
+    local role = tip(NS, m, NS.addon.Settings.ROLE_PATH)
+    assertTrue(role:find("^Per character: each character keeps its own%. ") ~= nil, role)
+    -- red under: a stamp that leaves the live sentence out of the prefix (no default is said then)
+    assertTrue(role:find("Automatic now: .+%. Default: Automatic%.$") ~= nil, role)
+    assertTrue(tip(NS, m, "state.previewAs"):find(" Default: .+%.$") ~= nil, tip(NS, m, "state.previewAs"))
+end)
+
+test("settings review: [D-16] with auto-thank off, every row under the switch is gray and says so", function()
+    local NS, _, m = T.enableAddon()
+    local seen = 0
+    for _, r in ipairs(NS.SchemaRuntime.AllRows()) do
+        local path = r.path or ""
+        if path:find("^thank%.") and path ~= "thank.enabled" and path ~= "thank.position" then
+            seen = seen + 1
+            NS.SchemaRuntime.Set("thank.enabled", false)
+            assertTrue(r.disabledIf ~= nil and r.disabledIf() == true, path)
+            assertTrue(tip(NS, m, path):find(" Needs Enable auto%-thank") ~= nil, path)
+            NS.SchemaRuntime.Set("thank.enabled", true)
+            if path ~= "thank.text" then assertFalse(r.disabledIf(), path .. " is live again") end
+        end
+    end
+    assertEqual(seen, 18)
+end)
+
+test("settings review: [D-16] Whisper text is gray while only the emote is sent", function()
+    local NS, _, m = T.enableAddon()
+    local r = row(NS, "thank.text")
+    for send, gray in pairs({ emote = true, line = false, both = false }) do
+        NS.SchemaRuntime.Set("thank.send", send)
+        assertEqual(r.disabledIf(), gray, send)
+    end
+    assertTrue(tip(NS, m, "thank.text"):find(
+        "Needs Enable auto-thank, and Thank button sends set to Whisper or Both.", 1, true) ~= nil)
+end)
+
+test("settings review: [D-16] each place box names its place", function()
+    local NS, _, m = T.enableAddon()
+    local said = {}
+    for _, kind in ipairs(NS.Resolver.TOKENS.content) do
+        local words = tip(NS, m, "thank.content." .. kind)
+        assertTrue(words:find("^Show thank toasts in ") ~= nil, words)
+        assertNil(said[words:match("^[^.]+")], words)
+        said[words:match("^[^.]+")] = true
+    end
+end)

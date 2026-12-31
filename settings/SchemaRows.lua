@@ -75,7 +75,7 @@ NS.SchemaRuntime.AddRows(Settings.StampWords({
       validate = isNumber, normalize = clampCooldown, onChange = rebuild },
     { path = "behavior.sounds", type = "bool", default = B.sounds, page = "general",
       group = BEHAVIOR, subgroup = SENDING, label = L["Play a sound on send"],
-      desc = L["A short sound when a callout is sent."] },
+      desc = L["Play a sound when a callout is sent."] },
     { path = "behavior.sound", type = "string", default = B.sound, page = "general",
       group = BEHAVIOR, subgroup = SENDING, label = L["Sound"], dialogControl = "Ka0sMedia_Sound",
       values = soundValues, validate = isString, needs = L["Play a sound on send"], disabledIf = soundsOff,
@@ -131,7 +131,9 @@ end
 local roleRow = {
     path = NS.addon.Settings.ROLE_PATH, type = "string", default = "auto", page = "general",
     group = BEHAVIOR, subgroup = SURFACES, label = L["Role"],
-    desc = L["The role the Role condition matches on this character. Automatic reads it from the game."],
+    desc = L["Per character: each character keeps its own. The role the Role condition matches. Automatic reads it from the game."],
+    -- The Automatic entry names what it found, so the default is named without it.
+    defaultText = L["Automatic"],
     values = function()
         return { { value = "auto", text = L["Automatic (%s)"]:format(automaticPhrase()) },
             { value = "TANK", text = L["Tank"] }, { value = "HEALER", text = L["Healer"] },
@@ -139,9 +141,10 @@ local roleRow = {
     end,
     validate = oneOf(ROLE_CHOICES),
 }
--- The tooltip is read when the row is drawn, so it names what Automatic answers then.
+-- The tooltip is read when the row is drawn, so it names what Automatic answers then; the library's
+-- default sentence follows it (options-ui-§32), so `defaultAfter` answers the same words.
 setmetatable(roleRow, { __index = function(row, key)
-    if key ~= "tooltip" then return nil end
+    if key ~= "tooltip" and key ~= "defaultAfter" then return nil end
     return row.desc .. " " .. L["Automatic now: %s."]:format(automaticPhrase())
 end })
 NS.addon.Settings.StampClosureRows({ roleRow })
