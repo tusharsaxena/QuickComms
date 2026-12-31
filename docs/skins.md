@@ -150,7 +150,8 @@ the settings pages and the library's own windows.
   and restore are refused quietly in combat or stood down. `NS.HideSkinPicker` (the stand-down, and
   first on every profile event) takes it down without marking it seen, and cancels the one-time skin
   notice's combat retry, so nothing wakes after a stand-down to write `db.global.skinNotice`
-  (slash-commands-§7). The notice and its retry are the library's `O.SkinNoticeArm` (LibKa0s v1.129.0,
+  (slash-commands-§7). A login with the addon off arms no start either (`NS.ScheduleSkinPicker`, QC-50):
+  turned on later in the session, the addon asks at its next login. The notice and its retry are the library's `O.SkinNoticeArm` (LibKa0s v1.129.0,
   LIB-PCS-25), armed on the addon's AceTimer; the retry asks again through `NS.MaybeShowSkinNotice`, so
   the window it shows is raised too. A show, and `/qc skin`, raise
   the window, which is `DIALOG` at its inherited level, over a pad at `UIParent + LEVEL.HUD` (#14).

@@ -665,8 +665,10 @@ function NS.RunSkinVerb()
     return raisedPicker(win, why)
 end
 
---- The login start, PICKER_DELAY seconds in; a second call while one waits is a no-op.
+--- The login start, PICKER_DELAY seconds in; a second call while one waits is a no-op. A login with
+--- the addon off arms nothing (slash-commands-§7, QC-50): OnEnable has already stood it down by here.
 function NS.ScheduleSkinPicker()
+    if stoodDown() then return end
     if pickerTimer or not (NS.addon and NS.addon.ScheduleTimer) then return end
     pickerTimer = NS.addon:ScheduleTimer(function()
         pickerTimer = nil

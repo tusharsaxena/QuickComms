@@ -163,11 +163,20 @@ end)
 
 test("disabled 7: a disabled profile loads stood down, with nothing registered", function()
     local NS, _, m = T.bootAddon()
+    local Opt = m.LibStub("LibKa0s-Options-1.0")
     NS.addon.db.profile.enabled = false
+    NS.addon.db.global.skinNotice = nil
+    Opt.__noticeClaimed = Opt.SKIN_NOTICE_VERSION   -- another addon claimed the skin notice this session
     T.settleSkinLogin(m)
     NS.addon:OnEnable()
     assertTrue(NS.IsStoodDown())
     assertEqual(registered(m), "")
+    -- red under: NS.ScheduleSkinPicker without its stoodDown() check (QC-50): the login start is armed
+    -- after the stand-down has run, and its notice records the marker once another addon claimed it
+    assertEqual(#m.__timers(), 0, "no timer is armed")
+    m.__fireTimers()
+    assertEqual(NS.addon.db.global.skinNotice, nil, "no write to global.skinNotice")
+    Opt.__noticeClaimed = nil
     assertTrue(m.ldbObjects.QuickComms ~= nil, "setup stays up: the launcher is registered")
     assertTrue(NS.addon._settingsRegistered == true, "and so is the settings category")
 end)
