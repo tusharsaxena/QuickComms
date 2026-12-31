@@ -6,7 +6,7 @@
 
 | Row | Stable id | Flow | Where | Rule |
 |---|---|---|---|---|
-| DC-1 | `DEBUG:unsafe:modules/Situation.lua:refresh` | F2 to F8, F12, F16 | `modules/Situation.lua:135`, `modules/Restrictions.lua:142`, `modules/Library.lua:44`, `modules/Surfaces.lua:621`, `:900`, `:1016`, `:726`, `modules/Dial.lua:152`, `:232`, `:233`, `:448`, `modules/SendEngine.lua:189`, `:430`, `:450`, `:671`, `modules/AutoThank_Toast.lua:156`, `:250`, `modules/Preview.lua:404`, `core/QuickComms.lua:104` | debug-logging-§4, §9 |
+| DC-1 | `DEBUG:unsafe:modules/Situation.lua:refresh` | F2 to F11, F13 | `modules/Situation.lua:135`, `modules/Restrictions.lua:142`, `modules/Library.lua:44`, `modules/Surfaces.lua:621`, `:900`, `:1016`, `:726`, `modules/Dial.lua:152`, `:232`, `:233`, `:448`, `modules/SendEngine.lua:189`, `:430`, `:450`, `:671`, `modules/AutoThank_Toast.lua:156`, `:250`, `modules/Preview.lua:404`, `core/QuickComms.lua:104` | debug-logging-§4, §9 |
 | DC-2 | `DEBUG:missing:modules/AutoThank.lua:consider` | F9 | `modules/AutoThank.lua:192`, `:52`, `core/Compat.lua:842`, `modules/AutoThank.lua:325`, `:291` | debug-logging-§8, the core flow, refusals and deferred work |
 | DC-3 | `DEBUG:missing:modules/SendEngine.lua:press` | F6 | `modules/SendEngine.lua:697`, `:643`, `:644`, `:650`, `:632`, `:728` | debug-logging-§8, refusals and no-ops |
 | DC-4 | `DEBUG:missing:modules/Pad.lua:finishApply` | F4 | `modules/Pad.lua:537`, `settings/SlashVerbs.lua:349`, `:362`, `:373` | debug-logging-§8, a view opening; debug-logging-§14 |
