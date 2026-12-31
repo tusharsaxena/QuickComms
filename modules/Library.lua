@@ -294,13 +294,6 @@ function Lib.IconTint(icon, color)
     return NS.IconBrowserLib.Tint(color)
 end
 
---- The stored glyph color for a picked r, g, b (0..1, as the color picker answers): six lowercase
---- hex digits, or false (none) for white. The library's ColorFrom.
---- @return string|false
-function Lib.IconColorFrom(r, g, b)
-    return NS.IconBrowserLib.ColorFrom(r, g, b)
-end
-
 -- The color a member made with `icon` and `color` keeps: the color only when the icon is a glyph,
 -- else none (a malformed color is refused before this).
 local function glyphColor(icon, color)

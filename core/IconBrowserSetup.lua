@@ -5,9 +5,8 @@ local _, NS = ...
 -- The major was promoted out of this addon (its settings/IconBrowser.lua, IconBrowser_Sources.lua,
 -- the glyph helpers of modules/Library.lua and Compat.MacroIcons). Two callers read it, both at call
 -- time: settings/IconBrowser.lua takes the one browser from the library's lease (`IB.Lease`, through
--- its B.Lease), and modules/Library.lua's glyph helpers (IsGlyph, ValidIconColor, IconTint,
--- IconColorFrom) are its IsGlyph, ValidColor, Tint and ColorFrom under the names the rest of the addon
--- calls.
+-- its B.Lease), and modules/Library.lua's glyph helpers (IsGlyph, ValidIconColor and
+-- IconTint) are its IsGlyph, ValidColor and Tint under the names the rest of the addon calls.
 --
 -- An absent major means no browser and no glyph: the stub has no Lease (B.Lease answers nil and
 -- settings/IconBrowser.lua opens nothing), IsGlyph answers nil for every icon (MediaSetup's catalog
