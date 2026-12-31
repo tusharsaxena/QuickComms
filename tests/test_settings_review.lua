@@ -120,6 +120,35 @@ test("settings review: [D-1] the test mode sample takes the scale and the sound"
     assertEqual(#got, 1)
 end)
 
+-- The 2026-12-31 test/sim re-look (docs/test-sim/2026-12-31): the sample is what a player places and
+-- sizes the toast by, so the rows reach it while it is up, not only as it shows.
+test("settings review: [TS-2] the test mode sample on screen follows a new scale, Reset toast position and a profile switch", function()
+    local NS, _, TH = toasting()
+    local Set, db = NS.SchemaRuntime.Set, NS.addon.db
+    local start = db:GetCurrentProfile()
+    NS.Preview.SetTestMode(true)
+    local f = TH.toast:FrameFor(TH.PREVIEW_KEY)
+    local function at() return (select(5, f:GetPoint(1))) end
+    -- red under: a scale row whose onChange leaves a toast on screen as it was
+    Set("thank.scale", 1.5)
+    assertEqual(f:GetScale(), 1.5, "a new scale at once")
+    Set("thank.scale", 1)
+    local home = at()
+    TH.SavePosition({ "TOP", "TOP", 40, -300 })
+    TH.Refresh()
+    assertEqual(at(), -300, "the stored spot")
+    -- red under: a reset that stores the default and leaves the sample where it was
+    TH.ResetPosition()
+    assertEqual(at(), home, "the default spot at once")
+    Set("thank.scale", 2)
+    -- red under: no PROFILE_CHANGED receiver in modules/AutoThank_Toast.lua
+    db:SetProfile("Other")
+    assertEqual(f:GetScale(), 1, "the other profile's scale")
+    db:SetProfile(start)
+    assertEqual(f:GetScale(), 2, "and back")
+    assertTrue(TH.toast:FrameFor(TH.PREVIEW_KEY) == f, "still the sample, still up")
+end)
+
 local function autothankPage()
     local NS, _, m = T.enableAddon()
     local P = dofile("tests/page_helpers.lua")(NS, m)
@@ -290,6 +319,33 @@ test("settings review: [D-4] on by default, a pad button and a dial slice show t
     assertTrue((NS.SchemaRuntime.Set("behavior.calloutTooltips", false)))
     -- red under: either surface's tooltip shown without asking the row
     assertEqual(tipsShown(NS, m), "no,no,yes")
+end)
+
+test("settings review: [TS-3] Show callout tooltips rules the placeholders' and the previewed buttons' tooltips too", function()
+    local NS, m = sending()
+    -- "button,slice" of yes and no, for callout `id` on the pad and the dial.
+    local function shown(id)
+        local function shows(enter)
+            m.GameTooltip:Hide()
+            enter()
+            return m.GameTooltip:IsShown() and "yes" or "no"
+        end
+        return shows(function() NS.Pad.ButtonsFor("p1", id)[1]:__fire("OnEnter") end) .. ","
+            .. shows(function() NS.DialRender.ShowTooltip(NS.Dial.WedgesFor("d2", id)[1]) end)
+    end
+    local thanks = T.seeded(NS, "bi.world.thanks")
+    for _, mode in ipairs({
+        { "test mode", function(on) NS.Preview.SetTestMode(on) end, "test.1.1" },
+        { "Preview as", function(on) NS.Preview.SetPreviewAs(on and "world" or "off") end, thanks },
+    }) do
+        mode[2](true)
+        NS.SchemaRuntime.Set("behavior.calloutTooltips", true)
+        assertEqual(shown(mode[3]), "yes,yes", mode[1] .. ", on")
+        NS.SchemaRuntime.Set("behavior.calloutTooltips", false)
+        -- red under: a placeholder's or a previewed button's tooltip shown without asking the row
+        assertEqual(shown(mode[3]), "no,no", mode[1] .. ", off")
+        mode[2](false)
+    end
 end)
 
 test("settings review: [D-4] the cached switch follows a profile switch, and a login that finds it off", function()

@@ -1349,12 +1349,13 @@ Total.
 - autothank test mode: a reused pool frame is armed again for a real offer after the sample
 - autothank test mode: test mode refused in combat shows no sample
 
-### test_settings_review.lua (21)
+### test_settings_review.lua (23)
 
 - settings review: [D-1] an untouched profile's toast lasts 10 seconds at scale 1, silent
 - settings review: [D-1] duration, scale and sound reach the toast, and a write keeps the range
 - settings review: [D-1] a scale written in combat waits for the end of it
 - settings review: [D-1] the test mode sample takes the scale and the sound
+- settings review: [TS-2] the test mode sample on screen follows a new scale, Reset toast position and a profile switch
 - settings review: [D-1] General: the switch, then Thank button and Toast, whose last line puts the toast back
 - settings review: [D-1] the toast rows are grayed while auto-thank is off
 - settings review: [D-2] by default a 59 second buff shows no toast, a 60 second one does, and the same one waits 600 seconds
@@ -1362,6 +1363,7 @@ Total.
 - settings review: [D-3] a send plays the whisper sound on Master by default, from the pad and from the dial
 - settings review: [D-3] the picked sound and channel reach the call, and a pick nothing registers is the whisper
 - settings review: [D-4] on by default, a pad button and a dial slice show their tooltip; off, neither does and the header's still shows
+- settings review: [TS-3] Show callout tooltips rules the placeholders' and the previewed buttons' tooltips too
 - settings review: [D-4] the cached switch follows a profile switch, and a login that finds it off
 - settings review: [D-7] General's rows say what they do, whose they are and their default
 - settings review: [D-16] with auto-thank off, every row under the switch is gray and says so
@@ -1408,7 +1410,7 @@ Total.
 - dial secure: [QF-01] a live dial (no preview, or false) closes on a pick, in and out of combat
 - dial secure: [QF-01] a reload from preview to live clears the flag
 
-### test_preview.lua (44)
+### test_preview.lua (45)
 
 - preview: test mode turns on and off, announcing each edge once
 - preview: a start in combat is refused with one line
@@ -1454,6 +1456,7 @@ Total.
 - preview: [CA-M2-6] a Line beside a marker: with no target the Line's %t prints its mock, the marker its icon
 - preview: [TS-4] a click on a test placeholder plays the sent flash and the after-sending glow, and sends nothing
 - preview: [TS-4] a previewed button flashes on a click too, and a live button's flash still waits for its result
+- preview: [TS-4] a situation no group on the pad is for previews an empty pad, marked, with no button left behind
 
 ### test_edit_preview.lua (18)
 
@@ -2814,10 +2817,10 @@ Total.
 | test_round8_sets.lua | 15 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
-| test_settings_review.lua | 21 |
+| test_settings_review.lua | 23 |
 | test_sample_names.lua | 9 |
 | test_dial_secure.lua | 20 |
-| test_preview.lua | 44 |
+| test_preview.lua | 45 |
 | test_edit_preview.lua | 18 |
 | test_preview_window.lua | 25 |
 | test_menu_selected.lua | 2 |
@@ -2875,4 +2878,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2417** |
+| **Total** | **2420** |

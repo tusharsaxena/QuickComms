@@ -688,6 +688,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SIM:2026-12-31:TS-1",
+      "asked_by": "sim",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should a click on a test-mode or previewed button also play the send sound, when Play a sound on send is on?",
+      "evidence": "docs/test-sim/2026-12-31/03_FIX_LIST.md:16",
+      "before": "In test mode and under Preview as, a click plays the sent flash and the glow but no sound. To judge Sound and Sound channel you have to send a real line.",
+      "after": "With Play a sound on send on, that click also plays your sound on your channel. Nothing is sent. With it off, the click stays silent.",
+      "recommendation": "Yes: one call on the pad and one on the dial, with a test.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "SIM:2026-12-09:D1",
+      "asked_by": "sim",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should Quick Comms get a simulator that plays events, such as entering a key, chat being locked and unlocked, or a stranger's buff?",
+      "evidence": "docs/test-sim/2026-12-31/03_FIX_LIST.md:21",
+      "before": "Test mode, Preview as and the sample toast show each outcome as a still picture. The change from one to the next can only be seen in the real situation.",
+      "after": "A Sim mode switch, a menu entry and /qc sim would play those events step by step, outside combat and without sending anything.",
+      "recommendation": "Leave it: it is a feature of its own, and this addon's risk is in combat, where a simulator may not run.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

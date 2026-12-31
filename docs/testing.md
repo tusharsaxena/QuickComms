@@ -259,6 +259,19 @@ with a `stepped` case: test mode and Preview as ended at the edge leave live, ar
 The round 8 presses have no scenario either. A world marker, a shipped macro and a wording each act or send
 when pressed, and a simulator may do neither, so the preview's echo is what shows them.
 
+The release since `2.2.0-release` is in the modes as far as a mode can show it. The 2026-12-31 re-look
+([`test-sim/2026-12-31/`](test-sim/2026-12-31/04_PLAN.md)):
+
+- The sample toast shows Toast scale, Play a sound and Reset toast position, and follows a new scale, a reset
+  and a profile switch while it is up (TS-2, `test_settings_review`).
+- Show callout tooltips rules the placeholders and the previewed buttons too (TS-3, `test_settings_review`).
+- A situation no group on a pad is for previews an empty pad, marked PREVIEW (TS-4, `test_preview`).
+- Not in a mode, on purpose: Toast duration, because the sample stays up until test mode ends so that it can be
+  placed; Minimum buff duration and Thanks interval, because they turn away a real buff and draw nothing. SREV-1,
+  SREV-4 and SREV-5 check them in game.
+- A click on a placeholder or previewed button plays the flash and the glow but not the send sound. Whether it
+  should is the owner's to rule (TS-1 of the same bundle).
+
 Quick Comms ships **no simulator** (`LibKa0s-Sim-1.0` is not adopted). The decision is recorded as
 Deferred in [`test-sim/2026-12-09/04_PLAN.md`](test-sim/2026-12-09/04_PLAN.md), D1. A simulator could
 play the event-driven features that a static test mode cannot show: zoning into a key, a boss-pull

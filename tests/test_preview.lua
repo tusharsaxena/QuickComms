@@ -786,3 +786,27 @@ test("preview: [TS-4] a previewed button flashes on a click too, and a live butt
     m.__click(liveButton)
     assertFalse(liveButton.qcFlash:IsShown(), "a live press flashes on its send result, not on the click")
 end)
+
+-- ── an empty pad (docs/test-sim/2026-12-31, TS-4; row 11 of 2026-12-09) ─────────────────────────────
+
+test("preview: [TS-4] a situation no group on the pad is for previews an empty pad, marked, with no button left behind", function()
+    local NS = live()
+    local cid = NS.Library.CreateCallout({ name = "Inc", text = "Incoming", channel = "party" })
+    local gid = NS.Library.CreateGroup({ name = "Raid only", callouts = { cid }, when = { content = { raid = true } } })
+    NS.db.profile.pads.p1.groups = { gid }
+    for vis, liveShown in pairs({ always = true, whenActive = false }) do
+        NS.db.profile.pads.p1.look.visibility = vis
+        NS.Surfaces.Request("test")
+        local inst = NS.Pad.Instance("p1")
+        assertEqual(inst.root:IsShown(), liveShown, vis .. ": the empty pad, live")
+        assertTrue(NS.Preview.SetTestMode(true))
+        assertTrue(NS.Pad.ButtonsFor("p1", "test.1.1")[1] ~= nil, "placeholders first, so there is something to clear")
+        assertTrue(NS.Preview.SetPreviewAs("world"))
+        assertEqual(#NS.Surfaces.Plans().p1.sections, 0, "no group is active there")
+        -- red under: a preview plan the visibility driver hides for having nothing active
+        assertTrue(inst.root:IsShown(), vis .. ": the preview shows the empty pad, so it can be judged")
+        assertEqual(#inst.buttons.active, 0, "no placeholder left on it")
+        assertEqual(inst.mark, NS.L["PREVIEW"], "and it says it is a preview")
+        NS.Preview.SetPreviewAs("off")
+    end
+end)
