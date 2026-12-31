@@ -20,7 +20,7 @@
 -- FF-2 (the window fade, LibKa0s#98) adds window.fade, window.fadeIn and window.fadeOut, General > Window.
 -- RV-QC (Tool window scale, LibKa0s#167) adds window.toolScale, the Window tab's fourth row.
 -- The settings review of 2026-12-30 adds the thank toast's own rows (D-1): thank.duration, thank.scale
--- and thank.sound, each starting at what the toast did.
+-- and thank.sound, each starting at what the toast did; thank.minDuration and thank.interval (D-2).
 local CLIENT_SKIN = dofile("tests/_kit/mock_client.lua").current() == "forever" and "forever" or "ka0s"
 return {
     ["enabled"] = "bool|true|nil|nil|nil|nil|false",
@@ -349,6 +349,8 @@ return {
     ["thank.duration"] = "number|10|3|60|1|nil|false",
     ["thank.scale"] = "number|1|0.5|2|0.05|nil|false",
     ["thank.sound"] = "bool|false|nil|nil|nil|nil|false",
+    ["thank.minDuration"] = "number|60|10|1800|10|nil|false",
+    ["thank.interval"] = "number|600|0|3600|30|nil|false",
     ["thank.raidBuffsOnly"] = "bool|false|nil|nil|nil|nil|false",
     ["thank.content.openWorld"] = "bool|true|nil|nil|nil|nil|false",
     ["thank.content.dungeon"] = "bool|false|nil|nil|nil|nil|false",

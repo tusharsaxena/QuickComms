@@ -7,7 +7,7 @@ local _, NS = ...
 -- how big, its sound and a button that puts it back; settings review 2026-12-30, D-1) and Filter, every input of
 -- "why did this buff toast, or not?" (settings rework 2026-12-09, P5: Where and Filter were two tabs
 -- and Mute sat on General until then): Where (one check box per content kind), then Casters and buffs
--- (who is muted, raid buffs only). The toast's dragged
+-- (who is muted, raid buffs only, the shortest buff and how often; D-2). The toast's dragged
 -- spot is a row so a named `/qc reset thank.position` reaches it; it is drawn by nothing and a
 -- page's Defaults keeps it (settings/Schema.lua resetExempt).
 --
@@ -97,7 +97,15 @@ ROWS[#ROWS + 1] = { path = "thank.mute", type = "string", default = D.mute, valu
     desc = L["Whose buffs show no toast: no one's, strangers', or your friends' and guildmates'."] }
 ROWS[#ROWS + 1] = { path = "thank.raidBuffsOnly", type = "bool", default = D.raidBuffsOnly, group = FILTER,
     subgroup = CASTERS, label = L["Raid buffs only"],
-    desc = L["Auto-thank guesses at a buff: one of a minute or more that another player cast on you. With this on, only the raid buffs a stranger can give you show a toast."] }
+    desc = L["Auto-thank guesses at a buff: one that another player cast on you, no shorter than Minimum buff duration (seconds). With this on, only the raid buffs a stranger can give you show a toast."] }
+ROWS[#ROWS + 1] = { path = "thank.minDuration", type = "number", default = D.minDuration, min = 10, max = 1800, step = 10,
+    group = FILTER, subgroup = CASTERS, label = L["Minimum buff duration (seconds)"],
+    validate = NUMBER, normalize = clamp(10, 1800, true), needs = ENABLE, disabledIf = off,
+    desc = L["Buffs shorter than this never show a toast. A low value lets healing spells through."] }
+ROWS[#ROWS + 1] = { path = "thank.interval", type = "number", default = D.interval, min = 0, max = 3600, step = 30,
+    group = FILTER, subgroup = CASTERS, label = L["Thanks interval (seconds)"],
+    validate = NUMBER, normalize = clamp(0, 3600, true), needs = ENABLE, disabledIf = off,
+    desc = L["How often the same player and buff can show a toast."] }
 
 -- What a row's `skipRender` answers when the page draws: a content kind this client does not offer, and
 -- the raid-buffs-only toggle on a client whose NS.GameIds.THANK_RAID_BUFFS is empty (FRB: it would

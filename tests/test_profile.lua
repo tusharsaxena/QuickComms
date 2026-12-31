@@ -176,6 +176,8 @@ test("profile: [CA-M4-3] the thank defaults: on in the open world alone (R-B), a
     assertEqual(t.raidBuffsOnly, false)
     assertEqual(t.position, false)
     -- the toast's own settings (settings review 2026-12-30, D-1): what the toast did before them
+    assertEqual(t.minDuration, 60)
+    assertEqual(t.interval, 600)
     assertEqual(t.duration, 10)
     assertEqual(t.scale, 1)
     assertEqual(t.sound, false)
@@ -194,8 +196,6 @@ end)
 test("profile: [CA-M4-3] the auto-thank constants (spec §9)", function()
     local NS = T.newAddon()
     local C = NS.Constants.THANK
-    assertEqual(C.MIN_DURATION, 60)
-    assertEqual(C.COOLDOWN, 600)
     assertEqual(C.GAP, 1.5)
     assertEqual(C.STACK, 3)
     assertEqual(C.MAX_QUEUE, 5)

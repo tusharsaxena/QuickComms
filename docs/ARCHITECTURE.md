@@ -300,7 +300,7 @@ action leaves; a ping or a marker needs a target, a raid mark needs leader or as
 most three units in a short time, and a ping-only or marker-only press flashes with no confirmation;
 the shipped In Group emotes are padlocked in arenas and battlegrounds (`pvpMatch`), so no arena or
 battleground callout ships one, and an existing profile gains a shipped emote only on callouts left as
-shipped; auto-thank's buff filter is a guess (a buff of a minute or more from another player outside
+shipped; auto-thank's buff filter is a guess (a buff of `thank.minDuration`, a minute by default, or more from another player outside
 your group), its raid-buffs-only list holds three buffs, a buff gained and lost inside one fight is
 never seen, and a pad placed over the toast covers it; a callout with several wordings repeats the
 wording armed at the pull until combat ends; the callout cooldown is only shown, not enforced, in combat

@@ -33,6 +33,11 @@ function AT.Stamp(caster, spellId, now)
     State.thankCooldown[cooldownKey(caster, spellId)] = now
 end
 
+-- The two bounds of a thank (Auto-thank > Filter > Casters and buffs), out of the profile and into
+-- upvalues: AT.Accept runs on every UNIT_AURA (options-ui-§29). AT.Rewire reads them again on a
+-- thank.* write, a profile switch and the stand-up.
+local minDuration, interval = NS.C.PROFILE.thank.minDuration, NS.C.PROFILE.thank.interval
+
 local function muted(caster, mute)
     if mute == "strangers" then return caster.known == false end
     if mute == "known" then return caster.known == true end
@@ -48,14 +53,14 @@ function AT.Accept(aura, caster, settings, now)
     if type(aura) ~= "table" or NS.Compat.IsSecret(aura) or type(caster) ~= "table" then return false end
     if plain(aura.isHelpful) ~= true or plain(aura.isFromPlayerOrPlayerPet) ~= true then return false end
     local duration = NS.Compat.PlainNumber(aura.duration)
-    if not duration or duration < NS.Constants.THANK.MIN_DURATION then return false end
+    if not duration or duration < minDuration then return false end
     local spellId = NS.Compat.PlainNumber(aura.spellId)
     if not spellId then return false end
     settings = settings or {}
     if settings.raidBuffsOnly and not (NS.GameIds.THANK_RAID_BUFFS or {})[spellId] then return false end
     if muted(caster, settings.mute) then return false end
     local last = State.thankCooldown[cooldownKey(caster, spellId)]
-    return last == nil or now - last >= NS.Constants.THANK.COOLDOWN
+    return last == nil or now - last >= interval
 end
 
 -- The bytes `ch` takes once escaped: a pipe is doubled.
@@ -318,6 +323,8 @@ AT.frame:SetScript("OnEvent", function(_, _, unit, info) AT.OnAura(unit, info) e
 --- is switched on; otherwise unregister it. Runs on SITUATION_CHANGED, PROFILE_CHANGED, a thank.*
 --- setting change (the rows' onChange) and the stand-up.
 function AT.Rewire()
+    local t, D = thankSettings() or {}, NS.C.PROFILE.thank
+    minDuration, interval = t.minDuration or D.minDuration, t.interval or D.interval
     local frame = AT.frame
     if wanted() then
         if not frame.qcAuraOn then

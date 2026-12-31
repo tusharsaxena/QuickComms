@@ -154,3 +154,49 @@ test("settings review: [D-1] the toast rows are grayed while auto-thank is off",
     for _, path in ipairs({ "thank.duration", "thank.scale", "thank.sound" }) do assertTrue(gray(path), path) end
     assertTrue(P.find(w, "Slider", "Toast scale").disabled == true)
 end)
+
+-- ── D-2: when a buff is worth a thank ───────────────────────────────────────────────────────────
+
+test("settings review: [D-2] by default a 59 second buff shows no toast, a 60 second one does, and the same one waits 600 seconds", function()
+    local NS, m = toasting()
+    local AT, th = NS.AutoThank, NS.db.profile.thank
+    local who = { guid = "Player-2-00000300", known = false }
+    local function lasts(s, now)
+        return AT.Accept(m.addAura{ casterGUID = who.guid, duration = s }, who, th, now or 1000)
+    end
+    assertFalse(lasts(59))
+    assertTrue(lasts(60))
+    AT.Stamp(who, 1459, 1000)
+    assertFalse(lasts(60, 1599.9), "inside the interval")
+    assertTrue(lasts(60, 1600))
+    assertEqual(tip(NS, m, "thank.minDuration"), "Buffs shorter than this never show a toast. "
+        .. "A low value lets healing spells through. Default: 60 seconds. Needs Enable auto-thank.")
+    assertEqual(tip(NS, m, "thank.interval"),
+        "How often the same player and buff can show a toast. Default: 600 seconds. Needs Enable auto-thank.")
+end)
+
+test("settings review: [D-2] both bounds move with their rows, on a write, a named reset and a profile switch", function()
+    local NS, m = toasting()
+    local AT, S = NS.AutoThank, NS.SchemaRuntime
+    local who = { guid = "Player-2-00000300", known = false }
+    local function lasts(s, now)
+        return AT.Accept(m.addAura{ casterGUID = who.guid, duration = s }, who, NS.db.profile.thank, now or 1000)
+    end
+    AT.Stamp(who, 1459, 1000)
+    S.Set("thank.minDuration", 30)
+    S.Set("thank.interval", 0)
+    -- red under: a bound cached at load, with nothing to refresh it
+    assertTrue(lasts(30), "30 seconds is enough now, and at once again")
+    NS.addon:OnSlashCommand("reset thank.minDuration")
+    assertFalse(lasts(30), "a named reset reaches the cache")
+    S.Set("thank.minDuration", 30)
+    local start = NS.addon.db:GetCurrentProfile()
+    NS.addon.db:SetProfile("Other")
+    assertFalse(lasts(30, 5000), "the other profile's 60")
+    NS.addon.db:SetProfile(start)
+    assertTrue(lasts(30), "and back")
+    S.Set("thank.minDuration", 1)
+    assertEqual(NS.db.profile.thank.minDuration, 10)
+    S.Set("thank.interval", 99999)
+    assertEqual(NS.db.profile.thank.interval, 3600)
+end)

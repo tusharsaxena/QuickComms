@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2402%2F2402_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2404%2F2404_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2505/600/quickcomms-showcase-webp.webp)
 
@@ -214,13 +214,14 @@ change it), or both; leave it and it fades away. Nothing is sent unless you clic
 - It is on by default in the open world only. The **Auto-thank** settings page has two tabs. General
   turns it on or off, sets what Thank sends and holds the whisper text. Filter picks where it runs
   (dungeons, raids, battlegrounds and so on), whose buffs to mute (strangers, or your friends and
-  guild) and **Raid buffs only**.
-- A buff counts when another player outside your group casts it on you and it lasts a minute or more.
+  guild) and **Raid buffs only**. General also has the toast's duration, scale and sound.
+- A buff counts when another player outside your group casts it on you and it lasts a minute or more
+  (**Minimum buff duration** changes that).
   **Raid buffs only** narrows that to Arcane Intellect, Power Word: Fortitude and Mark of the Wild.
 - No toast shows in combat. Buffs you get during a fight are toasted after it, and a toast that is up
   when a fight starts comes back afterwards.
 - At most three toasts show at once, and the same player's same buff is not toasted again for ten
-  minutes. Drag a toast to move them; right-click one to dismiss it. Test mode shows a sample toast
+  minutes (**Thanks interval**). Drag a toast to move them; right-click one to dismiss it. Test mode shows a sample toast
   that sends nothing.
 
 ## FAQ

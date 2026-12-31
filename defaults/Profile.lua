@@ -56,6 +56,9 @@ NS.C = {
             mute = "none",             -- "none" | "strangers" | "known" (friends and guild)
             raidBuffsOnly = false,     -- D3's allowlist: only NS.GameIds.THANK_RAID_BUFFS toast
             position = false,
+            -- When a buff is worth a thank (D-2 of the same review): the shortest one, in seconds, and
+            -- the seconds before the same caster and spell toasts again.
+            minDuration = 60, interval = 600,
             -- The toast itself (settings review 2026-12-30, D-1): seconds on screen, its scale, and
             -- whether it plays the library's alert when it shows.
             duration = 10, scale = 1, sound = false,

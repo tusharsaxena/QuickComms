@@ -63,6 +63,8 @@ Exactly two (savedvariables-§4):
 | `thank.mute` | `"none"` | the Filter tab's Casters and buffs heading (General until the settings rework of 2026-12-09), `/qc set` | whose buffs show no toast: `none`, `strangers` or `known` (friends and guildmates) |
 | `thank.content.<kind>` | `openWorld` `true`, the other eight `false` | the Filter tab's Where heading (one box per kind this client offers; the Where tab until the settings rework of 2026-12-09), `/qc set` | the content kinds auto-thank listens in; a row for each of the nine kinds on both clients, so the stored set has one shape |
 | `thank.raidBuffsOnly` | `false` | the Filter tab's Casters and buffs heading, `/qc set` | toast only the buffs in `NS.GameIds.THANK_RAID_BUFFS` |
+| `thank.minDuration` | `60` | the Filter tab's Casters and buffs heading, `/qc set` | the shortest buff that toasts, 10 to 1800 seconds; one with no expiry never does. The settings review's (2026-12-30, D-2), as the row under it: new keys with defaults, no migration. `AutoThank.Rewire` keeps both in upvalues, since `UNIT_AURA` reads them |
+| `thank.interval` | `600` | the same heading, `/qc set` | the seconds before the same caster and spell toasts again, 0 to 3600 |
 | `thank.duration` | `10` | the General tab's Toast heading, `/qc set` | the toast's seconds on screen, 3 to 60 whole; its last two fade (`C.THANK.FADE`). Read as a toast shows, by the library's countdown and the fade alike. This row and the two under it are the settings review's (2026-12-30, D-1): new keys with defaults, no migration |
 | `thank.scale` | `1` | the same heading, `/qc set` | the toast's scale, 0.5 to 2 in 0.05 steps, about its saved spot; Master scale does not reach it. A write or a profile switch rescales a toast on screen (`TH.Refresh`, held to the end of combat) |
 | `thank.sound` | `false` | the same heading, `/qc set` | whether the toast plays the library's alert when it shows |
@@ -157,7 +159,7 @@ Session-only, in `NS.State` (`core/State.lua` declares the shared ones) and rese
 | `thankKnown` | `modules/AutoThank.lua` | `AT.Snapshot` (when the frame registers, on a full update), `AT.OnAura` (plain payloads, out of combat), `AT.Diff` | the plain set of the player's helpful aura instance ids, so a buff is offered once, when it is new |
 | `thankDirty` | `modules/AutoThank.lua` | `AT.OnAura` (in combat, or a secret payload), `AT.Snapshot`, `AT.Diff` | a change went unread: the after-combat diff catches it up |
 | `thankNeedsBaseline` | `modules/AutoThank.lua` | `AT.Snapshot` (set when its read is restricted, cleared when it succeeds) | the known set is no baseline (a login, /reload or registration in combat): the next diff re-snapshots quietly and offers nothing |
-| `thankCooldown` | `modules/AutoThank.lua` | `AT.Stamp`, at the offer | the last toast time per caster GUID and spell id (`C.THANK.COOLDOWN`, 600 s) |
+| `thankCooldown` | `modules/AutoThank.lua` | `AT.Stamp`, at the offer | the last toast time per caster GUID and spell id, read against `thank.interval` |
 
 Local to one file, never in `NS.State`: the callout popup's draft (`settings/CalloutPopup.lua`,
 dropped whenever the popup closes); the icon browser's open request, tab, filter, selection and color

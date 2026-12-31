@@ -920,8 +920,13 @@ L["Reset toast position"] = "Reset toast position"
 L["Move the thank toast back to where it started."] = "Move the thank toast back to where it started."
 L["Show thank toasts here."] = "Show thank toasts here."
 L["Raid buffs only"] = "Raid buffs only"
-L["Auto-thank guesses at a buff: one of a minute or more that another player cast on you. With this on, only the raid buffs a stranger can give you show a toast."] =
-    "Auto-thank guesses at a buff: one of a minute or more that another player cast on you. With this on, only the raid buffs a stranger can give you show a toast."
+L["Auto-thank guesses at a buff: one that another player cast on you, no shorter than Minimum buff duration (seconds). With this on, only the raid buffs a stranger can give you show a toast."] =
+    "Auto-thank guesses at a buff: one that another player cast on you, no shorter than Minimum buff duration (seconds). With this on, only the raid buffs a stranger can give you show a toast."
+L["Minimum buff duration (seconds)"] = "Minimum buff duration (seconds)"
+L["Buffs shorter than this never show a toast. A low value lets healing spells through."] =
+    "Buffs shorter than this never show a toast. A low value lets healing spells through."
+L["Thanks interval (seconds)"] = "Thanks interval (seconds)"
+L["How often the same player and buff can show a toast."] = "How often the same player and buff can show a toast."
 
 -- The Auto-thank page (settings/AutoThank.lua)
 L["Auto-thank"] = "Auto-thank"

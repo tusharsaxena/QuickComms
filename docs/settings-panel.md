@@ -1028,7 +1028,9 @@ and Filter were two tabs until then, Filter a single row, and Mute sat on Genera
   filters by who cast the buff, then Raid buffs only (`thank.raidBuffsOnly`), whose tooltip says
   auto-thank guesses at a buff and that the list holds only raid buffs a stranger can give you. Raid
   buffs only is hidden on a client whose `THANK_RAID_BUFFS` is empty (FRB; both clients list theirs);
-  Mute stays, so the tab always draws (`untabbedSkipRender` is kept and harmless).
+  Mute stays, so the tab always draws (`untabbedSkipRender` is kept and harmless). Then Minimum buff
+  duration (`thank.minDuration`) and Thanks interval (`thank.interval`; settings review 2026-12-30, D-2),
+  grayed while auto-thank is off.
 
 Every write re-runs `AutoThank.Rewire` (each row's `onChange`; there is no setting-change message), so
 switching auto-thank off, or unticking the kind you are in, takes the frame's `UNIT_AURA` down at once.

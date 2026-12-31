@@ -455,7 +455,7 @@ test("schema: [CA-M4-13] every thank.* row's default is NS.C.PROFILE.thank's, on
     local rows = thankRows(NS)
     -- red under: no settings/AutoThank.lua rows
     for _, leaf in ipairs({ "enabled", "send", "text", "mute", "raidBuffsOnly", "position",
-        "duration", "scale", "sound" }) do
+        "duration", "scale", "sound", "minDuration", "interval" }) do
         local row = rows["thank." .. leaf]
         assertTrue(row ~= nil, "a row for thank." .. leaf)
         assertEqual(row.default, D[leaf], "thank." .. leaf)

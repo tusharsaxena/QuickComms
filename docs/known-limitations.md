@@ -74,8 +74,8 @@ What the addon cannot do, or does only under a condition, and why. The hub,
 
 ## Auto-thank (#19)
 
-- The buff filter is a guess: a helpful aura of a minute or more (`C.THANK.MIN_DURATION`; one with no
-  expiry never counts) cast on you by another player who is not in your group. The game has no "this was
+- The buff filter is a guess: a helpful aura of a minute or more (Minimum buff duration on the
+  Auto-thank page, `thank.minDuration`; one with no expiry never counts) cast on you by another player who is not in your group. The game has no "this was
   a gift" flag, so a long buff from a stranger that you did not want still toasts.
 - Raid buffs only lists three buffs a stranger can give you: Arcane Intellect, Power Word: Fortitude and
   Mark of the Wild (on WoW Forever every rank of the three, from its own spell tables). The ids passed in

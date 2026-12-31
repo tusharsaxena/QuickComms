@@ -356,6 +356,7 @@ end
 -- The settings review of 2026-12-30 (the owner's answers of 2026-12-31) moved the Auto-thank page: D-1 puts
 -- two headings, three rows and the Reset toast position button on its General tab, so its first draw makes
 -- 25 widgets (was 10) and allocates 419076 bytes, and a click onto the tab 23 widgets and 286292 bytes.
+-- D-2 puts two rows on its Filter tab: 33 widgets (was 30) and 410286 bytes.
 local BUDGET_CEIL = {
     debugConsoleFirstOpen         = { bytes = 337400, api = 75, widgets = 0, frames = 17 },
     -- RV-QC (LibKa0s v1.148.0, 2026-12-28): showing the console applies the Tool window scale, 144 bytes
@@ -417,7 +418,7 @@ local BUDGET_CEIL = {
     autothankPageFirstOpen        = { bytes = 427500, api = 8, widgets = 25, frames = 4 },
     autothankPageReshow           = { bytes = 200, api = 2, widgets = 0, frames = 0 },
     autothankPageTabGeneral       = { bytes = 292100, api = 3, widgets = 23, frames = 0 },
-    autothankPageTabFilter        = { bytes = 375800, api = 3, widgets = 30, frames = 0 },
+    autothankPageTabFilter        = { bytes = 418500, api = 3, widgets = 33, frames = 0 },
     groupsTabGeneral              = { bytes = 467100, api = 3, widgets = 31, frames = 0 },
     groupsTabWhen                 = { bytes = 964200, api = 15, widgets = 48, frames = 13 },
     reportDiagnostics             = { bytes = 286400, api = 208, widgets = 0, frames = 1, lines = 168 },
