@@ -1046,3 +1046,16 @@ offer the same 18 entries, in this order: None, Fade, Fan, Scale, Scale and fade
 Rotate and scale, Inward spiral, Outward spiral, Orbit, Burst, Stagger pop,
 Pop, Slide, Drop, Squash, Flip, Shatter, Flash. They are member rows, so a write rebuilds the dial and
 Restore defaults covers them.
+
+## Fixed by design
+
+What a player can see or the addon decides that has no setting on purpose, with the reason and what would
+reopen it (options-ui-§27). A row is added only with the owner's ruling; the rulings of a settings review
+(`docs/settings/<date>/`) land here. A departure from the standard is a row in
+[`ARCHITECTURE.md`](ARCHITECTURE.md#documented-deviations) instead.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| A Comms Pad's own open and close animations | `modules/Pad.lua` | none; a pad only fades in, with General > Window's fade | A pad is shown and hidden by its secure visibility driver, in combat too, and the animations play on a copy built for the dial alone | A player asks for animated pads | 2026-11-01, the owner's ruling on issue #13 (`docs/superpowers/specs/2026-11-01-open-close-animations-design.md`) |
+| How many rings deep a Comms Dial goes | `modules/Dial_Layout.lua` | one ring in Flat; in Categories the ring of groups, a group's own ring, and a third for a group inside a group | Depth follows from how the groups are nested, and there is nothing else for a setting to change | Someone names what a depth setting would change | 2026-10-13, R5 (`docs/superpowers/plans/2026-10-13-quickcomms-phase-4.md`) |
+| The ring a dial opens on when one group shows | `modules/Dial_Layout.lua` | that group's own ring, not the ring of groups | A first ring of one wedge costs a click for nothing, and the hub still goes up to it | A player asks to land on the ring of groups every time | 2026-10-13, R2 (the same plan) |
