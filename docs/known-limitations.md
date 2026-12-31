@@ -82,7 +82,7 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   game on both clients (smoke THANK-7, owner, 2026-11-13). A client whose list were empty would hide the toggle (FRB); neither is
   today.
 - In combat nothing is read: a buff gained in a fight is found by a diff of your helpful auras after it,
-  so a buff gained and lost inside one fight is never seen. The 60-second minimum makes that rare.
+  so a buff gained and lost inside one fight is never seen. Minimum buff duration, a minute by default, makes that rare.
 - No toast shows in combat, and one on screen when combat starts goes away and comes back after it,
   with its full time: its Thank button is a secure frame, which the game will not let the toast move or
   hide in combat.

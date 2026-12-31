@@ -155,7 +155,8 @@ or 1 star to 8 skull, or 0 to clear), `callout.worldMarker` (R8-QC1: none, `/wm`
 them all) and `callout.macro` (QC-8). A write that would take away a callout's last action is refused (`noAction`,
 `Library.KeepsAction`); a callout holds one action per kind (#16). Auto-thank's rows are `thank.*`
 (`settings/AutoThank.lua`, the Auto-thank page): `enabled`, `send` (emote, line or both), `text`, `mute`,
-`raidBuffsOnly`, one `thank.content.<kind>` per content kind, and `position`, the toast's dragged spot,
+`raidBuffsOnly`, `minDuration`, `interval`, the toast's `duration`, `scale` and `sound`, one
+`thank.content.<kind>` per content kind, and `position`, the toast's dragged spot,
 which a page's Defaults keeps; every one's `onChange` re-runs `AutoThank.Rewire`. Every module reads a setting
 through `NS.Setting(path)`, which answers the row's default before the database exists; the shared
 reactions are `Settings.REACTIONS`, and `enabled` is `writeThrough` so `/qc enable|disable` still
@@ -181,13 +182,13 @@ tracked registration down and replay it.
 
 | `NS.MSG` key | Wire suffix | Sender | Payload | Consumers |
 |---|---|---|---|---|
-| `PROFILE_CHANGED` | `ProfileChanged` | `core/QuickComms.lua` `reloadProfile` (every AceDB profile event) | none | Surfaces (`Request`, after dropping the queued `surfaces` and `positions` entries; a held drag's stop stays); the editor pages (`settings/Editors.lua`, one deferred repaint); the icon browser (closes as Cancel); AutoThank (`AT.Rewire`: the unit-filter frame on or off for the new profile); the Preview as window (`modules/PreviewWindow.lua`, re-placed at the new profile's spot while shown); the callout popup (`settings/CalloutPopup.lua`, drops its draft as Cancel) |
+| `PROFILE_CHANGED` | `ProfileChanged` | `core/QuickComms.lua` `reloadProfile` (every AceDB profile event) | none | Surfaces (`Request`, after dropping the queued `surfaces` and `positions` entries; a held drag's stop stays); the editor pages (`settings/Editors.lua`, one deferred repaint); the icon browser (closes as Cancel); AutoThank (`AT.Rewire`: the unit-filter frame on or off for the new profile); the Preview as window (`modules/PreviewWindow.lua`, re-placed at the new profile's spot while shown); the thank toast (`modules/AutoThank_Toast.lua` `TH.Refresh`: a toast on screen takes the new profile's scale and spot, after combat); the callout popup (`settings/CalloutPopup.lua`, drops its draft as Cancel) |
 | `SITUATION_CHANGED` | `SituationChanged` | `modules/Situation.lua`, only when the signature moves | snapshot, previous | Surfaces (`Request`); the editor pages (`settings/Editors.lua`, one deferred repaint); AutoThank (`AT.Rewire`: the unit-filter frame on or off for the content kind); the callout popup (refreshes What it sends) |
 | `RESTRICTION_CHANGED` | `RestrictionChanged` | `modules/Restrictions.lua`, when the set of blocking reasons (combat included) moves | reason, canSendChat | Situation (merges lockdown and combat into the snapshot in place); Surfaces (`RefreshLocks`: padlocks, the lockdown chip, the fade); Preview (ends test mode, Preview as and the edit preview at the combat edge); the Groups page (`settings/Groups.lua` `SyncEditPreview(true)`: the edit preview back once combat ends, while the page is on screen, with no start line); Pad (ends a drag at the combat edge); SendEngine (drains the combat-end queue); the thank toast host (`modules/AutoThank_Toast.lua`: holds the toasts into combat, releases them after it, then runs a dirty after-combat diff) |
 | `LIBRARY_CHANGED` | `LibraryChanged` | `modules/Library.lua`, on every registry write, and `Library.Touch` for every member row the seam writes; inside `Library.Batch` (New group, OfferGroup, Restore built-in groups, a Parent group write and the surfaces it leaves, an icon with its color, the callout popup's Save, a page's Defaults) one per act, its kind the kinds touched joined by commas, with no id and no field | kind, id, field | Surfaces (`Request`); the editor pages (`settings/Editors.lua`, one deferred repaint); the icon browser (closes as Cancel when its opener's member is gone); the Preview as window (re-fills its dropdown while the edit preview is on, QF-07); the callout popup (drops its draft as Cancel when its callout or group is gone) |
 | `ACTIVE_GROUPS_CHANGED` | `ActiveGroupsChanged` | `modules/Surfaces.lua` (`ApplyAll`, or a stepped run's step), when a pad's or a dial's ordered active groups change | surfaceId (a pad's or a dial's) | none (Surfaces rebuilds pads and dials itself) |
 | `SURFACE_REBUILT` | `SurfaceRebuilt` | `modules/Surfaces.lua`: `true` when a rebuild is held for combat, `false` when it ran (a stepped run sends it per pad as that pad is drawn) | surfaceId (a pad's or a dial's), stale | none |
-| `SEND_RESULT` | `SendResult` | `modules/SendEngine.lua`: `guarded` at the press, then `sent` or `dropped` from the echo, so one press can yield two | calloutId, surfaceId, result | `modules/Pad.lua` (the flash, the sound); `modules/Dial.lua` (the wedges' flash) |
+| `SEND_RESULT` | `SendResult` | `modules/SendEngine.lua`: `guarded` at the press, then `sent` or `dropped` from the echo, so one press can yield two | calloutId, surfaceId, result | `modules/Pad.lua` (the flash, the sound); `modules/Dial.lua` (the wedges' flash, the sound) |
 | `COMBAT_QUEUE_DRAINED` | `CombatQueueDrained` | `modules/SendEngine.lua` `Drain` | count | `modules/Surfaces.lua` (clears the stale hints, unless a stepped run is filed: then each pad's hint clears as it is drawn) |
 | `TEST_MODE_CHANGED` | `TestModeChanged` | `modules/Preview.lua` `SetTestMode`, `SetPreviewAs` and `SetEditPreview` | on (test mode, Preview as… or the edit preview) | `modules/Surfaces.lua` (`Request`, and opens dial 1); the editor pages (repaint); the thank toast host (`modules/AutoThank_Toast.lua` `ShowTest`/`HideTest`: test mode proper puts up one sample toast through the library's `Toast:Preview`, whether Auto-thank is on or off, its Thank button a plain placeholder that prints the test echo; off, Preview as or the edit preview take it down, FB-QC-02); the callout popup (refreshes What it sends). The preview window is not a listener: Preview calls `PreviewWindow.Sync` directly beside every send, and at the silent stand-down |
 
@@ -346,7 +347,7 @@ them get no row each.
 | `compat-layer.md` | Present | `core/Compat.lua` publishes three or more shims (the count and its grep are in the page) |
 | `taint.md` | Present | The hub's Taint Notes passed ~60 lines (documentation-§3 spill) |
 | `known-limitations.md` | Present | The hub's Known Limitations passed ~60 lines (documentation-§3 spill) |
-| `forever-probes.md` | Present | A WoW Forever probe is unanswered (forever-quirks-§1): WM-F1, whether Forever has world markers (R8-QC1, 2026-12-15). The four the code once assumed, PING-3, MARK-6, THANK-2 and THANK-7, each passed in game as a smoke check (owner, 2026-11-13) |
+| `forever-probes.md` | Present | A WoW Forever probe is unanswered (forever-quirks-§1): WM-F1, whether Forever has world markers (R8-QC1, 2026-12-15), and MS-F1, whether it runs the macro sets' commands (R8-QC2, 2026-12-15). The four the code once assumed, PING-3, MARK-6, THANK-2 and THANK-7, each passed in game as a smoke check (owner, 2026-11-13) |
 | `message-bus.md` | Not applicable | 9 messages are defined, not more than ten; the table is in this page's Message Bus section |
 
 ### Verification and record (documentation-§3)
@@ -412,12 +413,13 @@ near the cap were split on 2026-12-31 (QC-47): `modules/Library.lua` (1494 lines
 `modules/Library_Seed.lua` (340), `tests/test_page_groups.lua` (1444) its long-list cases to
 `tests/test_page_groups_kept.lua` (190), and `tests/test_callout_popup.lua` (1380) its token and preview-line
 cases to `tests/test_callout_popup_tokens.lua` (168). Today
-`enUS.lua` is 898 lines, `enUS_Settings.lua` 970 and `enUS_AutoThank.lua` 29. Sixteen files sit in the
-1000-1500 band (`modules/Library.lua` 1178, `settings/Editors.lua` 1246, `settings/SchemaMembers.lua` 1111,
-`modules/Surfaces.lua` 1114, `modules/Pad_Render.lua` 1056, `core/Compat.lua` 1050,
+`enUS.lua` is 898 lines, `enUS_Settings.lua` 1008 and `enUS_AutoThank.lua` 29. Seventeen files sit in the
+1000-1500 band (`modules/Library.lua` 1178, `settings/Editors.lua` 1246, `settings/SchemaMembers.lua` 1135,
+`modules/Surfaces.lua` 1114, `modules/Pad_Render.lua` 1067, `core/Compat.lua` 1050,
+`locales/enUS_Settings.lua` 1008,
 `settings/CalloutPopup.lua` 1014, `tests/test_page_groups.lua` 1281, `tests/test_callout_popup.lua` 1239,
 `tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_autothank.lua` 1185,
 `tests/test_pad.lua` 1076, `tests/test_skin_flip.lua` 1071, `tests/test_database.lua` 1029,
-`tests/test_builtins.lua` 1024; recounted 2026-12-31, QC-46); `tests/test_page_groups.lua` and
+`tests/test_builtins.lua` 1024; recounted 2026-12-31); `tests/test_page_groups.lua` and
 `tests/test_library.lua` are the nearest the cap, and the
 automated-test record's watch list gives each its disposition.

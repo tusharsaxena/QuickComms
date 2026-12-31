@@ -523,7 +523,7 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
          ------- What it sends -------         each action's line and bytes, or why it is
                                               skipped, the macro's bytes, and any lock
          (a gap)
-         [Cancel        ] [Save          ]
+         [Save          ] [Cancel        ]
          the line that names a field Save refused
 ```
 
@@ -590,7 +590,8 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
   texture path or id, Save writes it to `callout.icon`, and that row still answers `/qc`.
 
 - **The draft.** The popup edits a plain copy of the callout's fields (name, text, channel, emote,
-  ping, marker, icon) and its icon's glyph color (blank for Add: no emote, ping or marker). Choose icon… opens the icon browser over the popup; its Choose writes the
+  ping, marker, world marker, macro, cooldown, icon), its further wordings (`variants`) and its icon's
+  glyph color (blank for Add: a Line on the default channel and no other action). Choose icon… opens the icon browser over the popup; its Choose writes the
   draft's icon and color, the clear mark empties both, and the swatch writes the draft's color.
   An icon that is no glyph drops the draft's color. Every control writes the draft, never the
   profile, and What it sends bakes the draft, so it follows each edit before anything is saved. The
@@ -784,13 +785,13 @@ the Buttons tab's in `settings/SchemaMembers.lua`; General's Visibility rows sit
 Enabled, so General stays first. Window's and the Visibility rows keep their `pad.look.*` paths; Header's
 are `pad.header.*`, Section titles' `pad.section.*`. The Header defaults are the owner's
 (2026-10-20): 24 pixels tall (it
-was 18), Ka0s Prototype at 16 points, gold, outlined, with its shadow, over no background and no edge
+was 18), Ka0s Prototype at 16 points, gold, with its shadow and the skin's outline (From skin), over no background and no edge
 (its edge color white, for when a thickness is set). The header's text starts at the section titles' left
 edge (`PadLayout.PAD`) in every growth direction; the LOCKDOWN tag and the stale hint take the
 header's face, size, flags and shadow and keep their own red and gray. The minimize mark is the
 library's stock art (MIN-QC), painted in the skin's colors like the lock beside it. The section titles take the Section titles tab's Font block (it
 was the Window tab's Section titles block, `pad.look.font*`); by default (the owner's, 2026-10-20) 12
-points, gold, outlined, with their shadow. Section title height 0 is automatic, the height a title row
+points, gold, with their shadow and the skin's outline. Section title height 0 is automatic, the height a title row
 always had (grown with its font); above 0 every title row is that tall, its text centered in it. The
 tab's Background and Border draw a band behind each title across its row (a packed child's title: its
 block's width, as its right-click frame), with the text kept clear of the edge; by default there is
@@ -803,7 +804,7 @@ beside an icon. An icon-only button stays square around its icon whatever the si
 is drawn on a plain child laid over it, so it never hides the icon or label; its glow (off by default)
 is LibCustomGlow's effect around the whole button in one of the Icons tab's four styles, at that tab's
 knob defaults, on its own key beside the icon's glow, always on while enabled. The Buttons defaults are
-the owner's (2026-10-20): a #3F3F3F body at 25% opacity, a flat 1-pixel #EAEAEA edge at 10% (Border
+the owner's (2026-10-20): a #3F3F3F body at 25% opacity, a flat 1-pixel #3F3F3F edge at 10% (#EAEAEA until 2026-10-22) (Border
 style None is no border art, so the thickness draws a plain line), the small white label, the
 automatic height. Those are the stored values, drawn with their *Use the skin's ...* boxes unticked; ticked,
 the default, Ka0s Default draws the fuller button the owner ruled on 2026-11-01 (`qc.btnBg`, `qc.btnEdge`,
@@ -815,13 +816,13 @@ Shine strength is the skin's while *Use the skin's shine* is ticked (55 in every
 `qc.sliceShineStrength`), and its row grays out and keeps its value; unticked, the stored value draws.
 
 The Shine heading (shine overlay, 2026-10-21) follows Button glow: `pad.button.shineLook|shineStrength` and the
-pairs `shineTint`, `shineBloomA`, `shineBloomB` with their Use class color boxes. Shine look is None (the
-default), Gloss cap, Gloss fade, Glass orb, Frosted glass, Fluid glass, Bevel or Rim light: one overlay over the
-whole of every button (`NS.Shine.Apply`; owner, 2026-10-21: the plate, the icon and the label's chip,
+pairs `shineTint`, `shineBloomA`, `shineBloomB` with their Use class color boxes. Shine look is None,
+Gloss cap, Gloss fade, Glass orb, Frosted glass, Fluid glass, Bevel or Rim light (a pad starts on Gloss fade, a dial on Glass orb;
+owner, 2026-10-22): one overlay over the whole of every button (`NS.Shine.Apply`; owner, 2026-10-21: the plate, the icon and the label's chip,
 whatever the Button style), in three pieces so a wide button keeps the look's thin edges and an
 icon-only button is the art whole, above the icon and below the padlock, the label, the send flash and
 the hover.
-Shine strength (0 to 100, step 5, default 85) is its opacity and Shine color colors its light (its shade
+Shine strength (0 to 100, step 5; default 80 on a pad, 85 on a dial) is its opacity and Shine color colors its light (its shade
 stays dark). Strength and Shine color are grayed out at None; Bloom color A and B (pink and mint) color Fluid
 glass's two blooms and show only under it, through `shownWhen` (options-ui-§22). Each pad keeps its own; the Dial page's
 Wheel tab has the same heading for a dial.
@@ -975,8 +976,8 @@ Ring map stays a tab (QUI-L33).
   the disc outside the hub's circle, moving with its slice; a click anywhere in a used slice, the
   hub's edge to the rim, sends it, and a click inside the hub's circle goes up a ring or closes (a point in a gap belongs to the slice whose bearing it is in).
   Shine (shine overlay, 2026-10-21) is `dial.slice.shine*`, the Buttons tab's heading for the dial's
-  slices, with the same looks, range, defaults and gray-outs: each slice takes its own copy of the look,
-  placed and turned with its fill (so it follows the gap, the W/E layouts and every slice count), under
+  slices, with the same looks, range and gray-outs and its own defaults (Glass orb at 85): each slice takes its own copy of the look,
+  placed and turned with its fill (so it follows the gap and every slice count), under
   the slices' icons. Each look is the spec's "Dial slices": whole-disc art, Glass orb's bead and Fluid
   glass's blooms are cut to each slice with a mask, the bead kept round at every slice count, with no
   specular dots; Bevel raises every slice the same way, in the slice's own frame (owner, 2026-10-21). A
@@ -986,26 +987,26 @@ Ring map stays a tab (QUI-L33).
   saved settings are untouched). Hub, Hub border and Hub
   circle are `dial.hub.*`, each sub-part's size beside its color: Hub style (Solid circle, the default; Hollow ring; Target, a ring with a dot; Rimmed
   disc, a filled circle on a rimmed backdrop), Hub size (24 to 80, default 32 since 2026-10-22: the backdrop's width,
-  where the slices and the pointer start), Circle size (4 to 60, default 24), Line width (1 to 6,
-  grayed out unless the style draws a ring, under Solid circle and Rimmed disc), Backdrop color, Hub border size (0 to 6, default 1; Rimmed disc
+  where the slices and the pointer start), Circle size (4 to 60, default 24), Line thickness (1 to 6,
+  grayed out unless the style draws a ring, under Solid circle and Rimmed disc), Backdrop color, Hub border thickness (0 to 6, default 1; Rimmed disc
   always draws one), Hub border color and Circle color, each with Use class color; the circle
   brightens while the cursor is on the hub. Pointer is
-  `dial.slice.pointerShow`, `pointerSize` (10 to 48, default 20), `pointerOffset` (0 to 150, 0
+  `dial.slice.pointerShow`, `pointerSize` (10 to 48, default 24), `pointerOffset` (0 to 150, default 24, 0
   automatic: just outside the hub) and `pointerColor`: the chevron that turns toward the cursor
   (`ph:caret-up`), grayed out while Show pointer is off. The hub and the pointer always draw over the
   slices.
 - **Paging** (2026-10-21): a paged ring's row under the dial. Page row's Distance below labels is
   `dial.page.offset` (0 to 80 pixels, default 6) under the labels. Arrows: Arrow size `arrowSize` (12 to 48, default
   24), Arrow spacing `arrowGap` (0 to 60, default 10) from the indicators, Arrow color `arrowColor`
-  (the chevron, gold) and Arrow background `plateColor` (the round plate, the slices' fill). Page
-  indicator: Dot size `dotSize` (2 to 20, default 6; the pill's height too), Current page width
+  (the chevron, gold) and Arrow background color `plateColor` (the round plate, the slices' fill). Page
+  indicator: Dot size `dotSize` (2 to 20, default 8; the pill's height too), Current page width
   `pillWidth` (2 to 60, default 18; the dot size makes it a plain dot), Dot spacing `dotGap` (0 to
   30, default 6), Current page color `currentColor` (gold) and Other pages color `dotColor` (gray);
   then, under Indicator background (dial polish, 2026-10-21, so the row reads on a busy scene), Show indicator background
-  `dotBackShow` (default on), Indicator background `dotBackColor` (the plates' fill) and Background
+  `dotBackShow` (default on), Indicator background color `dotBackColor` (the plates' fill) and Background
   padding `dotBackPadding` (0 to 20, default 4): a rounded strip behind the row, as wide and tall as
   the indicators and their borders plus the padding each side, its color and padding grayed out
-  while off; under Indicator border, Dot border `dotBorder` (0 to 4 pixels, default 1, 0 shows None and draws none) and Dot
+  while off; under Indicator border, Dot border thickness `dotBorder` (0 to 4 pixels, default 2, 0 shows None and draws none) and Dot
   border color `dotBorderColor` (near black, grayed out at 0): an outline around every dot and the
   pill. Each color is a composed swatch pair with Use class color.
 - **No Binding tab** (the dial rework, 2026-10-21): the key is WoW's own binding of the dial's
@@ -1015,7 +1016,7 @@ Ring map stays a tab (QUI-L33).
   account-wide unless the player ticks Character Specific Keybindings there, and a dial past the
   fourth place has no entry.
 - **Ring map** (the Preview tab until item 020, QUI-L08): each ring, slice by slice, with its compass word (a clock position past eight
-  wedges; the first wedge is W, under Auto and, since the dial polish, a fixed count), marking the ring the dial opens on
+  wedges; the first wedge is N at every slice count), marking the ring the dial opens on
   and the wedges that open a ring. It is a listing (owner ruling R3); the drawn dial is the
   in-game preview (test mode, Preview as…).
 
