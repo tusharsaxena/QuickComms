@@ -106,7 +106,7 @@ On screen: the settings panel, the editor pages, the minimap button, the Comms P
 ## Module Map
 
 Every file, its kind, its TOC position and what it does is in [`module-map.md`](module-map.md). In
-short: `core/` holds the identity, fourteen of the setup files, the session state, the addon object and
+short: `core/` holds the identity, fifteen of the setup files, the session state, the addon object and
 its lifecycle, and the migration runner; `defaults/` the default values and the shipped built-in sets
 (seed data); `modules/` the modules and the diagnostics sections; `settings/` the schema, the panel
 pages and the slash table and its verb bodies. `locales/` holds the base locale, `enUS.lua` (the only
@@ -414,11 +414,11 @@ near the cap were split on 2026-12-31 (QC-47): `modules/Library.lua` (1494 lines
 `tests/test_page_groups_kept.lua` (190), and `tests/test_callout_popup.lua` (1380) its token and preview-line
 cases to `tests/test_callout_popup_tokens.lua` (168). Today
 `enUS.lua` is 898 lines, `enUS_Settings.lua` 1008 and `enUS_AutoThank.lua` 29. Seventeen files sit in the
-1000-1500 band (`modules/Library.lua` 1178, `settings/Editors.lua` 1223, `settings/SchemaMembers.lua` 1130,
-`modules/Surfaces.lua` 1114, `modules/Pad_Render.lua` 1067, `core/Compat.lua` 1050,
+1000-1500 band (`modules/Library.lua` 1207, `settings/Editors.lua` 1229, `settings/SchemaMembers.lua` 1130,
+`modules/Surfaces.lua` 1126, `modules/Pad_Render.lua` 1067, `core/Compat.lua` 1050,
 `locales/enUS_Settings.lua` 1008,
-`settings/CalloutPopup.lua` 1013, `tests/test_page_groups.lua` 1281, `tests/test_callout_popup.lua` 1239,
-`tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_autothank.lua` 1185,
+`settings/CalloutPopup.lua` 1019, `tests/test_page_groups.lua` 1281, `tests/test_callout_popup.lua` 1239,
+`tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_autothank.lua` 1176,
 `tests/test_pad.lua` 1076, `tests/test_skin_flip.lua` 1071, `tests/test_database.lua` 1029,
 `tests/test_builtins.lua` 1024; recounted 2026-12-31); `tests/test_page_groups.lua` and
 `tests/test_library.lua` are the nearest the cap, and the

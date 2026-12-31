@@ -156,11 +156,18 @@ Session-only, in `NS.State` (`core/State.lua` declares the shared ones) and rese
 | `whenOpen` | `settings/Groups_When.lua` | the drawers' open state (`openRows`); cleared by `settings/Editors.lua` on a profile switch | the When editor's open drawers, per group and condition |
 | `padTab` | `modules/Pad.lua` | `Pad.Wheel` and a tab click | per pad: the active tab (the collapsed state was session state here until MIN-QC; it is `pads[id].collapsed` now) |
 | `padCoolTimer`, `padFlashTimers` | `modules/Pad.lua` | `Pad.Cooldown`, the send-result listener; the stand-down | the guard dim and send-flash timers |
+| `dialCoolTimer`, `dialFlashTimers` | `modules/Dial.lua` | the dial's guard dim, the send-result listener, `Dial.PreviewSent`; the stand-down | the same two on the dial |
+| `glowTimers` | `modules/Glow.lua` | `Glow.Sent`; the stand-down | the After sending glows still running |
+| `surfacePrints` | `modules/Surfaces.lua` | a rebuild; dropped on a profile change and by the stand-down | what each pad and dial was last drawn from, so a stepped rebuild keeps one that did not move |
 | `surfacePlans`, `dialPlans`, `surfaceOrder`, `surfaceStale` | `modules/Surfaces.lua` | `S.ApplyAll`, the rebuild queued in combat; the stand-down | the plans, the floated order, the stale hints |
 | `sendQueue`, `sendEcho`, `echoTimers`, `lastSendAt`, `pendingTeardown` | `modules/SendEngine.lua` | the queue, the press, the echo handler, `SE.Teardown`; the stand-down | the combat-end queue, the presses awaiting an echo and their timers, the guard's last press, a stand-down held for combat's end |
+| `calloutCooldowns` | `modules/Cooldown.lua` | `CD.Stamp`, at a send | each callout's last send and its cooldown's length (QC-3) |
+| `previewCooldowns` | `modules/Cooldown.lua` | `CD.PreviewStarted`; `CD.ClearPreview` (test mode or a preview starting or ending, the stand-down) | the same for clicks in test mode and the previews, kept apart from the live stamps |
+| `situation`, `situationSignature`, `situationPending`, `situationTimer` | `modules/Situation.lua` | `Sit.RefreshNow`, `Sit.Refresh`; the stand-down | the last snapshot, its signature, and the one read a burst of events is waiting on |
+| `restrictionHints`, `restrictionSignature`, `combatEdge` | `modules/Restrictions.lua` | the restriction event, `R.Refresh`, `R.OnCombatEdge`; the stand-down | what each restriction event last said, the signature of the blocking reasons, and the last combat edge |
 | `restrictionLiftTimer` | `modules/Restrictions.lua` | `R.RefreshAfterLift`; canceled by the stand-down | the one pending late re-read after an encounter or a key ends |
 | `thankKnown` | `modules/AutoThank.lua` | `AT.Snapshot` (when the frame registers, on a full update), `AT.OnAura` (plain payloads, out of combat), `AT.Diff` | the plain set of the player's helpful aura instance ids, so a buff is offered once, when it is new |
-| `thankDirty` | `modules/AutoThank.lua` | `AT.OnAura` (in combat, or a secret payload), `AT.Snapshot`, `AT.Diff` | a change went unread: the after-combat diff catches it up |
+| `thankDirty` | `modules/AutoThank.lua` | `AT.OnAura` (in combat), `hold` (a payload or a read that is secret), `AT.Diff` | a change went unread: the after-combat diff catches it up |
 | `thankNeedsBaseline` | `modules/AutoThank.lua` | `AT.Snapshot` (set when its read is restricted, cleared when it succeeds) | the known set is no baseline (a login, /reload or registration in combat): the next diff re-snapshots quietly and offers nothing |
 | `thankHeld` | `modules/AutoThank.lua` | `hold` (a read outside combat failed), cleared when `AT.Diff` catches up | why a read is still owed, for the debug log and the report |
 | `thankCooldown` | `modules/AutoThank.lua` | `AT.Stamp`, at the offer | the last toast time per caster GUID and spell id, read against `thank.interval` |

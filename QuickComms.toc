@@ -99,7 +99,7 @@ core\LauncherSetup.lua
 # Defaults
 # LOAD-BEARING: publishes NS.C, which settings\Schema.lua and settings\Panel.lua take at load.
 defaults\Profile.lua
-# LOAD-BEARING: NS.BuiltIns and its helpers, used by the next nine files
+# LOAD-BEARING: NS.BuiltIns and its helpers, used by every BuiltIns_* file below
 defaults\BuiltIns.lua
 # LOAD-BEARING (b): each BuiltIns_* file appends its sets to NS.BuiltIns.order, the order every new
 # pad and dial is seeded in (modules\Library_Seed.lua SeededTops); tests\test_builtins.lua pins it. Keep

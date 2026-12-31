@@ -8,7 +8,7 @@ exists.
 
 **Sixty-eight shims**, counted the way documentation-§3 counts them
 (`cat core/Compat*.lua | grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answers `68`, recounted
-2026-12-16), one row each below, apart from two rows that each carry a pair (`PlayerRole` with
+2026-12-31), one row each below, apart from two rows that each carry a pair (`PlayerRole` with
 `AutomaticRole`, `RoleOverride` with `SetRoleOverride`). The two
 secret guards, `IsSecret` and `IsSafeKey`, are `LibKa0s-Compat-1.0`'s members, wired by assignment
 with a library-absent body and not counted; their contract is LibKa0s
