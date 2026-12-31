@@ -315,6 +315,7 @@ directories, never row by row: `docs/audits/`, `docs/reviews/`, `docs/automated-
 `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/`, `docs/settings-rework/<date>/` (the
 `/dev-copilot:wow-settings-rework` bundles), `docs/test-sim/<date>/` (the `/dev-copilot:wow-test-sim-mode-data`
 bundles), `docs/settings/<date>/` (the `/dev-copilot:wow-settings` review bundles),
+`docs/debug-coverage/<date>/` (the `/dev-copilot:wow-debug-coverage` bundles),
 `docs/pre-release-checklist/<date>/` (the pre-release check's record, frozen once a release tag
 carries it), `docs/superpowers/` (the design spec and the implementation
 plan) and `docs/investigations/`. This addon's own frozen stores, `docs/brainstorm/` and
