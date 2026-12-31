@@ -1311,7 +1311,7 @@ Total.
 - autothank test mode: a reused pool frame is armed again for a real offer after the sample
 - autothank test mode: test mode refused in combat shows no sample
 
-### test_settings_review.lua (23)
+### test_settings_review.lua (24)
 
 - settings review: [D-1] an untouched profile's toast lasts 10 seconds at scale 1, silent
 - settings review: [D-1] duration, scale and sound reach the toast, and a write keeps the range
@@ -1335,6 +1335,7 @@ Total.
 - settings review: [D-9] Faded opacity is a percent, and gray while Fade is Never
 - settings review: [D-10..D-15] a pixel row names its unit, and no label runs past 40 characters
 - settings review: [D-10..D-15] a row a switch grays says what it needs
+- settings review: [SR-1] a multiplier is a scale: Sparkle scale on both Icons tabs
 - settings review: [D-8] a control the page draws by hand says its default too
 
 ### test_sample_names.lua (9)
@@ -2779,7 +2780,7 @@ Total.
 | test_round8_sets.lua | 15 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
-| test_settings_review.lua | 23 |
+| test_settings_review.lua | 24 |
 | test_sample_names.lua | 9 |
 | test_dial_secure.lua | 20 |
 | test_preview.lua | 46 |
@@ -2840,4 +2841,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2386** |
+| **Total** | **2387** |

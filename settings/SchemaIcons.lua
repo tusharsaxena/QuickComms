@@ -63,7 +63,7 @@ local KNOB_TEXT = {
         L["How many sparkles circle the icon in each ring."] },
     autocastFrequency = { L["Auto cast sparkles"], L["Sparkle speed"],
         L["How fast the sparkles circle the icon. Higher is faster."] },
-    autocastScale = { L["Auto cast sparkles"], L["Sparkle size"], L["How big the sparkles are."] },
+    autocastScale = { L["Auto cast sparkles"], L["Sparkle scale"], L["Scales the sparkles."] },
     buttonFrequency = { L["Button (rotating rays)"], L["Ray speed"],
         L["How fast the rays turn. Higher is faster."] },
     procDuration = { L["Proc (flipbook)"], L["Loop duration (seconds)"],

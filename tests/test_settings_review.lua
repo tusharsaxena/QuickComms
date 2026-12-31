@@ -512,6 +512,15 @@ test("settings review: [D-10..D-15] a row a switch grays says what it needs", fu
     assertNil(tip(NS, m, "pad.button.shineFromSkin"):find("Needs", 1, true))
 end)
 
+test("settings review: [SR-1] a multiplier is a scale: Sparkle scale on both Icons tabs", function()
+    local NS, _, m = T.enableAddon()
+    for _, path in ipairs({ "pad.icon.autocastScale", "dial.icon.autocastScale" }) do
+        -- red under: the label that called it a size, the glossary's word for pixels
+        assertEqual(row(NS, path).label, "Sparkle scale", path)
+        assertEqual(tip(NS, m, path), "Scales the sparkles. Default: 1. Needs Show glow.", path)
+    end
+end)
+
 test("settings review: [D-8] a control the page draws by hand says its default too", function()
     local NS = T.enableAddon()
     local said = NS.addon.Settings.RowTip(row(NS, "group.inheritWhen"))
