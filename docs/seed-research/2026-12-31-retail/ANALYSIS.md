@@ -46,8 +46,15 @@ classes Adventurer and TRAVELER and the 13 `Initial` specs are rejected, and the
 - **TRAVELER (class 15).** The ruling's reason says the class has no `ChrSpecialization` row. That was
   true on 12.1.5.70783 and is not on 12.1.7.71586. The rejection stands until the owner rules again;
   the question is saved as `SEED:retail:classes:TRAVELER`. The tool does not propose the four new
-  specs, because it reads the specs of shipped classes only.
+  specs, because it reads the specs of shipped classes only. Ruled later the same day, below.
 - **2910 Tales of the Storyteller.** A raid map with dungeon finder rows and no journal entry. The
   header's rule leaves it out; a later build's journal entry would propose it.
 - **3029 Keystone Dungeons, 757 Baradin Hold, the season lists and the in-game confirmation** (smoke
   checks IDS-1 and BG-2) stand as the 2026-11-15 analysis left them.
+
+## The owner's ruling, later on 2026-12-31
+
+The owner answered `SEED:retail:classes:TRAVELER`: keep leaving it out. The rejection now carries a
+reason that is true of 12.1.7.71586: class 15 has specs of its own, but `CLASSES` holds the thirteen
+regular classes and the data does not show it is a class a player chooses. It was recorded through
+`seeds.py rule`, and `RULINGS.md` was written again. No list changed, and `apply` wrote nothing.

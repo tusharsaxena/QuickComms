@@ -12,7 +12,7 @@
     "ruling": "reject"
   },
   "classes:TRAVELER": {
-    "reason": "not a playable class: ChrClasses 15 has no ChrSpecialization row at all; CLASSES holds the 13 playable classes (header)",
+    "reason": "owner ruling 2026-12-31 (SEED:retail:classes:TRAVELER, keep leaving it out): since 12.1.7.71586 ChrClasses 15 has ChrSpecialization rows of its own (1492 Traveler, 1496 Witch, 1497 Slayer, 1498 Inquisitor), but CLASSES holds the 13 regular classes (header), and the data does not show it is a class a player chooses",
     "ruling": "reject"
   },
   "shipped:unlisted:instances:3029": {

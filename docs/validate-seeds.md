@@ -96,7 +96,8 @@ python3 -I tools/seeds/seeds.py rule --tsv <scratchpad>/retail.tsv --bundle docs
   - `arenas` (`map`): an arena map (`InstanceType` 4) `ARENAS` lacks. 559 and 562 are rejected
     by the header's exclusion;
   - `classes` (`chrclasses`): a `ChrClasses` token `CLASSES` lacks. Adventurer and TRAVELER are
-    not playable classes (rejected 2026-11-15);
+    not playable classes (rejected 2026-11-15; TRAVELER again by the owner on 2026-12-31, after
+    12.1.7.71586 gave it specs);
   - `specs` (`chrspec`): a `ChrSpecialization` row of a shipped class that `SPECS` lacks. The 13
     `Initial` rows (`OrderIndex` 4) are not a spec a player picks (rejected 2026-11-15).
 - **Flags** (`keep` or `remove`):
