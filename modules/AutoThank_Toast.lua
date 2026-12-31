@@ -162,7 +162,8 @@ local function armThank(frame, payload)
 end
 
 -- ── the fade (D26) ──────────────────────────────────────────────────────────────────────────────
--- The library has no fade, so an unclicked toast fades here over its last C.THANK.FADE seconds and
+-- The library's toast does not route through its fader (WidgetsFade), so an unclicked toast fades
+-- here over its last C.THANK.FADE seconds (docs/ARCHITECTURE.md, Documented deviations, QC-48) and
 -- the library's own timer hides it at the same moment. The pointer holds it as the library's hover
 -- pause does (the button sits inside the frame, so IsMouseOver covers it), pushing the due time by
 -- what it held; leaving with under a second left gives one second, the library's MIN_RESUME. A drag
