@@ -70,7 +70,9 @@ minimize button (or a left click on the header) folds the pad to its header, and
 `/reload` until you expand it. The drag strip has the
 gear, the X and a `?`, and right-clicking the strip also opens the settings. The X hides that one pad;
 `/qc show`, Show window on the minimap menu, or Show this pad on its settings page brings it back.
-`/qc toggle`, or the Toggle Comms Pads key, hides every pad until you bring them back. `/qc disable` switches the whole addon off until `/qc enable`.
+`/qc toggle`, or the Toggle Comms Pads key, hides every pad until you bring them back. A pad can also
+hide itself. Visibility on the Pad page's General tab shows it only in combat, only out of combat or only
+when a group is active, and Fade dims it out of combat or until the mouse is over it. `/qc disable` switches the whole addon off until `/qc enable`.
 
 ### The Comms Dial
 
@@ -93,7 +95,8 @@ most in), or one you pick on General → Behavior → Role, saved per character.
 ordinary groups, so change or delete what you like; Restore built-in groups puts back what you deleted.
 Right-click a group's title on a pad to edit it. The Pad and Dial pages set how each one looks, and
 New pad or New dial makes another; the first four dials each have their own key. A pad shows its groups
-as sections, one list or tabs that the mouse wheel switches. All of this is saved in a profile:
+as sections, one list or tabs that the mouse wheel switches. Hover a button or a slice to see what it
+sends; *Show callout tooltips* under General → Behavior turns that off. All of this is saved in a profile:
 `/qc profile` lists your profiles, and `/qc profile Name` switches to one.
 
 ### Test mode and Preview as
@@ -121,7 +124,8 @@ dial stay yours, and unticking *Use the skin's font* or *Use the skin's border* 
 
 The pads, the Preview as window, the callout editor and the debug window fade in when they open,
 and the Preview as window and the debug window fade out when they close. General → Window sets how
-long each fade takes, or turns them off; the dial keeps its own open and close animation.
+long each fade takes, or turns them off; the dial keeps its own open and close animation. *Tool window
+scale* on the same tab resizes the skin picker, the icon browser and the debug window.
 
 Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/qc` on its own (or `/qc config`) opens, and
 `/qc help` (or `/quickcomms help`) lists the commands.
@@ -143,7 +147,9 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/q
 - The text is prepared out of combat and loaded onto secure buttons, so a press sends it to the right
   channel even during a boss: say, yell, party, instance, raid, raid warning, General, emote, Smart
   group (instance, raid or party, whichever you are in) or Smart lead (raid warning when you can).
-  General falls back to say when you haven't joined it. An emote callout sends its text as a custom
+  General falls back to say when you haven't joined it. Alone, a Smart group or Smart lead callout
+  sends nothing unless you change *When you are solo* under General → Behavior: it can print the line to
+  you or send it to say. An emote callout sends its text as a custom
   emote (`/e`), on Retail and WoW Forever alike.
 - One press can do several things at once: send the line, perform one of the game's own emotes
   (`/point`, `/oom`, `/incoming`...) on your target, ping the target and mark it. "Kick on me" in party,
@@ -153,8 +159,7 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/q
 - A callout can also run a macro of your own, after everything else: type its lines into the editor's
   Macro box (`/cast [@focus] Kick`, `/use 13`, `/target`...), exactly as you would in the game's macro
   window. Nothing in braces is filled in. The macro gets whatever room the callout's other actions
-  leave of the 255 bytes; if it does not fit, it is left out and the rest still goes. A callout that
-  reaches you from someone else, through a shared or imported string, never brings its macro.
+  leave of the 255 bytes; if it does not fit, it is left out and the rest still goes.
 - You pick the emote from an A-to-Z dropdown in the callout editor; voice emotes play their sound.
   The built-in Emotes group, shown in the open world whatever your group, carries twenty: the voice
   calls first (`/incoming`, `/oom`, `/healme`...), then the social ones (`/wave`, `/thank`,
@@ -201,7 +206,9 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/q
   have extra wordings too; on an older profile they arrive only where you never edited the callout. Like
   the three above, Social waits in your groups list until you add it to a pad or dial.
 - After a press every button dims for about a second. On a boss the game quietly drops lines sent
-  faster than that, so if one never arrives you get a note in chat.
+  faster than that, so if one never arrives you get a note in chat. A callout can also play a sound as
+  it goes out: turn on *Play a sound on send* under General → Behavior, then pick the sound and the
+  volume slider it follows.
 - Text that starts with a slash command is refused: a callout's text is only ever chat. Slash commands
   go in the Macro box.
 
