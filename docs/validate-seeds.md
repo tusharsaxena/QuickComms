@@ -198,7 +198,7 @@ The same order and refusals as Retail.
 ### After
 
 - A new or removed map id: run `tools/derive-gameids.py --forever` and paste the `FOREVER_MAPS`
-  row it prints into `tests/test_gameids.lua`; update `docs/ARCHITECTURE.md`'s *Place lists* row
+  row it prints into `tests/test_gameids.lua`; update `docs/module-map.md`'s *Place lists* row
   (its counts and names).
 - Roll the `RE-VALIDATED against` line in `defaults/GameIds_Clients.lua`'s header.
 - Write the bundle's `ANALYSIS.md` by hand, in the 2026-11-15 bundle's shape.

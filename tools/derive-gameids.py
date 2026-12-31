@@ -68,7 +68,7 @@ DROPPED_ARENAS = {559: "Nagrand Arena (old)", 562: "zzOldBlade's Edge Arena"}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FOREVER_TABLES = ["Map", "GroupFinderActivity", "BattlemasterList"]
-FOREVER_BUILD = "1.60.1.70862"   # the WoW Forever build the extraction is from (product wowf)
+FOREVER_BUILD = "1.60.1.71619"   # the WoW Forever build the extraction is from (product wowf)
 PVP = 3                          # Map.InstanceType: a battleground
 # Battleground maps the group finder lists that no built-in set carries, by the lead's call (D3-R:
 # the battleground content kind already matches them). Each must still be listed and carried by no

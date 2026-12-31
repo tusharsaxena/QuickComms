@@ -254,7 +254,7 @@ local CLIENT_MAPS = {
 
 -- WoW Forever's own extraction, the same way: the Map table's InstanceType and name for every id
 -- defaults/GameIds_Clients.lua ships for Forever (its dungeons, its raids, and the Forever map ids its
--- battleground sets carry), as exported from Forever build 1.60.1.70862 (product wowf) by wago.tools.
+-- battleground sets carry), as exported from Forever build 1.60.1.71619 (product wowf) by wago.tools.
 -- Not authored data: `tools/derive-gameids.py --forever` re-derives every row and fails on a difference.
 local FOREVER_MAPS = {
     [389] = { type = 1, name = "Ragefire Chasm" },
@@ -299,6 +299,8 @@ local FOREVER_MAPS = {
     [2804] = { type = 2, name = "The Crystal Vale" },
     [2832] = { type = 2, name = "Nightmare Grove" },
     [2856] = { type = 2, name = "Scarlet Enclave" },
+    [2981] = { type = 2, name = "Hyjal Summit" },
+    [3052] = { type = 2, name = "The Barrow Deeps" },
     [489] = { type = 3, name = "Warsong Gulch" },
     [529] = { type = 3, name = "Arathi Basin" },
     [30] = { type = 3, name = "Alterac Valley" },
@@ -394,7 +396,7 @@ test("game ids: [QFE-F3] every WoW Forever id has its FOREVER_MAPS row, of its k
     local NS = T.newAddon()
     local F = NS.GameIds.BY_CLIENT.forever
     local shipped = {}
-    -- derived from Forever's own GroupFinderActivity and Map tables (build 1.60.1.70862), joined on map id
+    -- derived from Forever's own GroupFinderActivity and Map tables (build 1.60.1.71619), joined on map id
     for _, id in ipairs(F.DUNGEONS) do
         local row = FOREVER_MAPS[id]
         -- red under: a Forever dungeon id Forever's Map does not hold as a party map
@@ -425,7 +427,7 @@ test("game ids: [QFE-F3] every WoW Forever id has its FOREVER_MAPS row, of its k
     end
     for id in pairs(FOREVER_MAPS) do assertTrue(shipped[id], id .. "'s FOREVER_MAPS row is for a shipped id") end
     assertEqual(#F.DUNGEONS, 30, "the dungeons Forever's group finder lists (D1, D2, D3-R)")
-    assertEqual(#F.RAIDS, 12, "the six raids of ruling R1, Zul'Gurub (D1) and the group finder's five (D3-R)")
+    assertEqual(#F.RAIDS, 14, "the six raids of ruling R1, Zul'Gurub (D1), the group finder's five (D3-R) and its two new ones")
 end)
 
 -- The raid buffs a stranger can cast on the player (spec §9, D3's allowlist): only the single-target
