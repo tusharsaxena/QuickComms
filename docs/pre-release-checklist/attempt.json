@@ -864,6 +864,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "SETTINGS:words:Pad/Icons:sparkle-speed",
+      "asked_by": "settings",
+      "apply_in": "settings",
+      "kind": "settings",
+      "question": "Should the Sparkle speed slider on both Icons tabs get finer steps, so it can be dragged back to its default?",
+      "evidence": "defaults/Icons.lua:48",
+      "before": "The default is 0.125 and the slider moves in steps of 0.05, so once moved it lands on 0.1 or 0.15. Only the page's Defaults restores 0.125.",
+      "after": "The slider moves in steps of 0.025 and lands on 0.125. The default, the range and stored values stay as they are.",
+      "recommendation": "Leave: the difference cannot be seen, and Defaults restores it.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

@@ -26,5 +26,5 @@ As `01_INVENTORY.md` lists it. Neither decision moves a row.
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| D-1 | SR-1 | yes | `settings/SchemaIcons.lua`, `locales/enUS_Settings.lua` | `tests/test_settings_review.lua`, [SR-1] | SREV-15 | done | this commit |
+| D-1 | SR-1 | yes | `settings/SchemaIcons.lua`, `locales/enUS_Settings.lua` | `tests/test_settings_review.lua`, [SR-1] | SREV-15 | done | b4185f4b |
 | D-2 | UP-3 | yes | none here | none | none | handed off to the main session, for LibKa0s | none |
