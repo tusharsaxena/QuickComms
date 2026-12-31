@@ -775,7 +775,7 @@ Total.
 - editors: [FU-QC-LISTS] a view refresh runs a member-kept page as a switch; any structural ask in the frame wins
 - editors: [FU-QC-LISTS] RefreshLive reaches a live line among the page's refreshers, and no library refresher
 
-### test_callout_popup.lua (58)
+### test_callout_popup.lua (52)
 
 - popup: Add opens blank with Smart group
 - popup: edit opens filled in
@@ -790,11 +790,7 @@ Total.
 - popup: the callout deleted under an open popup closes it; a late Save writes nothing
 - popup: closing the settings window cancels
 - popup: Escape and a profile change cancel
-- popup: there is no token dropdown; an info glyph sits right of the Text label
-- popup: the info glyph's tooltip lists the tokens, {group1} to {group8} only for a raid channel
-- popup: leaving the info glyph leaves alone a tooltip another frame has taken since
 - popup: the preview is headed What it sends, a gap above Save then Cancel
-- callout helpers: TokenHelp folds {group1}-{group8} into one line and names {spell:ID}
 - popup: [icons] Choose icon… opens the browser; its Choose writes the draft's icon, not the callout
 - popup: [icons] a glyph chosen with a color: the draft carries both; the swatch writes the draft's color
 - popup: [icons] the clear glyph takes the draft's icon and color off; Save stores no icon
@@ -808,8 +804,6 @@ Total.
 - popup: without the template it keeps the dialog look and the shared close mark
 - popup: no scrollbar; the window's height follows the laid-out body
 - settings: there is no Callouts page
-- callout helpers: [phase 3] the token picker offers {group1}-{group8} only when the channel can resolve to Raid
-- callout helpers: PreviewLines says what a callout sends here, or why it sends nothing
 - popup: [icons] the draft carries the icon's color; Save writes icon and color in one act
 - popup: [icons] an icon chosen that is no glyph drops the draft's color, and Save clears it
 - popup: [icons] Add saves a glyph with its color; a malformed color stays open and names the field
@@ -835,6 +829,15 @@ Total.
 - popup: [CA-M2-8] no action at all is refused by the check, naming the rule, and nothing is created
 - popup: [CA-M2-8] a bad emote, ping or marker names its own field
 - popup: [CA-M2-8] a ping-only callout with an empty Line on a chat channel still saves
+
+### test_callout_popup_tokens.lua (6)
+
+- popup: there is no token dropdown; an info glyph sits right of the Text label
+- popup: the info glyph's tooltip lists the tokens, {group1} to {group8} only for a raid channel
+- popup: leaving the info glyph leaves alone a tooltip another frame has taken since
+- callout helpers: TokenHelp folds {group1}-{group8} into one line and names {spell:ID}
+- callout helpers: [phase 3] the token picker offers {group1}-{group8} only when the channel can resolve to Raid
+- callout helpers: PreviewLines says what a callout sends here, or why it sends nothing
 
 ### test_icon_browser.lua (15)
 
@@ -887,7 +890,7 @@ Total.
 - when: [arena] Add the arena you are in reads the live snapshot, and refuses outside an arena
 - when: [CA-M4-14] ContentValues is public, and the content row offers exactly its values
 
-### test_page_groups.lua (65)
+### test_page_groups.lua (57)
 
 - groups page: [LG-06] the band is PageHeader's own Flow group, the three widgets in it
 - groups page: [exit] a new group with a callout and a When shows first on the pad in that situation
@@ -946,14 +949,6 @@ Total.
 - groups page: a callout row colors each action and draws its marker as the raid target icon
 - groups page: [CA-M2-9] the edit glyph's tooltip says it edits the callout's actions
 - groups page: [CA-M2-9] What it sends reads each callout's one-line summary
-- groups page: [QC-PL-3] Reuse's list is built once per group and kept until the library or the profile changes
-- groups page: [QC-PL-3] What it sends draws a screen of rows, then the rest a frame at a time under the loading state
-- groups page: [QC-PL-3] the Callouts rows fill the same way, each joining the drag list as it is drawn; a redraw stops a fill
-- groups page: [PL-R review] a kept Reuse list follows a skin switch
-- groups page: [PL-R review] a list that fits its first screen leaves no fill under way
-- groups page: [PL-R review] hiding the page stops a fill under way, and the next show draws it whole
-- groups page: [FU-QC-REV] a stand-down with the page on screen leaves its list's first build to finish
-- groups page: [FU-QC-REV] with no pooled list in the library, the Callouts rows are plain rows, a screen first
 
 ### test_page_groups_nesting.lua (19)
 
@@ -976,6 +971,17 @@ Total.
 - groups page: [R4] EditGroup opens the Groups page on that group and keeps the tab it was on
 - groups page: [R4] EditGroup in combat prints the settings refusal and changes nothing
 - groups page: [R4] EditGroup of a group that is gone opens nothing
+
+### test_page_groups_kept.lua (8)
+
+- groups page: [QC-PL-3] Reuse's list is built once per group and kept until the library or the profile changes
+- groups page: [QC-PL-3] What it sends draws a screen of rows, then the rest a frame at a time under the loading state
+- groups page: [QC-PL-3] the Callouts rows fill the same way, each joining the drag list as it is drawn; a redraw stops a fill
+- groups page: [PL-R review] a kept Reuse list follows a skin switch
+- groups page: [PL-R review] a list that fits its first screen leaves no fill under way
+- groups page: [PL-R review] hiding the page stops a fill under way, and the next show draws it whole
+- groups page: [FU-QC-REV] a stand-down with the page on screen leaves its list's first build to finish
+- groups page: [FU-QC-REV] with no pooled list in the library, the Callouts rows are plain rows, a screen first
 
 ### test_page_pads.lua (28)
 
@@ -2762,12 +2768,14 @@ Total.
 | test_library.lua | 83 |
 | test_members.lua | 28 |
 | test_editors.lua | 34 |
-| test_callout_popup.lua | 58 |
+| test_callout_popup.lua | 52 |
+| test_callout_popup_tokens.lua | 6 |
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
 | test_groups_when.lua | 22 |
-| test_page_groups.lua | 65 |
+| test_page_groups.lua | 57 |
 | test_page_groups_nesting.lua | 19 |
+| test_page_groups_kept.lua | 8 |
 | test_page_pads.lua | 28 |
 | test_save_boxes.lua | 34 |
 | test_page_dials.lua | 28 |

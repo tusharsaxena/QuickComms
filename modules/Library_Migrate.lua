@@ -1,6 +1,6 @@
 local _, NS = ...
 -- modules/Library_Migrate.lua — the registry writer's schemaVersion steps (savedvariables-§1), kept
--- beside modules/Library.lua (which is at its line budget). core/Database.lua's runner calls each one
+-- beside modules/Library.lua and modules/Library_Seed.lua, its seeding. core/Database.lua's runner calls each one
 -- for every stored profile, with the raw profile table; each step is idempotent against a fresh
 -- default profile and leaves a damaged value as it found it.
 
@@ -572,7 +572,7 @@ local COMBO_NEW = {
         channel = "raid", glyph = "gi:heart-plus", iconColor = "40d040", emote = "HEALME" },
 }
 
--- A fresh stored callout from a frozen COMBO_NEW row, through seedCallout's field list (Library.lua),
+-- A fresh stored callout from a frozen COMBO_NEW row, through seedCallout's field list (Library_Seed.lua),
 -- never read from BuiltIns at run time (no shipped new row sets a ping or a marker). Returns its id.
 local function writeComboCallout(profile, row)
     local id = takeCalloutId(profile)

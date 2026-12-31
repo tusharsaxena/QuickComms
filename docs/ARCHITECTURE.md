@@ -158,8 +158,8 @@ reactions are `Settings.REACTIONS`, and `enabled` is `writeThrough` so `/qc enab
 lands on a load where the composers are hollow (options-ui-§1 route (a)).
 
 The structural registry (membership and order of the callouts, groups, pads and dials, `nextId`, the
-seeding records) has one writer, `modules/Library.lua`, with its schemaVersion steps in
-`modules/Library_Migrate.lua`; each user callout sits in exactly one user group. The shipped sets are
+seeding records) has one writer, `modules/Library.lua`, with its seeding in `modules/Library_Seed.lua` and its
+schemaVersion steps in `modules/Library_Migrate.lua`; each user callout sits in exactly one user group. The shipped sets are
 seed data, given to each profile once as ordinary groups; schema step 20 (`Library.MigrateComboCallouts`)
 gives a stored profile's unedited shipped callouts their new emote and the Dungeon and Raid sets their
 Heal me callout, from frozen tables, never from the shipped data at run time. `Library.Prepare` is the load pass after the
@@ -402,13 +402,18 @@ at 418. `tests/test_dial.lua` was split the same way at 1471 lines (2026-10-31):
 (CA-M0-3, 2026-11-11): the strings only `settings/` reads moved into the topic file
 `locales/enUS_Settings.lua`, so `enUS.lua` was 693 lines then, beside `enUS_Settings.lua` at 826, and
 `tests/test_locale.lua` holds the union gates and the placement both ways; auto-thank added a third
-topic file, `locales/enUS_AutoThank.lua`, the strings only `modules/AutoThank*.lua` reads. Today
+topic file, `locales/enUS_AutoThank.lua`, the strings only `modules/AutoThank*.lua` reads. Three files
+near the cap were split on 2026-12-31 (QC-47): `modules/Library.lua` (1494 lines) gave its seeding to
+`modules/Library_Seed.lua` (340), `tests/test_page_groups.lua` (1444) its long-list cases to
+`tests/test_page_groups_kept.lua` (190), and `tests/test_callout_popup.lua` (1380) its token and preview-line
+cases to `tests/test_callout_popup_tokens.lua` (168). Today
 `enUS.lua` is 898 lines, `enUS_Settings.lua` 967 and `enUS_AutoThank.lua` 29. Sixteen files sit in the
-1000-1500 band (`modules/Library.lua` 1494, `settings/Editors.lua` 1221, `settings/SchemaMembers.lua` 1106,
+1000-1500 band (`modules/Library.lua` 1178, `settings/Editors.lua` 1221, `settings/SchemaMembers.lua` 1106,
 `modules/Surfaces.lua` 1092, `modules/Pad_Render.lua` 1056, `core/Compat.lua` 1050,
-`settings/CalloutPopup.lua` 1013, `tests/test_page_groups.lua` 1444, `tests/test_callout_popup.lua` 1380,
+`settings/CalloutPopup.lua` 1013, `tests/test_page_groups.lua` 1281, `tests/test_callout_popup.lua` 1239,
 `tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_autothank.lua` 1185,
 `tests/test_pad.lua` 1076, `tests/test_skin_flip.lua` 1071, `tests/test_database.lua` 1029,
-`tests/test_builtins.lua` 1024; recounted 2026-12-22, FU-QC-REV); `modules/Library.lua` and
-`tests/test_page_groups.lua` are the nearest the cap, and the
+`tests/test_builtins.lua` 1024; recounted 2026-12-22, FU-QC-REV, and the
+three split files on 2026-12-31, QC-47); `tests/test_page_groups.lua` and
+`tests/test_library.lua` are the nearest the cap, and the
 automated-test record's watch list gives each its disposition.

@@ -2980,7 +2980,7 @@ The probe (QFE-F5; **code:** `settings/SlashVerbs.lua` `ProbeLines`, `core/Compa
   file has no `probe` table. `/qc help` lists `probe`. Result: owed (the expected result changed: AD-79-QC, 2026-11-18, moved the report lines to the debug console; it passed on 2026-11-10, owner, when they were in chat)
 
 The Dungeon set on Forever (QFE-C7, the lead's call; **code:** `defaults/GameIds_Clients.lua`
-`BUILTIN_WHEN`, `defaults/BuiltIns.lua` `WhenOf`, `modules/Library.lua` `seedGroup`).
+`BUILTIN_WHEN`, `defaults/BuiltIns.lua` `WhenOf`, `modules/Library_Seed.lua` `seedGroup`).
 
 - **FOREVER-24. The Dungeon set matches dungeons alone.** On a fresh Forever profile (FOREVER-14's
   `SmokeSeeds`), Groups → **Dungeon** → When → **Content** has Dungeon ticked and nothing else, and

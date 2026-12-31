@@ -136,7 +136,7 @@ test("client data: [QFE-F3] a fresh profile seeds the client's sets: no Arena se
     local NS = T.bootAddon({ clientData = true })
     local p, BI = NS.db.profile, NS.BuiltIns
     local have = origins(p)
-    -- red under: seedNew walking BuiltIns.order whole on Forever
+    -- red under: Seeding.SeedNew walking BuiltIns.order whole on Forever
     assertEqual(have["bi.arena"], (not FOREVER) or nil, "the Arena set")
     assertTrue(have["bi.mplus"], "the Dungeon set, on both clients (C7)")
     assertTrue(have["bi.raid"] and have["bi.world"] and have["bi.bg"] and have["bi.group"], "the rest")
