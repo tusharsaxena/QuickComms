@@ -32,8 +32,8 @@ marked as such rather than listed as a requirement.
 - **Large data: none** (performance-§14). Quick Comms loads no LoadOnDemand addon and calls neither
   LibKa0s-ForeverDB-1.0 nor QuestieDB. Its own seed tables (`defaults/*.lua`, about 112 KB of
   source) load with the TOC, and seeding a fresh profile takes 1-2 ms at `OnInitialize`. The
-  vendored `ForeverDB.lua` and `RecipesForever.lua` parse with the library and are never called
-  (the perf audit's X-12, a LibKa0s matter). `tests/run.lua` runs the kit's `test_foreverdb_loads`
+  library's `ForeverDB.lua` and `RecipesForever.lua` are not shipped: `CLAUDE.md`'s
+  `LibKa0s forever: no.` line leaves them out of the vendored copy. `tests/run.lua` runs the kit's `test_foreverdb_loads`
   check, which fails if addon code ever loads ForeverDB itself.
 
 ## Development — the contributor toolchain
