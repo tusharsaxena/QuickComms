@@ -135,9 +135,7 @@ function PD.SetOffset(id, axis, text)
 end
 
 function PD.ResetPoint(id)
-    local ok = NS.SchemaRuntime.Set("pad.point", nil, id) == true
-    if ok then Ed.DropOffsets(PAGE, NS.db.profile.pads[id]) end   -- typed and not saved: the reset's too
-    return ok
+    return (NS.SchemaRuntime.Set("pad.point", nil, id)) == true
 end
 
 local function groupLabel(gid, active)
@@ -249,8 +247,7 @@ local function renderLayout(ctx, rows)
     end
     local list = Ed.Scalar(rows)
     local place, reset = Ed.PositionRows({
-        page = "pads", member = NS.db.profile.pads[id],
-        tooltip = L["Pixels from the pad's anchor. Press Enter or click Save to store it."],
+        page = "pads", tooltip = L["Pixels from the pad's anchor. Press Enter to apply."],
         point = function() return PD.Point(id) end, default = NS.Pad.DEFAULT_POINT,
         setOffset = function(axis, text) return PD.SetOffset(id, axis, text) end,
         resetText = L["Reset this pad's position"], resetTooltip = L["Put this pad back in its default place."],

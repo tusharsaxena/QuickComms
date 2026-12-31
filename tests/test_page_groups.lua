@@ -627,8 +627,8 @@ test("groups page: [review 5] the When tab refuses an upside-down key-level rang
     box:__fire("OnEnterPressed", "10")
     assertTrue(table.concat(m.prints, "\n"):find("The lowest key level is above the highest.", 1, true) ~= nil)
     assertNil(NS.db.profile.groups[gid].when.keyLevel.max)
-    -- red under: the stored end put back over a refused level (options-ui-§36: it stays, not saved)
-    assertEqual(box.text, "10")
+    -- red under: leave a refused box holding the refused number
+    assertEqual(box.text, "", "[final 27] the box shows the stored end again")
 end)
 
 local function countApply(NS)

@@ -73,12 +73,7 @@ local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
           validate = function(v) return v == NS.Preview.OFF or NS.Preview.FindPreset(v) ~= nil end },
     }),
     -- Reset position resets every pad and dial anchor (spec §10.4).
-    onResetPosition  = function()
-        if not (NS.Surfaces and NS.Surfaces.ResetPositions) then return end
-        NS.Surfaces.ResetPositions()
-        Settings.Editors.DropOffsets("pads")    -- typed and not saved: the reset's too
-        Settings.Editors.DropOffsets("dials")
-    end,
+    onResetPosition  = function() if NS.Surfaces and NS.Surfaces.ResetPositions then NS.Surfaces.ResetPositions() end end,
     onResetAll       = Settings.AskResetAll,
 }
 

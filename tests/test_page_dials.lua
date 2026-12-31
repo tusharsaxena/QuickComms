@@ -77,15 +77,17 @@ test("dials page: Layout and animation writes slices per ring and where it opens
     assertNil(NS.db.profile.dials.d2.point)
 end)
 
-test("dials page: a refused X or Y says why and moves nothing", function()
+test("dials page: a refused X or Y says why and puts the box back to the stored offset", function()
     local NS, m, P = open()
     P.find(P.tab("dials", "Layout and animation"), "EditBox", "X offset (px)"):__fire("OnEnterPressed", "40")
-    -- what the refused box shows: tests/test_save_boxes.lua
     local xbox = P.find(P.tab("dials", "Layout and animation"), "EditBox", "X offset (px)")
     m.prints = {}
+    xbox:SetText("90000")   -- as the player's typing leaves it
     xbox:__fire("OnEnterPressed", "90000")
     assertEqual(NS.db.profile.dials.d2.point[3], 40, "off the screen: refused")
     assertTrue(table.concat(m.prints, "\n"):find("off the screen", 1, true) ~= nil, "with its reason")
+    -- red under: leave a refused box holding the refused text
+    assertEqual(xbox.text, "40")
 end)
 
 test("dials page: Defaults puts the dial's rows back as one act, and keeps its key and position", function()

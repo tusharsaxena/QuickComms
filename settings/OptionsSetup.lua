@@ -144,11 +144,6 @@ if not lib then
     H.KeepDefer              = function()
         return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
     end
-    -- The save box (LibKa0s v1.151.0, OptionsSaveBox minor 1). No box is drawn on this path: none is
-    -- made, none has a state, and there is no unsaved text to drop.
-    H.SaveBox                = function() return nil end
-    H.SaveBoxState           = function() return nil end
-    H.DropSaveDrafts         = function() end
     H.CreateOptionsPanel   = function() sayAtLoad() end
     H.OpenOptionsPanel     = function() sayOnConfig() end
     return
@@ -161,8 +156,8 @@ local O = lib:New({
     print = function(line) NS.Print(line) end,
     debug = function(tag, fmt, ...) NS.Debug(tag, fmt, ...) end,
     get          = NS.SchemaRuntime.Get,
-    -- A refused write says why, as the CLI does. The library reads the answer: a refused text stays in its
-    -- box, not saved (options-ui-§36), and any other widget's refresh puts it back to the stored value.
+    -- A refused write says why, as the CLI does (the library drops set's answer); the widget's own
+    -- refresh puts it back to the stored value.
     set          = function(path, value, id)
         local ok, err, why = NS.SchemaRuntime.Set(path, value, id)
         if not ok then NS.Print(tostring(why or err)) end

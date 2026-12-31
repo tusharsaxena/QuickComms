@@ -21,8 +21,7 @@ suspend takes the same latch's `perf` hold.
 
 ## Today: a profile event
 
-AceDB's switch, copy or reset → `reloadProfile` (`core/QuickComms.lua`): text typed into a
-settings box and not saved dropped (`DropSaveDrafts`, options-ui-§36), the first-run skin picker
+AceDB's switch, copy or reset → `reloadProfile` (`core/QuickComms.lua`): the first-run skin picker
 taken down unseen (`NS.HideSkinPicker`), the migrations, `Library.Prepare()` (the default pad and dial
 and the seeded sets once, a newly shipped set seeded, the registry repaired, a bad parent dropped,
 `nextId` lifted), the incoming profile's skin (`NS.ApplySkinChoice`: every recorded frame repainted,

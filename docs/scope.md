@@ -82,8 +82,7 @@ Preview as fade in a pad its visibility hid.
 Since 2.2.0 (the settings review of 2026-12-30, `settings/2026-12-30`): the thank toast has a duration, a scale, a
 sound and a button that puts it back, and auto-thank a minimum buff duration and a thanks interval; the
 player picks which sound a sent callout plays and the volume slider it follows; callout tooltips can be
-turned off; and Tool window scale sizes the library's own windows (LibKa0s#167). A stored text box saves on
-Enter or its Save button and shows whether it is saved (options-ui-§36, 2026-12-31).
+turned off; and Tool window scale sizes the library's own windows (LibKa0s#167).
 
 ## What it deliberately does not do
 

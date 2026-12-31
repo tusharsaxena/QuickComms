@@ -54,7 +54,7 @@ Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBO
 LibSharedMedia, LibDataBroker, LibDBIcon
 and LibCustomGlow-1.0 (the Icons tab's glows, resolved at call time by LibKa0s-Glow-1.0 and optional; versions and
 licenses in `DEPENDENCIES.md`) are vendored under `libs/`, and so is the whole
-LibKa0s v1.151.1 payload, of which 22 majors are used: eighteen through a setup file each, and four
+LibKa0s v1.152.0 payload, of which 22 majors are used: eighteen through a setup file each, and four
 (the table's last rows) looked up where they are needed (`DEPENDENCIES.md` lists the toolchain):
 
 | Major | Setup file | Gives |
@@ -414,10 +414,10 @@ near the cap were split on 2026-12-31 (QC-47): `modules/Library.lua` (1494 lines
 `tests/test_page_groups_kept.lua` (190), and `tests/test_callout_popup.lua` (1380) its token and preview-line
 cases to `tests/test_callout_popup_tokens.lua` (168). Today
 `enUS.lua` is 898 lines, `enUS_Settings.lua` 1008 and `enUS_AutoThank.lua` 29. Seventeen files sit in the
-1000-1500 band (`modules/Library.lua` 1178, `settings/Editors.lua` 1246, `settings/SchemaMembers.lua` 1135,
+1000-1500 band (`modules/Library.lua` 1178, `settings/Editors.lua` 1223, `settings/SchemaMembers.lua` 1130,
 `modules/Surfaces.lua` 1114, `modules/Pad_Render.lua` 1067, `core/Compat.lua` 1050,
 `locales/enUS_Settings.lua` 1008,
-`settings/CalloutPopup.lua` 1014, `tests/test_page_groups.lua` 1281, `tests/test_callout_popup.lua` 1239,
+`settings/CalloutPopup.lua` 1013, `tests/test_page_groups.lua` 1281, `tests/test_callout_popup.lua` 1239,
 `tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_autothank.lua` 1185,
 `tests/test_pad.lua` 1076, `tests/test_skin_flip.lua` 1071, `tests/test_database.lua` 1029,
 `tests/test_builtins.lua` 1024; recounted 2026-12-31); `tests/test_page_groups.lua` and

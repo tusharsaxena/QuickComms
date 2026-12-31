@@ -248,7 +248,7 @@ local ROWS = {
     -- reset never blanks them.
     { path = "callout.name", instance = "callout", type = "string", dialogControl = "EditBox",
       maxLetters = Lib.NAME_MAX, page = "callouts", group = GENERAL, label = L["Name"],
-      desc = L["What the button and the lists call this callout."],
+      desc = L["What the button and the lists call this callout. Press Enter to apply."],
       validate = check(Lib.ValidName) },
     { path = "callout.text", instance = "callout", type = "string", dialogControl = "EditBox",
       maxLetters = 255, page = "callouts", group = GENERAL, label = L["Text"],
@@ -325,7 +325,7 @@ local ROWS = {
     -- Groups page (spec §13.1, §13.2).
     { path = "group.name", instance = "group", type = "string", dialogControl = "EditBox",
       maxLetters = Lib.NAME_MAX, page = "groups", group = GENERAL, label = L["Name"],
-      desc = L["What the pad's section and the lists call this group. Press Enter or click Save to store it."],
+      desc = L["What the pad's section and the lists call this group. Press Enter to apply."],
       validate = check(Lib.ValidName) },
     { path = "group.icon", instance = "group", type = "string", dialogControl = "EditBox", default = false,
       page = "groups", group = GENERAL, label = L["Icon"],
@@ -364,7 +364,7 @@ local ROWS = {
     -- Pad page (spec §10.2, §10.3, §13.1).
     { path = "pad.name", instance = "pad", type = "string", dialogControl = "EditBox", maxLetters = Lib.NAME_MAX,
       page = "pads", group = GENERAL, label = L["Name"],
-      desc = L["What the drag strip and the lists call this pad. Press Enter or click Save to store it."],
+      desc = L["What the drag strip and the lists call this pad. Press Enter to apply."],
       validate = check(Lib.ValidName) },
     { path = "pad.enabled", instance = "pad", type = "bool", default = T.pad.enabled,
       page = "pads", group = GENERAL, label = L["Enable this pad"],
@@ -434,7 +434,7 @@ local ROWS = {
     -- row (owner ruling R5: depth is §11.3's limit, warned about on the Groups tab).
     { path = "dial.name", instance = "dial", type = "string", dialogControl = "EditBox", maxLetters = Lib.NAME_MAX,
       page = "dials", group = GENERAL, label = L["Name"],
-      desc = L["What the lists and the dial's first ring call this dial. Press Enter or click Save to store it."],
+      desc = L["What the lists and the dial's first ring call this dial. Press Enter to apply."],
       validate = check(Lib.ValidName) },
     { path = "dial.enabled", instance = "dial", type = "bool", default = T.dial.enabled,
       page = "dials", group = GENERAL, label = L["Enable this dial"],
@@ -1100,13 +1100,8 @@ animRows(L["Close"], "close", L["How this leaves when it closes. None hides it a
 -- LIBRARY_CHANGED).
 -- A group that takes a parent leaves every surface in the same act (Library.SettleParent).
 local ICON_ROWS = { ["callout.icon"] = true, ["group.icon"] = true }
--- A text row's unsaved text belongs to the member its page shows (options-ui-§36): the library cannot
--- tell that from the path, since the member is the seam's root. A callout has no page of its own.
 for _, row in ipairs(ROWS) do
     local kind, path = row.instance, row.path
-    if row.dialogControl == "EditBox" and kind ~= "callout" then
-        row.draftKey = function() return Lib.Member(kind, NS.addon.Settings.EditingId(kind)) end
-    end
     row.onChange = function(_, id) Lib.Touch(kind, id, path) end
     if path == "pad.collapsed" then
         row.onChange = function(_, id) return NS.Pad.Refold(id) end

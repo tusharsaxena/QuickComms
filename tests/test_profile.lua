@@ -57,22 +57,6 @@ test("profile: schema version target is 15 (a dial still on the old animation de
     assertEqual(NS.db.global.schemaVersion, NS.SCHEMA_VERSION)
 end)
 
--- Unsaved text in the settings boxes was typed under the profile that is gone (options-ui-§36).
-test("profile: a switch, a copy and a reset each drop the boxes' unsaved text, before anything else", function()
-    -- red under: no DropSaveDrafts in reloadProfile, or one after the refresh, which would bring the
-    -- old profile's text back into the new profile's boxes.
-    local NS = T.bootAddon()
-    local H, order = NS.addon.Settings.Helpers, {}
-    local drop, hide, refresh = H.DropSaveDrafts, NS.HideSkinPicker, H.RefreshAll
-    H.DropSaveDrafts = function(rows) order[#order + 1] = rows == nil and "drop" or "some" return drop(rows) end
-    NS.HideSkinPicker = function(...) order[#order + 1] = "picker" return hide(...) end
-    H.RefreshAll = function(...) order[#order + 1] = "refresh" return refresh(...) end
-    NS.db:SetProfile("Other")
-    NS.db:CopyProfile("Default")
-    NS.db:ResetProfile()
-    assertEqual(table.concat(order, ","), "drop,picker,refresh,drop,picker,refresh,drop,picker,refresh")
-end)
-
 -- ── Prepare keeps one owner per callout (2026-10-17-callouts-owned-by-groups-design.md) ────
 
 -- A booted profile where c1 sits in g1 and g2 (a shared callout, as earlier builds stored one) and

@@ -42,7 +42,7 @@ local _, NS = ...
 -- fallback), so there is no delay or tap-action control, and depth is no control (owner ruling R5).
 -- The Ring map tab is a listing, not a drawn wheel (owner ruling R3): the wheel itself shows in game
 -- (test mode and Preview as… open dial 1). As settings/Pads.lua: New dial takes the lowest free
--- number, a refused X or Y says why and stays in its box, not saved, and Defaults is one act (Library.Batch)
+-- number, a refused X or Y says why and puts the box back, and Defaults is one act (Library.Batch)
 -- that keeps the dial's position.
 
 local QC = NS.addon
@@ -124,9 +124,7 @@ function DD.SetOffset(id, axis, text)
 end
 
 function DD.ResetPoint(id)
-    local ok = NS.SchemaRuntime.Set("dial.point", nil, id) == true
-    if ok then Ed.DropOffsets(PAGE, NS.db.profile.dials[id]) end   -- typed and not saved: the reset's too
-    return ok
+    return (NS.SchemaRuntime.Set("dial.point", nil, id)) == true
 end
 
 -- Plans the page builds to look at (the Ring map listing) are not a surface's bake: they stay out of
@@ -254,8 +252,7 @@ local function renderLayout(ctx, rows)
         return
     end
     local place, reset = Ed.PositionRows({
-        page = "dials", group = LAYOUT, member = NS.db.profile.dials[id],
-        tooltip = L["Pixels from the middle of the screen. Press Enter or click Save to store it."],
+        page = "dials", group = LAYOUT, tooltip = L["Pixels from the middle of the screen. Press Enter to apply."],
         point = function() return DD.Point(id) end, default = NS.Library.DIAL_DEFAULT_POINT,
         setOffset = function(axis, text) return DD.SetOffset(id, axis, text) end,
         resetText = L["Reset this dial's position"], resetTooltip = L["Put this dial back in the middle of the screen."],

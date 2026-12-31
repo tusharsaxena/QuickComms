@@ -174,14 +174,13 @@ Total.
 - database: [QCS-4] NS.MoveProbeStore moves global.probes into global.probe, keeps a client already there, and is idempotent
 - database: [QCS-4] the runner from 21 runs step 22 once, moving the stored probes
 
-### test_profile.lua (13)
+### test_profile.lua (12)
 
 - profile: behavior defaults match spec §5.1
 - profile: collections exist; default nextId is 1, past every seeded id after boot
 - profile: every behavior row resolves through the seam
 - profile: the spam guard clamps to 0.6-2.0 and fallback refuses unknown values
 - profile: schema version target is 15 (a dial still on the old animation defaults moved)
-- profile: a switch, a copy and a reset each drop the boxes' unsaved text, before anything else
 - prepare: a callout held by two groups is split into a copy
 - prepare: a split copy of a seeded callout keeps no origin
 - prepare: a callout held by no group is dropped
@@ -1014,50 +1013,13 @@ Total.
 - page pads: [polish] the page is titled Pad
 - page pads: [polish] no user-facing string sends the player to a Comms Pad or Comms Dial page
 
-### test_save_boxes.lua (34)
-
-- save box: Lowest key level: typing, leaving and a page redraw store nothing and keep the text
-- save box: Lowest key level: Enter stores the level, and so does the Save button
-- save box: Lowest key level: Escape puts the stored level back and lets go of the keys
-- save box: Lowest key level: a refused level is said in chat and stays in the box, not saved
-- save box: Lowest key level: emptied and saved, that end has no limit
-- save box: Lowest key level: unsaved text stays with its group and its end of the range
-- save box: Lowest key level: a level written elsewhere shows, or waits under unsaved text
-- save box: Highest key level: typing, leaving and a page redraw store nothing and keep the text
-- save box: Highest key level: Enter stores the level, and so does the Save button
-- save box: Highest key level: Escape puts the stored level back and lets go of the keys
-- save box: Highest key level: a refused level is said in chat and stays in the box, not saved
-- save box: Highest key level: emptied and saved, that end has no limit
-- save box: Highest key level: unsaved text stays with its group and its end of the range
-- save box: Highest key level: a level written elsewhere shows, or waits under unsaved text
-- save box: a group that inherits its When shows its parent's stored levels, never unsaved text
-- save box: Groups Name: unsaved text survives a redraw, and stays with its group
-- save box: Groups Name: a refused value stays in the box, not saved
-- save box: Pad Name: unsaved text survives a redraw, and stays with its pad
-- save box: Pad Name: a refused value stays in the box, not saved
-- save box: Dial Name: unsaved text survives a redraw, and stays with its dial
-- save box: Dial Name: a refused value stays in the box, not saved
-- save box: Pad X offset (px): unsaved text survives a redraw, and stays with its pad
-- save box: Pad X offset (px): a refused value stays in the box, not saved
-- save box: Dial Y offset (px): unsaved text survives a redraw, and stays with its dial
-- save box: Dial Y offset (px): a refused value stays in the box, not saved
-- save box: Whisper text keeps unsaved text through a redraw, and a profile switch drops it
-- save box: a page's Defaults drops the unsaved text of a row it puts back, and keeps a Name's
-- save box: a profile switch drops a group's unsaved key level
-- save box: the callout editor's Name is a plain box, stored by the editor's own Save
-- save box: every EditBox a settings file makes itself is a save box
-- save box: Reset this pad's position drops that pad's unsaved offsets and no other's
-- save box: General's Reset position drops every pad's unsaved offsets
-- save box: Reset this dial's position drops that dial's unsaved offsets and no other's
-- save box: General's Reset position drops every dial's unsaved offsets
-
 ### test_page_dials.lua (28)
 
 - dials page: New dial makes a second dial holding every built-in, selects it, and builds QuickCommsDial2
 - dials page: New dial takes the lowest free number, so a delete never leads to two names alike
 - dials page: General has no Preview as (it is in Master controls); Enabled off takes the dial down
 - dials page: Layout and animation writes slices per ring and where it opens; X and Y move the dial; Reset puts it back
-- dials page: a refused X or Y says why and moves nothing
+- dials page: a refused X or Y says why and puts the box back to the stored offset
 - dials page: Defaults puts the dial's rows back as one act, and keeps its key and position
 - dials page: [dial rework] no Binding tab: the key is set in Options -> Keybindings alone
 - dials page: Groups switches Categories and Flat, and reorders the dial's groups
@@ -2773,7 +2735,7 @@ Total.
 | test_surface_parity.lua | 21 |
 | test_setup.lua | 29 |
 | test_database.lua | 36 |
-| test_profile.lua | 13 |
+| test_profile.lua | 12 |
 | test_schema.lua | 32 |
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
@@ -2804,7 +2766,6 @@ Total.
 | test_page_groups_nesting.lua | 19 |
 | test_page_groups_kept.lua | 8 |
 | test_page_pads.lua | 28 |
-| test_save_boxes.lua | 34 |
 | test_page_dials.lua | 28 |
 | test_flush_notes.lua | 7 |
 | test_check.lua | 9 |
@@ -2878,4 +2839,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2420** |
+| **Total** | **2385** |

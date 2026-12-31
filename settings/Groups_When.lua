@@ -398,28 +398,22 @@ local function checkLine(cells)
     end }
 end
 
--- The two ends of the range, each the library's save box (options-ui-§36): stored on Enter or its Save
--- button, and a refused level (its line already printed) stays in the box, not saved. Unsaved text is
--- kept for its group and its end, except on a read-only drawer (an inherited When), which shows the
--- parent's stored levels alone.
 local function renderKeyLevel(ctx, gid)
+    local kl = fresh(gid).keyLevel or {}
     local function box(label, field)
         return { make = function(c, parent, rel)
-            local h = H()
-            local eb = h.AceGUI:Create("EditBox")
+            local eb = H().AceGUI:Create("EditBox")
             eb:SetLabel(label)
+            eb:SetText(kl[field] and tostring(kl[field]) or "")
             eb:SetRelativeWidth(rel or 0.5)
             if c.__renderDisabled then eb:SetDisabled(true) end
-            local opts = {
-                draftKey = not c.__renderDisabled and ("when.keyLevel.%s:%s"):format(field, gid) or nil,
-                stored = function()
-                    local n = (fresh(gid).keyLevel or {})[field]
-                    return n and tostring(n) or ""
-                end,
-                onSave = function(text) return W.SetKeyField(gid, field, text) end,
-            }
-            h.SaveBox(eb, opts)
-            c.refreshers[#c.refreshers + 1] = function() h.SaveBox(eb, opts) end
+            eb:SetCallback("OnEnterPressed", function(_, _, text)
+                -- A refusal (its line already printed) puts the box back to the stored end.
+                if not W.SetKeyField(gid, field, text) then
+                    local stored = (fresh(gid).keyLevel or {})[field]
+                    eb:SetText(stored and tostring(stored) or "")
+                end
+            end)
             parent:AddChild(eb)
             return eb
         end }

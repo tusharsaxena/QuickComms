@@ -54,31 +54,6 @@ Glow *Show glow*, Tint *Icon color*, Shine tint *Shine color*, Hub border size *
 Hub circle's Line width *Line thickness (px)*, Dot border *Dot border thickness (px, 0 = none)*, Arrow
 background *Arrow background color* and the Indicator background swatch *Indicator background color*.
 
-## Text boxes
-
-Every one-line box whose text is stored is the library's save box (options-ui-§36, LibKa0s v1.151.1). It
-stores on Enter or on the Save button inside it, never on leaving it. Its edge is orange while the text is
-not saved and green for two seconds after a save; then the button reads *Saved* with a check mark. Escape puts
-the stored text back. A refused text stays in the box, not saved, with its reason in chat.
-
-| Box | Page | Drawn by | Unsaved text is kept for |
-|---|---|---|---|
-| Name | Groups, Pad and Dial, General | the library's row | the member (`draftKey`, `settings/SchemaMembers.lua`) |
-| X offset (px), Y offset (px) | Pad, Layout; Dial, Layout and animation | the library's row | the member (`spec.member` of `Ed.PositionRows`) |
-| Lowest and Highest key level | Groups, When | `O.SaveBox` (`renderKeyLevel`) | the group and the end of the range |
-| Whisper text | Auto-thank, General | the library's row | the profile |
-
-Unsaved text comes back after a tab click, another member or a redraw, and never shows on another member.
-It lasts until it is saved, taken back or the session ends; a profile switch, copy or reset drops it, and so
-does the page's Defaults for each row it puts back, on the member the page shows; a Name has no default, so its
-unsaved text stays. *Reset this pad's position* and *Reset this dial's position* drop
-that member's unsaved offsets, and General's *Reset position* drops every pad's and dial's. A key level or a Name saved draws its page again on the next frame
-(`Ed.STRUCTURAL`), and the new box keeps the green for what is left of the two seconds.
-
-Not save boxes: the callout editor's Name, Text and Macro (its own Save is the save), the When tab's *Add
-a…* boxes (the library's id lists, with their own Add), the icon browser's search, the Wowhead address (a copy
-box) and AceDBOptions' own box on the Profiles page.
-
 ## General → Master controls
 
 Composed by `Helpers.MasterControls` from one declaration (`settings/Panel.lua`), canonical rows in
@@ -393,7 +368,7 @@ header   > Key level                                               10 to 15
 - **The drawer**: a box joined under the header (the header's bottom corners square off and its
   edge goes gold while it is open), its rows lined up under the condition's name. Content,
   difficulty, group, leadership, class, specialization (the classes picked, else the player's) and
-  role are checkboxes in three columns; the key level is a Lowest and a Highest save box ([Text boxes](#text-boxes)); instances,
+  role are checkboxes in three columns; the key level is a Lowest and a Highest box; instances,
   battlegrounds, arenas and characters (`Name-Realm`) are the library's IdList, each with an
   add-the-one-you-are-in button, which reads where the player is at the click and says so when that
   is nowhere; a typed id is a positive whole number, and a typed character takes the client's case
@@ -422,8 +397,9 @@ header   > Key level                                               10 to 15
   parent's When in the same drawers. They open and close (the open set is this group's own), the
   choices are grayed out, and there is no Select all or Clear (Any).
 
-A refused key level, X/Y offset or Name prints its reason and stays in its box, not saved
-([Text boxes](#text-boxes)). A seeded set's When is edited as any group's.
+A refused key level or X/Y offset prints its reason and the box goes back to the stored value; a
+refused Name (any field the library draws) prints its reason too. A seeded set's When is edited as
+any group's.
 
 **The icon** (General): under an **Icon** label, the icon as the pad and the dial draw
 it (a glyph in its color; for none, the group default it draws, a folder, the question mark only without LibKa0s), **Choose icon…**, a **clear** mark (tooltip *Clear icon*) and the **Icon color** swatch. The row is the
@@ -594,10 +570,9 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
   glyph color (blank for Add: a Line on the default channel and no other action). Choose icon… opens the icon browser over the popup; its Choose writes the
   draft's icon and color, the clear mark empties both, and the swatch writes the draft's color.
   An icon that is no glyph drops the draft's color. Every control writes the draft, never the
-  profile, and What it sends bakes the draft, so it follows each edit before anything is saved. The
-  Name box commits to the draft on Enter (or its Okay button), and is no save box: the editor's own Save is the save
-  (options-ui-§36), so its row carries `saveBox = false` and the library draws a plain box, where a save box would
-  read *Saved* on a draft nobody saved. What a box shows that Enter did not commit is taken into
+  profile, and What it sends bakes the draft, so it follows each edit before anything is saved. A text
+  box commits to the draft on Enter
+  (or its Okay button), as on every page; what a box shows that Enter did not commit is taken into
   the draft before any other draft write, before a seam write's refresh and by Save, so clicking
   Save commits it and a pick never wipes it.
 - **The token glyph.** The library catalog's `info` mark, right of the Text label, as tall as the
@@ -931,7 +906,7 @@ Ring map stays a tab (QUI-L33).
   pixels, default 120 since 2026-10-22, 100 before): the wedges' distance from the middle; the disc grows with it, keeping 20
   pixels between a wedge's edge and its own. Slice spacing (from the Slices tab, item 020) is
   `dial.slice.gap`, below. Open at is `dial.openAt` (its place or the cursor), the first row under
-  Position. X and Y write the whole `dial.point` row; a refused offset says why and stays in the box, not saved. There is
+  Position. X and Y write the whole `dial.point` row; a refused offset says why and puts the box back. There is
   no depth control (owner ruling R5).
 - **Text > Slice labels** (the Labels tab until the dial polish, 2026-10-21, then its own Slice
   labels tab until item 020 merged it back into Labels, named Text since the settings rework of
