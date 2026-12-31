@@ -289,7 +289,7 @@ Kit.run{
         "test_schema",
         "test_slash",
         "test_disabled",
-        "test_diagnostics",
+        "test_diagnostics", "test_debug_trace",
         "test_compat",
         "test_identity",
         "test_probe",

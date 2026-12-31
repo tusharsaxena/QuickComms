@@ -186,7 +186,7 @@ function SE.CooldownHeader()
     if cdHeader then return cdHeader end
     cdHeader = CreateFrame("Frame", "QuickCommsCooldown", UIParent, "SecureHandlerBaseTemplate")
     cdHeader:Execute([[ self:SetAttribute("qc-clock", GetTime ~= nil) ]])
-    NS.Debug(TAG_S, "cooldown header built; restricted clock: %s", tostring(cdHeader:GetAttribute("qc-clock")))
+    NS.Debug(TAG_S, "cooldown header built; restricted clock: %s", cdHeader:GetAttribute("qc-clock"))
     return cdHeader
 end
 
@@ -427,7 +427,7 @@ function SE.Drain(cause)
         local ok, err = pcall(e.fn)
         if not ok then NS.Print(L["A deferred update failed (%s): %s"]:format(e.key, tostring(err))) end
     end
-    NS.Debug(TAG_Q, "drained %s (%s)", #entries, tostring(cause))
+    NS.Debug(TAG_Q, "drained %s (%s)", #entries, cause)
     NS.addon:SendMessage(NS.MSG.COMBAT_QUEUE_DRAINED, #entries)
     return #entries
 end
@@ -447,7 +447,7 @@ function SE.Drop(reason, keys)
         n = q and G.Count(q) or 0
         State.sendQueue = nil
     end
-    if n > 0 then NS.Debug(TAG_Q, "dropped %s (%s)", n, tostring(reason)) end
+    if n > 0 then NS.Debug(TAG_Q, "dropped %s (%s)", n, reason) end
     return n
 end
 
@@ -668,7 +668,7 @@ local function cooling(b, meta)
     if not (b.qcArmed and seconds > 0) then return false end
     local now = GetTime()
     if CD.Remaining(meta.calloutId, now, seconds) > 0 and (not inCombat() or SE.SecureClock()) then
-        NS.Debug(TAG_S, "%s cooling down on %s: not sent", tostring(meta.calloutId), tostring(meta.surfaceId))
+        NS.Debug(TAG_S, "%s cooling down on %s: not sent", meta.calloutId, meta.surfaceId)
         return true
     end
     CD.Stamp(meta.calloutId, now, seconds)
@@ -696,8 +696,8 @@ end
 -- however many actions it has (D7).
 local function debugPress(b, meta)
     if not NS.DebugEnabled() then return end
-    NS.Debug(TAG_S, "press %s on %s -> %s%s", tostring(meta.calloutId), tostring(meta.surfaceId),
-        table.concat(meta.chatTypes or {}, "+"), b.qcArmed and "" or " (disarmed)")
+    local to = table.concat(meta.chatTypes or {}, "+")
+    NS.Debug(TAG_S, "press %s on %s -> %s%s", meta.calloutId, meta.surfaceId, to, b.qcArmed and "" or " (disarmed)")
 end
 
 -- A previewed button or wedge (disarmed, spec §13.3) or a test placeholder: the line it would have
@@ -750,9 +750,8 @@ end
 local function debugThank(b, hook, mouseButton, down)
     if not (b.qcMeta and b.qcMeta.kind == "thank") or not NS.DebugEnabled() then return end
     NS.Debug("Thank", "%s %s: button=%s down=%s acting=%s armed=%s combat=%s type=%s macro=[%s]", hook,
-        tostring(b.qcMeta.calloutId), tostring(mouseButton), tostring(down),
-        tostring(actingPress(b, mouseButton, down)), tostring(b.qcArmed), tostring(inCombat()),
-        tostring(b:GetAttribute("type")), SE.DebugMacro(b:GetAttribute("macrotext")))
+        b.qcMeta.calloutId, mouseButton, down, actingPress(b, mouseButton, down), b.qcArmed, inCombat(),
+        b:GetAttribute("type"), SE.DebugMacro(b:GetAttribute("macrotext")))
 end
 
 --- The OnClick hook every send button carries. Acts once per press, on the edge the secure

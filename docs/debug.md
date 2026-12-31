@@ -3,10 +3,13 @@
 The console is LibKa0s-DebugLog's, built from the descriptor in `core/DebugLogSetup.lua`. The
 logging flag is `NS.State.debug`: session-only, default off, never saved, independent of the window.
 
-`NS.Debug` drops a line with logging off, but its arguments are built before it is called. The hot
-paths therefore test `NS.DebugEnabled()` first and build nothing with logging off (review F-004): a
-press's line (`modules/SendEngine.lua` `press`), the Thank click's trail (`debugThank`, two attribute
-reads per edge) and the caster line (`core/Compat.lua` `Compat.AuraCaster`, once per considered aura).
+`NS.Debug` drops a line with logging off, but its arguments are built before it is called. So a call
+passes plain values, never text it made: no `tostring`, `format`, join or `..` in the call (the sink
+stringifies each value safely). A line that needs a joined list or a longer read tests
+`NS.DebugEnabled()` first and builds nothing with logging off (review F-004, DC-1): a press's line and
+the Thank click's trail (`modules/SendEngine.lua`), the thank verdict (`modules/AutoThank.lua`), the
+armed Thank macro, what each pad and dial shows, and a dial's ring. `tests/test_debug_trace.lua` holds
+both: it reads every call, and plays a session with logging off.
 
 ## Commands
 

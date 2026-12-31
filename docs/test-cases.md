@@ -301,6 +301,11 @@ Total.
 - diagnostics: [PL-R review] test mode, a pad fold and the editor pages' draws are timed
 - diagnostics: [PL-R review] the report carries the timing section, and the long-frame watch runs with logging
 
+### test_debug_trace.lua (2)
+
+- debug trace: [DC-1] no debug call joins, formats or stringifies its own arguments
+- debug trace: [DC-1] a session with logging off builds no text at a debug call, and writes nothing
+
 ### test_compat.lua (33)
 
 - compat: plain readers pass plain values and drop secrets
@@ -2742,6 +2747,7 @@ Total.
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
 | test_diagnostics.lua | 18 |
+| test_debug_trace.lua | 2 |
 | test_compat.lua | 33 |
 | test_identity.lua | 12 |
 | test_probe.lua | 18 |
@@ -2841,4 +2847,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2387** |
+| **Total** | **2389** |

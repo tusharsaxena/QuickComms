@@ -825,8 +825,7 @@ end
 local function debugCaster(guid, name, realm, whisperName)
     if not (NS.DebugEnabled and NS.DebugEnabled()) then return end
     NS.Debug("Thank", "caster %s: name=%q realm=%q regional=%s -> whisper=%q emote=%q", guid,
-        tostring(PlainString(name)), tostring(PlainString(realm)), tostring(Compat.RegionalNames()),
-        tostring(whisperName), tostring(PlainString(name)))
+        PlainString(name), PlainString(realm), Compat.RegionalNames(), whisperName, PlainString(name))
 end
 
 --- Who cast the player's aura `auraInstanceID`, as { guid, name, whisperName, emoteName, known }

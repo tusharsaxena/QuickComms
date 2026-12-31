@@ -153,8 +153,10 @@ local function armThank(frame, payload)
     if b then b:Show() end
     local settings = thankSettings() or {}
     local macro, why, whisper = AT.Macro(payload.caster, payload.buff, settings)
-    NS.Debug("Thank", "arm %s: send=%s button=%s macro=[%s] why=%s", tostring(payload.key),
-        tostring(settings.send), tostring(b ~= nil), NS.SendEngine.DebugMacro(macro), tostring(why))
+    if NS.DebugEnabled() then
+        NS.Debug("Thank", "arm %s: send=%s button=%s macro=[%s] why=%s", payload.key, settings.send, b ~= nil,
+            NS.SendEngine.DebugMacro(macro), why)
+    end
     frame.qcNote:SetText(macro and "" or (AT.REASON[why] or ""))
     if not b then return end
     if not macro then
@@ -247,7 +249,7 @@ end
 --- @return boolean stored
 function TH.SavePosition(point)
     local ok, err = NS.SchemaRuntime.Set("thank.position", point or false)
-    if not ok then NS.Debug("Thank", "toast move refused: %s", tostring(err)) end
+    if not ok then NS.Debug("Thank", "toast move refused: %s", err) end
     return ok == true
 end
 

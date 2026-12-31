@@ -41,7 +41,7 @@ local function announce(kind, id, field)
         batched[kind] = true
         return
     end
-    NS.Debug(TAG, "%s %s%s", kind, tostring(id), field and (" " .. field) or "")
+    NS.Debug(TAG, field and "%s %s %s" or "%s %s", kind, id, field)
     NS.addon:SendMessage(NS.MSG.LIBRARY_CHANGED, kind, id, field)
 end
 

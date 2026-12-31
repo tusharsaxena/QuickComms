@@ -66,7 +66,7 @@ enUS file the TOC loads: raw coverage of every literal `L["..."]` read, no dead 
 twice, its dynamic-read allowlist, each topic file's LOAD-BEARING TOC line, and the placement both ways:
 an `enUS_Settings.lua` key is read only under `settings/`, an `enUS.lua` key has a reader outside it),
 `test_bus`, `test_setup` (each adopted module's wiring),
-`test_database`, `test_profile`, `test_schema`, `test_slash`, `test_diagnostics`, and phase 1's `test_compat`,
+`test_database`, `test_profile`, `test_schema`, `test_slash`, `test_diagnostics`, `test_debug_trace` (what the debug log says and costs), and phase 1's `test_compat`,
 `test_restrictions`, `test_situation`, `test_tokens`, `test_channels`, `test_bake`, `test_resolver`,
 `test_builtins`, `test_library` and `test_check`, and phase 2's `test_mock_secure`, `test_send_guard`,
 `test_sendengine`, `test_preview`, `test_master`, `test_pad_layout`, `test_surfaces`,

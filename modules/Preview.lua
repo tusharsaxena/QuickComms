@@ -401,7 +401,7 @@ function P.SetEditPreview(gid, quiet)
     if gid ~= nil and (NS.IsStoodDown() or fighting()) then return false end
     local started = gid ~= nil and State.editPreview == nil
     State.editPreview = gid
-    NS.Debug("Pad", "edit preview %s", tostring(gid or "off"))
+    NS.Debug("Pad", "edit preview %s", gid or "off")
     announce()
     if started and not quiet then NS.Print(L["Previewing: %s (editing)"]:format(P.Label(P.EDIT))) end
     return true

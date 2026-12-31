@@ -97,7 +97,7 @@ end
 
 -- Logged here, once (debug-logging-§10): a profile switch rewrites no row through the write seam.
 function QC:OnProfileChanged(_, _, key)
-    NS.Debug("Profile", "switched to '%s'", tostring(key or self.db:GetCurrentProfile()))
+    NS.Debug("Profile", "switched to '%s'", key or self.db:GetCurrentProfile())
     reloadProfile(self)
 end
 

@@ -614,11 +614,15 @@ local function buildPlans(ctx, p)
     return plans, dialPlans
 end
 
--- What each enabled surface of `kind` shows, to the debug log under `tag`.
+-- What each enabled surface of `kind` shows, to the debug log under `tag`. Joins nothing with logging off.
 local function logShows(kind, tag, plans)
+    if not NS.DebugEnabled() then return end
     for _, id in ipairs(enabledIds(kind)) do
         local plan = plans[id]
-        if plan then NS.Debug(tag, "%s shows %s", id, #plan.order > 0 and table.concat(plan.order, ",") or "nothing") end
+        if plan then
+            local shows = #plan.order > 0 and table.concat(plan.order, ",") or "nothing"
+            NS.Debug(tag, "%s shows %s", id, shows)
+        end
     end
 end
 
@@ -723,7 +727,7 @@ function S.ApplyAll(reason)
     for id, plan in pairs(dialPlans) do fp["dial:" .. id] = S.Print(plan, p.dials[id], dialPlace(p, id)) end
     for _, id in ipairs(enabledIds("pad")) do NS.addon:SendMessage(NS.MSG.SURFACE_REBUILT, id, false) end
     for _, id in ipairs(enabledIds("dial")) do NS.addon:SendMessage(NS.MSG.SURFACE_REBUILT, id, false) end
-    NS.Debug(TAG, "rebuilt %s surface(s) (%s)", ctx.n, tostring(reason))
+    NS.Debug(TAG, "rebuilt %s surface(s) (%s)", ctx.n, reason)
     logShows("pad", TAG, plans)
     logShows("dial", "Dial", dialPlans)
     return ctx.n
@@ -897,8 +901,9 @@ end
 
 local function finish(r)
     run = nil
-    NS.Debug(TAG, "rebuilt %s surface(s), kept %s, %s warm step(s) (%s)", r.n, r.kept, r.warmed,
-        table.concat(r.reasons, ","))
+    if not NS.DebugEnabled() then return end
+    local reasons = table.concat(r.reasons, ",")
+    NS.Debug(TAG, "rebuilt %s surface(s), kept %s, %s warm step(s) (%s)", r.n, r.kept, r.warmed, reasons)
     logShows("pad", TAG, S.Plans())
     logShows("dial", "Dial", S.DialPlans())
 end
@@ -1013,7 +1018,7 @@ function S.Request(reason)
     end
     mark(NS.Pad.Ids(), NS.Pad.SetStale)
     mark(NS.Dial.Ids(), NS.Dial.SetStale)
-    NS.Debug(TAG, "rebuild held for combat (%s)", tostring(reason))
+    NS.Debug(TAG, "rebuild held for combat (%s)", reason)
     return false
 end
 
