@@ -1039,7 +1039,7 @@ Total.
 - save box: a page's Defaults drops the unsaved text of a row it puts back, and keeps a Name's
 - save box: a profile switch drops a group's unsaved key level
 - save box: the callout editor's Name is a plain box, stored by the editor's own Save
-- save box: every EditBox a settings file makes is a save box, but the callout editor's
+- save box: every EditBox a settings file makes itself is a save box
 - save box: Reset this pad's position drops that pad's unsaved offsets and no other's
 - save box: General's Reset position drops every pad's unsaved offsets
 - save box: Reset this dial's position drops that dial's unsaved offsets and no other's

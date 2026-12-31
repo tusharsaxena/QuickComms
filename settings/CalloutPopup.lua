@@ -41,9 +41,7 @@ local addonName, NS = ...
 -- an empty name and text, Smart group, no icon, no color), and every control writes it, never the
 -- profile. An icon that is no glyph drops the draft's color, as the stored callout would. The
 -- preview bakes the draft, and the token tooltip reads its channel when it shows, so both follow
--- each edit before anything is saved. Name is a plain EditBox made here (nameBox): the library's
--- maker draws a text row as a save box, which would read Saved on a draft nobody has saved, and this
--- editor's own Save is the save (options-ui-§36). It commits to the draft on Enter, and what a box shows that Enter did not commit is taken into the draft before any
+-- each edit before anything is saved. Name commits to the draft on Enter, and what a box shows that Enter did not commit is taken into the draft before any
 -- other write and by Save, so a typed name is never lost to a pick or to a click on Save. Save checks
 -- the draft with the member rows' own validators, then writes it as ONE act (Library.Batch): an edit writes each
 -- field that differs from the copy taken when the popup opened, through the seam, by id; Add is
@@ -208,6 +206,8 @@ local function draftRows()
         local copy = {}
         for k, v in pairs(row) do copy[k] = v end
         copy.path, copy.validate, copy.onChange = nil, nil, nil
+        -- The editor's own Save is the save: a save box would read Saved on a draft (options-ui-§36).
+        if field == "name" then copy.saveBox = false end
         copy.get = function()
             -- Text shows every wording, one per line (THE WORDINGS).
             if field == "text" then
@@ -546,28 +546,13 @@ local function textBox(h, row, lineWidget)
     return box
 end
 
--- The Name box: a one-line AceGUI EditBox bound to the draft through `row` (draftRows), a column wide.
--- Enter commits to the draft; the refresher puts the draft back, flush having taken the typed text in.
-local function nameBox(h, row, lineWidget)
-    local box = h.AceGUI:Create("EditBox")
-    box:SetLabel(row.label)
-    box:SetRelativeWidth(h.BUTTON_PAIR_REL)
-    if row.maxLetters then box:SetMaxLetters(row.maxLetters) end
-    box:SetText(row.get() or "")
-    box:SetCallback("OnEnterPressed", function(_, _, text) row.set(text) end)
-    h.AttachTooltip(box, row.label, row.desc)
-    lineWidget:AddChild(box)
-    ctx.refreshers[#ctx.refreshers + 1] = function() box:SetText(row.get() or "") end
-    return box
-end
-
 -- Name and Channel side by side, then Text across both columns: the member rows drawn by the
--- library's own field maker (Name by nameBox; Text by textBox, one wording per line), into lines of
+-- library's own field maker (Text by textBox, one wording per line), into lines of
 -- the popup's columns. Answers the widgets by field.
 local function renderFields(h, rows)
     local out = {}
     local first = line(h)
-    out.name = nameBox(h, rows.name, first)
+    out.name = h.RenderField(ctx, rows.name, first, h.BUTTON_PAIR_REL)
     out.channel = h.RenderField(ctx, rows.channel, first, h.BUTTON_PAIR_REL)
     if out.name and out.channel then split(first, out.channel) end
     ctx.scroll:AddChild(first)

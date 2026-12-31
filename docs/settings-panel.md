@@ -573,7 +573,7 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
   An icon that is no glyph drops the draft's color. Every control writes the draft, never the
   profile, and What it sends bakes the draft, so it follows each edit before anything is saved. The
   Name box commits to the draft on Enter (or its Okay button), and is no save box: the editor's own Save is the save
-  (options-ui-§36), so `nameBox` makes a plain EditBox rather than have the library draw the row, which would
+  (options-ui-§36), so its row carries `saveBox = false` and the library draws a plain box, where a save box would
   read *Saved* on a draft nobody saved. What a box shows that Enter did not commit is taken into
   the draft before any other draft write, before a seam write's refresh and by Save, so clicking
   Save commits it and a pick never wipes it.

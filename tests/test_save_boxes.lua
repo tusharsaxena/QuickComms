@@ -298,7 +298,7 @@ end)
 -- ── not a save box: the callout editor ──────────────────────────────────────────────────────
 
 test("save box: the callout editor's Name is a plain box, stored by the editor's own Save", function()
-    -- red under: Name drawn by the library's row maker, which reads "Saved" on a draft nobody saved
+    -- red under: no saveBox = false on the editor's Name row, whose box then reads "Saved" on a draft
     local E = open("Groups", "Name")
     local NS, P = E.NS, E.P
     E.m.SettingsPanel:Show()
@@ -317,7 +317,7 @@ test("save box: the callout editor's Name is a plain box, stored by the editor's
     assertEqual(NS.Library.Callout(cid).name, "Bloodlust")
 end)
 
-test("save box: every EditBox a settings file makes is a save box, but the callout editor's", function()
+test("save box: every EditBox a settings file makes itself is a save box", function()
     -- red under: a new hand-made box that sets OnEnterPressed itself (anti-pattern #151)
     local made = {}
     local files = {}
@@ -333,8 +333,8 @@ test("save box: every EditBox a settings file makes is a save box, but the callo
         if n > 0 then made[#made + 1] = f .. ":" .. n .. ":" .. select(2, src:gsub("%.SaveBox%(eb, opts%)", "")) end
     end
     table.sort(made)
-    -- the callout editor's one is exempt; the When tab's is handed over when made and on each refresh
-    assertEqual(table.concat(made, ","), "settings/CalloutPopup.lua:1:0,settings/Groups_When.lua:1:2")
+    -- the When tab's is handed over when made and on each refresh
+    assertEqual(table.concat(made, ","), "settings/Groups_When.lua:1:2")
 end)
 
 -- ── the position resets ─────────────────────────────────────────────────────────────────────
