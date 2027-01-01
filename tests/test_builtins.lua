@@ -896,7 +896,7 @@ test("builtins: [QC-23b] a fresh profile's pad and dial hold Raid marks, World m
     local p = NS.db.profile
     for _, s in ipairs({ p.pads[p.padOrder[1]], p.dials[p.dialOrder[1]] }) do
         local group = listedAt(NS, s.groups, "bi.group")
-        -- red under: seedNew placing only BuiltIns.Placed sets on a fresh profile (QC-23)
+        -- red under: Seeding.SeedNew placing only BuiltIns.Placed sets on a fresh profile (QC-23)
         assertEqual(listedAt(NS, s.groups, "bi.marks"), group + 1, "Raid marks right after In Group")
         -- red under: no World markers set (R8-QC1) between them
         assertEqual(listedAt(NS, s.groups, "bi.wmarks"), group + 2, "then World markers")
@@ -912,7 +912,7 @@ test("builtins: [QC-23b] a new pad or dial holds Raid marks and Pings, as it hol
     local NS = T.enableAddon()
     local p, Lib = NS.db.profile, NS.Library
     local pad, dial = Lib.CreateSurface("pad", "Two"), Lib.CreateSurface("dial", "Three")
-    -- red under: seededTops listing BuiltIns.OnSurfaces (QC-23: the library sets left out)
+    -- red under: Seeding.SeededTops listing BuiltIns.OnSurfaces (QC-23: the library sets left out)
     assertTrue(listedAt(NS, p.pads[pad].groups, "bi.marks") ~= nil, "on a new pad")
     assertTrue(listedAt(NS, p.dials[dial].groups, "bi.pings") ~= nil, "on a new dial")
     assertEqual(table.concat(p.pads[pad].groups, ","), table.concat(p.pads.p1.groups, ","),

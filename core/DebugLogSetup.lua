@@ -128,6 +128,7 @@ if not lib then
     NS.DebugChanged  = NS.DebugLog.DebugChanged
     NS.DebugAtEnable = NS.DebugLog.DebugAtEnable
     NS.DebugEnabled  = function() return NS.DebugLog:IsEnabled() end
+    NS.DebugError    = function() end
     return
 end
 
@@ -174,6 +175,15 @@ NS.DebugAtEnable = NS.DebugLog.DebugAtEnable
 -- Whether logging is on, for a hot path that would build a line's arguments only to have NS.Debug
 -- drop them: test it first, so a press with logging off joins and reads nothing (review F-004).
 NS.DebugEnabled  = function() return NS.DebugLog:IsEnabled() end
+
+--- An error a pcall caught, one line per distinct error: "<what> failed: <err>". Nothing is built with
+--- logging off (DC-5, DC-11).
+function NS.DebugError(tag, what, err)
+    if not NS.DebugEnabled() then return end
+    local text = NS.SafeToString(err)
+    local key = "error." .. tag .. "." .. what .. "." .. text
+    NS.DebugOnce(key, tag, "%s failed: %s", what, text)
+end
 
 -- The long-frame watch (DebugLogTiming 1): while logging is on, a frame past LONG_FRAME_MS (100)
 -- writes one line naming the last timed work. The library sets its OnUpdate only while the flag is

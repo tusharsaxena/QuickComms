@@ -301,6 +301,26 @@ Total.
 - diagnostics: [PL-R review] test mode, a pad fold and the editor pages' draws are timed
 - diagnostics: [PL-R review] the report carries the timing section, and the long-frame watch runs with logging
 
+### test_debug_trace.lua (17)
+
+- debug trace: [DC-1] no debug call joins, formats or stringifies its own arguments
+- debug trace: [DC-1] a session with logging off builds no text at a debug call, and writes nothing
+- debug trace: [DC-2] each refusal of a stranger's buff names its reason, and an offer says so
+- debug trace: [DC-2] your own, a creature's and a harmful aura write nothing, nor does a group member's repeat
+- debug trace: [DC-2] listening turning on or off, a held read and its catch-up are each one line
+- debug trace: [DC-2] logging off, a buff's verdict reads no name for the log
+- debug trace: [DC-10] the report's thank section: listening, the bounds, what is held, what was turned down
+- debug trace: [DC-3] a press line names the chat it goes to, or why nothing is sent
+- debug trace: [DC-3] a locked chat line, a preview and a locked Thank button say so
+- debug trace: [DC-5] a held change that fails is said once per error, and the drain counts it
+- debug trace: [DC-4] a pad says why it is hidden, once per change, and the report repeats it
+- debug trace: [DC-8] test mode, a preview and a fold refused in combat each write a line
+- debug trace: [DC-9] the report counts each surface's buttons that cannot send, by reason
+- debug trace: [DC-6] deleting a profile writes a line
+- debug trace: [DC-7] a library act says what it did, once; a setting's write is [Set]'s alone
+- debug trace: [DC-11] a control's repaint that fails is said, once per error
+- debug trace: [DC-12] a rebuild that drew nothing says so once, and what a surface shows on change
+
 ### test_compat.lua (33)
 
 - compat: plain readers pass plain values and drop secrets
@@ -321,7 +341,7 @@ Total.
 - compat: [CA-M1-2] PingCommand and MarkerCommand read the localized commands, nil when absent or secret
 - compat: [CA-M1-2] PingState answers off, cooldown or ok, and nil when it cannot read
 - compat: [CA-M1-2] TargetExists and CanMark are plain booleans, nil on a secret or a missing API
-- compat: [CA-M1-2] InRaid and EveryoneAssistant are plain, a secret reads false
+- compat: [CA-M1-2] InRaid is plain, a secret reads false
 - compat: [CA-M1-2] MarkerRights: a raid needs leader, assist or everyone-assistant; a party may mark
 - compat: [CA-M1-R3] MarkerRights: a secret leader, assist or everyone-assistant answer is unknown, never noRights
 - mock: [CA-M4-1] the player's auras answer by instance id, their casters by GUID, and the helpful id list
@@ -329,7 +349,7 @@ Total.
 - mock: [CA-M4-1] GUIDs, player info, group, friend and guild answers are settable
 - mock: [CA-M4-1] every frame answers its alpha and whether the cursor is over it
 - compat: [CA-M4-2] AuraCaster reads the caster's GUID first, then the aura's sourceUnit, and drops when neither reads
-- compat: [QCS-14] AuraCaster with logging off builds no debug argument
+- compat: [QCS-14] AuraCaster reads nothing for the debug log
 - compat: [CA-M4-2] AuraCaster rejects an NPC, a pet, the player and a group member (a secret answer reads as in group)
 - compat: [CA-M4-2] AuraCaster drops an unreadable name, and marks a friend or a guildmate known
 - compat: [CA-M4-2] AuraByInstance answers the player's plain aura, nil when secret or gone
@@ -774,7 +794,7 @@ Total.
 - editors: [FU-QC-LISTS] a view refresh runs a member-kept page as a switch; any structural ask in the frame wins
 - editors: [FU-QC-LISTS] RefreshLive reaches a live line among the page's refreshers, and no library refresher
 
-### test_callout_popup.lua (58)
+### test_callout_popup.lua (52)
 
 - popup: Add opens blank with Smart group
 - popup: edit opens filled in
@@ -789,11 +809,7 @@ Total.
 - popup: the callout deleted under an open popup closes it; a late Save writes nothing
 - popup: closing the settings window cancels
 - popup: Escape and a profile change cancel
-- popup: there is no token dropdown; an info glyph sits right of the Text label
-- popup: the info glyph's tooltip lists the tokens, {group1} to {group8} only for a raid channel
-- popup: leaving the info glyph leaves alone a tooltip another frame has taken since
 - popup: the preview is headed What it sends, a gap above Save then Cancel
-- callout helpers: TokenHelp folds {group1}-{group8} into one line and names {spell:ID}
 - popup: [icons] Choose icon… opens the browser; its Choose writes the draft's icon, not the callout
 - popup: [icons] a glyph chosen with a color: the draft carries both; the swatch writes the draft's color
 - popup: [icons] the clear glyph takes the draft's icon and color off; Save stores no icon
@@ -807,8 +823,6 @@ Total.
 - popup: without the template it keeps the dialog look and the shared close mark
 - popup: no scrollbar; the window's height follows the laid-out body
 - settings: there is no Callouts page
-- callout helpers: [phase 3] the token picker offers {group1}-{group8} only when the channel can resolve to Raid
-- callout helpers: PreviewLines says what a callout sends here, or why it sends nothing
 - popup: [icons] the draft carries the icon's color; Save writes icon and color in one act
 - popup: [icons] an icon chosen that is no glyph drops the draft's color, and Save clears it
 - popup: [icons] Add saves a glyph with its color; a malformed color stays open and names the field
@@ -834,6 +848,15 @@ Total.
 - popup: [CA-M2-8] no action at all is refused by the check, naming the rule, and nothing is created
 - popup: [CA-M2-8] a bad emote, ping or marker names its own field
 - popup: [CA-M2-8] a ping-only callout with an empty Line on a chat channel still saves
+
+### test_callout_popup_tokens.lua (6)
+
+- popup: there is no token dropdown; an info glyph sits right of the Text label
+- popup: the info glyph's tooltip lists the tokens, {group1} to {group8} only for a raid channel
+- popup: leaving the info glyph leaves alone a tooltip another frame has taken since
+- callout helpers: TokenHelp folds {group1}-{group8} into one line and names {spell:ID}
+- callout helpers: [phase 3] the token picker offers {group1}-{group8} only when the channel can resolve to Raid
+- callout helpers: PreviewLines says what a callout sends here, or why it sends nothing
 
 ### test_icon_browser.lua (15)
 
@@ -886,7 +909,7 @@ Total.
 - when: [arena] Add the arena you are in reads the live snapshot, and refuses outside an arena
 - when: [CA-M4-14] ContentValues is public, and the content row offers exactly its values
 
-### test_page_groups.lua (65)
+### test_page_groups.lua (57)
 
 - groups page: [LG-06] the band is PageHeader's own Flow group, the three widgets in it
 - groups page: [exit] a new group with a callout and a When shows first on the pad in that situation
@@ -945,14 +968,6 @@ Total.
 - groups page: a callout row colors each action and draws its marker as the raid target icon
 - groups page: [CA-M2-9] the edit glyph's tooltip says it edits the callout's actions
 - groups page: [CA-M2-9] What it sends reads each callout's one-line summary
-- groups page: [QC-PL-3] Reuse's list is built once per group and kept until the library or the profile changes
-- groups page: [QC-PL-3] What it sends draws a screen of rows, then the rest a frame at a time under the loading state
-- groups page: [QC-PL-3] the Callouts rows fill the same way, each joining the drag list as it is drawn; a redraw stops a fill
-- groups page: [PL-R review] a kept Reuse list follows a skin switch
-- groups page: [PL-R review] a list that fits its first screen leaves no fill under way
-- groups page: [PL-R review] hiding the page stops a fill under way, and the next show draws it whole
-- groups page: [FU-QC-REV] a stand-down with the page on screen leaves its list's first build to finish
-- groups page: [FU-QC-REV] with no pooled list in the library, the Callouts rows are plain rows, a screen first
 
 ### test_page_groups_nesting.lua (19)
 
@@ -975,6 +990,17 @@ Total.
 - groups page: [R4] EditGroup opens the Groups page on that group and keeps the tab it was on
 - groups page: [R4] EditGroup in combat prints the settings refusal and changes nothing
 - groups page: [R4] EditGroup of a group that is gone opens nothing
+
+### test_page_groups_kept.lua (8)
+
+- groups page: [QC-PL-3] Reuse's list is built once per group and kept until the library or the profile changes
+- groups page: [QC-PL-3] What it sends draws a screen of rows, then the rest a frame at a time under the loading state
+- groups page: [QC-PL-3] the Callouts rows fill the same way, each joining the drag list as it is drawn; a redraw stops a fill
+- groups page: [PL-R review] a kept Reuse list follows a skin switch
+- groups page: [PL-R review] a list that fits its first screen leaves no fill under way
+- groups page: [PL-R review] hiding the page stops a fill under way, and the next show draws it whole
+- groups page: [FU-QC-REV] a stand-down with the page on screen leaves its list's first build to finish
+- groups page: [FU-QC-REV] with no pooled list in the library, the Callouts rows are plain rows, a screen first
 
 ### test_page_pads.lua (28)
 
@@ -1220,12 +1246,12 @@ Total.
 
 ### test_autothank.lua (70)
 
-- autothank: [CA-M4-4] Accept takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)
-- autothank: [CA-M4-4] Accept rejects a harmful aura, an NPC's, no caster, and anything not plainly true
-- autothank: [CA-M4-4] Accept needs a duration of at least 60 s: 59 and 0 (no expiry) are refused
-- autothank: [CA-M4-4] Accept keeps a cooldown per caster and spell
-- autothank: [CA-M4-4] Accept with raid-buffs-only takes only THANK_RAID_BUFFS
-- autothank: [CA-M4-4] Accept's two mutes: strangers and known (friends and guild)
+- autothank: [CA-M4-4] Verdict takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)
+- autothank: [CA-M4-4] Verdict rejects a harmful aura, an NPC's, no caster, and anything not plainly true
+- autothank: [CA-M4-4] Verdict needs a duration of at least 60 s: 59 and 0 (no expiry) are refused
+- autothank: [CA-M4-4] Verdict keeps a cooldown per caster and spell
+- autothank: [CA-M4-4] Verdict with raid-buffs-only takes only THANK_RAID_BUFFS
+- autothank: [CA-M4-4] Verdict's two mutes: strangers and known (friends and guild)
 - autothank: [CA-M4-4] Fill fills {name} and {buff}, flattens control bytes and doubles pipes
 - autothank: [CA-M4-4] Fill cuts at the budget on a UTF-8 boundary and never inside a doubled pipe
 - autothank: [CA-M4-4] Fill refuses a text that starts with / and an empty text
@@ -1240,7 +1266,7 @@ Total.
 - autothank: [CA-M4-5] a profile switch re-reads the thank settings
 - autothank: [CA-M4-5] the stand-down unregisters the frame, and the stand-up re-uses it
 - autothank: [CA-M4-5] the frame's UNIT_AURA reaches AT.OnAura with its payload
-- autothank: [CA-M4-6] an added plain aura that passes Accept becomes a candidate, and is known
+- autothank: [CA-M4-6] an added plain aura that passes Verdict becomes a candidate, and is known
 - autothank: [CA-M4-6] a full update re-snapshots the known set silently
 - autothank: [CA-M4-6] removed ids leave the known set
 - autothank: [CA-M4-6] a secret or non-table payload sets dirty and indexes nothing
@@ -1305,6 +1331,33 @@ Total.
 - autothank test mode: a reused pool frame is armed again for a real offer after the sample
 - autothank test mode: test mode refused in combat shows no sample
 
+### test_settings_review.lua (24)
+
+- settings review: [D-1] an untouched profile's toast lasts 10 seconds at scale 1, silent
+- settings review: [D-1] duration, scale and sound reach the toast, and a write keeps the range
+- settings review: [D-1] a scale written in combat waits for the end of it
+- settings review: [D-1] the test mode sample takes the scale and the sound
+- settings review: [TS-2] the test mode sample on screen follows a new scale, Reset toast position and a profile switch
+- settings review: [D-1] General: the switch, then Thank button and Toast, whose last line puts the toast back
+- settings review: [D-1] the toast rows are grayed while auto-thank is off
+- settings review: [D-2] by default a 59 second buff shows no toast, a 60 second one does, and the same one waits 600 seconds
+- settings review: [D-2] both bounds move with their rows, on a write, a named reset and a profile switch
+- settings review: [D-3] a send plays the whisper sound on Master by default, from the pad and from the dial
+- settings review: [D-3] the picked sound and channel reach the call, and a pick nothing registers is the whisper
+- settings review: [D-4] on by default, a pad button and a dial slice show their tooltip; off, neither does and the header's still shows
+- settings review: [TS-3] Show callout tooltips rules the placeholders' and the previewed buttons' tooltips too
+- settings review: [D-4] the cached switch follows a profile switch, and a login that finds it off
+- settings review: [D-7] General's rows say what they do, whose they are and their default
+- settings review: [D-16] with auto-thank off, every row under the switch is gray and says so
+- settings review: [D-16] Whisper text is gray while only the emote is sent
+- settings review: [D-16] each place box names its place
+- settings review: [D-8..D-15] every member row says its default
+- settings review: [D-9] Faded opacity is a percent, and gray while Fade is Never
+- settings review: [D-10..D-15] a pixel row names its unit, and no label runs past 40 characters
+- settings review: [D-10..D-15] a row a switch grays says what it needs
+- settings review: [SR-1] a multiplier is a scale: Sparkle scale on both Icons tabs
+- settings review: [D-8] a control the page draws by hand says its default too
+
 ### test_sample_names.lua (9)
 
 - sample names: the test-mode toast's caster is the library crowd's first person, seeded
@@ -1340,7 +1393,7 @@ Total.
 - dial secure: [QF-01] a live dial (no preview, or false) closes on a pick, in and out of combat
 - dial secure: [QF-01] a reload from preview to live clears the flag
 
-### test_preview.lua (44)
+### test_preview.lua (48)
 
 - preview: test mode turns on and off, announcing each edge once
 - preview: a start in combat is refused with one line
@@ -1386,6 +1439,10 @@ Total.
 - preview: [CA-M2-6] a Line beside a marker: with no target the Line's %t prints its mock, the marker its icon
 - preview: [TS-4] a click on a test placeholder plays the sent flash and the after-sending glow, and sends nothing
 - preview: [TS-4] a previewed button flashes on a click too, and a live button's flash still waits for its result
+- preview: [TS-1] a click on a test or previewed button plays the picked sound once with Play a sound on send on, none with it off, and sends nothing
+- preview: [TS-1] the send sound is heard on every preview flavor, and a click the preview cooldown holds is silent
+- preview: [TS-2] a click on a previewed callout that would send nothing only says why, with no flash, no glow and no sound
+- preview: [TS-4] a situation no group on the pad is for previews an empty pad, marked, with no button left behind
 
 ### test_edit_preview.lua (18)
 
@@ -2707,6 +2764,7 @@ Total.
 | test_slash.lua | 22 |
 | test_disabled.lua | 28 |
 | test_diagnostics.lua | 18 |
+| test_debug_trace.lua | 17 |
 | test_compat.lua | 33 |
 | test_identity.lua | 12 |
 | test_probe.lua | 18 |
@@ -2724,12 +2782,14 @@ Total.
 | test_library.lua | 83 |
 | test_members.lua | 28 |
 | test_editors.lua | 34 |
-| test_callout_popup.lua | 58 |
+| test_callout_popup.lua | 52 |
+| test_callout_popup_tokens.lua | 6 |
 | test_icon_browser.lua | 15 |
 | test_window_icons.lua | 5 |
 | test_groups_when.lua | 22 |
-| test_page_groups.lua | 65 |
+| test_page_groups.lua | 57 |
 | test_page_groups_nesting.lua | 19 |
+| test_page_groups_kept.lua | 8 |
 | test_page_pads.lua | 28 |
 | test_page_dials.lua | 28 |
 | test_flush_notes.lua | 7 |
@@ -2743,9 +2803,10 @@ Total.
 | test_round8_sets.lua | 15 |
 | test_autothank.lua | 70 |
 | test_autothank_testmode.lua | 11 |
+| test_settings_review.lua | 24 |
 | test_sample_names.lua | 9 |
 | test_dial_secure.lua | 20 |
-| test_preview.lua | 44 |
+| test_preview.lua | 48 |
 | test_edit_preview.lua | 18 |
 | test_preview_window.lua | 25 |
 | test_menu_selected.lua | 2 |
@@ -2803,4 +2864,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **2361** |
+| **Total** | **2406** |

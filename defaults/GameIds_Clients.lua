@@ -28,7 +28,7 @@ local _, NS = ...
 --                       one reaches only the caster's own group, which auto-thank never thanks). Every id
 --                       is UNVERIFIED until the THANK-7 smoke check.
 -- WoW Forever's ids are derived from Forever's own GroupFinderActivity and Map tables (build
--- 1.60.1.70862), joined on map id (the forever-ids design, D3-R and D5, QuickComms#21): each is a Map
+-- 1.60.1.71619), joined on map id (the forever-ids design, D3-R and D5, QuickComms#21): each is a Map
 -- row of its kind (its FOREVER_MAPS row in tests/test_gameids.lua), the dungeons are exactly the party
 -- maps the group finder lists and the raids exactly its raid maps. tools/derive-gameids.py --forever
 -- re-derives and checks them (docs/common-tasks.md). The in-game check is `/qc probe ids`. Darkspear
@@ -36,8 +36,9 @@ local _, NS = ...
 -- matches it). Forever has no arena map, so no arena list (D4). Forever's classes are exactly its own
 -- ChrClasses rows (build 1.60.1.70938, bundle docs/seed-research/2026-11-15-forever/): Retail's list
 -- without DEATHKNIGHT, MONK, DEMONHUNTER and EVOKER (owner ruling 2026-11-25, "split per client").
--- RE-VALIDATED against Forever's build 1.60.1.70938 on 2026-11-15 by tools/seeds/seeds.py
--- (docs/validate-seeds.md; bundle docs/seed-research/2026-11-15-forever/): no list changed.
+-- RE-VALIDATED against Forever's build 1.60.1.71619 on 2026-12-31 by tools/seeds/seeds.py
+-- (docs/validate-seeds.md; bundle docs/seed-research/2026-12-31-forever/): two raids added, 2981 and
+-- 3052, which the group finder now lists (owner ruling 2026-12-31).
 
 NS.GameIds = NS.GameIds or {}
 local G = NS.GameIds
@@ -92,6 +93,9 @@ local FOREVER_RAIDS = {
     2804, -- The Crystal Vale
     2832, -- Nightmare Grove
     2856, -- Scarlet Enclave
+    -- new on Forever's build 1.60.1.71619
+    2981, -- Hyjal Summit
+    3052, -- The Barrow Deeps
 }
 
 -- WoW Forever's classes, by classFile token, in the client's class order (ChrClasses ids 1-5, 7-9, 11).

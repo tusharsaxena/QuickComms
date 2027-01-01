@@ -16,7 +16,7 @@ test("diagnostics: the sections are the addon's, in report order", function()
     local names = {}
     for i, s in ipairs(NS.Diagnostics.Sections()) do names[i] = s[1] end
     assertEqual(table.concat(names, ","),
-        "identity,settings,registration,integrations,situation,restrictions,library,surfaces,dials,bindings,send,timing")
+        "identity,settings,registration,integrations,situation,restrictions,library,surfaces,dials,bindings,send,thank,timing")
 end)
 
 test("diagnostics: the report names the schema, the profile, the holds and the launcher", function()

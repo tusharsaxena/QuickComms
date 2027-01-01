@@ -320,12 +320,23 @@ function R.Veiled(slot)
     return slot.line == nil and slot.selfText == nil
 end
 
+-- Show callout tooltips (General > Behavior; settings review 2026-12-30, D-4), kept here because a
+-- pointer crossing a pad or a dial asks at every button and slice (options-ui-§29).
+local calloutTips = true
+
+--- Read the row again: at login, on its own write and on every profile switch, copy or reset.
+function R.ReadCalloutTips() calloutTips = NS.Setting("behavior.calloutTooltips") ~= false end
+
+--- Whether a pad button and a dial slice show their tooltip.
+--- @return boolean
+function R.CalloutTips() return calloutTips end
+
 --- A button's tooltip (a body element of a HUD display, AD-92-QC): its first TooltipLines line the
 --- title, beside the whole pad, its top level with the button (NS.Tip.ShowLines; the group is the pad
 --- and its drag strip, Pad.lua's `qcTipGroup`).
 function R.ShowTooltip(btn)
     local slot = btn.qcSlot
-    if not slot then return end
+    if not slot or not calloutTips then return end
     local lines = R.TooltipLines(slot)
     NS.Tip.ShowLines(btn, lines[1], lines, nil, btn.qcTipGroup, nil, 2)
 end

@@ -32,8 +32,8 @@ marked as such rather than listed as a requirement.
 - **Large data: none** (performance-§14). Quick Comms loads no LoadOnDemand addon and calls neither
   LibKa0s-ForeverDB-1.0 nor QuestieDB. Its own seed tables (`defaults/*.lua`, about 112 KB of
   source) load with the TOC, and seeding a fresh profile takes 1-2 ms at `OnInitialize`. The
-  vendored `ForeverDB.lua` and `RecipesForever.lua` parse with the library and are never called
-  (the perf audit's X-12, a LibKa0s matter). `tests/run.lua` runs the kit's `test_foreverdb_loads`
+  library's `ForeverDB.lua` and `RecipesForever.lua` are not shipped: `CLAUDE.md`'s
+  `LibKa0s forever: no.` line leaves them out of the vendored copy. `tests/run.lua` runs the kit's `test_foreverdb_loads`
   check, which fails if addon code ever loads ForeverDB itself.
 
 ## Development — the contributor toolchain
@@ -46,7 +46,7 @@ marked as such rather than listed as a requirement.
 | `lizard` | any recent | the `complexity` suite of `tests/_kit/run-automated-tests.sh`, which runs it over a sanitized shadow and checks function-count parity, because `lizard` alone is blind in Lua (automated-tests-§3) | `lizard --version` |
 | `git` | any recent | vendoring, the vendored-payload gate (`tests/test_vendor_sync.lua` reads the index and compares against the sibling `../LibKa0s` checkout) and the line-ending gate (`git check-attr`) | `tests/_kit/vendor_sync.lua`, `tests/_kit/test_eol.lua` |
 | `nproc` (coreutils) | any | *optional*: how `--jobs auto` picks its shard count (capped by `/proc/meminfo`'s available memory); absent, and no `sysctl -n hw.ncpu`, `auto` runs one shard | `tests/_kit/framework.lua`'s `cpuCount` |
-| POSIX shell (`bash`) and `find` | any | `tests/_kit/run-automated-tests.sh` and the commands in this file; `find`, which three suites shell out to through `io.popen` | the runner's shebang; `tests/test_layers.lua:68`, `tests/test_sample_names.lua:78`, `tests/test_shine.lua:113` |
+| POSIX shell (`bash`) and `find` | any | `tests/_kit/run-automated-tests.sh` and the commands in this file; `find`, which three suites shell out to through `io.popen` | the runner's shebang; `tests/test_layers.lua:68`, `tests/test_sample_names.lua:80`, `tests/test_shine.lua:113` |
 | `python3` (3.8+) + `pytest` | any recent pytest | `python3 -m pytest -q tools/seeds`, the seed tool's offline tests, which the root `CLAUDE.md` gate runs before every commit (SF-QC-01); `python3 -m unittest` in that folder runs the same cases with nothing extra | `tools/seeds/test_seeds.py`; `docs/validate-seeds.md` → `## Gate` |
 
 **Lua 5.1 is a requirement, not a preference.** The harness sandboxes each source file with

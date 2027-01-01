@@ -76,6 +76,8 @@ local function clamp(lo, hi, whole)
     end
 end
 local NUMBER = check(function(v) return isNumber(v), "badChoice" end)
+-- The number rows of settings/AutoThank.lua hold their range the same way.
+NS.addon.Settings.NumberCheck, NS.addon.Settings.Clamp = NUMBER, clamp
 
 -- An icon typed into a text box: digits are a texture id, nothing is "no icon" (false, a value the
 -- seam stores; nil would be a refusal), anything else a texture path.
@@ -259,7 +261,7 @@ local ROWS = {
     -- A game emote's token (QFE-E2): one of a callout's four actions (#16), performed after its Line.
     -- Its default is false, none. The popup draws it as the emote picker, never a row.
     { path = "callout.emote", instance = "callout", type = "string", default = false,
-      page = "callouts", group = GENERAL, label = L["Game emote"],
+      page = "callouts", group = GENERAL, label = L["Game emote"], defaultText = L["None"],
       desc = L["The game emote this callout performs, by its token (POINT) or command (/point), after its chat line if it has one. It acts on your target, as the game's own emote does."],
       -- The seam checks the value as given, so the check reads it through emoteValue too.
       normalize = emoteValue,
@@ -268,7 +270,7 @@ local ROWS = {
     -- A ping on the target (#17, spec §5), one of a callout's actions. Its default is false, none; the
     -- none choice is "none", read as false. Not reset-exempt, as callout.emote is not (D11).
     { path = "callout.ping", instance = "callout", type = "string", default = false, values = PINGS,
-      page = "callouts", group = GENERAL, label = L["Ping"],
+      page = "callouts", group = GENERAL, label = L["Ping"], defaultText = L["None"],
       desc = L["The ping this callout places on your target: Attack, Warning, On my way or Assist. None places no ping."],
       normalize = pingValue,
       validate = check(keepsAction("ping", function(v) return Lib.ValidPing(pingValue(v)), "badPing" end, pingValue)) },
@@ -276,7 +278,7 @@ local ROWS = {
     -- (skull), or 0, Clear mark (QC-23). Its default is false, none; the none choice is -1, read as
     -- false. Not reset-exempt (D11).
     { path = "callout.marker", instance = "callout", type = "number", default = false, values = MARKERS,
-      page = "callouts", group = GENERAL, label = L["Raid marker"],
+      page = "callouts", group = GENERAL, label = L["Raid marker"], defaultText = L["None"],
       desc = L["The raid target marker this callout puts on your target, from star to skull. Clear mark takes your target's mark off. None marks nothing."],
       normalize = markerValue,
       validate = check(keepsAction("marker", function(v) return Lib.ValidMarker(markerValue(v)), "badMarker" end,
@@ -285,7 +287,7 @@ local ROWS = {
     -- the ground, or 0, Clear all (/cwm all). Its default is false, none; the none choice is -1, read as
     -- false, as callout.marker's is. Not reset-exempt (D11).
     { path = "callout.worldMarker", instance = "callout", type = "number", default = false, values = WORLD_MARKERS,
-      page = "callouts", group = GENERAL, label = L["World marker"],
+      page = "callouts", group = GENERAL, label = L["World marker"], defaultText = L["None"],
       desc = L["The world marker this callout places: press, then click the ground where it goes. Clear all takes every world marker off. None places none. In a raid it needs leader or assist."],
       normalize = markerValue,
       validate = check(keepsAction("worldMarker", function(v) return Lib.ValidWorldMarker(markerValue(v)), "badWorldMarker" end,
@@ -301,8 +303,8 @@ local ROWS = {
     -- The callout's cooldown (QC-3, QuickComms#3): no action, so no keepsAction. Its default is false,
     -- the profile's behavior.calloutCooldown; the Profile default choice is -1, read as false.
     { path = "callout.cooldown", instance = "callout", type = "number", default = false, values = COOLDOWNS,
-      page = "callouts", group = GENERAL, label = L["Cooldown"],
-      desc = L["After this callout is sent, it cannot be sent again for this long, and its buttons show a sweep. Profile default uses the Callout cooldown on the General page."],
+      page = "callouts", group = GENERAL, label = L["Cooldown"], defaultText = L["Profile default"],
+      desc = L["After this callout is sent, it cannot be sent again for this long, and its buttons show a sweep. Profile default uses Callout cooldown (seconds) (the General page > Behavior)."],
       normalize = cooldownValue,
       validate = check(function(v) return NS.Cooldown.Valid(cooldownValue(v)), "badCooldown" end) },
     -- Icon's default is false, "no icon", so `/qc reset callout.icon` clears it; the page's Defaults
@@ -342,7 +344,7 @@ local ROWS = {
     -- (settings/Groups.lua); /qc takes a group id or none. Taking a parent takes the group off every
     -- surface (Library.SettleParent, below). A page's Defaults keeps it (settings/Schema.lua resetExempt).
     { path = "group.parent", instance = "group", type = "string", dialogControl = "EditBox", default = false,
-      page = "groups", group = GENERAL, label = L["Parent group"],
+      page = "groups", group = GENERAL, label = L["Parent group"], defaultText = L["None"],
       desc = L["The group this one sits inside. It shows wherever that group does, in a section (or a ring) of its own, while its conditions match (its parent's, while Inherit when conditions is ticked). None makes it a group of its own."],
       normalize = parentValue, validate = check(function(v, id) return Lib.ValidParent(parentValue(v), id) end) },
     -- Inherit when conditions (2026-10-18-when-drawers-design.md §3): a child judged by its parent's
@@ -351,9 +353,9 @@ local ROWS = {
     -- QUI-L03: on General beside Parent group until then). Listed before group.when, so the When tab
     -- still follows General.
     { path = "group.inheritWhen", instance = "group", type = "bool", default = T.group.inheritWhen,
-      page = "groups", group = L["When"], label = L["Inherit when conditions"],
+      page = "groups", group = L["When"], label = L["Inherit when conditions"], needs = L["Parent group (Groups > General)"],
       validate = check(function(v) return type(v) == "boolean", "badChoice" end),
-      desc = L["Use the parent group's When instead of this group's own. This group's own conditions are kept for when you untick it. Only a group inside another group inherits. Needs Parent group (Groups > General)."] },
+      desc = L["Use the parent group's When instead of this group's own. This group's own conditions are kept for when you untick it. Only a group inside another group inherits."] },
     { path = "group.when", instance = "group", type = "when",
       page = "groups", group = L["When"], label = L["When"],
       desc = L["The conditions under which this group is active. Every condition you set must match; a condition left as Any does not limit the group; within a condition, any value may."],
@@ -380,7 +382,8 @@ local ROWS = {
       validate = oneOf(FADE) },
     { path = "pad.look.fadeAlpha", instance = "pad", type = "number", default = T.pad.look.fadeAlpha,
       min = 0, max = 1, step = 0.05, page = "pads", group = GENERAL, subgroup = L["Visibility"], label = L["Faded opacity"],
-      desc = L["How visible a faded pad is."], validate = NUMBER, normalize = clamp(0, 1) },
+      desc = L["Opacity of the pad while it is faded."], isPercent = true, needs = L["Fade"],
+      disabledIf = function() return NS.SchemaRuntime.Get("pad.look.fade") == "none" end, validate = NUMBER, normalize = clamp(0, 1) },
     { path = "pad.groupsAs", instance = "pad", type = "string", default = T.pad.groupsAs, values = GROUPS_AS,
       page = "pads", group = L["Groups"], label = L["Show groups as"],
       desc = L["Sections under small headings, one merged list, or one group at a time (the mouse wheel over the pad switches; not in combat)."],
@@ -392,22 +395,23 @@ local ROWS = {
       desc = L["One row, one column, or a grid."], validate = oneOf(ORIENTATION) },
     { path = "pad.layout.columns", instance = "pad", type = "number", default = T.pad.layout.columns,
       min = 1, max = 12, step = 1, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Grid columns"],
-      desc = L["Buttons per row when the orientation is Grid."],
+      desc = L["Buttons per row when the orientation is Grid."], needs = L["Orientation set to Grid"],
       disabledIf = function() return NS.SchemaRuntime.Get("pad.layout.orientation") ~= "grid" end,
       validate = NUMBER, normalize = clamp(1, 12, true) },
     { path = "pad.layout.growth", instance = "pad", type = "string", default = T.pad.layout.growth,
-      values = GROWTH, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Growth"],
-      desc = L["Which way the buttons fill from the pad's anchor."], validate = oneOf(GROWTH) },
+      values = GROWTH, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Growth direction"],
+      desc = L["Which way new buttons are added."], validate = oneOf(GROWTH) },
     { path = "pad.layout.style", instance = "pad", type = "string", default = T.pad.layout.style,
       values = STYLE, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Button style"],
       desc = L["Icon only puts the callout's name in its tooltip."], validate = oneOf(STYLE) },
     { path = "pad.layout.scale", instance = "pad", type = "number", default = T.pad.layout.scale,
       min = 0.5, max = 2, step = 0.05, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Pad scale"],
-      desc = L["This pad's size. Multiplied by Master scale on the General page > Master controls."],
+      desc = L["Scales this pad."],
+      tail = L["Multiplied by Master scale on the General page > Master controls."],
       validate = NUMBER, normalize = clamp(0.5, 2) },
     { path = "pad.layout.spacing", instance = "pad", type = "number", default = T.pad.layout.spacing,
-      min = 0, max = 20, step = 1, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Button spacing"],
-      desc = L["Pixels between buttons."], validate = NUMBER, normalize = clamp(0, 20, true) },
+      min = 0, max = 20, step = 1, page = "pads", group = L["Layout"], subgroup = SHAPE, label = L["Button spacing (px)"],
+      desc = L["Gap between the buttons, in pixels."], validate = NUMBER, normalize = clamp(0, 20, true) },
     -- Position's default is false, the default place, so `/qc reset pad.point` brings a pad back; the
     -- page's Defaults keeps the position (settings/Schema.lua resetExempt), as its tooltip says.
     { path = "pad.point", instance = "pad", type = "point", default = false,
@@ -447,15 +451,15 @@ local ROWS = {
       validate = oneOf(SLICES) },
     { path = "dial.radius", instance = "dial", type = "number", default = T.dial.radius,
       min = NS.DialLayout.RADIUS_MIN, max = NS.DialLayout.RADIUS_MAX, step = 2,
-      page = "dials", group = DIAL_LAYOUT, subgroup = SHAPE, label = L["Ring radius"],
-      desc = L["How big the dial is, in pixels (120 by default). The disc grows with it, and automatic icon offset and size follow it."],
+      page = "dials", group = DIAL_LAYOUT, subgroup = SHAPE, label = L["Ring radius (px)"],
+      desc = L["How big the dial is, in pixels. The disc grows with it, and automatic icon offset and size follow it."],
       validate = NUMBER, normalize = clamp(NS.DialLayout.RADIUS_MIN, NS.DialLayout.RADIUS_MAX, true) },
     -- The gap between slices (`dial.slice.*`, its path kept): on Layout, alone after Slices per ring |
     -- Ring radius, since it feeds the Auto count beside it (item 020, QUI-L21; on Slices under its own
     -- Gap heading until then).
     { path = "dial.slice.gap", instance = "dial", type = "number", default = T.dial.slice.gap,
-      min = 0, max = 20, step = 1, page = "dials", group = DIAL_LAYOUT, subgroup = SHAPE, label = L["Slice gap"], startsLine = true,
-      desc = L["The space between slices, in pixels. 0 draws them touching."],
+      min = 0, max = 20, step = 1, page = "dials", group = DIAL_LAYOUT, subgroup = SHAPE, label = L["Slice spacing (px)"], startsLine = true,
+      desc = L["Gap between the slices, in pixels. 0 draws them touching."],
       validate = NUMBER, normalize = clamp(0, 20, true) },
     -- The Position block's first row, above X and Y (settings/Dials.lua renderLayout).
     { path = "dial.openAt", instance = "dial", type = "string", default = T.dial.openAt, values = OPEN_AT,
@@ -565,10 +569,11 @@ local function stampBlock(out, list, prefix, checks, instance)
 end
 
 -- One "Use the skin's ..." row in a block's `spec.extra`: `key` the value it governs, `what` the row's
--- label, `governs` the row it names (a block's own, so its heading says whose).
-local function followRow(prefix, key, what, governs)
+-- label, `governs` the row it names (a block's own, so its heading says whose), `desc` its own words when
+-- one row's name is not the whole of it.
+local function followRow(prefix, key, what, governs, desc)
     return { path = prefix .. key .. "FromSkin", type = "bool", default = true, label = what,
-        desc = L["Draw %s from the skin. The %s row keeps its value, and is not read while this is on."]:format(
+        desc = desc or L["Draw the %s from the skin. The %s row keeps its value, and is not read while this is on."]:format(
             governs:lower(), governs) }
 end
 
@@ -581,13 +586,17 @@ local function blockSpec(prefix, group, subgroup, defaults, extra)
     local spec = { prefix = prefix, page = prefix:match("^dial") and "dials" or "pads", group = group,
         subgroup = subgroup, defaults = defaults, fromSkin = true, flagsFromSkin = true }
     for k, v in pairs(extra or {}) do spec[k] = v end
-    if spec.follow then spec.extra = { followRow(prefix, spec.key, L["Use the skin's color"], spec.label) } end
+    if spec.follow then
+        spec.extra = { followRow(prefix, spec.key, L["Use the skin's color"], spec.label, spec.followDesc) }
+    end
+    -- The composer ends its own rows' words with what they wait for; the extras are this file's.
+    for _, row in ipairs(spec.needs and spec.extra or {}) do row.needs = spec.needs end
     return spec
 end
 
 -- A Font block's spec: its color and its shadow each on the skin.
-local function fontSpec(prefix, group, subgroup, defaults)
-    return blockSpec(prefix, group, subgroup, defaults, { extra = {
+local function fontSpec(prefix, group, subgroup, defaults, needs)
+    return blockSpec(prefix, group, subgroup, defaults, { needs = needs, extra = {
         followRow(prefix, "fontColor", L["Use the skin's color"], L["Font color"]),
         followRow(prefix, "fontShadow", L["Use the skin's shadow"], L["Font shadow"]) } })
 end
@@ -621,13 +630,13 @@ local function windowRows()
     styleBlocks(out, O, checks, LOOK, WINDOW, T.pad.look, false)
     out[#out + 1] = { path = HEAD .. "height", instance = "pad", type = "number", default = T.pad.header.height,
         min = HEADER_H.min, max = HEADER_H.max, step = 1, page = "pads", group = PAD_HEADER, subgroup = SIZE,
-        label = L["Header height"], startsLine = true,
+        label = L["Header height (px)"], startsLine = true,
         desc = L["How tall the pad's header row is, in pixels: the row with the situation (World, M+, Raid) and the collapse button."],
         validate = NUMBER, normalize = clamp(HEADER_H.min, HEADER_H.max, true) }
     styleBlocks(out, O, checks, HEAD, PAD_HEADER, T.pad.header, true)
     out[#out + 1] = { path = SECT .. "height", instance = "pad", type = "number", default = T.pad.section.height,
         min = SECTION_H.min, max = SECTION_H.max, step = 1, page = "pads", group = SECTION_HEADER, subgroup = SIZE,
-        label = L["Section title height (0 = automatic)"], zeroText = L["Automatic"], startsLine = true,
+        label = L["Section title height (px, 0 = automatic)"], zeroText = L["Automatic"], startsLine = true,
         desc = L["How tall each section title's row is, in pixels. 0 grows it to hold its font."],
         validate = NUMBER, normalize = clamp(SECTION_H.min, SECTION_H.max, true) }
     styleBlocks(out, O, checks, SECT, SECTION_HEADER, T.pad.section, true)
@@ -668,6 +677,7 @@ local function shineRows(O, checks, spec)
     local function skinStrength()
         return (NS.Skin.IsEnabled() and NS.SchemaRuntime.Get(prefix .. "shineFromSkin") == true) or off()
     end
+    local LOOKS_ON = L["Shine look set to anything but None"]
     local onlyFluid = { path = prefix .. "shineLook", equals = "fluid" }
     local function base(r)
         r.instance, r.page, r.group, r.subgroup = spec.instance, spec.page, spec.tab, SHINE
@@ -679,12 +689,13 @@ local function shineRows(O, checks, spec)
             desc = L["A glossy overlay: Gloss cap, Gloss fade, Glass orb, Frosted glass, Fluid glass, Bevel or Rim light. None draws none."],
             validate = oneOf(SHINE_LOOK) }),
         base({ path = prefix .. "shineStrength", type = "number", default = def.shineStrength, min = 0, max = 100,
-            step = 5, label = L["Shine strength"], disabledIf = skinStrength,
-            desc = L["How strong the shine is, from 0 to 100 percent, while Use the skin's shine is off."],
+            step = 5, label = L["Shine strength (%)"], disabledIf = skinStrength,
+            defaultText = def.shineStrength .. "%", needs = LOOKS_ON,
+            desc = L["How strong the shine is."],
             validate = NUMBER,
             normalize = clamp(0, 100, true) }),
     }
-    local pairs3 = { { "shineTint", L["Shine tint"], "useClassColorShineTint" },
+    local pairs3 = { { "shineTint", L["Shine color"], "useClassColorShineTint" },
         { "shineBloomA", L["Bloom color A"], "useClassColorShineBloomA", onlyFluid },
         { "shineBloomB", L["Bloom color B"], "useClassColorShineBloomB", onlyFluid } }
     for _, p in ipairs(pairs3) do
@@ -694,11 +705,19 @@ local function shineRows(O, checks, spec)
             -- already draws the skin's tint and blooms, and these swatches are read only while it is
             -- off, so a second companion per swatch would govern nothing (the skin-defaults audit's OK
             -- row "Shine Fluid-glass bloom colors", LibKa0s#97, 2026-11-20).
-            { key = p[1], label = p[2], companionKey = p[3], colorFromSkin = false, extra = p[1] == "shineTint" and {
-                followRow(prefix, "shine", L["Use the skin's shine"], L["Shine look"]) } or nil })),
+            { key = p[1], label = p[2], companionKey = p[3], colorFromSkin = false,
+                needs = p[1] == "shineTint" and LOOKS_ON or nil, extra = p[1] == "shineTint" and {
+                followRow(prefix, "shine", L["Use the skin's shine"], nil,
+                    L["Draw the shine from the skin. Shine look, Shine strength (%), Shine color, Bloom color A and Bloom color B keep their values, and are not read while this is on."]) } or nil })),
             prefix, checks, spec.instance)
         for _, r in ipairs(rows) do
-            if p[4] then r.shownWhen = p[4] elseif r.path ~= prefix .. "shineFromSkin" then r.disabledIf = off end
+            if p[4] then
+                r.shownWhen = p[4]
+            elseif r.path ~= prefix .. "shineFromSkin" then
+                r.disabledIf = off
+            else
+                r.needs = nil   -- the skin's own look may draw while the stored one is None
+            end
             out[#out + 1] = r
         end
     end
@@ -720,10 +739,10 @@ local function buttonRows()
     end
     local out = {
         row(SIZE, { path = BUTTONP .. "width", type = "number", default = cdef.width, min = 1, max = 300, step = 1,
-            label = L["Button width"], startsLine = true, desc = L["How wide a labeled button is. An icon-only button stays square around its icon."],
+            label = L["Button width (px)"], startsLine = true, desc = L["How wide a labeled button is. An icon-only button stays square around its icon."],
             validate = NUMBER, normalize = clamp(1, 300, true) }),
         row(SIZE, { path = BUTTONP .. "height", type = "number", default = cdef.height, min = BUTTON_H.min,
-            max = BUTTON_H.max, step = 1, label = L["Button height (0 = automatic)"], zeroText = L["Automatic"],
+            max = BUTTON_H.max, step = 1, label = L["Button height (px, 0 = automatic)"], zeroText = L["Automatic"],
             desc = L["How tall a labeled button is, in pixels. 0 grows it to hold its font and its icon. An icon-only button stays square around its icon."],
             validate = NUMBER, normalize = clamp(BUTTON_H.min, BUTTON_H.max, true) }),
     }
@@ -734,12 +753,12 @@ local function buttonRows()
                 desc = L["Draw the button's body on the skin's bar texture. Off draws it flat."] } } })), BUTTONP, checks)
     stampBlock(out, O.BorderGroup(borderSpec(BUTTONP, BUTTON, L["Border"], cdef)), BUTTONP, checks)
     out[#out + 1] = row(GLOW, { path = BUTTONP .. "glowEnabled", type = "bool", default = cdef.glowEnabled,
-        label = L["Glow"], desc = L["Draw a glow around each button."], validate = BOOL, startsLine = true })
+        label = L["Show glow"], desc = L["Draw a glow around each button."], validate = BOOL, startsLine = true })
     out[#out + 1] = row(GLOW, { path = BUTTONP .. "glowType", type = "string", default = cdef.glowType, values = styles,
         label = L["Glow style"], desc = L["How the glow looks. Drawn at the default knobs on Pad > Icons."],
-        validate = oneOf(styles), disabledIf = glowOff })
+        validate = oneOf(styles), disabledIf = glowOff, needs = L["Show glow"] })
     stampBlock(out, O.ColorPair(blockSpec(BUTTONP, BUTTON, GLOW, cdef, { key = "glowColor",
-        companionKey = "useClassColorGlow", label = L["Glow color"], follow = true })), BUTTONP, checks)
+        companionKey = "useClassColorGlow", label = L["Glow color"], follow = true, needs = L["Show glow"] })), BUTTONP, checks)
     for _, r in ipairs(shineRows(O, checks, { prefix = BUTTONP, instance = "pad", page = "pads", tab = BUTTON,
         defaults = cdef, lookToken = "qc.btnShine", tintToken = "qc.btnShineTint",
         strengthToken = "qc.btnShineStrength" })) do
@@ -752,7 +771,7 @@ for _, row in ipairs(buttonRows()) do ROWS[#ROWS + 1] = row end
 
 -- The Dial page's Wheel tab (settings rework 2026-12-09, P1: the Slices and Hub tabs merged, the
 -- paths kept), the wheel's paint under six headings: Slices, each slice's fill and the hovered
--- slice's (headed Colors until then; one heading since item 020, QUI-L23; the Slice gap moved to
+-- slice's (headed Colors until then; one heading since item 020, QUI-L23; the Slice spacing moved to
 -- Layout, QUI-L21), then Shine (shineRows, shine overlay 2026-10-21), then the hub (hubRows: Hub, Hub
 -- border, Hub circle) and the pointer (`dial.slice.pointer*`), which were the Hub tab from dial polish
 -- (2026-10-21) until the merge. Each color a composed swatch with its class-color companion, stamped
@@ -788,14 +807,14 @@ local function hubRows(O, checks)
         page = "dials", group = WHEEL_TAB, subgroup = HUB, label = L["Hub style"], startsLine = true,
         desc = L["What the middle of the dial draws: a filled circle, a hollow ring, a ring with a dot, or a filled circle on a rimmed disc."],
         validate = oneOf(HUB_STYLE) },
-      size(HUB, "size", L["Hub size"], 24, 80,
+      size(HUB, "size", L["Hub size (px)"], 24, 80,
         L["How wide the middle of the dial is, in pixels. The slices and the pointer start at its edge."]) }
-    local function pair(subgroup, key, label, companion)
+    local function pair(subgroup, key, label, companion, followDesc)
         stampBlock(out, O.ColorPair(blockSpec(HUBP, WHEEL_TAB, subgroup, hdef,
-            { key = key, label = label, companionKey = companion, follow = true })), HUBP, checks, "dial")
+            { key = key, label = label, companionKey = companion, follow = true, followDesc = followDesc })), HUBP, checks, "dial")
     end
     pair(HUB, "background", L["Backdrop color"], "useClassColorBackground")
-    out[#out + 1] = size(RIM, "borderSize", L["Hub border size"], 0, 6,
+    out[#out + 1] = size(RIM, "borderSize", L["Hub border thickness (px)"], 0, 6,
         L["How thick the rim around the hub is, in pixels. 0 draws none; Rimmed disc always draws one."],
         -- The composed border rows' rule: a skin's None leaves the stored thickness drawing, so the row
         -- grays only while it follows a real style.
@@ -803,11 +822,12 @@ local function hubRows(O, checks)
             local real = NS.Skin.Token("bar.borderStyle")
             return NS.SchemaRuntime.Get(HUBP .. "borderColorFromSkin") == true and real ~= nil and real ~= "None"
         end })
-    pair(RIM, "borderColor", L["Hub border color"], "useClassColorBorder")
-    out[#out + 1] = size(CIRCLE, "circleSize", L["Circle size"], 4, 60, L["How wide the circle on the hub is, in pixels."],
+    pair(RIM, "borderColor", L["Hub border color"], "useClassColorBorder",
+        L["Draw the hub border from the skin. The Hub border color row keeps its value, and is not read while this is on. Hub border thickness (px) is not read either while the skin has a border style of its own."])
+    out[#out + 1] = size(CIRCLE, "circleSize", L["Circle size (px)"], 4, 60, L["How wide the circle on the hub is, in pixels."],
         { startsLine = true })
-    out[#out + 1] = size(CIRCLE, "lineWidth", L["Line width"], 1, 6, L["How thick the hollow ring is, in pixels."],
-        { disabledIf = noRing })
+    out[#out + 1] = size(CIRCLE, "lineWidth", L["Line thickness (px)"], 1, 6, L["How thick the hollow ring is, in pixels."],
+        { disabledIf = noRing, needs = L["Hub style set to Hollow ring or Target"] })
     pair(CIRCLE, "circleColor", L["Circle color"], "useClassColorCircle")
     return out
 end
@@ -824,10 +844,10 @@ local function sliceRows()
         r.instance, r.page, r.group, r.subgroup = "dial", "dials", WHEEL_TAB, subgroup
         return r
     end
-    local function pair(subgroup, key, label, companion)
+    local function pair(subgroup, key, label, companion, needs)
         local out = {}
         stampBlock(out, O.ColorPair(blockSpec(SLICEP, WHEEL_TAB, subgroup, sdef,
-            { key = key, label = label, companionKey = companion, follow = true })), SLICEP, checks, "dial")
+            { key = key, label = label, companionKey = companion, follow = true, needs = needs })), SLICEP, checks, "dial")
         return out
     end
     local SLICE_FILL = L["Slices"]
@@ -844,14 +864,15 @@ local function sliceRows()
         label = L["Show pointer"], startsLine = true,
         desc = L["Draw the pointer in the middle of the dial that turns toward the cursor."], validate = BOOL })
     out[#out + 1] = row(POINTER, { path = SLICEP .. "pointerSize", type = "number", default = sdef.pointerSize,
-        min = 10, max = 48, step = 1, label = L["Pointer size"], disabledIf = pointerOff,
+        min = 10, max = 48, step = 1, label = L["Pointer size (px)"], disabledIf = pointerOff,
+        needs = L["Show pointer"],
         desc = L["How big the pointer is, in pixels."], validate = NUMBER, normalize = clamp(10, 48, true) })
     out[#out + 1] = row(POINTER, { path = SLICEP .. "pointerOffset", type = "number", default = sdef.pointerOffset,
-        min = 0, max = 150, step = 1, label = L["Pointer offset (0 = automatic)"], zeroText = L["Automatic"],
-        disabledIf = pointerOff, startsLine = true,
+        min = 0, max = 150, step = 1, label = L["Pointer offset (px, 0 = automatic)"], zeroText = L["Automatic"],
+        disabledIf = pointerOff, needs = L["Show pointer"], startsLine = true,
         desc = L["How far the pointer sits from the middle of the dial, in pixels. 0 puts it just outside the middle button."],
         validate = NUMBER, normalize = clamp(0, 150, true) })
-    for _, r in ipairs(pair(POINTER, "pointerColor", L["Pointer color"], "useClassColorPointer")) do
+    for _, r in ipairs(pair(POINTER, "pointerColor", L["Pointer color"], "useClassColorPointer", L["Show pointer"])) do
         r.disabledIf = pointerOff
         out[#out + 1] = r
     end
@@ -885,35 +906,36 @@ local function pagingRows()
             step = 1, page = "dials", group = PAGING, subgroup = subgroup, label = label, startsLine = first,
             desc = desc, validate = NUMBER, normalize = clamp(lo, hi, true) }
     end
-    local function pair(subgroup, key, label, companion)
+    local function pair(subgroup, key, label, companion, needs)
         local out = {}
         stampBlock(out, O.ColorPair(blockSpec(PAGEP, PAGING, subgroup, pdef,
-            { key = key, label = label, companionKey = companion, follow = true })), PAGEP, checks, "dial")
+            { key = key, label = label, companionKey = companion, follow = true, needs = needs })), PAGEP, checks, "dial")
         return out
     end
     local out = {
-        size(L["Page row"], "offset", L["Distance below labels"], 0, 80,
+        size(L["Page row"], "offset", L["Distance below labels (px)"], 0, 80,
             L["How far under the dial's labels the arrows and page indicators sit, in pixels."], true),
-        size(ARROWS, "arrowSize", L["Arrow size"], 12, 48, L["How big each page arrow is, in pixels."], true),
-        size(ARROWS, "arrowGap", L["Arrow spacing"], 0, 60,
+        size(ARROWS, "arrowSize", L["Arrow size (px)"], 12, 48, L["How big each page arrow is, in pixels."], true),
+        size(ARROWS, "arrowGap", L["Arrow spacing (px)"], 0, 60,
             L["How far the arrows stand from the page indicators, in pixels."]),
     }
     for _, r in ipairs(pair(ARROWS, "arrowColor", L["Arrow color"], "useClassColorArrow")) do out[#out + 1] = r end
-    for _, r in ipairs(pair(ARROWS, "plateColor", L["Arrow background"], "useClassColorPlate")) do out[#out + 1] = r end
-    out[#out + 1] = size(INDICATOR, "dotSize", L["Dot size"], 2, 20,
+    for _, r in ipairs(pair(ARROWS, "plateColor", L["Arrow background color"], "useClassColorPlate")) do out[#out + 1] = r end
+    out[#out + 1] = size(INDICATOR, "dotSize", L["Dot size (px)"], 2, 20,
         L["How big each other page's dot is, and how tall the current page's pill, in pixels."], true)
-    out[#out + 1] = size(INDICATOR, "pillWidth", L["Current page width"], 2, 60,
+    out[#out + 1] = size(INDICATOR, "pillWidth", L["Current page width (px)"], 2, 60,
         L["How wide the current page's pill is, in pixels. Set it to the dot size for a plain dot."])
-    out[#out + 1] = size(INDICATOR, "dotGap", L["Dot spacing"], 0, 30, L["The gap between page indicators, in pixels."], true)
+    out[#out + 1] = size(INDICATOR, "dotGap", L["Dot spacing (px)"], 0, 30, L["The gap between page indicators, in pixels."], true)
     for _, r in ipairs(pair(INDICATOR, "currentColor", L["Current page color"], "useClassColorCurrent")) do out[#out + 1] = r end
     for _, r in ipairs(pair(INDICATOR, "dotColor", L["Other pages color"], "useClassColorDot")) do out[#out + 1] = r end
     local function backOff() return NS.SchemaRuntime.Get(PAGEP .. "dotBackShow") == false end
     local function borderOff() return NS.SchemaRuntime.Get(PAGEP .. "dotBorder") == 0 end
-    local border = size(BORDER, "dotBorder", L["Dot border (0 = none)"], 0, 4,
+    local border = size(BORDER, "dotBorder", L["Dot border thickness (px, 0 = none)"], 0, 4,
         L["How wide the outline around each page indicator is, in pixels. 0 draws none."], true)
     border.zeroText = L["None"]
     out[#out + 1] = border
-    for _, r in ipairs(pair(BORDER, "dotBorderColor", L["Dot border color"], "useClassColorDotBorder")) do
+    for _, r in ipairs(pair(BORDER, "dotBorderColor", L["Dot border color"], "useClassColorDotBorder",
+        L["Dot border thickness above 0"])) do
         r.disabledIf = borderOff
         out[#out + 1] = r
     end
@@ -922,11 +944,12 @@ local function pagingRows()
         page = "dials", group = PAGING, subgroup = BACK, label = L["Show indicator background"], startsLine = true,
         desc = L["Draw a rounded background behind the page indicators, so they read on a busy scene."],
         validate = BOOL }
-    local padding = size(BACK, "dotBackPadding", L["Background padding"], 0, 20,
+    local padding = size(BACK, "dotBackPadding", L["Background padding (px)"], 0, 20,
         L["How far the background reaches past the page indicators, in pixels."])
-    padding.disabledIf = backOff
+    padding.disabledIf, padding.needs = backOff, L["Show indicator background"]
     out[#out + 1] = padding
-    for _, r in ipairs(pair(BACK, "dotBackColor", L["Indicator background"], "useClassColorDotBack")) do
+    for _, r in ipairs(pair(BACK, "dotBackColor", L["Indicator background color"], "useClassColorDotBack",
+        L["Show indicator background"])) do
         r.disabledIf = backOff
         out[#out + 1] = r
     end
@@ -958,12 +981,12 @@ local function labelRows()
         validate = BOOL },
       { path = LABELP .. "offset", instance = "dial", type = "number", default = ldef.offset,
         min = 0, max = 300, step = 1, page = "dials", group = LABELS, subgroup = SLICE_LABELS,
-        label = L["Label offset (0 = automatic)"],
-        zeroText = L["Automatic"], disabledIf = hidden,
+        label = L["Label offset (px, 0 = automatic)"],
+        zeroText = L["Automatic"], disabledIf = hidden, needs = L["Show slice labels"],
         desc = L["How far each label sits from the middle of the dial, in pixels. 0 puts it just outside the dial."],
         validate = NUMBER, normalize = clamp(0, 300, true) } }
     local font = {}
-    stampBlock(font, O.FontGroup(fontSpec(LABELP, LABELS, SLICE_LABELS, ldef)), LABELP, composedChecks(O), "dial")
+    stampBlock(font, O.FontGroup(fontSpec(LABELP, LABELS, SLICE_LABELS, ldef, L["Show slice labels"])), LABELP, composedChecks(O), "dial")
     for _, row in ipairs(font) do
         row.disabledIf = hidden
         out[#out + 1] = row
@@ -980,7 +1003,7 @@ local function tooltipRows()
         desc = L["A slice's tooltip opens beside the dial, its top level with the slice: on the right when there is room, else on the left. Prefer left tries the left first."],
         validate = oneOf(TIP_SIDE) },
       { path = LABELP .. "tooltipOffset", instance = "dial", type = "number", default = ldef.tooltipOffset,
-        min = 0, max = 80, step = 1, page = "dials", group = LABELS, subgroup = TIP, label = L["Tooltip offset"],
+        min = 0, max = 80, step = 1, page = "dials", group = LABELS, subgroup = TIP, label = L["Tooltip offset (px)"],
         desc = L["Extra room between the tooltip and the dial's labels, in pixels, beyond the standard 2."],
         validate = NUMBER, normalize = clamp(0, 80, true) } }
 end
@@ -999,7 +1022,7 @@ local function titleRows()
         page = "dials", group = LABELS, subgroup = TITLES, label = L["Show group labels"], startsLine = true,
         desc = L["Write the ring's name above the dial."], validate = BOOL } }
     local font = {}
-    stampBlock(font, O.FontGroup(fontSpec(TITLEP, LABELS, TITLES, tdef)), TITLEP, composedChecks(O), "dial")
+    stampBlock(font, O.FontGroup(fontSpec(TITLEP, LABELS, TITLES, tdef, L["Show group labels"])), TITLEP, composedChecks(O), "dial")
     for _, row in ipairs(font) do
         row.disabledIf = hidden
         out[#out + 1] = row
@@ -1018,7 +1041,7 @@ for _, row in ipairs(tooltipRows()) do ROWS[#ROWS + 1] = row end
 -- library orders a page's tabs by each group's first row.
 local ICON_OFFSET = { path = "dial.iconOffset", instance = "dial", type = "number", default = T.dial.iconOffset,
     min = 0, max = 250, step = 1, zeroText = L["Automatic"],
-    page = "dials", group = L["Icons"], label = L["Icon offset (0 = automatic)"],
+    page = "dials", group = L["Icons"], label = L["Icon offset (px, 0 = automatic)"],
     desc = L["How far each icon sits from the middle of the dial, in pixels. 0 keeps each icon in the same place in its slice at any ring radius: on the ring radius at 100, a little inside it on a bigger wheel. The disc keeps its size."],
     validate = NUMBER, normalize = clamp(0, 250, true) }
 do
@@ -1103,4 +1126,5 @@ for _, row in ipairs(ROWS) do
     end
 end
 
-NS.SchemaRuntime.AddRows(ROWS)
+-- Each hand-written row says its default and what it waits for (options-ui-§32); a composed one already does.
+NS.SchemaRuntime.AddRows(NS.addon.Settings.StampWords(ROWS))

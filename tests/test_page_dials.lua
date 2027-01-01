@@ -61,7 +61,7 @@ test("dials page: Layout and animation writes slices per ring and where it opens
     assertEqual(NS.db.profile.dials.d2.slices, 0, "Auto by default")
     P.find(w, "Dropdown", "Slices per ring"):__fire("OnValueChanged", 8)
     w = P.tab("dials", "Layout and animation")
-    P.find(w, "Slider", "Ring radius"):__fire("OnMouseUp", 140)
+    P.find(w, "Slider", "Ring radius (px)"):__fire("OnMouseUp", 140)
     assertEqual(NS.db.profile.dials.d2.radius, 140)
     assertEqual(NS.Surfaces.DialPlans().d2.radius, 140, "the dial rebuilds at its new radius")
     w = P.tab("dials", "Layout and animation")
@@ -69,7 +69,7 @@ test("dials page: Layout and animation writes slices per ring and where it opens
     assertEqual(NS.db.profile.dials.d2.slices, 8)
     assertEqual(NS.db.profile.dials.d2.openAt, "cursor")
     w = P.tab("dials", "Layout and animation")
-    P.find(w, "EditBox", "Y offset"):__fire("OnEnterPressed", "120")
+    P.find(w, "EditBox", "Y offset (px)"):__fire("OnEnterPressed", "120")
     assertEqual(table.concat(NS.db.profile.dials.d2.point, ","), "CENTER,CENTER,0,120")
     assertEqual(select(5, NS.Dial.Instance("d2").header:GetPoint(1)), 120)
     w = P.tab("dials", "Layout and animation")
@@ -79,8 +79,8 @@ end)
 
 test("dials page: a refused X or Y says why and puts the box back to the stored offset", function()
     local NS, m, P = open()
-    P.find(P.tab("dials", "Layout and animation"), "EditBox", "X offset"):__fire("OnEnterPressed", "40")
-    local xbox = P.find(P.tab("dials", "Layout and animation"), "EditBox", "X offset")
+    P.find(P.tab("dials", "Layout and animation"), "EditBox", "X offset (px)"):__fire("OnEnterPressed", "40")
+    local xbox = P.find(P.tab("dials", "Layout and animation"), "EditBox", "X offset (px)")
     m.prints = {}
     xbox:SetText("90000")   -- as the player's typing leaves it
     xbox:__fire("OnEnterPressed", "90000")
@@ -247,7 +247,7 @@ test("dials page: [B9] Icons follows Text, carries its headings once each, and w
     end
     assertEqual(table.concat(order, ","), "General,Groups,Layout and animation,Wheel,Paging,Text,Icons",
         "the rows' tabs, in order")
-    P.find(w, "Slider", "Icon size (0 = automatic)"):__fire("OnMouseUp", 24)
+    P.find(w, "Slider", "Icon size (px, 0 = automatic)"):__fire("OnMouseUp", 24)
     P.find(w, "CheckBox", "Show border"):__fire("OnValueChanged", true)
     assertEqual(NS.db.profile.dials.d2.icon.size, 24)
     assertTrue(NS.db.profile.dials.d2.icon.borderShow)
@@ -260,7 +260,7 @@ end)
 test("dials page: [glow knobs] a Glow style write drops the old style's knobs and brings its own (LibKa0s#67)", function()
     local _, _, P = open()
     local w = P.tab("dials", "Icons")
-    P.find(w, "CheckBox", "Glow"):__fire("OnValueChanged", true)
+    P.find(w, "CheckBox", "Show glow"):__fire("OnValueChanged", true)
     assertFalse(P.find(w, "Slider", "Lines").disabled, "the box lifts the gray in place")
     P.find(w, "Dropdown", "Glow style"):__fire("OnValueChanged", "autocast")
     w = P.during(P.flush)
@@ -297,13 +297,13 @@ test("dials page: [slices] Wheel writes the fill and highlight and the pointer, 
     -- red under: the Hub and Pointer rows on a tab of their own (the Hub tab until settings rework P1)
     assertEqual(#P.all(w, "CheckBox", "Use class color"), 7,
         "fill, highlight, the shine's tint (the blooms are Fluid glass's), then hub backdrop, border, circle and pointer")
-    P.find(P.tab("dials", "Layout and animation"), "Slider", "Slice gap"):__fire("OnMouseUp", 3)
+    P.find(P.tab("dials", "Layout and animation"), "Slider", "Slice spacing (px)"):__fire("OnMouseUp", 3)
     assertEqual(NS.db.profile.dials.d2.slice.gap, 3)
     w = P.tab("dials", "Wheel")
     P.find(w, "CheckBox", "Show pointer"):__fire("OnValueChanged", false)
     w = P.tab("dials", "Wheel")
     -- red under: no disabledIf on the pointer rows
-    assertTrue(P.find(w, "Slider", "Pointer size").disabled)
+    assertTrue(P.find(w, "Slider", "Pointer size (px)").disabled)
     local l = P.tab("dials", "Text")
     -- AD-92-QC re-pin: the sides are Beside the dial (right, the default) and Beside, prefer left.
     P.find(l, "Dropdown", "Tooltip side"):__fire("OnValueChanged", "left")
@@ -321,7 +321,7 @@ test("page dials: [polish] Wheel tab has no Border heading; Slice gap is on Layo
     assertEqual(#P.all(w, "Heading", "Border"), 0, "the Border heading is gone")
     assertNil(P.find(w, "Slider", "Border size"), "and its size")
     -- red under: no dial.slice.gap row
-    local gap = P.find(P.tab("dials", "Layout and animation"), "Slider", "Slice gap")
+    local gap = P.find(P.tab("dials", "Layout and animation"), "Slider", "Slice spacing (px)")
     assertTrue(gap ~= nil, "Slice gap is drawn")
     gap:__fire("OnMouseUp", 20)
     assertEqual(NS.db.profile.dials.d2.slice.gap, 20)
@@ -335,26 +335,26 @@ test("page dials: [polish] Hub heading rows on the Wheel tab", function()
     local w = P.tab("dials", "Wheel")
     -- red under: no hubRows() in settings/SchemaMembers.lua sliceRows
     assertEqual(#P.all(w, "Heading", "Hub"), 1, "the Hub heading, drawn once")
-    for _, label in ipairs({ "Hub size", "Circle size", "Line width", "Hub border size" }) do
+    for _, label in ipairs({ "Hub size (px)", "Circle size (px)", "Line thickness (px)", "Hub border thickness (px)" }) do
         assertTrue(P.find(w, "Slider", label) ~= nil, label)
     end
     local style = P.find(w, "Dropdown", "Hub style")
     assertTrue(style ~= nil, "Hub style")
     -- red under: no disabledIf on Line width (the solid circle has no line)
-    assertTrue(P.find(w, "Slider", "Line width").disabled, "solid: no line width")
+    assertTrue(P.find(w, "Slider", "Line thickness (px)").disabled, "solid: no line width")
     style:__fire("OnValueChanged", "target")
     assertEqual(NS.db.profile.dials.d2.hub.style, "target")
     w = P.tab("dials", "Wheel")
-    assertFalse(P.find(w, "Slider", "Line width").disabled, "target: line width")
+    assertFalse(P.find(w, "Slider", "Line thickness (px)").disabled, "target: line width")
     style = P.find(w, "Dropdown", "Hub style")
     -- red under: Line width's disabledIf naming only Solid circle (Rimmed disc draws no ring either)
     style:__fire("OnValueChanged", "rimmed")
     w = P.tab("dials", "Wheel")
-    assertTrue(P.find(w, "Slider", "Line width").disabled, "rimmed: no line width")
+    assertTrue(P.find(w, "Slider", "Line thickness (px)").disabled, "rimmed: no line width")
     P.find(w, "Dropdown", "Hub style"):__fire("OnValueChanged", "ring")
     w = P.tab("dials", "Wheel")
-    assertFalse(P.find(w, "Slider", "Line width").disabled, "ring: line width")
-    P.find(w, "Slider", "Hub size"):__fire("OnMouseUp", 60)
+    assertFalse(P.find(w, "Slider", "Line thickness (px)").disabled, "ring: line width")
+    P.find(w, "Slider", "Hub size (px)"):__fire("OnMouseUp", 60)
     assertEqual(NS.db.profile.dials.d2.hub.size, 60)
     assertEqual(NS.Dial.Instance("d2").header.__w, 60, "the dial rebuilt with the hub")
     NS.SchemaRuntime.Set("dial.hub.size", 200, "d2")
@@ -385,13 +385,13 @@ test("dials page: [paging] Paging sizes, spaces and colors the arrows and page i
         assertEqual(#P.all(w, "Heading", heading), 1, heading .. " drawn once")
     end
     assertEqual(#P.all(w, "CheckBox", "Use class color"), 6, "arrow, background, current, other pages, indicator background and dot border")
-    P.find(w, "Slider", "Arrow size"):__fire("OnMouseUp", 36)
+    P.find(w, "Slider", "Arrow size (px)"):__fire("OnMouseUp", 36)
     assertEqual(NS.db.profile.dials.d2.page.arrowSize, 36)
     -- red under: size the arrows from DL.ARROW in modules/Dial.lua placeArrows
     local ring = NS.Dial.Instance("d2").rings.active[1]
     assertEqual(ring.qcPrev.qcPlate.__size[1], 36)
     w = P.tab("dials", "Paging")
-    P.find(w, "Slider", "Dot size"):__fire("OnMouseUp", 9)
+    P.find(w, "Slider", "Dot size (px)"):__fire("OnMouseUp", 9)
     assertEqual(NS.db.profile.dials.d2.page.dotSize, 9)
     P.ctx("dials").panel.defaultsOnClick()
     assertEqual(NS.db.profile.dials.d2.page.arrowSize, 24)
@@ -403,8 +403,8 @@ test("page dials: [paging] the indicator's background and border rows, their hea
     for _, r in ipairs(NS.addon.Settings.RowsForPage("dials")) do rows[r.path] = r end
     -- red under: no dotBack/dotBorder rows in settings/SchemaMembers.lua pagingRows
     for path, want in pairs({ ["dial.page.dotBackShow"] = "Show indicator background",
-        ["dial.page.dotBackColor"] = "Indicator background", ["dial.page.dotBackPadding"] = "Background padding",
-        ["dial.page.dotBorder"] = "Dot border (0 = none)", ["dial.page.dotBorderColor"] = "Dot border color" }) do
+        ["dial.page.dotBackColor"] = "Indicator background color", ["dial.page.dotBackPadding"] = "Background padding (px)",
+        ["dial.page.dotBorder"] = "Dot border thickness (px, 0 = none)", ["dial.page.dotBorderColor"] = "Dot border color" }) do
         local r = rows[path]
         assertTrue(r ~= nil, path)
         assertEqual(r.label, want, path .. " label")
@@ -426,12 +426,12 @@ test("page dials: [paging] the indicator's background and border rows, their hea
     assertEqual(page.dotBorder, 2)
     local w = P.tab("dials", "Paging")
     assertEqual(#P.all(w, "CheckBox", "Use class color"), 6, "four, then the background's and the border's")
-    assertFalse(P.find(w, "Slider", "Background padding").disabled)
+    assertFalse(P.find(w, "Slider", "Background padding (px)").disabled)
     P.find(w, "CheckBox", "Show indicator background"):__fire("OnValueChanged", false)
     assertFalse(NS.db.profile.dials.d2.page.dotBackShow)
     w = P.tab("dials", "Paging")
     -- red under: no disabledIf on the background rows
-    assertTrue(P.find(w, "Slider", "Background padding").disabled, "off grays the padding")
+    assertTrue(P.find(w, "Slider", "Background padding (px)").disabled, "off grays the padding")
     NS.SchemaRuntime.Set("dial.page.dotBorder", 9, "d2")
     assertEqual(NS.db.profile.dials.d2.page.dotBorder, 4, "the border stops at 4")
     P.ctx("dials").panel.defaultsOnClick()
@@ -442,7 +442,7 @@ end)
 test("dials page: [wheel] Icon offset moves the icons in or out; 0 is the ring radius", function()
     local NS, _, P = open()
     local w = P.tab("dials", "Icons")   -- dial polish T6: the row moved from Wheel to Icons
-    P.find(w, "Slider", "Icon offset (0 = automatic)"):__fire("OnMouseUp", 70)
+    P.find(w, "Slider", "Icon offset (px, 0 = automatic)"):__fire("OnMouseUp", 70)
     assertEqual(NS.db.profile.dials.d2.iconOffset, 70)
     local wedge = NS.Dial.RingWedges("d2", 1)[1]
     local _, _, _, x, y = wedge:GetPoint(1)
@@ -472,7 +472,7 @@ test("page dials: [polish] the Wheel tab holds the slices' paint, then the Hub a
     end
     assertTrue(index("ColorPicker", "Slice color") < index("Heading", "Shine"), "the slices' paint first")
     assertTrue(index("Heading", "Shine") < index("Heading", "Hub") and index("Heading", "Hub") < index("Heading", "Pointer"))
-    P.find(w, "Slider", "Pointer size"):__fire("OnMouseUp", 30)
+    P.find(w, "Slider", "Pointer size (px)"):__fire("OnMouseUp", 30)
     assertEqual(NS.db.profile.dials.d2.slice.pointerSize, 30, "the paths are kept")
     for id in pairs(NS.db.profile.dials) do NS.Library.DeleteSurface("dial", id) end
     P.flush()
@@ -517,9 +517,9 @@ test("page dials: [polish] Icon offset is on the Icons tab, not Layout and anima
     local NS, _, P = open()
     local w = P.tab("dials", "Layout and animation")
     -- red under: dial.iconOffset's row left in the Layout and animation group
-    assertNil(P.find(w, "Slider", "Icon offset (0 = automatic)"), "not on Layout and animation")
+    assertNil(P.find(w, "Slider", "Icon offset (px, 0 = automatic)"), "not on Layout and animation")
     w = P.tab("dials", "Icons")
-    local row = P.find(w, "Slider", "Icon offset (0 = automatic)")
+    local row = P.find(w, "Slider", "Icon offset (px, 0 = automatic)")
     assertTrue(row ~= nil, "on Icons")
     assertEqual(#P.all(w, "Heading", "Size, offset and crop"), 1, "under Size, offset and crop, its heading once")
     local first
@@ -548,8 +548,8 @@ test("page dials: [shine] the Wheel tab has a Shine heading", function()
     local rows = {}
     for _, r in ipairs(NS.addon.Settings.RowsForPage("dials")) do rows[r.path] = r end
     -- red under: no shine rows in settings/SchemaMembers.lua sliceRows
-    for path, want in pairs({ ["dial.slice.shineLook"] = "Shine look", ["dial.slice.shineStrength"] = "Shine strength",
-        ["dial.slice.shineTint"] = "Shine tint", ["dial.slice.shineBloomA"] = "Bloom color A",
+    for path, want in pairs({ ["dial.slice.shineLook"] = "Shine look", ["dial.slice.shineStrength"] = "Shine strength (%)",
+        ["dial.slice.shineTint"] = "Shine color", ["dial.slice.shineBloomA"] = "Bloom color A",
         ["dial.slice.shineBloomB"] = "Bloom color B" }) do
         local r = rows[path]
         assertTrue(r ~= nil, path)
@@ -577,14 +577,14 @@ test("page dials: [shine] the Wheel tab has a Shine heading", function()
     local w = P.tab("dials", "Wheel")
     assertEqual(#P.all(w, "Heading", "Shine"), 1, "Shine drawn once")
     -- red under: no disabledIf on the shine rows
-    assertTrue(P.find(w, "Slider", "Shine strength").disabled, "None grays Strength")
-    assertTrue(P.find(w, "ColorPicker", "Shine tint").disabled, "and Tint")
+    assertTrue(P.find(w, "Slider", "Shine strength (%)").disabled, "None grays Strength")
+    assertTrue(P.find(w, "ColorPicker", "Shine color").disabled, "and Tint")
     assertNil(P.find(w, "ColorPicker", "Bloom color A"), "the blooms are not drawn at all")
     P.find(w, "Dropdown", "Shine look"):__fire("OnValueChanged", "rim")
     assertEqual(NS.db.profile.dials.d2.slice.shineLook, "rim")
     w = P.tab("dials", "Wheel")
-    assertFalse(P.find(w, "Slider", "Shine strength").disabled)
-    assertFalse(P.find(w, "ColorPicker", "Shine tint").disabled)
+    assertFalse(P.find(w, "Slider", "Shine strength (%)").disabled)
+    assertFalse(P.find(w, "ColorPicker", "Shine color").disabled)
     assertNil(P.find(w, "ColorPicker", "Bloom color A"), "the blooms are Fluid glass's only")
     assertNil(P.find(w, "ColorPicker", "Bloom color B"))
     NS.SchemaRuntime.Set("dial.slice.shineLook", "fluid", "d2")

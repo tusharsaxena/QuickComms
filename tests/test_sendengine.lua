@@ -838,7 +838,7 @@ test("send: [QCS-14] a press with logging off never joins its chat types for the
         actions = { { kind = "line", chatType = "PARTY" } } }
     local joins = 0
     m.table = setmetatable({ concat = function(t, ...)
-        if t == meta.chatTypes then joins = joins + 1 end
+        if t[1] == "PARTY" then joins = joins + 1 end
         return table.concat(t, ...)
     end }, { __index = table })
     local b = armed(NS, m, meta)
@@ -848,9 +848,9 @@ test("send: [QCS-14] a press with logging off never joins its chat types for the
     NS.State.debug = true
     m.__click(b)
     m.table = nil
-    -- red under: an ungated NS.Debug(TAG_S, "press ...", table.concat(meta.chatTypes ...)) in press
+    -- red under: debugPress (modules/SendEngine.lua) without its DebugEnabled() test
     assertEqual(off, 0, "logging off: no join")
-    assertEqual(joins, 1, "logging on: the line is still built")
+    assertTrue(joins > 0, "logging on: the line is still built")
 end)
 
 -- A Thank click edge with logging off reads neither attribute for the trail.

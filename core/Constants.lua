@@ -27,13 +27,10 @@ C.CHAT_COLORS = {
 
 -- Auto-thank (#19, spec §9): the buff filter, the per-caster cooldown and the toast's pacing.
 C.THANK = {
-    MIN_DURATION = 60,   -- seconds: a shorter buff (or one with no expiry, 0) is never thanked (D3, D23)
-    COOLDOWN = 600,      -- seconds per caster and spell between two toasts
     GAP = 1.5,           -- the fewest seconds between two toast Show calls
     STACK = 3,           -- the most toasts on screen at once
     MAX_QUEUE = 5,       -- the most toasts waiting behind the stack
     COMBAT_QUEUE = 10,   -- the most candidates the after-combat diff takes, newest first
-    DURATION = 10,       -- the toast's seconds on screen
     FADE = 2,            -- the last seconds over which an unclicked toast fades (D26)
 }
 

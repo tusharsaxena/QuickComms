@@ -19,6 +19,9 @@
 -- R8-QC1 (world markers, owner feedback round 8) adds callout.worldMarker, none (-1), Clear all (0) and 1 to 8.
 -- FF-2 (the window fade, LibKa0s#98) adds window.fade, window.fadeIn and window.fadeOut, General > Window.
 -- RV-QC (Tool window scale, LibKa0s#167) adds window.toolScale, the Window tab's fourth row.
+-- The settings review of 2026-12-30 adds the thank toast's own rows (D-1): thank.duration, thank.scale
+-- and thank.sound, each starting at what the toast did; thank.minDuration and thank.interval (D-2);
+-- behavior.sound and behavior.soundChannel (D-3); behavior.calloutTooltips (D-4).
 local CLIENT_SKIN = dofile("tests/_kit/mock_client.lua").current() == "forever" and "forever" or "ka0s"
 return {
     ["enabled"] = "bool|true|nil|nil|nil|nil|false",
@@ -39,8 +42,11 @@ return {
     ["behavior.calloutCooldown"] = "number|0|0|60|1|nil|false",
     ["behavior.dropNotes"] = "bool|true|nil|nil|nil|nil|false",
     ["behavior.whyTooltips"] = "bool|true|nil|nil|nil|nil|false",
+    ["behavior.calloutTooltips"] = "bool|true|nil|nil|nil|nil|false",
     ["behavior.lockdownChip"] = "bool|true|nil|nil|nil|nil|false",
     ["behavior.sounds"] = "bool|false|nil|nil|nil|nil|false",
+    ["behavior.sound"] = "string|\"\"|nil|nil|nil|<fn>|false",
+    ["behavior.soundChannel"] = "string|\"Master\"|nil|nil|nil|[\"Master\",\"SFX\",\"Music\",\"Ambience\",\"Dialog\"]|false",
     ["behavior.autoPromote"] = "bool|false|nil|nil|nil|nil|false",
     ["behavior.previewOnEdit"] = "bool|true|nil|nil|nil|nil|false",
     -- QFE-F4 (the Forever port, design §4.4): General > Behavior > Your role, this character's Role
@@ -344,6 +350,11 @@ return {
     ["thank.text"] = "string|\"Thanks for the {buff}, {name}!\"|nil|nil|nil|nil|false",
     ["thank.mute"] = "string|\"none\"|nil|nil|nil|[\"none\",\"strangers\",\"known\"]|false",
     ["thank.position"] = "point|false|nil|nil|nil|nil|false",
+    ["thank.duration"] = "number|10|3|60|1|nil|false",
+    ["thank.scale"] = "number|1|0.5|2|0.05|nil|false",
+    ["thank.sound"] = "bool|false|nil|nil|nil|nil|false",
+    ["thank.minDuration"] = "number|60|10|1800|10|nil|false",
+    ["thank.interval"] = "number|600|0|3600|30|nil|false",
     ["thank.raidBuffsOnly"] = "bool|false|nil|nil|nil|nil|false",
     ["thank.content.openWorld"] = "bool|true|nil|nil|nil|nil|false",
     ["thank.content.dungeon"] = "bool|false|nil|nil|nil|nil|false",

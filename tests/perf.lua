@@ -353,6 +353,22 @@ end
 -- The LibKa0s v1.140.0 re-vendor (LN-RV-QuickComms) moved one: Stepper 2's New makes the announcer's
 -- end and drop closures and two more run fields, so the surfaces' stepper allocates 344 bytes more on
 -- firstBuildRequest, 7392 on both profiles (was 7048), and its ceiling is 7600. No count moved.
+-- The words of the settings review (D-8 to D-15) give every member row its default sentence and what it
+-- waits for: a longer tooltip and an `isPercent` or a `disabledIf` more a row, no widget. dialPageTabIcons
+-- reads 913842 bytes (was under 913600). padPageTabHeader reads 729778 on Retail and 848562 on Forever,
+-- where the kit's frame registry now doubles inside it; the ceiling covers the larger.
+-- The settings review of 2026-12-30 (the owner's answers of 2026-12-31) moved the Auto-thank page: D-1 puts
+-- two headings, three rows and the Reset toast position button on its General tab, so its first draw makes
+-- 25 widgets (was 10) and allocates 419076 bytes, and a click onto the tab 23 widgets and 286292 bytes.
+-- D-2 puts two rows on its Filter tab: 33 widgets (was 30) and 410286 bytes. The eight rows of D-1 to D-4
+-- are eight more lines of `/qc list`: 341 lines and API calls (was 333), 231699 bytes.
+-- Hyjal Summit and The Barrow Deeps joined WoW Forever's raid list on 2026-12-31 (b56ef528), and the
+-- Preview as list holds a row for each, so five ceilings moved on 2027-01-01, each to the Forever figure
+-- plus about 2%: previewWindowFirstOpen 417700 -> 428500 bytes (420050), previewStart 334600 -> 349800
+-- (342906), generalPageFirstOpen 637600 -> 652500 (639637), groupsEditPreviewStart 107600 -> 113000
+-- (110772), and reportPreviewList 114100 -> 119000 bytes (116610), 51 -> 53 API calls (52) and 50 -> 52
+-- lines (51), a line a raid. The same tree without the two ids is over on no check (412992, 329608,
+-- 635651, 107074 and 112136 bytes), and Retail, which has neither raid, did not move.
 local BUDGET_CEIL = {
     debugConsoleFirstOpen         = { bytes = 337400, api = 75, widgets = 0, frames = 17 },
     -- RV-QC (LibKa0s v1.148.0, 2026-12-28): showing the console applies the Tool window scale, 144 bytes
@@ -368,8 +384,8 @@ local BUDGET_CEIL = {
     calloutPopupReopen            = { bytes = 678100, api = 8, widgets = 53, frames = 2 },
     emoteMenuOpen                 = { bytes = 424700, api = 6, widgets = 0, frames = 5, rows = 452 },
     toastFirstShow                = { bytes = 208800, api = 38, widgets = 0, frames = 8 },
-    previewWindowFirstOpen        = { bytes = 417700, api = 47, draws = 0, frames = 10, warms = 0, widgets = 0 },
-    previewStart                  = { bytes = 334600, api = 20, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    previewWindowFirstOpen        = { bytes = 428500, api = 47, draws = 0, frames = 10, warms = 0, widgets = 0 },
+    previewStart                  = { bytes = 349800, api = 20, draws = 0, frames = 0, warms = 0, widgets = 0 },
     firstBuildRequest             = { bytes = 7600, api = 12, draws = 0, frames = 0, warms = 0, widgets = 0 },
     firstBuild                    = { bytes = 15644800, api = 1511, steps = 12, draws = 2, frames = 452, warms = 10, widgets = 0 },
     battlegroundEnter             = { bytes = 13376100, api = 1380, steps = 8, draws = 2, frames = 345, warms = 6, widgets = 0 },
@@ -387,7 +403,7 @@ local BUDGET_CEIL = {
     padWheel                      = { bytes = 44900, api = 118, widgets = 0, frames = 0 },
     dialOpenClose                 = { bytes = 96000, api = 17, widgets = 0, frames = 0 },
     aboutPageFirstOpen            = { bytes = 308800, api = 5, widgets = 30, frames = 0 },
-    generalPageFirstOpen          = { bytes = 637600, api = 13, widgets = 26, frames = 7 },
+    generalPageFirstOpen          = { bytes = 652500, api = 13, widgets = 26, frames = 7 },
     generalPageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
     padPageFirstOpen              = { bytes = 679800, api = 14, widgets = 23, frames = 10 },
     padPageReshow                 = { bytes = 200, api = 2, widgets = 0, frames = 0 },
@@ -395,7 +411,7 @@ local BUDGET_CEIL = {
     padPageTabGroups              = { bytes = 1396000, api = 4, widgets = 68, frames = 0 },
     padPageTabLayout              = { bytes = 481000, api = 3, widgets = 28, frames = 0 },
     padPageTabWindow              = { bytes = 523500, api = 13, frames = 0, widgets = 28 },
-    padPageTabHeader              = { bytes = 830400, api = 17, widgets = 57, frames = 0 },
+    padPageTabHeader              = { bytes = 865600, api = 17, widgets = 57, frames = 0 },
     padPageTabSectiontitles       = { bytes = 872200, api = 17, widgets = 57, frames = 0 },
     -- RV-QC: every composed row carries the default sentence's stamp (998931 -> 1011443 here,
     -- 722969 -> 767289 on dialPageTabText; API calls and widgets unchanged).
@@ -409,24 +425,24 @@ local BUDGET_CEIL = {
     dialPageTabWheel              = { bytes = 1350300, api = 15, widgets = 93, frames = 0 },
     dialPageTabPaging             = { bytes = 901500, api = 3, widgets = 82, frames = 0 },
     dialPageTabText               = { bytes = 782700, api = 11, widgets = 62, frames = 0 },
-    dialPageTabIcons              = { bytes = 913600, api = 7, widgets = 81, frames = 0 },
+    dialPageTabIcons              = { bytes = 932200, api = 7, widgets = 81, frames = 0 },
     dialPageTabRingmap            = { bytes = 267500, api = 16, widgets = 4, frames = 0 },
-    autothankPageFirstOpen        = { bytes = 256300, api = 8, widgets = 10, frames = 4 },
+    autothankPageFirstOpen        = { bytes = 427500, api = 8, widgets = 25, frames = 4 },
     autothankPageReshow           = { bytes = 200, api = 2, widgets = 0, frames = 0 },
-    autothankPageTabGeneral       = { bytes = 120500, api = 3, widgets = 8, frames = 0 },
-    autothankPageTabFilter        = { bytes = 375800, api = 3, widgets = 30, frames = 0 },
+    autothankPageTabGeneral       = { bytes = 292100, api = 3, widgets = 23, frames = 0 },
+    autothankPageTabFilter        = { bytes = 418500, api = 3, widgets = 33, frames = 0 },
     groupsTabGeneral              = { bytes = 467100, api = 3, widgets = 31, frames = 0 },
     groupsTabWhen                 = { bytes = 964200, api = 15, widgets = 48, frames = 13 },
     reportDiagnostics             = { bytes = 286400, api = 208, widgets = 0, frames = 1, lines = 168 },
-    reportList                    = { bytes = 231600, api = 339, widgets = 0, frames = 0, lines = 339 },
+    reportList                    = { bytes = 236000, api = 348, widgets = 0, frames = 0, lines = 348 },
     reportWhy                     = { bytes = 10800, api = 16, widgets = 0, frames = 0, lines = 15 },
     reportCheck                   = { bytes = 7110, api = 5, widgets = 0, frames = 0, lines = 4 },
     reportProbe                   = { bytes = 69200, api = 12, widgets = 0, frames = 0, lines = 6 },
     reportProbeIds                = { bytes = 16800, api = 10, widgets = 0, frames = 0, lines = 7 },
     reportProfileList             = { bytes = 3300, api = 6, widgets = 0, frames = 0, lines = 5 },
-    reportPreviewList             = { bytes = 114100, api = 51, widgets = 0, frames = 0, lines = 50 },
+    reportPreviewList             = { bytes = 119000, api = 53, widgets = 0, frames = 0, lines = 52 },
     groupsFirstShow               = { bytes = 700800, api = 12, draws = 0, frames = 7, warms = 0, widgets = 33 },
-    groupsEditPreviewStart        = { bytes = 107600, api = 23, draws = 0, frames = 0, warms = 0, widgets = 0 },
+    groupsEditPreviewStart        = { bytes = 113000, api = 23, draws = 0, frames = 0, warms = 0, widgets = 0 },
     groupsEditPreviewRedraw       = { bytes = 1348400, api = 162, draws = 0, frames = 17, warms = 1, widgets = 31 },
     groupsCalloutsTab20           = { bytes = 2821800, api = 64, filling = 2, frames = 45, widgets = 86 },
     groupsCalloutsFillFrame       = { bytes = 901100, api = 37, filling = 0, frames = 19, widgets = 31 },
@@ -664,6 +680,11 @@ do
     B:frame("groupsEditPreviewRedraw", function() bm.__fireTimers() end,
         spec("groupsEditPreviewRedraw", { counters = runCounters }))
     settleRun()
+    -- The kit's own registry of frames doubles as it fills, 640 KB in one step, and the widgets the
+    -- Auto-thank page gained (settings review D-1) moved that step into groupsTabWhen (689059 bytes to
+    -- 1508257, no widget, frame or API call more). It is grown here instead, outside every measured frame.
+    bm.__spareFrames = {}
+    for i = 1, 3000 do bm.__spareFrames[i] = bm.CreateFrame("Frame") end
     tabs("groupsTab", "groups", { "General", "When" })
     -- QC-PL-3: the long lists. The Callouts tab on a 20-callout group, and What it sends on the seeded
     -- set with the most rows; each tab's frame draws a screen of rows (Editors.Fill), and each later

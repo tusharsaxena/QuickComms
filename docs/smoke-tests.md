@@ -22,12 +22,14 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | DEGRADED-1..2 | Degraded | The install with LibKa0s missing, and its help rows |
 | SEND-1..11 | Send | Secure sends in keys and on bosses, the spam guard, General (/1) with its Say fallback, the lockdown lift after an encounter or a key, the callout cooldown (QC-3): out of combat, per callout, and in combat by client; its sweep in test mode and the previews (TS-2) |
 | TOKEN-1 | Tokens | `{coordinates}`: your map position, read at the press, in a preview echo and in combat |
-| PAD-1..36 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback, the header's stock minimize mark and the fold kept in the profile (MIN-QC); test mode's Raid marks and Pings faces (TS-1), and the World markers' broom after them (2026-12-16 TS-1); a folded pad in test mode and under Preview as (TS-4); a mode combat ends gives the live buttons back before lockdown (2026-12-26 TS-1) |
+| PAD-1..37 | Pad | The Comms Pad, its growth and button width, the Solo and In Group sets and the built-ins' colors, the header click and icon only's width, the header's Quick Comms: text, the header strip's collapse toggle, the drag strip's settings mark and its right-click, the header's lock mark face, the drag strip on the library's place spec and its flip at the screen's edge, a preview click's send feedback, the header's stock minimize mark and the fold kept in the profile (MIN-QC); test mode's Raid marks and Pings faces (TS-1), and the World markers' broom after them (2026-12-16 TS-1); a folded pad in test mode and under Preview as (TS-4); a mode combat ends gives the live buttons back before lockdown (2026-12-26 TS-1) |
 | EDIT-1..41 | Editors | The Pad and Dial page names; the Groups (with the callout popup, its look on the skin and its token glyph, the icon browser, its search, its glyph sets and glyph colors, the Callouts rows, Reuse and the glyph lists, the built-in sets as ordinary groups and Restore, nested groups and Inherit when conditions, the Preview table, the When drawers, Preview while editing, a pad title's right-click, a preview click's echo) and Comms Pad pages, Preview as…, Why is this showing?, an older profile's conversion, the callout popup's close on the header strip, the popup as a companion (close alone), the emote menu's selected row, the icon browser's color picker closing with it; a callout's several wordings (QC-1) and a preview's fresh pick at each click (TS-3) |
 | PREVIEW-1..17 | Preview window | The Preview as selector window: every entry point, the dropdown, End preview, close and Escape, combat, test mode and the stand-down, Alt+Z, the saved position, bare /qc preview and list; every preview drawn as live; a preview or test click prints what it would send; a preview dial staying open on a pick; the window's settings mark; End preview as a push button; the dropdown's selected row; {me} drawn as the sample "you" |
 | TIP-1..8 | [Tooltip placement](#tooltip-placement) | AD-92-QC (LibKa0s#92): a pad button's and a section title's tooltip beside the whole pad, the header row's above it, a wedge's beside the whole dial near each screen edge, the Preview as window's controls beside it and its locked marks above, the callout popup's token tooltip beside the popup, an existing profile's dial moved off Above; RV124A-QC: every tooltip's colors and lines kept on the library's ShowLines, and a leave hiding only its own tooltip |
 | DIAL-1..46 | Dial | The Comms Dial (Relaxed), its key and Bindings.xml, the battleground node dial, the lone-group open and the group ring, page arrows and the page row, Auto wedges, the ring radius, the Slice labels tab, the slices and the slice lit by direction, the Slices tab, the pointer, the tooltip outside the dial, the hub over the slices, the pointer, label and icon offsets, the Paging tab; the dial polish: the border gone, the slice gap, placement from W, a slice clicked to the hub in combat, the hub styles, the Group labels tab, Icon offset on Icons, 128-pixel icons, a click outside closing the dial in combat, the page indicators' background and border, the Hub tab; automatic icon offset and size; the 120 radius and 48-pixel icons by default; a right click back a ring; opening where it was closed; slices from N; test mode's strip on the dial's top edge; a preview click's send feedback on a wedge; a preview flavor's strip |
 | LAYOUT-1..8 | Settings layout | Item 020 and the settings rework of 2026-12-09: the General page's Behavior headings and Defaults tooltip; the Groups band on one row, General's order, Inherit on When, What it sends; the Pad strip outside in and its relabels; the Dial strip (Layout and animation, Wheel, Text, Ring map) and its headings; Auto-thank's Filter tab and the Pad's Shape and size heading; no setting lost or changed, through a /reload; a note one row gap above its control |
+| SREV-1..16 | [Settings review](#settings-review-2026-12-31) | The settings the review of 2026-12-30 added, the rows it reworded, and callout tooltips and the send sound in test mode and a preview, silent on a callout that would send nothing: the thank toast's duration, scale, sound and reset button; the shortest buff and how often; the send sound and its channel; callout tooltips; the rows that gray and say why; percent readouts and units |
+| DBG-1..8 | [Debug coverage](#debug-coverage-2026-12-31) | What the debug console says when a send, a pad or a thank toast does nothing, and that it stays quiet when nothing changed |
 | LAYER-1..9 | Frame layering | Item 030: a pad button's and a dial wedge's borders, glows, label, padlock and veils in order; the drag strip over a faded pad; the windows, modals and popups still stacked as before; #14: the pads and the dial over other addons' windows, QuickComms' own stack, a click outside the dial, the skin picker over a pad |
 | KEY-1..6 | Key bindings | A dial's key as WoW's own binding in Options → Keybindings, Character Specific Keybindings, Toggle Comms Pads; item 015: the Ka0s Quick Comms section of its own, the General → Keybindings tab in sync both ways, its capture and combat refusal |
 | LOOK-1..7 | Window, Header, Section titles (Pad header and Section header before item 020) | The Comms Pad's three window tabs: the section titles' font, the pad's border and background, the header's look, size and alignment, the tab strip and headings, the section header's band and height; the pad's window repainting only when its look moves |
@@ -43,7 +45,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | PLOOK-1..13 | [The pad's look per skin](#the-pads-look-per-skin) | The pad in each skin: edges, buttons and shine (the owner's findings of 2026-11-01) |
 | FSKIN-1..14 | [The full skin](#the-full-skin) | Every pad and dial color, the shadow, texture and shine on the skin, Ka0s Default unmoved, the companions off, an existing profile, meaning colors, the ghost, a stored pick of the deleted Friz |
 | ROLE-1..3 | [Role and character](#role-and-character) | The Role row on General → Behavior and its Automatic phrase, the group's assigned role winning over the spec, the Character and Specialization rows of the When editor (Retail; FOREVER-18 to FOREVER-21 re-run them on Forever) |
-| FOREVER-1..28 | [WoW Forever](#wow-forever) | The core re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel and the launcher, the default skin per client, a pad's secure send in the open world, a dial's open, send and animations (the strata guard), a lifted confirm, the key bindings, profiles across a full restart, diagnostics, enable and disable; the content kinds and drawers the When editor offers, Preview as..., the sets a fresh profile seeds, the token help, Forever's place ids against the client's own names and a profile copied from Retail; Automatic role from the talent tree, the Role pick, the long character name and your own lines; `/qc probe` on both clients and `probe clear`; the Dungeon set matching dungeons alone; `/qc probe ids`, the no-travel sweep of the client's map, dungeon finder and battleground names; the combined-actions core re-run; the class picker's nine classes; test mode on Forever |
+| FOREVER-1..29 | [WoW Forever](#wow-forever) | The core re-run on a live WoW Forever client: the AddOns list, a clean load, the settings panel and the launcher, the default skin per client, a pad's secure send in the open world, a dial's open, send and animations (the strata guard), a lifted confirm, the key bindings, profiles across a full restart, diagnostics, enable and disable; the content kinds and drawers the When editor offers, Preview as..., the sets a fresh profile seeds, the token help, Forever's place ids against the client's own names and a profile copied from Retail; Automatic role from the talent tree, the Role pick, the long character name and your own lines; `/qc probe` on both clients and `probe clear`; the Dungeon set matching dungeons alone; `/qc probe ids`, the no-travel sweep of the client's map, dungeon finder and battleground names; the combined-actions core re-run; the class picker's nine classes; test mode on Forever |
 | EMOTE-1..10 | [Emotes](#emotes) | Retail, then Forever: a custom emote callout (`/e`) and its lock, a game emote callout, the emote picker's order and voice marks, preview, throttle and an unknown token, a game emote during an encounter, the Emotes set in the open world and an existing profile gaining it once, the shipped callouts that emote with their line and the two Heal me callouts, and an existing profile gaining them (step 20) |
 | ACTION-1..8 | [Combined actions](#combined-actions) | Retail, then Forever: one press that sends a line, an emote, a ping and a marker (#16), in combat, with no target, the 255-byte macro cap, Say and an emote outdoors, a boss encounter, a locked Line beside a marker, a legacy game-emote callout |
 | THANK-1..15 | [Auto-thank](#auto-thank) | Retail, then Forever: a stranger's buff toasted and thanked (#19), whether the caster reads, the whisper and the emote at a cross-realm caster, a buff mid-fight, a burst throttled, raid buffs only, where it stays quiet, combat with a toast up, a right-click, the spam guard, the mute modes, the skinned toast, `/qc test`'s sample toast and its library sample caster |
@@ -54,7 +56,7 @@ the check when it lands. These checks are the owner's to run; an agent never mar
 | SW-1..5 | [Social and wordings](#social-and-wordings) | R8-QC3 (owner feedback round 8): the built-in Social set (eight friendly lines on Smart group, several wordings each, most with an emote), library-only: on no seeded pad or dial, in a fresh and a stored profile's library (step 26); the In Group and Solo callouts' new wordings, on unedited stored copies only; their fresh pick in a preview (2026-12-16 TS-3) |
 | MACRO-1..5 | [Macro action](#macro-action) | QC-8 (the 2026-12-13 issue batch): a callout's Macro box typed, saved and reopened, a macro run on the press out of combat and in combat, a macro-only callout, the 255-byte budget leaving the macro out while the rest goes, Lua and pipes in a macro |
 | FADE-1..12 | [Fade](#fade) | The window fade (LibKa0s#98, FF-2): General → Window's three rows; the Preview as window fading in and out, reversed by a double toggle, at 0 s and with the fade off; a pad fading in and hiding at once, ending at Master alpha; the callout popup fading in and closing at once; the library's windows following the setting; test mode and Preview as fading in a hidden pad (2026-12-16 TS-5); Tool window scale and a composed row's default sentence (2026-12-28 RV-QC); the windows Tool window scale's tooltip names (FADE-12, 2026-12-29 R2-QC); Retail, then Forever |
-| SKIN-1..37 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat |
+| SKIN-1..38 | [Skins](#skins) | The skinning rollout: the one-time reset under Ka0s Default, a new pad, dial or profile on the skin, Ka0s Default elsewhere unchanged, the Skin tab, every skin on the pads and dials, the *Use the skin's ...* boxes, the Preview as window, the callout popup and the icon browser, the settings pages, the tool windows, the Font and texture overrides, Ignore fonts, EllesmereUI on and off and the reload back, profiles and combat, the first-run skin picker (its eye, Apply, close, gear, the switch and a profile event, one picker across Ka0s addons), the CLI and the degraded install; LibKa0s v1.82.0: the Font outline, From skin font flags, `/qc skin`, the HUD size scale and the windows' width parity; the skin on the only media picker; no line under any window title; High Contrast's 1 px HUD shadow; the one-time skin notice through combat and after a login with the addon off |
 | GLYPH-1 | [Help glyph](#help-glyph-2026-11-27) | The handles' **?** help mark drawn as Phosphor's `ph:question`, its help tooltip kept |
 | PL-1..13 | [Stepped work](#stepped-work-2026-12-20) | The perf/loads/windows run (2026-12-20): the first build after a reload stepped, its `[TIMING]` line and diagnostics row, a library write in a battleground keeping unshown surfaces, the stale hint clearing pad by pad after combat, test mode on and off, the Groups page's edit preview a frame later, its Callouts and What it sends lists filling in stepped, the Pad and Dial Groups tabs, the skin picker held through combat, the windows' and transitions' `[TIMING]` lines, a pad turned off mid-rebuild, the Reuse list after a skin switch; Retail, then Forever |
 | IR-1..9 | [Icon crop and LibKa0s v1.138.0](#icon-crop-and-libka0s-v11380-2026-12-22) | The IS redesign run (2026-12-22): game icons cropped 0.08 on the pads, the dial, the settings rows, the icon browser and chooser and the auto-thank toast; a glyph and a raid marker whole; the Zoom floor and its tooltip; the window titles bounded (#140); a schema tab's first visit drawn above the fold first and Auto-thank's and General's tabs kept (#160), the Groups, Pad and Dial pages' tabs too since FU-QC-LISTS; the reorder lists dragging as before, pooled since FU-QC-LISTS (#161); Retail, then Forever |
@@ -397,7 +399,7 @@ shows, no error; after combat the pad is the other profile's. Result: 2026-10-21
 its button shows a small gold padlock in its top-right corner (the LibKa0s catalog's `lock` mark, not the pet-battle lock). With LibKa0s removed (DEGRADED-1)
 the pet-battle padlock draws instead, with no error. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
-**PAD-9. Up growth.** Pad → Layout → Growth offers Right and down, Left and down, Right and up
+**PAD-9. Up growth.** Pad → Layout → Growth direction offers Right and down, Left and down, Right and up
 and Left and up (no Upward). Right and up → the header row sits at the bottom of the pad and the
 sections stack upward above it; `/qc unlock` → the drag strip sits below the pad. Drag the strip
 somewhere, then add a group to the pad → the pad grows upward and the strip stays where you left it;
@@ -405,7 +407,7 @@ somewhere, then add a group to the pad → the pad grows upward and the strip st
 and down → the header is on top again, the strip above, and adding a group grows the pad downward
 from a top edge that stays put. A profile saved with Upward growth loads as Right and up. A pad placed
 before 2026-10-19 moves once on its first load, by up to its height (see
-`docs/known-limitations.md`); drag it back and it stays. Result: 2026-10-21, pass (the owner's run; client build not recorded).
+`docs/known-limitations.md`); drag it back and it stays. Result: pass (the owner's word, 2027-01-01)
 
 **PAD-10. Button width and the section title.** Pad → Buttons → Button width reads 100 on a new
 pad, and Layout no longer has it; drag it to 300 → wide buttons, each label on one line, running to the button's right edge with no
@@ -586,7 +588,7 @@ that fits on the screen. Fail: a strip drawn off the screen, a strip that flips 
 or a pad whose saved position moves because the strip flipped.
 Result: owed
 
-**PAD-29. A preview click shows the send feedback (2026-12-09, TS-4).** Icons → Glow on, When: After sending.
+**PAD-29. A preview click shows the send feedback (2026-12-09, TS-4).** Icons → Show glow on, When: After sending.
 `/qc test` → click a placeholder button → it flashes the sent color for a moment and glows for about a
 second and a half; no other button flashes or glows, chat shows its `(test-mode placeholder: nothing sent)`
 line, and nothing is sent (no chat line from you, no spam-guard dim on the other buttons). Turn test mode
@@ -661,6 +663,14 @@ combat → it sends its line. Leave combat, `/qc preview arena`, then attack aga
 dial during the fight, a `TEST MODE` or `PREVIEW` strip still showing, a press in combat that echoes instead of
 sending, the stale hint on a pad that never changed, or an "action blocked" error.
 Result: ruled passed (owner, 2026-12-26)
+
+**PAD-37. An empty pad under Preview as (2026-12-31, TS-4, test/sim re-look).** Retail, then Forever. On the Pad
+page make a new pad, leave only the built-in Raid set on its Groups tab and leave Visibility at its default.
+Out in the world, alone, the pad does not show. `/qc test` → it shows the four test groups. `/qc preview world`
+→ the pad stays on screen with its header row and no buttons, and its handle reads `<name>  PREVIEW`. End the
+preview → it hides. Set its Visibility to Always → the same empty pad shows live, with no PREVIEW. Fail: a
+placeholder button left on the empty pad, a pad that vanishes under the preview, or a missing PREVIEW mark.
+Result: pass (the owner's word, 2027-01-01)
 
 ## Editors
 
@@ -905,7 +915,7 @@ the top. Click an open header → its drawer closes and its summary stays. Pick 
 group and come back → the drawers you left open are still open, and the other group's are its own;
 `/qc profile Other` and back → all closed; `/reload` → all closed, every condition kept. In combat
 the panel cannot be opened; with it open on the pull, the combat cover lies over the tab and no
-header opens. Result: 2026-10-21, pass (the owner's run; client build not recorded).
+header opens. Result:
 
 **EDIT-23. Inherit when conditions.** Out of a key, in the open world: Groups → "Arathi Basin" →
 pick a node inside it ("Lumber Mill") → General → Inherit when conditions beside Parent group is
@@ -1156,16 +1166,20 @@ placeholders look the same as before.
 Result: pass (owner-marked 2026-12-10); it passed on 2026-10-23 before G-17 changed the expected result (the owner's run; client build not recorded).
 
 **PREVIEW-10. A click prints what it would send (2026-10-23, run item QC-07, SM-QC-10).** In the
-open world, with no target: `/qc preview`, pick In Group in the window. Click the Hello pad button →
-your chat frame shows a `[QC] /p Hello world!`-style line, the slash the previewed situation picks
+open world, with no target: `/qc preview`, pick any M+ entry in the window (a Dungeon entry on Forever).
+Click the In Group set's Hello button on the pad → your chat frame shows a `[QC] /p Hello!`-style line
+(one of its wordings), the slash the previewed situation picks
 and the text with its tokens filled (a callout with `{target}` shows `<target>` while you have no
-target, and your target's name once you have one; a raid marker shows as its icon). Click a dial
-slice → the same kind of line. Nothing appears in party chat, and no button flashes as sent. A
-callout that would send nothing there (a smart-channel callout under Preview as World) prints
-`[QC] (nothing sent: <reason>)` with the tooltip's reason. `/qc test`, click a placeholder button and
+target, and your target's name once you have one; a raid marker shows as its icon), then a second line
+for its emote. Click a dial
+slice → the same kind of line. Each click flashes the button or slice you clicked and no other, and
+nothing appears in party chat. A
+callout that would send nothing there (a Smart group callout, in a group with an empty When, under
+Preview as Solo) prints
+`[QC] (nothing sent: <reason>)` with the tooltip's reason, and does not flash. `/qc test`, click a placeholder button and
 a placeholder slice → one line each: its name and `(test-mode placeholder: nothing sent)`. `/qc
-preview off`, click Hello → it really sends, as before, and prints nothing extra.
-Result: 2026-10-24, pass (the owner's run; client build not recorded).
+test` again, then click a callout your pad shows live → it really sends, as before, and prints nothing extra.
+Result:
 
 **PREVIEW-11. The window and start line over the edit preview (2026-10-23, run items QF-02 and QF-07).** Out
 of combat, `/qc debug` on, Preview while editing ticked: Settings → Groups → a group of yours → chat
@@ -1258,7 +1272,7 @@ Result: pass (owner-marked 2026-12-19)
 bind G (Settings → Dial has no Binding tab: General, Groups, Wheel, Slices, Hub, Paging, Slice labels, Group labels,
 Icons, Preview).
 In a key (any content with an active group), press G → the dial opens in the middle of the screen: a
-dark disc made of slices with no lines between them (Slice gap 0), wedges with bare icons (no
+dark disc made of slices with no lines between them (Slice spacing 0), wedges with bare icons (no
 round backdrop behind them) and white labels wholly outside the disc, clear space between each icon
 and the disc's edge, a gold solid circle on a dark hub, and a gold chevron pointer just outside the hub that follows the
 cursor. Press G → it closes. Open it; Escape → it closes and the game menu does not open. Open
@@ -1439,12 +1453,12 @@ lines between its slices and no rim; Dial → Slices has no Border heading; `/qc
 → an unknown setting. `/qc diagnostics` → its `dials` section's `slices` line reads `gap=0` and names no
 border. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
-**DIAL-26. The slice gap (dial polish, 2026-10-21).** Dial → Slices → Gap → Slice gap 10 → a clear,
+**DIAL-26. The slice gap (dial polish, 2026-10-21).** Dial → Slices → Gap → Slice spacing 10 → a clear,
 even strip 10 pixels wide between every pair of slices, straight-edged (parallel, not a wedge), the
 slices' outer edges still on the disc; the lit slice's fill moves with it. On a one-callout Auto ring
 → the whole disc, no gap. 20 → wider strips, no Lua error. On Auto with 12 or more callouts and Slice
 gap 20 → fewer wedges a page than at 0 (the icons still fit), the rest paged; on a fixed 8 the count
-stays 8. Defaults → 0. Result: 2026-10-21, pass (the owner's run; client build not recorded).
+stays 8. Defaults → 0. Result: pass (the owner's word, 2027-01-01)
 
 **DIAL-27. Slice placement from W (dial polish, 2026-10-21).** Wheel → Wedges per ring 4, with a group
 of your own holding 1, then 2, 3 and 4 callouts (Preview as wherever it is active): 1 → its wedge W,
@@ -1464,7 +1478,7 @@ its "Why is this showing?" tooltip shows; move out → both clear. A click insid
 ring (or closes on the first ring), and so does one with Shift, Ctrl or Alt held. The dial's key
 still opens and closes it; a click on an empty place sends nothing; a right-click anywhere on the disc closes the dial
 and sends nothing. Then in combat on a target dummy, repeat each click → the same, with no "action
-blocked" error and no Lua error. With Slice gap 10, a click in a gap sends the slice whose direction
+blocked" error and no Lua error. With Slice spacing 10, a click in a gap sends the slice whose direction
 it is in. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
 **DIAL-29. The hub styles (dial polish, 2026-10-21).** Dial → Hub → Hub: Hub style Solid circle (the
@@ -1570,7 +1584,7 @@ outlined slice labels, 16-point outlined group labels, the Orb shine on the slic
 slice does nothing. Result: 2026-10-25, pass (the owner's run; client build not recorded).
 
 **DIAL-43. The slice highlight on reopen (2026-10-25, F-001).** Open a dial, hover a slice, close
-it, and reopen it with the cursor on the same slice → it lights in place. Change Slice gap, reopen and
+it, and reopen it with the cursor on the same slice → it lights in place. Change Slice spacing, reopen and
 hover → the highlight sits on the shifted slice. Result: 2026-10-25, pass (the owner's run; client build not recorded).
 
 **DIAL-44. Test mode's strip on the dial (2026-12-09, TS-1, preview-mode *Where the strip sits*).** Out of
@@ -1583,7 +1597,7 @@ A preview flavor's strip is DIAL-46's. Fail: a strip over the slices or
 the ring title, a strip narrower than the disc, a TEST MODE left on the hub, or a strip that takes a click.
 Result: pass (owner-marked 2026-12-10).
 
-**DIAL-45. A preview click on a wedge shows the send feedback (2026-12-09, TS-4).** Dial → Icons → Glow on,
+**DIAL-45. A preview click on a wedge shows the send feedback (2026-12-09, TS-4).** Dial → Icons → Show glow on,
 When: After sending. `/qc test` → dial 1 opens → open a test group, click a placeholder wedge → that wedge
 flashes and glows, the dial stays open (QF-01), chat shows its placeholder line, and nothing is sent. Preview
 as → any dungeon → click a callout wedge → the same, with its echo. Fail: no flash or glow, the dial
@@ -1640,7 +1654,7 @@ skin's border* still ticked. Result:
 **LOOK-4. The header's text sits on the titles' edge (2026-10-20).** Stand where the pad shows a section
 title under the header (a party in the open world: `World` over `In Party`). The `W` of World and the
 `I` of In Party start at the same distance from the pad's left edge (before, World sat a few pixels to
-the right). Layout → Growth → Left and down, Right and up, Left and up in turn → still aligned in each;
+the right). Layout → Growth direction → Left and down, Right and up, Left and up in turn → still aligned in each;
 Spacing 20 → still aligned. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
 **LOOK-5. Three window tabs (2026-10-20).** Pad → the strip reads General, Groups, Layout, Pad
@@ -1680,12 +1694,12 @@ buttons again. In combat, `/qc set pad.button.width 150` → no error, "updates 
 combat end. (Amended by QC-05, 2026-10-29: the skinning rollout's Use the skin's font and border,
 SKIN-6.) Result: Passed (owner, 2026-11-02).
 
-**BUTTON-2. The button glow (2026-10-20).** Buttons → Glow is off by default and Glow style is grayed out.
-Tick Glow → every button glows around its whole edge in Pixel border, gold; Glow style Auto cast
+**BUTTON-2. The button glow (2026-10-20).** Buttons → Show glow is off by default and Glow style is grayed out.
+Tick Show glow → every button glows around its whole edge in Pixel border, gold; Glow style Auto cast
 sparkles, Button (rotating rays), Proc (flipbook) → each looks different; Glow color green → green;
 Use class color → your class color. With the Icons tab's glow on too, both glows show (one around the
 icon, one around the button) and turning either off leaves the other. A full pad glowing keeps the frame
-rate where it was; untick Glow → every button glow stops. Result: 2026-10-21, pass (the owner's run; client build not recorded).
+rate where it was; untick Show glow → every button glow stops. Result: pass (the owner's word, 2027-01-01)
 
 ## Key bindings
 
@@ -1761,7 +1775,8 @@ groups first | Show the LOCKDOWN tag, then Explain why groups show (tooltips) | 
 heading. Each still writes what it did (tick Show the LOCKDOWN tag off → no LOCKDOWN on a pad; Role
 still reads this character's pick, as ROLE-1). Hover the header's Defaults → the same text as Master
 controls' Reset all settings tooltip, ending "Key bindings are not changed." (Rewritten by the settings
-rework; the 2026-10-24 pass covered the three-heading layout.) Result: pass (owner-marked 2026-12-10).
+rework; the 2026-10-24 pass covered the three-heading layout. The settings review of 2026-12-30 adds Sound,
+Sound channel and Show callout tooltips to the tab: SREV-6 to SREV-8.) Result: pass (owner-marked 2026-12-10).
 
 **LAYOUT-2 (SM-QC-LY). Groups (QUI-L03 to L08, L34, L-new3).** Groups → the band is one row: the
 Group picker, New group, then Preview while editing, all level, and the strip starts at the same
@@ -1785,7 +1800,7 @@ and Buttons reads Background color. Result: 2026-10-24, pass (the owner's run; c
 P1 to P4).** Dial → the strip reads General, Groups, Layout and animation, Wheel, Paging, Text, Icons,
 Ring map, eight tabs on one row at your UI scale (it wrapped to two at ten). General → Enable this dial,
 then the gray line pointing at the General page > Keybindings, then Delete dial… (no key box). Layout
-and animation → Shape and size (Slices per ring | Ring radius, Slice gap alone), then Position (Open
+and animation → Shape and size (Slices per ring | Ring radius, Slice spacing alone), then Position (Open
 at, X | Y, Reset, the Position heading once), then Open and Close (Style, Duration, and Direction on
 Slide); set Close to Fade → the dial closes fading, as the Animation tab did. Wheel → Slices (Slice
 color, Highlight color), Shine, Hub, Hub border, Hub circle, Pointer, each heading once. Paging → Page
@@ -1805,9 +1820,9 @@ look as they did, `/qc list` shows every setting (the Behavior rows in their new
 
 **LAYOUT-6. The Position block (2026-11-01).** The block now comes from the options library (LibKa0s#59)
 and should look as it did. Pad → Layout: one Position heading, X offset | Y offset as typed boxes, then
-Reset this pad's position. Type 40 in X offset and press Enter → the pad moves; type *left* → a line says
-a position is a number of pixels and the box goes back to 40; Reset puts the pad back and both boxes
-follow. Drag the unlocked pad → the boxes follow. Dial → Layout and animation: the same under Position, with Open at
+Reset this pad's position. Type 40 in X offset and press Enter → the pad moves; type *left* and press Enter → a line says
+a position is a number of pixels and the box goes back to 40; Reset
+puts the pad back and both boxes follow. Drag the unlocked pad → the boxes follow. Dial → Layout and animation: the same under Position, with Open at
 first. Result:
 
 **LAYOUT-7. A note sits one row gap above the control under it (2026-12-08, LibKa0s#127, LibKa0s v1.129.0
@@ -1821,7 +1836,7 @@ two. Check on Retail and on WoW Forever. Fail: a line touching its control, or a
 Result:
 
 **LAYOUT-8. The rest of the settings rework (2026-12-09, P3, P5, P7).** Pad → Layout → a Shape and size
-heading over Orientation | Grid columns, Growth | Button style, Pad scale | Button spacing, then
+heading over Orientation | Grid columns, Growth direction | Button style, Pad scale | Button spacing, then
 Position. Hover the Pad page's Defaults → "…visibility, groups-as, layout, window, header, section
 titles, buttons and icons…", in strip order. Auto-thank → the strip reads General, Filter. General
 holds Enable auto-thank, Thank button sends | Whisper text, and no Mute. Filter → a Where heading over
@@ -1897,18 +1912,18 @@ pad too. Result: Passed (owner, 2026-11-02).
 
 **ICONS-1. Look.** Pad → Icons: Icon size reads 16 on a new pad (an icon-only button is 24
 pixels square); Icon size 32 → the buttons grow taller around the bigger icons;
-Zoom 0.1 → each icon's edge is cropped; Desaturate → gray; Icon opacity 50% → faint; Tint red → a
+Zoom 0.1 → each icon's edge is cropped; Desaturate → gray; Icon opacity 50% → faint; Icon color red → a
 white glyph turns red and a colored glyph darker. Show border → the skin's icon border (Solid, 2
 pixels, on Ka0s Default); untick Use the skin's border, thickness 3, color white → a square
 edge over each icon. Dial → Icons: Show border → a round ring behind each wedge's icon; Icon size
 20 → smaller icons, the wedges keep their size. Defaults on each page → the icons at their defaults again (16 on a pad, 32 on a dial). (Amended by QC-05, 2026-10-29: the skinning rollout's Use the skin's border, SKIN-6.) Result: pass (owner-marked 2026-10-30).
 
 **ICONS-2. Glow styles.** (Amended by QC-67, 2026-11-01: with the glow off the picked style's knobs now show, grayed.) Pad → Icons, glow off → Offset sits right under Glow color, its two
-sliders grayed out, and no style's heading shows below it. Tick Glow → the Pixel border heading and
+sliders grayed out, and no style's heading shows below it. Tick Show glow → the Pixel border heading and
 its knobs appear under Offset at once, the scroll where it was, and the offsets come alive; lines run
 around every icon. Glow style Auto cast sparkles, Button (rotating rays) and Proc (flipbook) → each
 looks different, and each swaps in only its own heading and knobs; under Button the offsets gray out.
-Untick Glow → the style's heading goes, Offset stays. Dial → Icons → the same. With a full pad
+Untick Show glow → the style's heading goes, Offset stays. Dial → Icons → the same. With a full pad
 glowing in Pixel border, the frame rate stays where it was. Result: 2026-10-21, pass (the owner's run; client build not recorded).
 
 **ICONS-3. Glow triggers.** Glow when On hover → only the icon under the mouse glows; in combat too,
@@ -1927,7 +1942,7 @@ no taint message. Result: 2026-10-23, pass (the owner's run; client build not re
 
 **ICONS-5. Sections a choice does not use (2026-11-01, LibKa0s#67).** Pad → Icons, glow off → the Pixel
 border heading and its knobs show, grayed. Glow style Proc → Pixel border goes and Proc comes, grayed, on the
-next frame, the scroll kept. Tick Glow → the knobs come alive in place. Pad → Buttons, Shine look Gloss fade →
+next frame, the scroll kept. Tick Show glow → the knobs come alive in place. Pad → Buttons, Shine look Gloss fade →
 no Bloom color rows and no gap where they were; Fluid glass → Bloom color A and B appear, live; None → they
 go, and Shine strength and Shine tint gray. Dial → Wheel the same, and Dial → Icons as the pad's.
 `/qc list` still shows every knob and bloom. Result:
@@ -2090,7 +2105,7 @@ left behind. Layout → Button style Label only → the buttons keep their shine
 the icon). Result: Passed (owner, 2026-11-02).
 
 **SHINE-2. Each look on a dial (2026-10-21).** Open a dial. Dial → Wheel → Shine look each of the seven
-in turn, at Layout and animation → Slices per ring 4, 8 and 12, Slice gap 0 and 8, and Ring radius 100 and 180 → every
+in turn, at Layout and animation → Slices per ring 4, 8 and 12, Slice spacing 0 and 8, and Ring radius 100 and 180 → every
 slice takes the look inside its own edges, moving with its slice when the gap opens, and the icons and
 labels sit over it, uncovered. Each look matches its tile in
 `docs/superpowers/specs/2026-10-21-shine-overlay/render-dial-4.png`, `-8.png` and `-12.png` (the
@@ -2605,6 +2620,14 @@ seconds → no picker. Fail: a picker in combat, a picker behind a pad, a second
 disable.
 Result:
 
+**SKIN-38. A login with the addon off leaves the skin notice alone (2026-12-31, QC-50).** With Quick Comms
+the only Ka0s addon enabled, clear the account record (`/run QuickCommsDB.global.skinNotice = nil`) and set
+the profile's (`/qc set skin.pickerSeen true`), then `/qc disable` and `/reload`. Wait 10 seconds → no picker,
+and `/dump QuickCommsDB.global.skinNotice` prints nil. `/qc enable` → still no picker. `/reload` → the picker
+opens once, about two seconds in. Fail: a picker while disabled, a number from the dump, or no picker after
+the last reload.
+Result: pass (the owner's word, 2027-01-01)
+
 ## Animations
 
 The issue is #13; the rulings are in `docs/superpowers/specs/2026-11-01-open-close-animations-design.md`.
@@ -2924,13 +2947,13 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Qui
 - **FOREVER-10. Diagnostics.** `/qc diagnostics` → the console opens with the sections DIAG-1 names and no Lua error, and the report's `client:` line reads `version=1.60.1` and `interface=16001`. Result: passed (owner, 2026-11-10)
 - **FOREVER-11. Enable and disable.** `/qc disable` → every pad and dial stands down and `/qc help`, `/qc version` and `/qc diagnostics` still answer; `/qc enable` → they return, as on Retail (STATE-1). Result: passed (owner, 2026-11-10)
 
-The content kinds, place lists and seeds (QFE-F3; **code:** `defaults/GameIds_Clients.lua`, `defaults/BuiltIns.lua` `Ships`/`Seeded`, `settings/Groups_When.lua`, `modules/Preview.lua`, `settings/Callouts.lua`). Forever's ids are derived from Forever's own GroupFinderActivity and Map tables, joined on map id (build 1.60.1.70862; `tools/derive-gameids.py --forever`); FOREVER-16 confirms them in game with `/qc probe ids` (FOREVER-25), which needs no travel.
+The content kinds, place lists and seeds (QFE-F3; **code:** `defaults/GameIds_Clients.lua`, `defaults/BuiltIns.lua` `Ships`/`Seeded`, `settings/Groups_When.lua`, `modules/Preview.lua`, `settings/Callouts.lua`). Forever's ids are derived from Forever's own GroupFinderActivity and Map tables, joined on map id (build 1.60.1.71619; `tools/derive-gameids.py --forever`); FOREVER-16 confirms them in game with `/qc probe ids` (FOREVER-25), which needs no travel.
 
 - **FOREVER-12. The When editor offers Forever's kinds.** Groups → pick any group → When → open **Content** → it lists exactly Open world, Dungeon, Raid and Battleground (no Mythic+, Delve, Scenario, Arena or Housing); **Select all** ticks those four only. The drawers listed are Content, Instance, Group, Leader or assist, Class, Specialization, Role, Character and Battleground: no **Difficulty**, **Key level** or **Arena** drawer. Open **Instance** and type `Molten` → Molten Core is suggested; type `Algeth` → nothing is suggested. On Retail the same group shows all nine kinds and every drawer (unchanged). Result: passed (owner, 2026-11-10)
-- **FOREVER-13. Preview as... lists Forever's places.** Settings → General → **Preview as...** → the menu reads Current, then the 30 dungeons the group finder lists (the classic ones with Scarlet Monastery and Scholomance, Forever's own nine, such as City of Dalaran and The Hall of Thanes, and Demon Fall Canyon and Karazhan Crypts) as `Dungeon · <name>`, A-Z, then the 12 raids (Molten Core, Onyxia's Lair, Blackwing Lair, Zul'Gurub, both Ahn'Qiraj raids, Naxxramas, Storm Cliffs, The Tainted Scar, The Crystal Vale, Nightmare Grove and Scarlet Enclave) as `Raid · <name>`, A-Z and with no difficulty named, then `BG - Arathi Basin`, `BG - Warsong Gulch`, `BG - Alterac Valley` and Solo. There is no `M+` entry, no Arena and no Darkspear Islands (D3-R). Pick `Dungeon · Deadmines` → the pads show the groups whose Content ticks Dungeon; pick `BG - Warsong Gulch` → the Warsong Gulch set shows; then turn the preview off. Every name reads as the client names it, not `Instance <number>`, and is the name FOREVER-25's `/qc probe ids` record holds for that id in `maps`. Result: passed (owner, 2026-11-10)
+- **FOREVER-13. Preview as... lists Forever's places.** Settings → General → **Preview as...** → the menu reads Current, then the 30 dungeons the group finder lists (the classic ones with Scarlet Monastery and Scholomance, Forever's own nine, such as City of Dalaran and The Hall of Thanes, and Demon Fall Canyon and Karazhan Crypts) as `Dungeon · <name>`, A-Z, then the 12 raids (Molten Core, Onyxia's Lair, Blackwing Lair, Zul'Gurub, both Ahn'Qiraj raids, Naxxramas, Storm Cliffs, The Tainted Scar, The Crystal Vale, Nightmare Grove and Scarlet Enclave) as `Raid · <name>`, A-Z and with no difficulty named, then `BG - Arathi Basin`, `BG - Warsong Gulch`, `BG - Alterac Valley` and Solo. There is no `M+` entry, no Arena and no Darkspear Islands (D3-R). Pick `Dungeon · Deadmines` → the pads show the groups whose Content ticks Dungeon; pick `BG - Warsong Gulch` → the Warsong Gulch set shows; then turn the preview off. Every name reads as the client names it, not `Instance <number>`, and is the name FOREVER-25's `/qc probe ids` record holds for that id in `maps`. Since 2026-12-31 the menu holds 14 raids: FOREVER-29 checks the two new ones. Result: passed (owner, 2026-11-10)
 - **FOREVER-14. A fresh profile seeds Forever's sets.** Profiles → create `SmokeSeeds` → Groups lists Dungeon, Raid, Solo, Emotes, Arathi Basin, Warsong Gulch, Alterac Valley (each opening into its objectives, as on Retail), Battleground and In Group, and **no** Arena set or any other battleground (Eye of the Storm, Twin Peaks and the rest are absent). **Restore built-in groups** → `0` groups come back. Delete Warsong Gulch, then **Restore built-in groups** → it comes back with its nodes, and the Arena set still does not. Switch back and delete `SmokeSeeds` afterwards. Result: passed (owner, 2026-11-10)
 - **FOREVER-15. The token help leaves out {dungeon} and {key}.** Edit any callout and hover the info glyph beside **Text** → the token list has `{spec}` and `{role}` but no `{dungeon}` and no `{key}`. On Retail it lists both (unchanged). Result: passed (owner, 2026-11-10)
-- **FOREVER-16. Forever's ids match the client's own names, with no travel (confirms the derived ids).** Run FOREVER-25's `/qc probe ids` → its third line reads *shipped ids the client does not name: none*; an id it lists (`dungeon <id>`, `raid <id>` or `battleground set <key> (<ids>)`) is one the client does not know, so record it. Its fifth line reads *group finder: N activities; shipped ids it does not list: none; maps it lists that no shipped id carries: Darkspear Islands (2997)* (on build 1.60.1.70862, N about 114, fewer where the client hides an activity); record any other id or map it names. Many GroupFinderActivity rows carry a player condition (every raid, most battlegrounds and some dungeons, 43 of 114 rows on build 1.60.1.70862; among them every place D3-R added: Demon Fall Canyon, Karazhan Crypts, Storm Cliffs, The Tainted Scar, The Crystal Vale, Nightmare Grove, Scarlet Enclave), so the client may hide an activity from a character that does not meet it: if the line names a shipped id, record it with the character's level and faction. Its fourth line, the dungeon finder's, may read *not checked*: Forever's group finder is the fifth line's listing. Log out and send Claude `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/QuickComms.lua`: in the ids record's `maps`, each of the 30 dungeons and 12 raids `defaults/GameIds_Clients.lua` lists carries the name its comment gives, and 489, 529 and 30 name Warsong Gulch, Arathi Basin and Alterac Valley; Claude compares them with `tests/test_gameids.lua`'s `FOREVER_MAPS` and records any difference. If you are in a listed place anyway, `/qc why` there → its content reads `dungeon`, `raid` or `battleground` and its instance id is the listed one, and a battleground's own set shows on the pad and opens on the dial; no visit is owed for this check. Result: passed (owner, 2026-11-10; the ids record of 2026-11-10 named all 45 shipped ids as `FOREVER_MAPS` does, and its group finder listed 77 activities, hiding 389, 2784, 2875, the 12 raids and Alterac Valley (30), every one a GroupFinderActivity row with a player condition the character did not meet)
+- **FOREVER-16. Forever's ids match the client's own names, with no travel (confirms the derived ids).** Run FOREVER-25's `/qc probe ids` → its third line reads *shipped ids the client does not name: none*; an id it lists (`dungeon <id>`, `raid <id>` or `battleground set <key> (<ids>)`) is one the client does not know, so record it. Its fifth line reads *group finder: N activities; shipped ids it does not list: none; maps it lists that no shipped id carries: Darkspear Islands (2997)* (on build 1.60.1.70862, N about 114, fewer where the client hides an activity); record any other id or map it names. Many GroupFinderActivity rows carry a player condition (every raid, most battlegrounds and some dungeons, 43 of 114 rows on build 1.60.1.70862; among them every place D3-R added: Demon Fall Canyon, Karazhan Crypts, Storm Cliffs, The Tainted Scar, The Crystal Vale, Nightmare Grove, Scarlet Enclave), so the client may hide an activity from a character that does not meet it: if the line names a shipped id, record it with the character's level and faction. Its fourth line, the dungeon finder's, may read *not checked*: Forever's group finder is the fifth line's listing. Log out and send Claude `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/QuickComms.lua`: in the ids record's `maps`, each of the 30 dungeons and 12 raids `defaults/GameIds_Clients.lua` lists carries the name its comment gives, and 489, 529 and 30 name Warsong Gulch, Arathi Basin and Alterac Valley; Claude compares them with `tests/test_gameids.lua`'s `FOREVER_MAPS` and records any difference. If you are in a listed place anyway, `/qc why` there → its content reads `dungeon`, `raid` or `battleground` and its instance id is the listed one, and a battleground's own set shows on the pad and opens on the dial; no visit is owed for this check. Since 2026-12-31 `defaults/GameIds_Clients.lua` lists 14 raids: FOREVER-29 checks the two new ones. Result: passed (owner, 2026-11-10; the ids record of 2026-11-10 named all 45 shipped ids as `FOREVER_MAPS` does, and its group finder listed 77 activities, hiding 389, 2784, 2875, the 12 raids and Alterac Valley (30), every one a GroupFinderActivity row with a player condition the character did not meet)
 - **FOREVER-17. A profile copied from Retail still works.** Copy a Retail `QuickComms.lua` (with its Dungeon and Arena sets) into Forever's SavedVariables while the client is closed, then log in → zero Lua errors; the Dungeon and Arena groups are still on the Groups page and editable, and their When still shows its other rows; **Restore built-in groups** adds nothing for them. Put the original file back afterwards. Result: passed (owner, 2026-11-10)
 
 The role and the long character names (QFE-F4; **code:** as **Role and character** above). Forever's
@@ -2978,7 +3001,7 @@ The probe (QFE-F5; **code:** `settings/SlashVerbs.lua` `ProbeLines`, `core/Compa
   file has no `probe` table. `/qc help` lists `probe`. Result: owed (the expected result changed: AD-79-QC, 2026-11-18, moved the report lines to the debug console; it passed on 2026-11-10, owner, when they were in chat)
 
 The Dungeon set on Forever (QFE-C7, the lead's call; **code:** `defaults/GameIds_Clients.lua`
-`BUILTIN_WHEN`, `defaults/BuiltIns.lua` `WhenOf`, `modules/Library.lua` `seedGroup`).
+`BUILTIN_WHEN`, `defaults/BuiltIns.lua` `WhenOf`, `modules/Library_Seed.lua` `seedGroup`).
 
 - **FOREVER-24. The Dungeon set matches dungeons alone.** On a fresh Forever profile (FOREVER-14's
   `SmokeSeeds`), Groups → **Dungeon** → When → **Content** has Dungeon ticked and nothing else, and
@@ -3048,6 +3071,19 @@ Test mode on Forever (TS-5, TS-6, 2026-12-09, `docs/test-sim/2026-12-09/`; **cod
   with one line and the real buttons return; `/qc test` in combat → refused with one line. Fail: an Arena
   callout on a placeholder, a blank icon, a missing strip, or a Lua error.
   Result: pass (owner-marked 2026-12-10).
+
+The two raids Forever's build 1.60.1.71619 added (owner ruling 2026-12-31, `docs/seed-research/2026-12-31-forever/`;
+**code:** `defaults/GameIds_Clients.lua` `FOREVER_RAIDS`).
+
+- **FOREVER-29. Hyjal Summit and The Barrow Deeps.** On WoW Forever, out of combat, `/qc probe ids` → the
+  third line in the debug console reads *shipped ids the client does not name: none*, so the client names
+  both 2981 and 3052. The fifth line does not name either among the maps *that no shipped id carries*. It
+  may list them as shipped ids the group finder does not list: both need level 60 and carry a player
+  condition, so record the character's level if it does. Settings → General → **Preview as...** → the menu
+  now holds 14 raids, `Raid · Hyjal Summit` and `Raid · The Barrow Deeps` among them; pick each → the pads
+  show the groups whose Content ticks Raid. Groups → pick any group → When → **Instance**: type `Hyjal`, then
+  `Barrow` → each raid is suggested. On Retail, Preview as... does not list The Barrow Deeps (unchanged).
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Emotes
 
@@ -3263,7 +3299,7 @@ Result: pass (owner-marked 2026-12-16)
 
 **Client: Retail, then WoW Forever**, every check here (QuickComms#18, the combined-actions design §6).
 **Code:** `modules/Bake.lua` (`B.BakeActions`: `/tm [@target,exists] !<n>`), `core/Compat.lua`
-(`MarkerCommand`, `TargetExists`, `CanMark`, `MarkerRights`, `InRaid`, `EveryoneAssistant`),
+(`MarkerCommand`, `TargetExists`, `CanMark`, `MarkerRights`, `InRaid`),
 `modules/SendEngine.lua` (`SE.PressNotes`), `modules/Preview.lua` and `settings/SlashVerbs.lua`.
 
 **Set-up, for every check here.** A marker callout, as for the pings: a Game emote callout, then
@@ -3852,7 +3888,7 @@ Forever. Hover General → Window → *Tool window scale* → "Scales this addon
 icon and skin picker windows. Separate from Master scale.", then "Default: 1." Open each: `/qc debug`, the
 console's Copy, `/qc perf`, Choose icon… in a callout's editor, and `/qc skin`. Fail: an export or simulator
 window named, one of the five missing, or a Lua error.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 ## Pending sign-off
 
@@ -4007,9 +4043,13 @@ Owed from the window-titles run (2026-12-18, WT-QC, Ka0sAddonsCommonTasks `docs/
 
 Owed from the 2026-12-26 test/sim re-look (`docs/test-sim/2026-12-26/`): PAD-36 (TS-1), new, owed on Retail, then Forever.
 
+Owed from the second 2027-01-01 test/sim re-look (`docs/test-sim/2027-01-01-2/`): PREVIEW-10 (TS-2) rewritten for the flash a preview click has shown since 2026-12-09, its Result cleared, owed on Retail, then Forever.
+
 Owed from the LibKa0s v1.148.0 re-vendor (2026-12-28, RV-QC, Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, `docs/revendor/2026-12-28-v1.148.0/`): FADE-10 (Tool window scale) and FADE-11 (a composed row's default sentence), new, each owed on Retail, then Forever.
 
 Owed from the LibKa0s v1.149.0 re-vendor (2026-12-29, R2-QC, Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, `docs/revendor/2026-12-29-v1.149.0/`): FADE-12 (the windows Tool window scale's tooltip names), new, owed on Retail, then Forever.
+
+Owed from the seed re-validation against Forever's build 1.60.1.71619 (2026-12-31, `docs/seed-research/2026-12-31-forever/`): FOREVER-29, new, owed on Forever.
 
 ## Help glyph (2026-11-27)
 
@@ -4087,10 +4127,64 @@ each check on Retail, then on WoW Forever.
 Owed from the IR follow-ups run (2026-12-22, FU-QC-LISTS): FU-QC-1 to FU-QC-6, new, each owed on
 Retail, then Forever. FU-QC-7 added by its review (FU-QC-REV), owed the same way.
 
+Owed from the settings text boxes going back to plain ones (2026-12-31, SB-SET, LibKa0s v1.152.0): EDIT-22 and
+LAYOUT-6, whose refused text goes back to the stored value again, each on Retail, then Forever.
+
+## Settings review (2026-12-31)
+
+From the settings review of 2026-12-30 (`docs/settings/2026-12-30/`, the owner's answers of 2026-12-31).
+Every new setting starts at what the addon did before it. Run each check on Retail, then on WoW Forever.
+
+| ID | Check | Result |
+|---|---|---|
+| SREV-1 | Auto-thank → General: Enable auto-thank, then a *Thank button* heading over Thank button sends and Whisper text, then a *Toast* heading. Set **Toast duration (seconds)** to 5 and have a stranger buff you: the toast fades over its last two seconds and is gone after five. | pass (the owner's word, 2027-01-01) |
+| SREV-2 | `/qc test`, then drag the sample toast somewhere else and set **Toast scale** to 2: the toast on screen doubles at once and stays where you put it. Set it to 0.5: half size, same place. Press **Reset toast position**: the toast goes back to where it started, under the top of the screen. With the sample still up, switch to a profile that never set the scale: it goes to its normal size at once. | pass (the owner's word, 2027-01-01) |
+| SREV-3 | Tick **Play a sound** in the *Toast* heading and run `/qc test`: one alert plays as the sample shows. Untick it and run it again: silent. | pass (the owner's word, 2027-01-01) |
+| SREV-4 | Auto-thank → Filter → *Casters and buffs*. Set **Minimum buff duration (seconds)** to 30 and have a stranger give you a 30 second buff: a toast shows. Set it back to 60: the same buff shows none. | pass (the owner's word, 2027-01-01) |
+| SREV-5 | Set **Thanks interval (seconds)** to 0 and have a stranger give you the same buff twice, with a minute between: two toasts. Set it to 600: the second shows none. | pass (the owner's word, 2027-01-01) |
+| SREV-6 | General → Behavior → *Sending*. Tick **Play a sound on send** and send a callout from the pad, then from the dial: the whisper sound each time, as before. Pick another **Sound** (each entry can be heard from the list) and send again: that one plays, from both. | pass (the owner's word, 2027-01-01) |
+| SREV-7 | Set **Sound channel** to Music, turn the game's music volume down to nothing and send: silent. Set it back to Master: heard. Untick **Play a sound on send**: Sound and Sound channel are gray. | pass (the owner's word, 2027-01-01) |
+| SREV-8 | General → Behavior → *Pads and dials*. Untick **Show callout tooltips** and point at a pad button, then at a dial slice: no tooltip on either, and the hub still names the slice. The pad's header and the dial's hub still say why the groups show. Tick it: both tooltips are back. | pass (the owner's word, 2027-01-01) |
+| SREV-9 | Auto-thank, both tabs. Untick **Enable auto-thank**: every other row goes gray, and each tooltip ends "Needs Enable auto-thank." Tick it and set **Thank button sends** to Emote: Whisper text stays gray. Set it to Both: Whisper text can be typed in. | pass (the owner's word, 2027-01-01) |
+| SREV-10 | Pad → General. With **Fade** on Never, Faded opacity is gray. Set Fade to Out of combat: it comes back at once and reads as a percent. Drag it to 20%: the pad fades to that. Pad → Icons → **Icon opacity** reads as a percent too. | pass (the owner's word, 2027-01-01) |
+| SREV-11 | Hover rows on Pad → Layout and Buttons and on Dial → Wheel, Paging and Text: each says what it changes, then "Default: ...", then any "Needs ...", and nothing is cut off or said twice. Compare one default with a new pad's own value. | pass (the owner's word, 2027-01-01) |
+| SREV-12 | Look through the same tabs for the labels: every pixel value ends in (px) or (px, 0 = automatic), and *Section title height (px, 0 = automatic)*, the longest, is not cut off beside its slider at the settings window's own size. | pass (the owner's word, 2027-01-01) |
+| SREV-13 | Untick **Show callout tooltips**, then `/qc test`: a test button on the pad and a test slice on the dial show no tooltip. `/qc preview world`: the previewed buttons and slices show none either. Tick it with the preview still on: both show theirs again. | pass (the owner's word, 2027-01-01) |
+| SREV-14 | Tick **Play a sound on send**, pick a **Sound** and run `/qc test`: a click on a test button on the pad, then on a test slice on the dial, plays that sound once, on its **Sound channel**, and nothing is sent. `/qc preview world`: a click on a previewed button plays it too, and so does one while the Groups page previews the group you edit. Set **Callout cooldown** to 5 seconds and click a previewed button twice: the second click says it is still cooling down and stays silent. Put it back. Untick **Play a sound on send**: the same clicks flash and stay silent. | pass (the owner's word, 2027-01-01) |
+| SREV-15 | Pad → Icons, **Show glow** on and **Glow style** on Auto cast sparkles: the row that was Sparkle size reads **Sparkle scale** on one line, still at the value it had (1 on a new pad), and the sparkles look as before. Hover it: "Scales the sparkles. Default: 1. Needs Show glow." Set it to 2: the sparkles grow. Dial → Icons reads the same. | pass (the owner's word, 2027-01-01) |
+| SREV-16 | Out of a group, tick **Play a sound on send** and set Pad → Icons and Dial → Icons to **Show glow** on, **Glow when** on After sending. On the pad and on the dial, have a callout on **Smart group** and one on **Say**, in a group with an empty When, and General → **When you are solo** on Do nothing. **Preview as... → Solo**, then click the Smart group callout on the pad, then on the dial: each click prints `[QC] (nothing sent: ...)` with the reason, with no flash, no glow and no sound. Click the Say callout on both: its line is printed, the button flashes and glows, and the sound plays. `/qc test`: a click on a test button and a test slice still flashes, glows and sounds. | pass (the owner's word, 2027-01-01) |
+
+Owed from the settings review (2026-12-31): SREV-1 to SREV-12, new, each owed on Retail, then Forever.
+Owed from the 2026-12-31 test/sim re-look (`docs/test-sim/2026-12-31/`): SREV-13 (TS-3) and PAD-37 (TS-4), new, each
+owed on Retail, then Forever. SREV-2 gains its profile switch (TS-2), still owed.
+Owed from the owner's yes to TS-1 (2026-12-31): SREV-14, new, owed on Retail, then Forever.
+Owed from the second settings review's one label (2026-12-31, SR-1): SREV-15, new, owed on Retail, then Forever.
+SREV-14 gains the edit preview and the cooldown's held click (the 2027-01-01 test/sim re-look, TS-1), still owed.
+Owed from the owner's yes to TS-2 (2027-01-01): SREV-16, new, owed on Retail, then Forever.
+
+## Debug coverage (2026-12-31)
+
+From the debug coverage check of 2026-12-31 (`docs/debug-coverage/2026-12-31/`, the owner's yes to DC-1 to
+DC-13). Turn logging on (`/qc debug on`) and open the console (`/qc debug`). Run each check on Retail,
+then on WoW Forever.
+
+| ID | Check | Result |
+|---|---|---|
+| DBG-1 | In the open world, alone, have a stranger give you Arcane Intellect, then the same again at once, then a short buff. The console reads `[Thank] <name>, spell <id>: toast offered`, then `no toast (thanked N s ago)`, then `no toast (N s, under the minimum)`. A buff of your own writes no `[Thank]` line. | pass (the owner's word, 2027-01-01) |
+| DBG-2 | Join a group and let a healer renew a buff on you for a minute: one `no toast (in your group)` line per spell, not one per renewal. Walk into a dungeon: `[Thank] listening: no (dungeon is not switched on)`. Walk out: `listening: yes`. | pass (the owner's word, 2027-01-01) |
+| DBG-3 | `/qc diagnostics` after DBG-1 and DBG-2: the `thank` section says whether it listens, the bounds, and the buffs turned down by reason. Run it again in combat and after `/qc disable`: it still writes both lines, with no Lua error. | pass (the owner's word, 2027-01-01) |
+| DBG-4 | Alone, press a party callout on the pad, then a ping with no target, then one that needs a group. Each writes one `[Send] press` line that says where it goes and why nothing landed (`locked (...)`, `no target`, `nothing to send (solo)`). In a group, the same party callout ends `-> PARTY` and nothing more. Alone, `/qc diagnostics` counts the third one in its `cannot send` line. | pass (the owner's word, 2027-01-01) |
+| DBG-5 | Close the pad with its X, then `/qc show`; set its visibility to In combat, then back to Always: the console reads `[Pad] p1 hidden: closed with its X`, `p1 shown`, `p1 shown only in combat`, `p1 shown`, one line each. `/qc diagnostics` while it is closed: the pad's line ends `visibility=hidden: closed with its X shown=false`. | pass (the owner's word, 2027-01-01) |
+| DBG-6 | In combat with a training dummy, run `/qc test` and click the pad's minimize mark: besides the chat line, the console reads `test mode refused: in combat` and `p1 fold refused: in combat`. | pass (the owner's word, 2027-01-01) |
+| DBG-7 | Create a callout, copy it, move it, delete it, then create and delete a group: one `[Library]` line each that says what was done. Change a callout's text: a `[Set]` line and no `[Library]` line. Delete a spare profile: `[Profile] deleted '<name>'`. | pass (the owner's word, 2027-01-01) |
+| DBG-8 | Run a whole dungeon or battleground with logging on, then `/qc debug`: `shows` lines appear only when a pad's or dial's groups changed, no line repeats for the same thing, and no line reads `<secret>` where a reason should be. | pass (the owner's word, 2027-01-01) |
+
+Owed from the debug coverage check (2026-12-31): DBG-1 to DBG-8, new, each owed on Retail, then Forever.
+
 ## Release load check
 
 - **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)

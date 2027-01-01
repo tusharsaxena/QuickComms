@@ -35,12 +35,27 @@ local function clampGuard(v) return math.max(0.6, math.min(2.0, v)) end
 -- The callout cooldown (QC-3): whole seconds, 0 (off) to Cooldown.MAX, clamped as the guard is.
 local function clampCooldown(v) return math.floor(math.max(0, math.min(NS.Cooldown.MAX, v)) + 0.5) end
 
+-- The send sound's list (settings review 2026-12-30, D-3): the game's whisper sound, stored "", then
+-- every LibSharedMedia sound, read as the list is drawn, since a media pack may register after this
+-- file. For the same reason the row takes any string, as the skin's Font row does.
+local function soundValues()
+    local out, keys = { { value = "", text = L["Whisper"] } }, {}
+    local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
+    for key in pairs(LSM and LSM:HashTable("sound") or {}) do keys[#keys + 1] = key end
+    table.sort(keys, function(a, b) return a:upper() < b:upper() end)
+    for _, key in ipairs(keys) do out[#out + 1] = { value = key, text = key } end
+    return out
+end
+local function isString(v) return type(v) == "string" end
+local function soundsOff() return NS.SchemaRuntime.Get("behavior.sounds") ~= true end
+
 -- On a load where the Options composers are hollow (LibKa0s absent) this file and settings/Panel.lua
 -- add no rows; the Behavior rows are drawn by that library. The schema then holds only the member
 -- rows (settings/SchemaMembers.lua), which Library's writers need on every load.
 if not NS.addon.Settings.Helpers.MASTER_GROUP then return end
 
-NS.SchemaRuntime.AddRows({
+local Settings = NS.addon.Settings
+NS.SchemaRuntime.AddRows(Settings.StampWords({
     { path = "behavior.soloFallback", type = "string", default = B.soloFallback, page = "general",
       group = BEHAVIOR, subgroup = SENDING, label = L["When you are solo"],
       desc = L["What a Smart group or Smart lead callout does when you are not in a group."],
@@ -60,7 +75,19 @@ NS.SchemaRuntime.AddRows({
       validate = isNumber, normalize = clampCooldown, onChange = rebuild },
     { path = "behavior.sounds", type = "bool", default = B.sounds, page = "general",
       group = BEHAVIOR, subgroup = SENDING, label = L["Play a sound on send"],
-      desc = L["A short sound when a callout is sent."] },
+      desc = L["Play a sound when a callout is sent."] },
+    { path = "behavior.sound", type = "string", default = B.sound, page = "general",
+      group = BEHAVIOR, subgroup = SENDING, label = L["Sound"], dialogControl = "Ka0sMedia_Sound",
+      values = soundValues, validate = isString, needs = L["Play a sound on send"], disabledIf = soundsOff,
+      desc = L["The sound played when a callout is sent."] },
+    { path = "behavior.soundChannel", type = "string", default = B.soundChannel, page = "general",
+      group = BEHAVIOR, subgroup = SENDING, label = L["Sound channel"],
+      values = { { value = "Master", text = L["Master"] }, { value = "SFX", text = L["Sound effects"] },
+                 { value = "Music", text = L["Music"] }, { value = "Ambience", text = L["Ambience"] },
+                 { value = "Dialog", text = L["Dialog"] } },
+      validate = oneOf({ "Master", "SFX", "Music", "Ambience", "Dialog" }),
+      needs = L["Play a sound on send"], disabledIf = soundsOff,
+      desc = L["The game's volume slider the sound follows."] },
     { path = "behavior.dropNotes", type = "bool", default = B.dropNotes, page = "general",
       group = BEHAVIOR, subgroup = SENDING, label = L["Note dropped callouts in chat"],
       desc = L["Print a one-line note when a callout seems to have been dropped by the game."] },
@@ -75,6 +102,10 @@ NS.SchemaRuntime.AddRows({
     { path = "behavior.whyTooltips", type = "bool", default = B.whyTooltips, page = "general",
       group = BEHAVIOR, subgroup = SURFACES, label = L["Explain why groups show (tooltips)"],
       desc = L["Show which conditions matched in the pad and dial tooltips."] },
+    { path = "behavior.calloutTooltips", type = "bool", default = B.calloutTooltips, page = "general",
+      group = BEHAVIOR, subgroup = SURFACES, label = L["Show callout tooltips"],
+      desc = L["Show what a pad button or a dial slice sends while the mouse is over it. While it is off, an icon only button never shows its callout's name or why it is locked."],
+      onChange = function() NS.PadRender.ReadCalloutTips() end },
     -- Drawn by the Groups page's band, under its picker (settings/Groups.lua), never by a tab: on
     -- that page so its Defaults reaches it (options-ui-§13, what the page draws).
     { path = "behavior.previewOnEdit", type = "bool", default = B.previewOnEdit, page = "groups",
@@ -85,7 +116,7 @@ NS.SchemaRuntime.AddRows({
           NS.Preview.ClearEditPreviewDismissal()
           NS.addon.Settings.Groups.SyncEditPreview()
       end },
-})
+}))
 
 -- ── General ▸ Behavior ▸ Pads and dials: Role (QFE-F4, design §4.4) ──
 -- Its own Your role heading until settings rework 2026-12-09 (P6: a one-row subsection, options-ui-§7).
@@ -100,7 +131,9 @@ end
 local roleRow = {
     path = NS.addon.Settings.ROLE_PATH, type = "string", default = "auto", page = "general",
     group = BEHAVIOR, subgroup = SURFACES, label = L["Role"],
-    desc = L["The role the Role condition matches on this character. Automatic reads it from the game."],
+    desc = L["Per character: each character keeps its own. The role the Role condition matches. Automatic reads it from the game."],
+    -- The Automatic entry names what it found, so the default is named without it.
+    defaultText = L["Automatic"],
     values = function()
         return { { value = "auto", text = L["Automatic (%s)"]:format(automaticPhrase()) },
             { value = "TANK", text = L["Tank"] }, { value = "HEALER", text = L["Healer"] },
@@ -108,9 +141,10 @@ local roleRow = {
     end,
     validate = oneOf(ROLE_CHOICES),
 }
--- The tooltip is read when the row is drawn, so it names what Automatic answers then.
+-- The tooltip is read when the row is drawn, so it names what Automatic answers then; the library's
+-- default sentence follows it (options-ui-§32), so `defaultAfter` answers the same words.
 setmetatable(roleRow, { __index = function(row, key)
-    if key ~= "tooltip" then return nil end
+    if key ~= "tooltip" and key ~= "defaultAfter" then return nil end
     return row.desc .. " " .. L["Automatic now: %s."]:format(automaticPhrase())
 end })
 NS.addon.Settings.StampClosureRows({ roleRow })

@@ -63,7 +63,7 @@ the settings pages and the library's own windows.
 - **The one-time reset** (the owner's O2). Schema step 10 (`Library.MigrateFollowSkin`) turns every
   stored pad's and dial's companions on, once, on every stored profile; the picks and the colors are
   kept. Under Ka0s Default that is a visible change (rollout X5, D11): the skin's HUD face (Prototype since
-  LibKa0s v1.82.0, Oxanium SemiBold before) in place of the picked faces (Friz Quadrata by default), a picked border art becomes the skin's `None` (the flat
+  LibKa0s v1.82.0, Oxanium SemiBold before) in place of the picked faces (Friz Quadrata by default then), a picked border art becomes the skin's `None` (the flat
   edge at the stored thickness), and a shown icon border the skin's Solid 1 px (2 px until LibKa0s v1.85.0's R3-FIX).
 - **Font flags and HUD sizes** (LibKa0s v1.82.0, Ka0sAddonsCommonTasks D-07, D-09). Every font
   block's Font flags lead with From skin (`"@skin"`, the composer's `flagsFromSkin`), its default,
@@ -150,7 +150,8 @@ the settings pages and the library's own windows.
   and restore are refused quietly in combat or stood down. `NS.HideSkinPicker` (the stand-down, and
   first on every profile event) takes it down without marking it seen, and cancels the one-time skin
   notice's combat retry, so nothing wakes after a stand-down to write `db.global.skinNotice`
-  (slash-commands-§7). The notice and its retry are the library's `O.SkinNoticeArm` (LibKa0s v1.129.0,
+  (slash-commands-§7). A login with the addon off arms no start either (`NS.ScheduleSkinPicker`, QC-50):
+  turned on later in the session, the addon asks at its next login. The notice and its retry are the library's `O.SkinNoticeArm` (LibKa0s v1.129.0,
   LIB-PCS-25), armed on the addon's AceTimer; the retry asks again through `NS.MaybeShowSkinNotice`, so
   the window it shows is raised too. A show, and `/qc skin`, raise
   the window, which is `DIALOG` at its inherited level, over a pad at `UIParent + LEVEL.HUD` (#14).

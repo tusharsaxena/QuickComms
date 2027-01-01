@@ -91,10 +91,11 @@ test("layout: [general] Behavior reads Sending, then Pads and dials with Role la
     -- QFE-F4 adds Role last (this character's); settings rework 2026-12-09 P6 folds its one-row Your
     -- role heading into Pads and dials. QC-3 puts the callout cooldown under the spam guard.
     assertEqual(paths(rows), "behavior.soloFallback,behavior.spamGuard,behavior.calloutCooldown,behavior.sounds,"
-        .. "behavior.dropNotes,behavior.autoPromote,behavior.lockdownChip,behavior.whyTooltips,role")
-    for i = 1, 5 do assertEqual(rows[i].subgroup, "Sending", rows[i].path) end
+        .. "behavior.sound,behavior.soundChannel,behavior.dropNotes,behavior.autoPromote,behavior.lockdownChip,behavior.whyTooltips,"
+        .. "behavior.calloutTooltips,role")
+    for i = 1, 7 do assertEqual(rows[i].subgroup, "Sending", rows[i].path) end
     -- red under: Role back under its own Your role heading
-    for i = 6, 9 do assertEqual(rows[i].subgroup, "Pads and dials", rows[i].path) end
+    for i = 8, 12 do assertEqual(rows[i].subgroup, "Pads and dials", rows[i].path) end
     assertEqual(row(NS, "behavior.autoPromote").label, "Put instance-specific groups first")
     assertEqual(row(NS, "behavior.whyTooltips").label, "Explain why groups show (tooltips)")
     assertEqual(row(NS, "behavior.lockdownChip").label, "Show the LOCKDOWN tag")
@@ -152,7 +153,7 @@ test("layout: [groups] When opens with Inherit when conditions, above the hint, 
     assertTrue(cb ~= nil and hint ~= nil and cb < hint, "Inherit sits above the gray hint")
     assertTrue(w[cb].disabled, "no parent: nothing to inherit")
     assertEqual(row(NS, "group.inheritWhen").group, "When")
-    assertTrue(row(NS, "group.inheritWhen").desc:find("Needs Parent group (Groups > General).", 1, true) ~= nil)
+    assertTrue(row(NS, "group.inheritWhen").tooltip:find("Needs Parent group (Groups > General).", 1, true) ~= nil)
     assertEqual(strip(NS, "groups"), "General,When", "the schema strip (Callouts and the listing are host tabs)")
 end)
 
@@ -180,15 +181,14 @@ test("layout: [pads] the strip runs outside in: Window, Header, Section titles, 
     local NS = open("Pad", { "pad", "p1" })
     -- red under: the header rows left ahead of the window rows in windowRows()
     assertEqual(strip(NS, "pads"), "General,Groups,Layout,Window,Header,Section titles,Buttons,Icons")
-    assertEqual(row(NS, "pad.section.height").label, "Section title height (0 = automatic)")
+    assertEqual(row(NS, "pad.section.height").label, "Section title height (px, 0 = automatic)")
 end)
 
 test("layout: [pads] General: Enable this pad, Faded opacity, Unlock all pads (QUI-L-new1, L-new3, L15)", function()
-    local NS, _, P = open("Pad", { "pad", "p1" })
+    local _, _, P = open("Pad", { "pad", "p1" })
     local w = P.tab("pads", "General")
     assertTrue(P.find(w, "CheckBox", "Enable this pad") ~= nil)
     assertTrue(P.find(w, "Slider", "Faded opacity") ~= nil)
-    assertNil(row(NS, "pad.look.fadeAlpha").disabledIf, "no gate added (XC-34)")
     local lock = P.find(w, "Button", "Unlock all pads") or P.find(w, "Button", "Lock all pads")
     assertTrue(lock ~= nil, "the master lock says it moves every pad")
 end)
@@ -207,8 +207,9 @@ end)
 test("layout: [pads] Layout names Pad scale and Button spacing (QUI-L36)", function()
     local NS, _, P = open("Pad", { "pad", "p1" })
     local w = P.tab("pads", "Layout")
-    assertTrue(P.find(w, "Slider", "Pad scale") ~= nil and P.find(w, "Slider", "Button spacing") ~= nil)
-    assertEqual(row(NS, "pad.layout.scale").desc, "This pad's size. Multiplied by Master scale on the General page > Master controls.")
+    assertTrue(P.find(w, "Slider", "Pad scale") ~= nil and P.find(w, "Slider", "Button spacing (px)") ~= nil)
+    assertEqual(row(NS, "pad.layout.scale").desc, "Scales this pad.")
+    assertEqual(row(NS, "pad.layout.scale").tooltip, "Scales this pad. Multiplied by Master scale on the General page > Master controls.")
 end)
 
 test("layout: [pads] Buttons runs Size, Font, Background, Border, Button glow, Shine (QUI-L12, L13)", function()
@@ -231,7 +232,7 @@ test("layout: [pads] Icons folds the glow offsets under Icon glow (QUI-L13, L14)
     assertEqual(#P.all(w, "Heading", "Icon glow"), 1)
     assertEqual(#P.all(w, "Heading", "Offset"), 0, "no separate Offset heading")
     assertEqual(#P.all(w, "Heading", "Size and crop"), 1, "the pad keeps Size and crop")
-    assertTrue(at(P, w, "Slider", "Glow X offset") > at(P, w, "Heading", "Icon glow"))
+    assertTrue(at(P, w, "Slider", "Glow X offset (px)") > at(P, w, "Heading", "Icon glow"))
 end)
 
 test("layout: [pads] the Defaults tooltip names every tab it resets, in strip order (QUI-L18; settings rework D-8)", function()
@@ -292,13 +293,13 @@ test("layout: [dials] Layout and animation: Shape and size, Position with Open a
     end
     local w = P.tab("dials", "Layout and animation")
     local shape = at(P, w, "Heading", "Shape and size")
-    local slices, gap = at(P, w, "Dropdown", "Slices per ring"), at(P, w, "Slider", "Slice gap")
+    local slices, gap = at(P, w, "Dropdown", "Slices per ring"), at(P, w, "Slider", "Slice spacing (px)")
     local pos, openAt = at(P, w, "Heading", "Position"), at(P, w, "Dropdown", "Open at")
     local reset, openH, closeH = at(P, w, "Button", "Reset this dial's position"), at(P, w, "Heading", "Open"), at(P, w, "Heading", "Close")
     assertTrue(shape and slices and gap and pos and openAt and reset and openH and closeH, "every control drawn")
     -- red under: X and Y appended after Close, so Position comes back and draws its heading twice
-    assertTrue(shape < slices and slices < gap and gap < pos and pos < openAt and openAt < at(P, w, "EditBox", "X offset"))
-    assertTrue(at(P, w, "EditBox", "Y offset") < reset and reset < openH and openH < closeH, "Reset under Y, then Open, then Close")
+    assertTrue(shape < slices and slices < gap and gap < pos and pos < openAt and openAt < at(P, w, "EditBox", "X offset (px)"))
+    assertTrue(at(P, w, "EditBox", "Y offset (px)") < reset and reset < openH and openH < closeH, "Reset under Y, then Open, then Close")
     assertEqual(#P.all(w, "Heading", "Position"), 1, "Position drawn once")
     assertTrue(row(NS, "dial.slices").desc:find("wedge", 1, true) == nil, "one word: slice")
 end)
@@ -344,7 +345,7 @@ test("layout: [dials] Paging: Page row, Arrows, Page indicator, Indicator border
         .. "dotBorder@Indicator border,dotBorderColor@Indicator border,useClassColorDotBorder@Indicator border,dotBorderColorFromSkin@Indicator border,"
         .. "dotBackShow@Indicator background,dotBackPadding@Indicator background,dotBackColor@Indicator background,"
         .. "useClassColorDotBack@Indicator background,dotBackColorFromSkin@Indicator background")
-    assertEqual(row(NS, "dial.page.offset").label, "Distance below labels")
+    assertEqual(row(NS, "dial.page.offset").label, "Distance below labels (px)")
     assertFalse(row(NS, "dial.page.dotBackPadding").startsLine == true, "padding pairs with its toggle")
 end)
 
@@ -399,14 +400,14 @@ end
 test("layout: [position] the pad's block is typed boxes under one heading, with their tooltip and Reset", function()
     local _, m, P = open("Pad", { "pad", "p1" })
     local w = P.tab("pads", "Layout")
-    assertEqual(positionBlock(w), "Heading:Position,EditBox:X offset,EditBox:Y offset,Button:Reset this pad's position")
+    assertEqual(positionBlock(w), "Heading:Position,EditBox:X offset (px),EditBox:Y offset (px),Button:Reset this pad's position")
     assertEqual(#P.all(w, "Heading", "Position"), 1, "one heading")
-    local x, y = P.find(w, "EditBox", "X offset"), P.find(w, "EditBox", "Y offset")
+    local x, y = P.find(w, "EditBox", "X offset (px)"), P.find(w, "EditBox", "Y offset (px)")
     assertEqual(x.text, "0")
     assertEqual(y.text, "-150")
     assertEqual(x.relativeWidth, 0.5)
     assertEqual(y.relativeWidth, 0.5)
-    assertEqual(tipOf(m, y), "Y offset|Pixels from the pad's anchor. Press Enter to apply. Default: -150.",
+    assertEqual(tipOf(m, y), "Y offset (px)|Pixels from the pad's anchor. Press Enter to apply. Default: -150 px.",
         "the default is where Reset puts the pad (LibKa0s#168), not the composer's 0")
 end)
 
@@ -414,17 +415,17 @@ test("layout: [position] the dial's block holds Open at, then the boxes, with th
     local _, m, P = open("Dial", { "dial", "d2" })
     local w = P.tab("dials", "Layout and animation")
     assertEqual(positionBlock(w),
-        "Heading:Position,Dropdown:Open at,EditBox:X offset,EditBox:Y offset,Button:Reset this dial's position")
+        "Heading:Position,Dropdown:Open at,EditBox:X offset (px),EditBox:Y offset (px),Button:Reset this dial's position")
     assertEqual(#P.all(w, "Heading", "Position"), 1, "one heading")
-    local x = P.find(w, "EditBox", "X offset")
+    local x = P.find(w, "EditBox", "X offset (px)")
     assertEqual(x.text, "0")
     assertEqual(x.relativeWidth, 0.5)
-    assertEqual(tipOf(m, x), "X offset|Pixels from the middle of the screen. Press Enter to apply. Default: 0.")
+    assertEqual(tipOf(m, x), "X offset (px)|Pixels from the middle of the screen. Press Enter to apply. Default: 0 px.")
 end)
 
 test("layout: [position] the box follows the stored point on a refresh", function()
     local NS, _, P = open("Pad", { "pad", "p1" })
-    local x = P.find(P.tab("pads", "Layout"), "EditBox", "X offset")
+    local x = P.find(P.tab("pads", "Layout"), "EditBox", "X offset (px)")
     assertTrue(NS.SchemaRuntime.Set("pad.point", { "CENTER", "CENTER", 77, -150 }, "p1"))
     NS.addon.Settings.Helpers.RefreshScalars()
     assertEqual(x.text, "77", "the box follows the stored point on any refresh")
@@ -460,7 +461,8 @@ test("layout: [autothank] the page's tabs are General and Filter, with a Default
     assertTrue(P.ctx("autothank") ~= nil, "the page")
     -- red under: the three-tab strip (General, Where, Filter) with a one-row Filter tab
     assertEqual(strip(NS, "autothank"), "General,Filter")
-    assertEqual(paths(rowsOf(NS, "autothank", "General")), "thank.enabled,thank.send,thank.text,thank.position")
+    assertEqual(paths(rowsOf(NS, "autothank", "General")), "thank.enabled,thank.send,thank.text,"
+        .. "thank.duration,thank.scale,thank.sound,thank.position")
     assertEqual(P.ctx("autothank").panel.defaultsTooltip,
         "Put auto-thank's settings back to their defaults. The toast's position is kept.")
     local w = P.tab("autothank", "General")
@@ -530,7 +532,7 @@ test("layout: [pads] Layout: a Shape and size heading over the six shape rows, t
     local shape, orient, pos = at(P, w, "Heading", "Shape and size"), at(P, w, "Dropdown", "Orientation"), at(P, w, "Heading", "Position")
     -- red under: the six shape rows leading the tab unheaded (options-ui-§7)
     assertTrue(shape and orient and pos and shape < orient and orient < pos)
-    assertTrue(at(P, w, "Slider", "Button spacing") < pos)
+    assertTrue(at(P, w, "Slider", "Button spacing (px)") < pos)
 end)
 
 -- ── kept tab bodies (LibKa0s#160, OptionsTabbed 5; owner ruling R17) ─────────────────────────

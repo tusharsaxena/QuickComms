@@ -2,7 +2,7 @@
 ## Title: Ka0s Quick Comms
 ## Notes: Context-aware quick callouts on a Comms Pad and a ping-wheel-style Comms Dial, sent through secure buttons so they work in M+ keys and boss pulls
 ## Author: add1kted2ka0s
-## Version: 2.2.0
+## Version: 2.3.0
 ## IconTexture: Interface\AddOns\QuickComms\media\logos\quickcomms.logo.128.tga
 ## SavedVariables: QuickCommsDB, QuickCommsPerfDB
 ## OptionalDeps: Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0, LibCustomGlow-1.0, EllesmereUI
@@ -99,10 +99,10 @@ core\LauncherSetup.lua
 # Defaults
 # LOAD-BEARING: publishes NS.C, which settings\Schema.lua and settings\Panel.lua take at load.
 defaults\Profile.lua
-# LOAD-BEARING: NS.BuiltIns and its helpers, used by the next nine files
+# LOAD-BEARING: NS.BuiltIns and its helpers, used by every BuiltIns_* file below
 defaults\BuiltIns.lua
 # LOAD-BEARING (b): each BuiltIns_* file appends its sets to NS.BuiltIns.order, the order every new
-# pad and dial is seeded in (modules\Library.lua seededTops); tests\test_builtins.lua pins it. Keep
+# pad and dial is seeded in (modules\Library_Seed.lua SeededTops); tests\test_builtins.lua pins it. Keep
 # M+, raid, arena, world, emotes, then the battleground sets.
 defaults\BuiltIns_MythicPlus.lua
 defaults\BuiltIns_Raid.lua
@@ -158,8 +158,12 @@ modules\Variants.lua
 modules\Cooldown.lua
 # Conventional: pure
 modules\Resolver.lua
-# Conventional: the registry writer (architecture-§5); Prepare is called from the entry after migrations
+# LOAD-BEARING: the registry writer (architecture-§5); publishes NS.Library and its Seeding helpers, which
+# modules\Library_Seed.lua takes as load-time upvalues; Prepare is called from the entry after migrations
 modules\Library.lua
+# LOAD-BEARING: the registry writer's seeding (QC-47); takes Library.lua's Seeding helpers at load, and
+# Library.lua's Prepare and CreateSurface call it at run time
+modules\Library_Seed.lua
 # Conventional: the registry writer's schemaVersion steps, called by core\Database.lua's runner at run time
 modules\Library_Migrate.lua
 # LOAD-BEARING: publishes NS.SendGuard, which modules\SendEngine.lua takes as a load-time upvalue.

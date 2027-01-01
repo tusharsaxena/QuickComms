@@ -311,7 +311,7 @@ end
 
 --- A dial's look for one rebuild: its radius (clamped); its Text tab's Slice labels (`dial.label`) as a font
 --- (Pad_Render.LabelFont), whether labels show, their line height (0 when they do not) and where
---- the tooltip goes; its Wheel tab (`dial.slice`: the fill, the Slice gap in pixels, the highlight, the
+--- the tooltip goes; its Wheel tab (`dial.slice`: the fill, the Slice spacing in pixels, the highlight, the
 --- Shine heading as `shine`, NS.Shine.Resolve, and the Pointer heading) and Paging tab
 --- (`dial.page`, from `dial`: the indicators' background and border included) with each color
 --- resolved through its class color companion; the hub (`dial.hub`, hubLook); the Text tab's Group labels
@@ -540,9 +540,10 @@ function R.WedgeLines(item)
     return { item.title or "?", L["Click to open."] }
 end
 
+--- A wedge's tooltip, unless Show callout tooltips is off (modules/Pad_Render.lua R.CalloutTips).
 function R.ShowTooltip(btn)
     local item = btn.qcItem
-    if not item then return end
+    if not item or not NS.PadRender.CalloutTips() then return end
     local lines = R.WedgeLines(item)
     return R.ShowTip(btn, lines[1], lines, 2)
 end

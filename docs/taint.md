@@ -261,5 +261,6 @@ insecure Show/Hide): the hook runs after the secure handler and cannot cancel or
 disarmed button's echo it only prints a string baked out of combat with the plan, filling `%t` and
 `%f` with `Compat.UnitDisplayName`, a read (QC-07), and paints the sent flash and After sending glow on
 that button (`qcPreviewSent`, TS-4: a texture shown and a glow started, as a live send result paints
-them, which the client allows in combat). It calls no send API, stamps no guard, puts no `SEND_RESULT` on
+them, which the client allows in combat) and plays the send sound when that setting is on (TS-1); a previewed
+callout that would send nothing prints why and paints and plays nothing (TS-2). It calls no send API, stamps no guard, puts no `SEND_RESULT` on
 the bus and awaits no echo; an armed button carries no echo, so live presses are unchanged.

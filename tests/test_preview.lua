@@ -786,3 +786,133 @@ test("preview: [TS-4] a previewed button flashes on a click too, and a live butt
     m.__click(liveButton)
     assertFalse(liveButton.qcFlash:IsShown(), "a live press flashes on its send result, not on the click")
 end)
+
+test("preview: [TS-1] a click on a test or previewed button plays the picked sound once with Play a sound on send on, none with it off, and sends nothing", function()
+    local NS, m = live()
+    local S = NS.SchemaRuntime
+    local got = {}
+    m.PlaySound = function(id, channel) got[#got + 1] = tostring(id) .. ":" .. tostring(channel) end
+    m.PlaySoundFile = function(file, channel) got[#got + 1] = tostring(file) .. ":" .. tostring(channel) end
+    local function rang(btn)
+        got = {}
+        m.__click(btn)
+        return table.concat(got, ",")
+    end
+    local cid = echoGroup(NS, "Pull {target}", "party")
+    assertTrue(NS.Preview.SetTestMode(true))
+    local button = NS.Pad.ButtonsFor("p1", "test.1.1")[1]
+    local wedge = NS.Dial.WedgesFor("d2", "test.1.2")[1]
+    assertTrue(S.Set("behavior.sounds", false))
+    assertEqual(rang(button), "", "silent with the setting off")
+    assertEqual(rang(wedge), "", "on the dial too")
+    assertTrue(S.Set("behavior.sounds", true))
+    assertTrue(S.Set("behavior.soundChannel", "Music"))
+    -- red under: previewSent (modules/Pad.lua) without NS.PlaySendSound
+    assertEqual(rang(button), "3081:Music", "one sound on the pad, on the picked channel")
+    -- red under: Dial.PreviewSent (modules/Dial.lua) without it
+    assertEqual(rang(wedge), "3081:Music", "one on the dial")
+    assertTrue(NS.Preview.SetPreviewAs("world"))
+    assertEqual(rang(NS.Pad.ButtonsFor("p1", cid)[1]), "3081:Music", "and one under Preview as")
+    assertEqual(#m.sentMacros, 0, "nothing sent")
+    assertTrue(NS.State.lastSendAt == nil, "no guard stamp")
+end)
+
+test("preview: [TS-1] the send sound is heard on every preview flavor, and a click the preview cooldown holds is silent", function()
+    local NS, m = live()
+    local S = NS.SchemaRuntime
+    local rung = 0
+    m.PlaySound = function() rung = rung + 1 end
+    m.PlaySoundFile = m.PlaySound
+    assertTrue(S.Set("behavior.sounds", true))
+    assertTrue(S.Set("behavior.calloutCooldown", 5))
+    local cid, gid = echoGroup(NS, "Stack", "party")
+    m.__now = 500
+    for name, start in pairs({
+        testMode = function() return NS.Preview.SetTestMode(true) and "test.1.1" end,
+        previewAs = function() return NS.Preview.SetPreviewAs("world") and cid end,
+        editPreview = function() return NS.Preview.SetEditPreview(gid) and cid end,
+    }) do
+        m.__now, rung = m.__now + 100, 0
+        local btn = NS.Pad.ButtonsFor("p1", start())[1]
+        m.__click(btn)
+        assertEqual(rung, 1, name .. ": the first click is heard")
+        m.__now = m.__now + 2
+        m.__click(btn)
+        -- red under: pressEcho (modules/SendEngine.lua) painting the feedback before it asks previewCooling
+        assertEqual(rung, 1, name .. ": a held click is silent, as a held press is live")
+        NS.Preview.SetEditPreview(nil)
+        NS.Preview.SetPreviewAs("off")
+        NS.Preview.SetTestMode(false)
+    end
+    assertEqual(#m.sentMacros, 0, "nothing sent")
+end)
+
+test("preview: [TS-2] a click on a previewed callout that would send nothing only says why, with no flash, no glow and no sound", function()
+    local NS, m = live()
+    local S = NS.SchemaRuntime
+    for kind, id in pairs({ pad = "p1", dial = "d2" }) do
+        assertTrue(S.Set(kind .. ".icon.glowEnabled", true, id))
+        assertTrue(S.Set(kind .. ".icon.glowWhen", "send", id))
+    end
+    assertTrue(S.Set("behavior.sounds", true))
+    local rung = 0
+    m.PlaySound = function() rung = rung + 1 end
+    m.PlaySoundFile = m.PlaySound
+    local silent, silentGroup = echoGroup(NS, "Incoming", "smartGroup")
+    local sends = echoGroup(NS, "Incoming", "say")
+    local function check(what, btn, felt)
+        rung, m.prints = 0, {}
+        m.__click(btn)
+        assertEqual(#m.prints, 1, what .. ": one line")
+        assertEqual(m.prints[1]:find("(nothing sent: ", 1, true) ~= nil, not felt, what .. ": and the right one")
+        -- red under: pressEcho (modules/SendEngine.lua) playing the feedback whatever the slot baked
+        assertEqual(btn.qcFlash:IsShown() == true, felt, what .. ": the sent flash")
+        assertEqual(btn.qcSending == true, felt, what .. ": the After sending glow")
+        assertEqual(rung, felt and 1 or 0, what .. ": the send sound")
+    end
+    assertTrue(NS.Preview.SetPreviewAs("world"))
+    check("pad, nothing to send", NS.Pad.ButtonsFor("p1", silent)[1], false)
+    check("dial, nothing to send", NS.Dial.WedgesFor("d2", silent)[1], false)
+    check("pad, a line to send", NS.Pad.ButtonsFor("p1", sends)[1], true)
+    check("dial, a line to send", NS.Dial.WedgesFor("d2", sends)[1], true)
+    -- A combined callout whose text has nowhere to go still pings, so its click is felt.
+    local mixed = echoGroup(NS, "Incoming", "smartGroup")
+    assertTrue(S.Set("callout.ping", "attack", mixed))
+    rung, m.prints = 0, {}
+    local btn = NS.Pad.ButtonsFor("p1", mixed)[1]
+    m.__click(btn)
+    assertEqual(#m.prints, 2, "one line for each action")
+    -- red under: pressEcho staying silent because one of the actions was skipped
+    assertEqual(btn.qcFlash:IsShown() == true, true, "one action of two would act: the sent flash")
+    assertEqual(rung, 1, "and the send sound")
+    -- The edit preview rules on its own plan, the same way.
+    assertTrue(NS.Preview.SetPreviewAs("off"))
+    assertTrue(NS.Preview.SetEditPreview(silentGroup))
+    -- red under: pressEcho playing the feedback for every press in the edit preview
+    check("edit preview, nothing to send", NS.Pad.ButtonsFor("p1", silent)[1], false)
+    assertEqual(#m.sentMacros, 0, "nothing sent")
+end)
+
+-- ── an empty pad (docs/test-sim/2026-12-31, TS-4; row 11 of 2026-12-09) ─────────────────────────────
+
+test("preview: [TS-4] a situation no group on the pad is for previews an empty pad, marked, with no button left behind", function()
+    local NS = live()
+    local cid = NS.Library.CreateCallout({ name = "Inc", text = "Incoming", channel = "party" })
+    local gid = NS.Library.CreateGroup({ name = "Raid only", callouts = { cid }, when = { content = { raid = true } } })
+    NS.db.profile.pads.p1.groups = { gid }
+    for vis, liveShown in pairs({ always = true, whenActive = false }) do
+        NS.db.profile.pads.p1.look.visibility = vis
+        NS.Surfaces.Request("test")
+        local inst = NS.Pad.Instance("p1")
+        assertEqual(inst.root:IsShown(), liveShown, vis .. ": the empty pad, live")
+        assertTrue(NS.Preview.SetTestMode(true))
+        assertTrue(NS.Pad.ButtonsFor("p1", "test.1.1")[1] ~= nil, "placeholders first, so there is something to clear")
+        assertTrue(NS.Preview.SetPreviewAs("world"))
+        assertEqual(#NS.Surfaces.Plans().p1.sections, 0, "no group is active there")
+        -- red under: a preview plan the visibility driver hides for having nothing active
+        assertTrue(inst.root:IsShown(), vis .. ": the preview shows the empty pad, so it can be judged")
+        assertEqual(#inst.buttons.active, 0, "no placeholder left on it")
+        assertEqual(inst.mark, NS.L["PREVIEW"], "and it says it is a preview")
+        NS.Preview.SetPreviewAs("off")
+    end
+end)

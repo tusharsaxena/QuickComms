@@ -149,7 +149,7 @@ local function newRing(inst)
     -- The debug log: the ring the snippets just showed (an open, a group wedge, a page turn).
     ring:HookScript("OnShow", function(self)
         local spec = self.qcSpec
-        if spec then NS.Debug(TAG, "%s shows %s", tostring(inst.id), R.RingTitle(spec)) end
+        if spec and NS.DebugEnabled() then NS.Debug(TAG, "%s shows %s", inst.id, R.RingTitle(spec)) end
         Dial.RingShown(inst, self)
     end)
     return ring
@@ -229,8 +229,8 @@ local function build(index)
         if inst.id then Dial.ShowWhy(inst.id, self) end
     end)
     -- The debug log: one line per open and close (insecure hooks; the snippets do the work).
-    header:HookScript("OnShow", function() NS.Debug(TAG, "%s opened", tostring(inst.id)) end)
-    header:HookScript("OnHide", function() NS.Debug(TAG, "%s closed", tostring(inst.id)) end)
+    header:HookScript("OnShow", function() NS.Debug(TAG, "%s opened", inst.id) end)
+    header:HookScript("OnHide", function() NS.Debug(TAG, "%s closed", inst.id) end)
     -- Insecure, beside the hub's own OnShow hook: a send glow held for a wedge runs on the next open.
     header:HookScript("OnShow", function()
         for _, list in pairs(inst.byCallout) do
@@ -445,7 +445,7 @@ function Dial.Release(index)
     releaseFree(inst)
     DS.Load(inst.header, {}, {})
     if inst.id and byId[inst.id] == inst then byId[inst.id] = nil end
-    NS.Debug(TAG, "released place %s (%s)", index, tostring(inst.id))
+    NS.Debug(TAG, "released place %s (%s)", index, inst.id)
     inst.id, inst.plan, inst.live = nil, nil, false
     return true
 end
@@ -671,13 +671,12 @@ local function onSendResult(_, calloutId, surfaceId, what)
         for _, w in ipairs(list) do R.Unflash(w) end
     end, what == "dropped" and Dial.DROP_SECONDS or FLASH_SECONDS)
     timers[handle] = true
-    if what == "sent" and NS.Setting("behavior.sounds") then
-        PlaySound(SOUNDKIT and SOUNDKIT.TELL_MESSAGE or 3081, "Master")
-    end
+    if what == "sent" then NS.PlaySendSound() end
 end
 
---- A press on a placeholder or previewed wedge (SendEngine's echo branch, TS-4): the sent flash and the
---- After sending glow on this wedge alone, as onSendResult paints them, with nothing on the bus.
+--- A press on a placeholder, or on a previewed wedge that would send (SendEngine's echo branch, TS-4, TS-2): the sent flash and the
+--- After sending glow on this wedge alone, as onSendResult paints them, and the send sound when Play a
+--- sound on send is on (TS-1), with nothing on the bus.
 function Dial.PreviewSent(w)
     R.Flash(w, "sent")
     NS.Glow.Sent(w, Dial.DROP_SECONDS)
@@ -689,6 +688,7 @@ function Dial.PreviewSent(w)
         R.Unflash(w)
     end, FLASH_SECONDS)
     timers[handle] = true
+    NS.PlaySendSound()
 end
 
 local receiver

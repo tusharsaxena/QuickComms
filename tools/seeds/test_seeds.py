@@ -15,10 +15,13 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seeds  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import client_tables  # noqa: E402
 
 GAMEIDS = """local _, NS = ...
 -- fixture header
@@ -357,6 +360,39 @@ class TestStatusAndFetch(Fixture):
                 seeds.fetch_table("Map", "1.2.3.5", self.dir / "cache")
         finally:
             seeds._open = real
+
+    def test_export_build_reads_a_quoted_and_an_unquoted_file_name(self):
+        for header, build in (
+                ('attachment; filename="Map.1.2.3.4.csv"', "1.2.3.4"),
+                ("attachment; filename=Map.1.2.3.4.csv", "1.2.3.4"),
+                ("attachment; filename=Map.1.2.3.4.csv; size=5", "1.2.3.4"),
+                ("attachment; filename=Map.csv", None),
+                ('attachment; filename="Map.1.2.3.4.csv', None),
+                ("attachment; filename=Map.1.2.3.4.csv.html", None),
+                ("attachment", None),
+                (None, None)):
+            self.assertEqual(seeds.export_build(header), build, header)
+
+    def test_fetch_checks_the_build_of_an_unquoted_name(self):
+        class Response(io.BytesIO):
+            headers = {"Content-Disposition": "attachment; filename=Map.1.2.3.4.csv"}
+
+        with mock.patch.object(seeds, "_open", lambda url: Response(b"ID\n1\n")):
+            path = seeds.fetch_table("Map", "1.2.3.4", self.dir / "cache")
+            self.assertEqual(path.read_bytes(), b"ID\n1\n")
+            with self.assertRaises(SystemExit):
+                seeds.fetch_table("Map", "1.2.3.5", self.dir / "cache")
+            self.assertFalse((self.dir / "cache" / "1.2.3.5" / "Map.csv").exists())
+
+    def test_the_game_id_fetch_reads_a_quoted_and_an_unquoted_file_name(self):
+        for name in ('"Map.1.2.3.4.csv"', "Map.1.2.3.4.csv"):
+            class Response(io.BytesIO):
+                headers = {"Content-Disposition": "attachment; filename=" + name}
+
+            into = self.dir / ("quoted" if name[0] == '"' else "bare")
+            with mock.patch.object(client_tables.urllib.request, "urlopen",
+                                   lambda req, timeout: Response(b"ID\n1\n")):
+                self.assertEqual(client_tables.fetch(str(into), ["Map"]), "1.2.3.4", name)
 
     def test_rulings_files_are_well_formed(self):
         for flavor in seeds.FLAVORS:

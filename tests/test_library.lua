@@ -165,7 +165,7 @@ test("library: [review 5] a newly shipped set is seeded once, at the end of ever
     for _, gid in ipairs(pad.groups) do assertTrue(gid ~= arena, "a set taken off a pad stays off") end
     Lib.DeleteGroup(arena)
     Lib.Prepare()
-    -- red under: seedNew judging by origin (Restore's test) instead of seededSets
+    -- red under: Seeding.SeedNew judging by origin (Restore's test) instead of seededSets
     assertNil(T.seeded(NS, "bi.arena"), "a deleted set is not seeded again")
 end)
 
@@ -192,7 +192,7 @@ test("library: [review] a set whose stored parent dangles still takes a node shi
         callouts = NS.BuiltIns.Callouts("bi.bg.ab.new", "smartGroup", { { "inc1", "INC 1", "INC 1 New" } }) })
     table.insert(NS.BuiltIns.groups["bi.bg.ab"].children, "bi.bg.ab.new")
     Lib.Prepare()
-    -- red under: seedNew judging the set by its truthy stored parent, with repairParents after it
+    -- red under: Seeding.SeedNew judging the set by its truthy stored parent, with repairParents after it
     local node = T.seeded(NS, "bi.bg.ab.new")
     assertTrue(node ~= nil, "the node is seeded, not only marked given")
     assertEqual(p.groups[node].parent, ab)

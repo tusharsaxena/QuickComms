@@ -31,6 +31,15 @@ local function thankSettings()
     return db and db.profile and db.profile.thank
 end
 
+-- One of the toast's own settings (Auto-thank > General > Toast), or its default while there is no
+-- profile yet. Read as a toast shows, never on a hot path.
+local function toastSetting(leaf)
+    local t = thankSettings()
+    local v = t and t[leaf]
+    if v == nil then return NS.C.PROFILE.thank[leaf] end
+    return v
+end
+
 -- ── the builder ─────────────────────────────────────────────────────────────────────────────────
 
 local ICON = 32
@@ -144,8 +153,10 @@ local function armThank(frame, payload)
     if b then b:Show() end
     local settings = thankSettings() or {}
     local macro, why, whisper = AT.Macro(payload.caster, payload.buff, settings)
-    NS.Debug("Thank", "arm %s: send=%s button=%s macro=[%s] why=%s", tostring(payload.key),
-        tostring(settings.send), tostring(b ~= nil), NS.SendEngine.DebugMacro(macro), tostring(why))
+    if NS.DebugEnabled() then
+        NS.Debug("Thank", "arm %s: send=%s button=%s macro=[%s] why=%s", payload.key, settings.send, b ~= nil,
+            NS.SendEngine.DebugMacro(macro), why)
+    end
     frame.qcNote:SetText(macro and "" or (AT.REASON[why] or ""))
     if not b then return end
     if not macro then
@@ -162,7 +173,8 @@ local function armThank(frame, payload)
 end
 
 -- ── the fade (D26) ──────────────────────────────────────────────────────────────────────────────
--- The library has no fade, so an unclicked toast fades here over its last C.THANK.FADE seconds and
+-- The library's toast does not route through its fader (WidgetsFade), so an unclicked toast fades
+-- here over its last C.THANK.FADE seconds (docs/ARCHITECTURE.md, Documented deviations, QC-48) and
 -- the library's own timer hides it at the same moment. The pointer holds it as the library's hover
 -- pause does (the button sits inside the frame, so IsMouseOver covers it), pushing the due time by
 -- what it held; leaving with under a second left gives one second, the library's MIN_RESUME. A drag
@@ -201,7 +213,7 @@ local function startFade(frame, sticky)
         frame:HookScript("OnDragStart", dragStart)
         frame:HookScript("OnDragStop", dragStop)
     end
-    frame.qcDue = not sticky and GetTime() + C.THANK.DURATION or nil
+    frame.qcDue = not sticky and GetTime() + toastSetting("duration") or nil
     frame.qcHovered = nil
     frame:SetAlpha(1)
 end
@@ -237,14 +249,17 @@ end
 --- @return boolean stored
 function TH.SavePosition(point)
     local ok, err = NS.SchemaRuntime.Set("thank.position", point or false)
-    if not ok then NS.Debug("Thank", "toast move refused: %s", tostring(err)) end
+    if not ok then NS.Debug("Thank", "toast move refused: %s", err) end
     return ok == true
 end
 
 TH.toast = TH.toast or NS.NewToast{
     name = "QuickCommsThankToast",
     build = function(frame, payload) return TH.Build(frame, payload) end,
-    duration = C.THANK.DURATION,
+    duration = function() return toastSetting("duration") end,
+    scale = function() return toastSetting("scale") end,
+    -- The library's own alert: the toast names no sound kit and no file.
+    sound = function() return toastSetting("sound") == true end,
     stack = C.THANK.STACK,
     stackGrow = "UP",
     maxQueue = C.THANK.MAX_QUEUE,
@@ -257,6 +272,17 @@ TH.toast = TH.toast or NS.NewToast{
     -- The library's point form, { point, relativePoint, x, y }: clear of the default pad (CENTER 0,-150).
     defaultPosition = { "TOP", "TOP", 0, -180 },
 }
+
+--- Read the toast's settings again for what is on screen: its scale and its spot. The frame holds a
+--- secure button, so a change made in combat waits for the end of it.
+function TH.Refresh()
+    NS.SendEngine.RunOrQueue("thank.refresh", function() TH.toast:Refresh() end)
+end
+
+--- Put the toast back at its default spot (Auto-thank > General > Toast's button).
+function TH.ResetPosition()
+    if TH.SavePosition(nil) then TH.Refresh() end
+end
 
 -- ── the pump ────────────────────────────────────────────────────────────────────────────────────
 
@@ -301,7 +327,10 @@ function TH.Offer(candidate)
         key = candidate.key, caster = caster, aura = aura, name = caster.name,
         buff = NS.Compat.PlainString(aura.name), icon = NS.Compat.PlainNumber(aura.icon),
     }
-    while #pending > PENDING_CAP do table.remove(pending, 1) end
+    while #pending > PENDING_CAP do
+        local lost = table.remove(pending, 1)
+        NS.Debug("Thank", "%s: toast dropped, too many waiting", lost.key)
+    end
     TH.Pump()
 end
 
@@ -401,6 +430,7 @@ local function listen()
     if receiver then
         receiver:RegisterMessage(NS.MSG.RESTRICTION_CHANGED, onRestrictionChanged)
         receiver:RegisterMessage(NS.MSG.TEST_MODE_CHANGED, onTestModeChanged)
+        receiver:RegisterMessage(NS.MSG.PROFILE_CHANGED, TH.Refresh)
     end
 end
 listen()
@@ -423,5 +453,6 @@ NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     if receiver and not NS.Bus.tracked then
         receiver:UnregisterMessage(NS.MSG.RESTRICTION_CHANGED)
         receiver:UnregisterMessage(NS.MSG.TEST_MODE_CHANGED)
+        receiver:UnregisterMessage(NS.MSG.PROFILE_CHANGED)
     end
 end

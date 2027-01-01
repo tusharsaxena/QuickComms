@@ -1,0 +1,2334 @@
+{
+  "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/QuickComms",
+  "addon": "QuickComms",
+  "head": "6c0948c80d1ea85ee37521710ee4c07d355d38a1",
+  "roster": {
+    "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
+    "clients": "retail+forever",
+    "slug": "tusharsaxena/QuickComms"
+  },
+  "branch": {
+    "current": "feat/2026-12-30-pre-release",
+    "default": "master",
+    "dirty": [],
+    "record": [
+      " M docs/pre-release-checklist/attempt.json"
+    ],
+    "upstream": null,
+    "ahead": null,
+    "behind": null,
+    "note": "ahead/behind are as of the last fetch; the command fetches first"
+  },
+  "tag": {
+    "name": "2.2.0-release",
+    "version": "2.2.0",
+    "commit": "7ee130ac58be86b400001dc0f2fd896a6999005d",
+    "date": "2026-12-26",
+    "ancestor_of_head": true
+  },
+  "commits_since_tag": 89,
+  "smoke": {
+    "file": "docs/smoke-tests.md",
+    "checks": 516,
+    "since_tag": [
+      {
+        "id": "PAD-9",
+        "line": 402,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "PAD-29",
+        "line": 591,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-10).",
+            "state": "cleared",
+            "date": "2026-12-10"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "PAD-37",
+        "line": 667,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "DIAL-26",
+        "line": 1456,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "DIAL-45",
+        "line": 1600,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-10).",
+            "state": "cleared",
+            "date": "2026-12-10"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "BUTTON-2",
+        "line": 1697,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "SKIN-38",
+        "line": 2623,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FOREVER-13",
+        "line": 2953,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "passed (owner, 2026-11-10)",
+            "state": "cleared",
+            "date": "2026-11-10"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "FOREVER-16",
+        "line": 2956,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "passed (owner, 2026-11-10; the ids record of 2026-11-10 named all 45 shipped ids as `FOREVER_MAPS` does, and its group finder listed 77 activities, hiding 389, 2784, 2875, the 12 raids and Alterac Valley (30), every one a GroupFinderActivity row with a player condition the character did not meet)",
+            "state": "cleared",
+            "date": "2026-11-10"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "FOREVER-29",
+        "line": 3078,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FADE-10",
+        "line": 3870,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-29)",
+            "state": "cleared",
+            "date": "2026-12-29"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FADE-11",
+        "line": 3879,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-29)",
+            "state": "cleared",
+            "date": "2026-12-29"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FADE-12",
+        "line": 3886,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-1",
+        "line": 4140,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-2",
+        "line": 4141,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-3",
+        "line": 4142,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-4",
+        "line": 4143,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-5",
+        "line": 4144,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-6",
+        "line": 4145,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-7",
+        "line": 4146,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-8",
+        "line": 4147,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-9",
+        "line": 4148,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-10",
+        "line": 4149,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-11",
+        "line": 4150,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-12",
+        "line": 4151,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-13",
+        "line": 4152,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-14",
+        "line": 4153,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-15",
+        "line": 4154,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SREV-16",
+        "line": 4155,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "DBG-1",
+        "line": 4173,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "DBG-2",
+        "line": 4174,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "DBG-3",
+        "line": 4175,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "DBG-4",
+        "line": 4176,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "DBG-5",
+        "line": 4177,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "DBG-6",
+        "line": 4178,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "DBG-7",
+        "line": 4179,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "DBG-8",
+        "line": 4180,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "new since tag"
+      }
+    ],
+    "blocking": [],
+    "older_open": [
+      "INSTALL-1",
+      "INSTALL-2",
+      "INSTALL-3",
+      "SLASH-1",
+      "SLASH-2",
+      "PANEL-1",
+      "PANEL-2",
+      "PANEL-3",
+      "PANEL-4",
+      "PROFILE-1",
+      "PROFILE-2",
+      "STATE-1",
+      "STATE-2",
+      "STATE-3",
+      "STATE-4",
+      "STATE-5",
+      "STATE-6",
+      "STATE-7",
+      "COMBAT-1",
+      "DIAG-1",
+      "DIAG-2",
+      "DIAG-3",
+      "DIAG-4",
+      "DEGRADED-1",
+      "DEGRADED-2",
+      "SEND-1",
+      "SEND-2",
+      "SEND-3",
+      "SEND-4",
+      "SEND-5",
+      "SEND-6",
+      "SEND-7",
+      "TOKEN-1",
+      "PAD-1",
+      "PAD-2",
+      "PAD-3",
+      "PAD-4",
+      "PAD-5",
+      "PAD-6",
+      "PAD-7",
+      "PAD-8",
+      "PAD-10",
+      "PAD-11",
+      "PAD-12",
+      "PAD-13",
+      "PAD-14",
+      "PAD-15",
+      "PAD-16",
+      "PAD-17",
+      "PAD-18",
+      "PAD-19",
+      "PAD-20",
+      "PAD-21",
+      "PAD-22",
+      "PAD-23",
+      "PAD-24",
+      "PAD-25",
+      "PAD-26",
+      "PAD-27",
+      "PAD-28",
+      "EDIT-1",
+      "EDIT-2",
+      "EDIT-3",
+      "EDIT-4",
+      "EDIT-5",
+      "EDIT-6",
+      "EDIT-7",
+      "EDIT-8",
+      "EDIT-10",
+      "EDIT-11",
+      "EDIT-12",
+      "EDIT-15",
+      "EDIT-16",
+      "EDIT-17",
+      "EDIT-18",
+      "EDIT-19",
+      "EDIT-20",
+      "EDIT-21",
+      "EDIT-22",
+      "EDIT-23",
+      "EDIT-24",
+      "EDIT-25",
+      "EDIT-26",
+      "EDIT-28",
+      "EDIT-29",
+      "EDIT-30",
+      "EDIT-31",
+      "EDIT-32",
+      "EDIT-33",
+      "EDIT-34",
+      "EDIT-35",
+      "EDIT-36",
+      "EDIT-37",
+      "EDIT-38",
+      "PREVIEW-1",
+      "PREVIEW-2",
+      "PREVIEW-3",
+      "PREVIEW-4",
+      "PREVIEW-5",
+      "PREVIEW-6",
+      "PREVIEW-7",
+      "PREVIEW-8",
+      "PREVIEW-10",
+      "PREVIEW-11",
+      "PREVIEW-12",
+      "PREVIEW-13",
+      "PREVIEW-15",
+      "DIAL-1",
+      "DIAL-2",
+      "DIAL-3",
+      "DIAL-4",
+      "DIAL-5",
+      "DIAL-6",
+      "DIAL-7",
+      "DIAL-8",
+      "DIAL-10",
+      "DIAL-11",
+      "DIAL-12",
+      "DIAL-13",
+      "DIAL-14",
+      "DIAL-15",
+      "DIAL-16",
+      "DIAL-17",
+      "DIAL-18",
+      "DIAL-19",
+      "DIAL-20",
+      "DIAL-21",
+      "DIAL-22",
+      "DIAL-23",
+      "DIAL-24",
+      "DIAL-25",
+      "DIAL-27",
+      "DIAL-28",
+      "DIAL-30",
+      "DIAL-31",
+      "DIAL-32",
+      "DIAL-33",
+      "DIAL-34",
+      "DIAL-35",
+      "DIAL-36",
+      "DIAL-37",
+      "DIAL-38",
+      "DIAL-39",
+      "DIAL-40",
+      "DIAL-41",
+      "DIAL-42",
+      "DIAL-43",
+      "LOOK-3",
+      "LOOK-4",
+      "LOOK-5",
+      "LOOK-6",
+      "LOOK-7",
+      "KEY-1",
+      "KEY-2",
+      "KEY-3",
+      "KEY-4",
+      "KEY-5",
+      "KEY-6",
+      "LAYOUT-3",
+      "LAYOUT-5",
+      "LAYOUT-6",
+      "LAYOUT-7",
+      "LAYER-1",
+      "LAYER-2",
+      "LAYER-3",
+      "LAYER-4",
+      "LAYER-5",
+      "ICONS-2",
+      "ICONS-3",
+      "ICONS-4",
+      "ICONS-5",
+      "ICONS-6",
+      "ICONS-7",
+      "ICON-1",
+      "ICON-2",
+      "ICON-3",
+      "ICON-4",
+      "ICON-6",
+      "ICON-7",
+      "ICON-8",
+      "ART-2",
+      "SHINE-2",
+      "SHINE-3",
+      "SHINE-4",
+      "BG-1",
+      "BG-2",
+      "BG-3",
+      "BG-4",
+      "BG-5",
+      "BG-6",
+      "BG-7",
+      "BG-8",
+      "BG-9",
+      "IDS-1",
+      "SKIN-1",
+      "SKIN-5",
+      "SKIN-30",
+      "SKIN-31",
+      "SKIN-32",
+      "SKIN-33",
+      "SKIN-34",
+      "SKIN-35",
+      "SKIN-36",
+      "SKIN-37",
+      "ANIM-22",
+      "PLOOK-1",
+      "PLOOK-2",
+      "PLOOK-3",
+      "PLOOK-4",
+      "PLOOK-5",
+      "PLOOK-6",
+      "PLOOK-7",
+      "PLOOK-8",
+      "PLOOK-9",
+      "PLOOK-12",
+      "FSKIN-1",
+      "FSKIN-2",
+      "FSKIN-12",
+      "FSKIN-13",
+      "FSKIN-14",
+      "FOREVER-22",
+      "FOREVER-23",
+      "FOREVER-25",
+      "EMOTE-3",
+      "EMOTE-4",
+      "THANK-15",
+      "TIP-1",
+      "TIP-2",
+      "TIP-3",
+      "TIP-4",
+      "TIP-5",
+      "TIP-6",
+      "TIP-7",
+      "TIP-8",
+      "GLYPH-1"
+    ],
+    "note": "States are releasing-§2's (cleared, failed, retired, blank) read from each Result line's opening words. B8 blocks on blocking (every Result line cleared or retired); W1 lists older_open. A check with no Result line is no-result-line; retired_mark says its id line marks it retired, which counts only once a `Result: retired` line records it."
+  },
+  "libka0s": {
+    "vendored": "1.152.0",
+    "line": "CLAUDE.md:48",
+    "newest": "1.152.0",
+    "current": true
+  },
+  "standard": {
+    "places": {
+      "toc_x_standard": true,
+      "readme_badge": true,
+      "claude_md": true
+    },
+    "quirks": [
+      {
+        "file": "docs/midnight-quirks.md",
+        "present": true,
+        "expected": true,
+        "stamp": "2.154.0"
+      },
+      {
+        "file": "docs/forever-quirks.md",
+        "present": true,
+        "expected": true,
+        "stamp": "2.154.0"
+      }
+    ],
+    "current": "2.154.0",
+    "stamps_current": true
+  },
+  "interface": {
+    "tocs": [
+      {
+        "file": "QuickComms.toc",
+        "numbers": [
+          120107,
+          16001
+        ],
+        "clients": [
+          "retail",
+          "forever"
+        ]
+      }
+    ],
+    "readme_badges": [
+      {
+        "label": "Midnight",
+        "version": "12.1.7",
+        "client": "retail"
+      },
+      {
+        "label": "Forever",
+        "version": "1.60.1",
+        "client": "forever"
+      }
+    ],
+    "badges_match": true,
+    "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
+  },
+  "version": {
+    "toc": "2.2.0",
+    "at_tag": "2.2.0",
+    "readme_top": "2.2.0",
+    "readme_top_date": "2026-12-26"
+  },
+  "proposal": {
+    "base": "2.2.0",
+    "level": "minor",
+    "version": "2.3.0",
+    "set_by": [
+      {
+        "sha": "5c054fe605",
+        "subject": "SET D-4: let the player turn callout tooltips off",
+        "level": "minor",
+        "why": "adds default key(s) calloutTooltips"
+      },
+      {
+        "sha": "86ae38e87c",
+        "subject": "SET D-3: let the player pick the send sound and its channel",
+        "level": "minor",
+        "why": "adds default key(s) sound, soundChannel"
+      },
+      {
+        "sha": "44c81e2583",
+        "subject": "SET D-2: let the player set when a buff is worth a thank",
+        "level": "minor",
+        "why": "adds default key(s) minDuration"
+      },
+      {
+        "sha": "5c879c0a24",
+        "subject": "SET D-1: give the thank toast a duration, a scale, a sound and a way back",
+        "level": "minor",
+        "why": "adds default key(s) duration"
+      },
+      {
+        "sha": "099fd641a0",
+        "subject": "RV-QC: re-vendor LibKa0s v1.148.0 and add Tool window scale",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      }
+    ],
+    "commits": [
+      {
+        "sha": "6c0948c80d",
+        "subject": "Docs: last sync before 2.3.0 (the chat echo handler's name, the icon browser document's version)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "db8e44181d",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "a63c89a439",
+        "subject": "Debug coverage check 2027-01-01, third: nothing to fix",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "574695d682",
+        "subject": "Docs: test_autothank.lua's line count",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "3ad7ad37e3",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "32ac65161f",
+        "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "a6cbb86883",
+        "subject": "Record automated tests 20270101-171443 for 2.3.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "fc6e1b3f08",
+        "subject": "Pre-release: the owner waives the in-game capture for this release, 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "e72e4936b1",
+        "subject": "Auto-thank: remove AT.Accept, which only the tests called",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "87b4e225cb",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "24e811e589",
+        "subject": "Record automated tests 20270101-124443 for 2.3.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "d23a70b21b",
+        "subject": "PERF:tests/perf.lua:forever-raids: fit five ceilings to the two new Forever raids",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "4feae9de51",
+        "subject": "Pre-release: raise the five Forever work ceilings under the standing ruling",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "e0f6ce0638",
+        "subject": "README: Auto-thank sits under How the callouts work (documentation-§1)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "d3e6acd1ab",
+        "subject": "Docs: sync with the silent preview click",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0d62b37bf4",
+        "subject": "Test/sim re-look 2027-01-01, second: the silent preview click is proven everywhere",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "92add57a1b",
+        "subject": "Debug coverage check 2027-01-01, second: nothing to fix",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "994377e921",
+        "subject": "docs(settings): review the settings panel again, with nothing to change",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "24e1b2171b",
+        "subject": "SIM:2027-01-01:TS-2: a previewed callout that would send nothing only says why",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "1b2cf8bed5",
+        "subject": "Pre-release: the owner's answers to the last list, 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "7ea44d5484",
+        "subject": "README: pad visibility, callout tooltips, send sound, solo sends and tool window scale; no shared strings",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "94e965782c",
+        "subject": "Docs: sync with the debug, settings and seed work of 2026-12-31",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "d9ce2c9cfc",
+        "subject": "Test/sim re-look 2027-01-01: the send sound is proven on every preview",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "80a2249fd1",
+        "subject": "Debug coverage check 2027-01-01: nothing to fix",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "4f771236a8",
+        "subject": "Debug coverage 2026-12-31: close the plan, all 13 rows built",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "4ed29773ad",
+        "subject": "DC-3 to DC-9, DC-11 to DC-13: say why nothing happened, once",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "5c31c6b8de",
+        "subject": "DC-2: say why a buff brought no toast",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "d30ed86993",
+        "subject": "DC-1: build no debug text with logging off",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "b56ef528bf",
+        "subject": "Seeds (forever): re-validated against 1.60.1.71619 (2026-12-31)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "57ef194348",
+        "subject": "Seeds (retail): Traveler stays out, with a reason that is true again (2026-12-31)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "e64aec4168",
+        "subject": "docs(settings): review the settings panel again against standard v2.154.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "b4185f4bdd",
+        "subject": "SETTINGS:words:Pad/Icons:sparkle-scale: Sparkle size reads Sparkle scale",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "90875a51dd",
+        "subject": "DEAD:modules/Library.lua:IconColorFrom: remove the unused alias",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "2ce13d6552",
+        "subject": "DEAD:core/Compat.lua:EveryoneAssistant: remove the unused reader",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "48af7cb4e9",
+        "subject": "SIM:2026-12-31:TS-1: a test or preview click plays the send sound too",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "e1dc769729",
+        "subject": "QC-50: arm no skin picker timer at a login with the addon off",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "67a4e0309f",
+        "subject": "Audit 2026-12-31 (second run) against standard v2.154.0: minor deviations",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "c86b09a6a8",
+        "subject": "Docs: quirks catalogs stamped at standard v2.154.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "e369dea31c",
+        "subject": "Pre-release: the owner's answers to the second list, 2026-12-31",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "02f78e17ce",
+        "subject": "SB-SET: LibKa0s v1.152.0, and the settings pages' text boxes are plain again",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "17a237a6f4",
+        "subject": "Pre-release: save six README questions for the owner",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "e6e0d12bf1",
+        "subject": "Docs: match the settings review, the save boxes and today's defaults",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "25c7c9367d",
+        "subject": "Test and sim re-look 2026-12-31: pin what the modes show of this release",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "8c541acbb4",
+        "subject": "Pre-release: name the right flows in debug coverage row DC-1",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "cd366e9681",
+        "subject": "Pre-release: debug coverage check, thirteen rows for the owner",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "8ffc8bf13a",
+        "subject": "Pre-release: save the three seed questions for the owner",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0cd7aa73de",
+        "subject": "Seeds (forever): freeze 1.60.1.71619 with two raids to rule on (2026-12-31)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "a5efb42b0e",
+        "subject": "Seeds (retail): re-validated against 12.1.7.71586 (2026-12-31)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "112c051dc3",
+        "subject": "docs(settings): close the 2026-12-30 review and review the panel again",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "f485a02efd",
+        "subject": "SET D-8 to D-15: say each group, pad and dial row's default, unit and parent",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "ffde05bf07",
+        "subject": "SET D-7 + D-16: say each General and Auto-thank row's default, and gray what waits",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "d564dc42e8",
+        "subject": "SET D-5: record what stays fixed by design",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "5c054fe605",
+        "subject": "SET D-4: let the player turn callout tooltips off",
+        "level": "minor",
+        "why": "adds default key(s) calloutTooltips"
+      },
+      {
+        "sha": "86ae38e87c",
+        "subject": "SET D-3: let the player pick the send sound and its channel",
+        "level": "minor",
+        "why": "adds default key(s) sound, soundChannel"
+      },
+      {
+        "sha": "44c81e2583",
+        "subject": "SET D-2: let the player set when a buff is worth a thank",
+        "level": "minor",
+        "why": "adds default key(s) minDuration"
+      },
+      {
+        "sha": "5c879c0a24",
+        "subject": "SET D-1: give the thank toast a duration, a scale, a sound and a way back",
+        "level": "minor",
+        "why": "adds default key(s) duration"
+      },
+      {
+        "sha": "12eb1cd4d1",
+        "subject": "QC-46: correct thirteen outdated spots in the docs",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "603c4bcec9",
+        "subject": "QC-45: end docs/settings-panel.md in Fixed by design",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "c01c21c4be",
+        "subject": "QC-47: split the three files nearest the line cap, track the rest",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "89f29b2f4a",
+        "subject": "QC-39: run /qc debug diagnostics in the disabled-state suite",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "c214ef6728",
+        "subject": "QC-48: register the three displays the shared window fade does not drive",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "c7171e9133",
+        "subject": "QC-49: register the owner's ruling that the icon Zoom default stays 0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "2fcf0e0895",
+        "subject": "Audit 2026-12-31 against standard v2.153.1: minor deviations",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "b5a23d7f4b",
+        "subject": "SB-QC-03: the callout editor's Name is a plain box by saveBox = false",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "1f513dc8a8",
+        "subject": "Re-vendor LibKa0s v1.151.1",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "a13ecafcd7",
+        "subject": "SB-REV: A position reset drops the unsaved offsets it resets",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "bf719d9ee4",
+        "subject": "SB-QC-02: the text boxes store on Enter or Save and show whether they did",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "3a5651f97c",
+        "subject": "SB-QC-01: re-vendor LibKa0s v1.151.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "9e8251cbbc",
+        "subject": "Pre-release: the seed tools' header fix is done",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "73445cf323",
+        "subject": "Tools: the game-id fetch reads wago.tools' export name quoted or bare",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "e8a180502f",
+        "subject": "Pre-release: LibKa0s finding filed upstream",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "cdcfbc1c80",
+        "subject": "Pre-release: the owner's answers of 2026-12-31",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "84ce47a162",
+        "subject": "Seeds: read wago.tools' export name quoted or bare",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "a5197584be",
+        "subject": "Record release checklist 2026-12-31",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "10b504efbd",
+        "subject": "Seeds: record the wago.tools header change that stops the seed check",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "ce7626c2f0",
+        "subject": "docs(settings): review the settings panel for 2.2.0's successor",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "9f27cf4f29",
+        "subject": "Audit 2026-12-30 against standard v2.153.1: minor deviations",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "7dcb724696",
+        "subject": "Re-vendor LibKa0s v1.150.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "5991872ae2",
+        "subject": "Docs: quirks catalog at standard v2.153.1, with the right AbbreviateNumbers call",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "113e4bded9",
+        "subject": "R2-QC: re-vendor LibKa0s v1.149.0 and name this addon's own tool windows",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "3185d6d151",
+        "subject": "Smoke: the owner passed the 2 checks of the 2026-12-28 issue batch",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "9e4c5d314d",
+        "subject": "RV-QC-F: the icon Show border rows say their default",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "099fd641a0",
+        "subject": "RV-QC: re-vendor LibKa0s v1.148.0 and add Tool window scale",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      },
+      {
+        "sha": "de6b6270a8",
+        "subject": "Link the README's License, Standard and Tests badges (LibKa0s#174)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "77ee2376b7",
+        "subject": "Re-vendor LibKa0s v1.145.0: no change in game",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "e185a4635b",
+        "subject": "Re-vendor LibKa0s v1.144.0: WebP is binary, no change in game",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "3166003a2e",
+        "subject": "Showcase: publish to CurseForge",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "15ed1a1cf8",
+        "subject": "Showcase: render the deck",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "36665de036",
+        "subject": "Re-vendor LibKa0s v1.143.0: no visible change",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      }
+    ],
+    "flags": [],
+    "note": "a heuristic over commit words and defaults diffs; the command reads the diffs and may raise or lower it with a reason (releasing-§3)"
+  },
+  "hot_paths": {
+    "newest_bundle": {
+      "path": "docs/perf-analysis/20261210-121720",
+      "commit": "f949c38b03153d199508e8c00cabbd035f561d35",
+      "date": "2026-12-10"
+    },
+    "base": {
+      "kind": "tag",
+      "ref": "2.2.0-release"
+    },
+    "files": [
+      {
+        "path": "core/Compat.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/Constants.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/DebugLogSetup.lua",
+        "vendored": false,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "core/IconBrowserSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/MediaSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/QuickComms.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/SkinSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/WidgetsSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "defaults/GameIds.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "defaults/GameIds_Clients.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "defaults/GameIds_Instances.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "defaults/PadStyle.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "defaults/Profile.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/CalloutSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Charts.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ChartsHeatmap.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ChartsRender.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLog.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLogWindow.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ExportWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/IconBrowser.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Options.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsAppearance.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsCompose.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsComposeMaster.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsDefaultLine.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsSkinPicker.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/OptionsWidgets.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsWindowTab.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/PerfPanel.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SimPanel.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SimPanelRender.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/StepperIndex.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/TooltipBlockRoles.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Verdict.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictCollect.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictConstants.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictFacts.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictScore.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WaypointArrowSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsCopyWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsMarker.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsSaveBox.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsToolScale.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "locales/enUS_Settings.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/AutoThank.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [
+          "UNIT_AURA"
+        ],
+        "markers_in_file": [
+          "UNIT_AURA"
+        ]
+      },
+      {
+        "path": "modules/AutoThank_Toast.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "modules/Diagnostics.lua",
+        "vendored": false,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Dial.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Dial_Layout.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Dial_Render.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "modules/Dial_Slices.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Library.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Library_Migrate.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Library_Seed.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Pad.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Pad_Layout.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Pad_Render.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Preview.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Restrictions.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/SendEngine.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Situation.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Surfaces.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Variants.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/AutoThank.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/CalloutPopup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Dials.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Editors.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Groups.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Pads.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Panel.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Schema.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/SchemaIcons.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/SchemaMembers.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/SchemaRows.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      }
+    ],
+    "note": "files changed since base, vendored libraries (libs/, shipped in the package) flagged vendored, files named for a debug or diagnostic mode flagged debug_named; whether a change touches a hot path is judged from the diff, and a handler that runs only while a debug or diagnostic mode is on is not one (releasing-§2.B11)"
+  },
+  "schema": {
+    "changed": null,
+    "head": {
+      "value": "NS.MIGRATIONS[#NS.MIGRATIONS].to",
+      "at": "core/Database.lua:133",
+      "file": "core/Database.lua",
+      "steps_max": 26
+    },
+    "at_tag": {
+      "value": "NS.MIGRATIONS[#NS.MIGRATIONS].to",
+      "at": "core/Database.lua:133",
+      "file": "core/Database.lua",
+      "steps_max": 26
+    },
+    "files_changed": [
+      "modules/Library_Migrate.lua"
+    ],
+    "evidence": [],
+    "note": "changed=null means migration or database files changed with no clear step; the command reads the diff (releasing-§2.B10)"
+  },
+  "screenshots": {
+    "last_commit_date": "2026-12-27",
+    "visual_candidates": [
+      {
+        "sha": "e72e4936b1",
+        "date": "2027-01-01",
+        "subject": "Auto-thank: remove AT.Accept, which only the tests called"
+      },
+      {
+        "sha": "e0f6ce0638",
+        "date": "2027-01-01",
+        "subject": "README: Auto-thank sits under How the callouts work (documentation-§1)"
+      },
+      {
+        "sha": "24e1b2171b",
+        "date": "2027-01-01",
+        "subject": "SIM:2027-01-01:TS-2: a previewed callout that would send nothing only says why"
+      },
+      {
+        "sha": "7ea44d5484",
+        "date": "2027-01-01",
+        "subject": "README: pad visibility, callout tooltips, send sound, solo sends and tool window scale; no shared strings"
+      },
+      {
+        "sha": "94e965782c",
+        "date": "2027-01-01",
+        "subject": "Docs: sync with the debug, settings and seed work of 2026-12-31"
+      },
+      {
+        "sha": "d9ce2c9cfc",
+        "date": "2027-01-01",
+        "subject": "Test/sim re-look 2027-01-01: the send sound is proven on every preview"
+      },
+      {
+        "sha": "4ed29773ad",
+        "date": "2027-01-01",
+        "subject": "DC-3 to DC-9, DC-11 to DC-13: say why nothing happened, once"
+      },
+      {
+        "sha": "5c31c6b8de",
+        "date": "2027-01-01",
+        "subject": "DC-2: say why a buff brought no toast"
+      },
+      {
+        "sha": "d30ed86993",
+        "date": "2027-01-01",
+        "subject": "DC-1: build no debug text with logging off"
+      },
+      {
+        "sha": "b56ef528bf",
+        "date": "2026-12-31",
+        "subject": "Seeds (forever): re-validated against 1.60.1.71619 (2026-12-31)"
+      },
+      {
+        "sha": "b4185f4bdd",
+        "date": "2026-12-31",
+        "subject": "SETTINGS:words:Pad/Icons:sparkle-scale: Sparkle size reads Sparkle scale"
+      },
+      {
+        "sha": "90875a51dd",
+        "date": "2026-12-31",
+        "subject": "DEAD:modules/Library.lua:IconColorFrom: remove the unused alias"
+      },
+      {
+        "sha": "2ce13d6552",
+        "date": "2026-12-31",
+        "subject": "DEAD:core/Compat.lua:EveryoneAssistant: remove the unused reader"
+      },
+      {
+        "sha": "48af7cb4e9",
+        "date": "2026-12-31",
+        "subject": "SIM:2026-12-31:TS-1: a test or preview click plays the send sound too"
+      },
+      {
+        "sha": "e1dc769729",
+        "date": "2026-12-31",
+        "subject": "QC-50: arm no skin picker timer at a login with the addon off"
+      },
+      {
+        "sha": "02f78e17ce",
+        "date": "2026-12-31",
+        "subject": "SB-SET: LibKa0s v1.152.0, and the settings pages' text boxes are plain again"
+      },
+      {
+        "sha": "25c7c9367d",
+        "date": "2026-12-31",
+        "subject": "Test and sim re-look 2026-12-31: pin what the modes show of this release"
+      },
+      {
+        "sha": "a5efb42b0e",
+        "date": "2026-12-31",
+        "subject": "Seeds (retail): re-validated against 12.1.7.71586 (2026-12-31)"
+      },
+      {
+        "sha": "f485a02efd",
+        "date": "2026-12-31",
+        "subject": "SET D-8 to D-15: say each group, pad and dial row's default, unit and parent"
+      },
+      {
+        "sha": "ffde05bf07",
+        "date": "2026-12-31",
+        "subject": "SET D-7 + D-16: say each General and Auto-thank row's default, and gray what waits"
+      },
+      {
+        "sha": "5c054fe605",
+        "date": "2026-12-31",
+        "subject": "SET D-4: let the player turn callout tooltips off"
+      },
+      {
+        "sha": "86ae38e87c",
+        "date": "2026-12-31",
+        "subject": "SET D-3: let the player pick the send sound and its channel"
+      },
+      {
+        "sha": "44c81e2583",
+        "date": "2026-12-31",
+        "subject": "SET D-2: let the player set when a buff is worth a thank"
+      },
+      {
+        "sha": "5c879c0a24",
+        "date": "2026-12-31",
+        "subject": "SET D-1: give the thank toast a duration, a scale, a sound and a way back"
+      },
+      {
+        "sha": "c01c21c4be",
+        "date": "2026-12-31",
+        "subject": "QC-47: split the three files nearest the line cap, track the rest"
+      },
+      {
+        "sha": "c214ef6728",
+        "date": "2026-12-31",
+        "subject": "QC-48: register the three displays the shared window fade does not drive"
+      },
+      {
+        "sha": "b5a23d7f4b",
+        "date": "2026-12-31",
+        "subject": "SB-QC-03: the callout editor's Name is a plain box by saveBox = false"
+      },
+      {
+        "sha": "1f513dc8a8",
+        "date": "2026-12-31",
+        "subject": "Re-vendor LibKa0s v1.151.1"
+      },
+      {
+        "sha": "a13ecafcd7",
+        "date": "2026-12-31",
+        "subject": "SB-REV: A position reset drops the unsaved offsets it resets"
+      },
+      {
+        "sha": "bf719d9ee4",
+        "date": "2026-12-31",
+        "subject": "SB-QC-02: the text boxes store on Enter or Save and show whether they did"
+      },
+      {
+        "sha": "3a5651f97c",
+        "date": "2026-12-31",
+        "subject": "SB-QC-01: re-vendor LibKa0s v1.151.0"
+      },
+      {
+        "sha": "113e4bded9",
+        "date": "2026-12-29",
+        "subject": "R2-QC: re-vendor LibKa0s v1.149.0 and name this addon's own tool windows"
+      },
+      {
+        "sha": "9e4c5d314d",
+        "date": "2026-12-28",
+        "subject": "RV-QC-F: the icon Show border rows say their default"
+      },
+      {
+        "sha": "099fd641a0",
+        "date": "2026-12-28",
+        "subject": "RV-QC: re-vendor LibKa0s v1.148.0 and add Tool window scale"
+      },
+      {
+        "sha": "de6b6270a8",
+        "date": "2026-12-28",
+        "subject": "Link the README's License, Standard and Tests badges (LibKa0s#174)"
+      }
+    ],
+    "note": "player-file commits newer than the newest screenshot commit; which change what a player sees is judged by the command (releasing-§2.W3)"
+  },
+  "pkgmeta": {
+    "ignore": [
+      ".luacheckrc",
+      ".pkgmeta",
+      ".gitignore",
+      ".gitattributes",
+      ".superpowers",
+      "docs",
+      "tests",
+      "tools",
+      "CLAUDE.md",
+      "DEPENDENCIES.md",
+      "media/logos/*.png",
+      "media/logos/*.jpg",
+      "media/screenshots",
+      "_dev",
+      "*.bak"
+    ],
+    "player_files_changed": [
+      "QuickComms.toc",
+      "README.md",
+      "core/Compat.lua",
+      "core/Constants.lua",
+      "core/DebugLogSetup.lua",
+      "core/IconBrowserSetup.lua",
+      "core/MediaSetup.lua",
+      "core/QuickComms.lua",
+      "core/SkinSetup.lua",
+      "core/WidgetsSetup.lua",
+      "defaults/GameIds.lua",
+      "defaults/GameIds_Clients.lua",
+      "defaults/GameIds_Instances.lua",
+      "defaults/PadStyle.lua",
+      "defaults/Profile.lua",
+      "libs/LibKa0s/CalloutSettings.lua",
+      "libs/LibKa0s/Charts.lua",
+      "libs/LibKa0s/ChartsHeatmap.lua",
+      "libs/LibKa0s/ChartsRender.lua",
+      "libs/LibKa0s/DebugLog.lua",
+      "libs/LibKa0s/DebugLogWindow.lua",
+      "libs/LibKa0s/ExportWindow.lua",
+      "libs/LibKa0s/IconBrowser.lua",
+      "libs/LibKa0s/LibKa0s.xml",
+      "libs/LibKa0s/Options.lua",
+      "libs/LibKa0s/OptionsAppearance.lua",
+      "libs/LibKa0s/OptionsCompose.lua",
+      "libs/LibKa0s/OptionsComposeMaster.lua",
+      "libs/LibKa0s/OptionsDefaultLine.lua",
+      "libs/LibKa0s/OptionsSkinPicker.lua",
+      "libs/LibKa0s/OptionsWidgets.lua",
+      "libs/LibKa0s/OptionsWindowTab.lua",
+      "libs/LibKa0s/PerfPanel.lua",
+      "libs/LibKa0s/SimPanel.lua",
+      "libs/LibKa0s/SimPanelRender.lua",
+      "libs/LibKa0s/StepperIndex.lua",
+      "libs/LibKa0s/TooltipBlockRoles.lua",
+      "libs/LibKa0s/Verdict.lua",
+      "libs/LibKa0s/VerdictCollect.lua",
+      "libs/LibKa0s/VerdictConstants.lua",
+      "libs/LibKa0s/VerdictFacts.lua",
+      "libs/LibKa0s/VerdictScore.lua",
+      "libs/LibKa0s/VerdictSettings.lua",
+      "libs/LibKa0s/WaypointArrowSettings.lua",
+      "libs/LibKa0s/WidgetsCopyWindow.lua",
+      "libs/LibKa0s/WidgetsMarker.lua",
+      "libs/LibKa0s/WidgetsSaveBox.lua",
+      "libs/LibKa0s/WidgetsToolScale.lua",
+      "locales/enUS_Settings.lua",
+      "modules/AutoThank.lua",
+      "modules/AutoThank_Toast.lua",
+      "modules/Diagnostics.lua",
+      "modules/Dial.lua",
+      "modules/Dial_Layout.lua",
+      "modules/Dial_Render.lua",
+      "modules/Dial_Slices.lua",
+      "modules/Library.lua",
+      "modules/Library_Migrate.lua",
+      "modules/Library_Seed.lua",
+      "modules/Pad.lua",
+      "modules/Pad_Layout.lua",
+      "modules/Pad_Render.lua",
+      "modules/Preview.lua",
+      "modules/Restrictions.lua",
+      "modules/SendEngine.lua",
+      "modules/Situation.lua",
+      "modules/Surfaces.lua",
+      "modules/Variants.lua",
+      "settings/AutoThank.lua",
+      "settings/CalloutPopup.lua",
+      "settings/Dials.lua",
+      "settings/Editors.lua",
+      "settings/Groups.lua",
+      "settings/Pads.lua",
+      "settings/Panel.lua",
+      "settings/Schema.lua",
+      "settings/SchemaIcons.lua",
+      "settings/SchemaMembers.lua",
+      "settings/SchemaRows.lua"
+    ],
+    "nothing_for_players": false
+  },
+  "curseforge": {
+    "project_ids": {
+      "QuickComms.toc": "1765410"
+    },
+    "comments": {
+      "QuickComms.toc": null
+    },
+    "published": true,
+    "note": "published = a TOC carries ## X-Curse-Project-ID (toc-file-§1); not published: releasing-§2.B14 is n/a, citing the TOC's comment"
+  },
+  "audit": {
+    "bundle": "docs/audits/2026-12-31-2",
+    "commit": "67a4e0309f0d6374c467461ed3fbd8a65a24fb2f",
+    "standard_version": "2.154.0",
+    "claimed": [
+      {
+        "id": "QC-50",
+        "commit": "e1dc769729",
+        "subject": "QC-50: arm no skin picker timer at a login with the addon off"
+      },
+      {
+        "id": "DC-1",
+        "commit": "d30ed86993",
+        "subject": "DC-1: build no debug text with logging off"
+      }
+    ],
+    "note": "claimed = a commit after the audit starts with the id. That alone never closes a deviation: read its cited lines at HEAD and find the rule met (releasing-§2.B17)"
+  },
+  "attempt": {
+    "file": "docs/pre-release-checklist/attempt.json",
+    "version": null,
+    "interface": null,
+    "waivers": [
+      {
+        "id": "B11",
+        "by": "owner",
+        "date": "2027-01-01",
+        "reason": "Owner, 2027-01-01: \"skip perf\". No further reason given."
+      }
+    ],
+    "open_questions": []
+  }
+}

@@ -1,0 +1,89 @@
+budget: firstBuildRequest frame ok ms=0.103/32 bytes=7432/7600 api=11/12 draws=0/0 frames=0/0 warms=0/0 widgets=0/0
+budget: firstBuild step ok ms=6.387/32 bytes=15337829/15644800 api=1481/1511 steps=12/12 draws=2/2 frames=443/452 warms=10/10 widgets=0/0
+budget: debugConsoleFirstOpen open ok ms=1.935/100 bytes=332242/337400 api=71/75 frames=16/17 widgets=0/0
+budget: debugConsoleReopen frame ok ms=0.030/32 bytes=240/250 api=0/0 frames=0/0 widgets=0/0
+budget: perfPanelFirstOpen open ok ms=0.644/100 bytes=312224/316800 api=69/73 frames=13/14 widgets=0/0
+budget: perfPanelReopen frame ok ms=0.063/32 bytes=7536/7600 api=0/0 frames=0/0 widgets=0/0
+budget: skinPickerFirstOpen open ok ms=1.232/100 bytes=121889/122400 api=24/24 frames=0/0 widgets=5/6
+budget: skinPickerReopen frame ok ms=1.404/32 bytes=118975/119800 api=24/24 frames=0/0 widgets=5/6
+budget: iconBrowserFirstOpen open ok ms=4.436/100 bytes=2140455/2190300 api=326/335 frames=106/109 widgets=6/7
+budget: iconBrowserReopen frame ok ms=0.376/32 bytes=20176/20500 api=0/0 frames=0/0 widgets=0/0
+budget: calloutPopupFirstOpen open ok ms=1.308/100 bytes=823973/835400 api=37/37 frames=12/13 widgets=52/54
+budget: calloutPopupReopen frame ok ms=1.452/32 bytes=661466/678100 api=8/8 frames=1/2 widgets=51/53
+budget: emoteMenuOpen frame ok ms=2.913/32 bytes=416314/424700 api=5/6 rows=443/452 frames=4/5 widgets=0/0
+budget: toastFirstShow open ok ms=0.675/100 bytes=204877/208800 api=31/38 frames=7/8 widgets=0/0
+budget: previewWindowFirstOpen open ok ms=1.209/100 bytes=362330/428500 api=47/47 draws=0/0 frames=9/10 warms=0/0 widgets=0/0
+budget: previewStart transition ok ms=0.942/32 bytes=216106/349800 api=20/20 draws=0/0 frames=0/0 warms=0/0 widgets=0/0
+budget: previewStartRun step ok ms=11.199/32 bytes=2220558/5878500 api=781/921 steps=2/4 draws=2/2 frames=20/129 warms=0/2 widgets=0/0
+budget: padFold transition ok ms=0.876/32 bytes=13691/14000 api=119/119 frames=0/0 widgets=0/0
+budget: padUnfold transition ok ms=1.793/32 bytes=139926/141100 api=129/129 frames=0/0 widgets=0/0
+budget: padWheel transition ok ms=0.796/32 bytes=43882/44900 api=115/118 frames=0/0 widgets=0/0
+budget: dialOpenClose frame ok ms=1.342/32 bytes=93310/96000 api=16/17 frames=0/0 widgets=0/0
+budget: aboutPageFirstOpen open ok ms=0.813/100 bytes=303081/308800 api=4/5 frames=0/0 widgets=29/30
+budget: generalPageFirstOpen open ok ms=1.101/100 bytes=597457/652500 api=13/13 frames=6/7 widgets=25/26
+budget: generalPageReshow repaint ok ms=0.021/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0
+budget: padPageFirstOpen open ok ms=1.137/100 bytes=675287/679800 api=14/14 frames=9/10 widgets=22/23
+budget: padPageReshow repaint ok ms=0.150/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0
+budget: padPageTabGeneral transition ok ms=2.036/32 bytes=305399/381000 api=3/3 frames=0/0 widgets=20/21
+budget: padPageTabGroups transition ok ms=3.737/32 bytes=816545/1396000 api=4/4 frames=0/0 widgets=67/68
+budget: padPageTabLayout transition ok ms=1.723/32 bytes=474245/481000 api=3/3 frames=0/0 widgets=27/28
+budget: padPageTabWindow transition ok ms=2.028/32 bytes=522762/523500 api=13/13 frames=0/0 widgets=27/28
+budget: padPageTabHeader transition ok ms=2.465/32 bytes=729778/865600 api=17/17 frames=0/0 widgets=55/57
+budget: padPageTabSectiontitles transition ok ms=3.651/32 bytes=705210/872200 api=17/17 frames=0/0 widgets=55/57
+budget: padPageTabButtons transition ok ms=3.360/32 bytes=1006371/1031700 api=25/25 frames=0/0 widgets=85/87
+budget: padPageTabIcons transition ok ms=4.421/32 bytes=874225/1207700 api=7/7 frames=0/0 widgets=76/78
+budget: dialPageFirstOpen open ok ms=1.408/100 bytes=559534/563600 api=14/14 frames=9/10 widgets=13/14
+budget: dialPageReshow repaint ok ms=0.091/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0
+budget: dialPageTabGeneral transition ok ms=1.443/32 bytes=188009/514700 api=3/3 frames=0/0 widgets=11/12
+budget: dialPageTabGroups transition ok ms=4.162/32 bytes=911026/1492400 api=4/4 frames=0/0 widgets=67/68
+budget: dialPageTabLayoutandanimation transition ok ms=2.807/32 bytes=624448/875000 api=3/3 frames=0/0 widgets=39/40
+budget: dialPageTabWheel transition ok ms=3.488/32 bytes=1342666/1350300 api=15/15 frames=0/0 widgets=91/93
+budget: dialPageTabPaging transition ok ms=3.838/32 bytes=873907/901500 api=3/3 frames=0/0 widgets=80/82
+budget: dialPageTabText transition ok ms=3.118/32 bytes=728489/782700 api=11/11 frames=0/0 widgets=60/62
+budget: dialPageTabIcons transition ok ms=2.984/32 bytes=913842/932200 api=7/7 frames=0/0 widgets=79/81
+budget: dialPageTabRingmap transition ok ms=2.781/32 bytes=266764/267500 api=16/16 frames=0/0 widgets=3/4
+budget: autothankPageFirstOpen open ok ms=1.124/100 bytes=418964/427500 api=8/8 frames=3/4 widgets=25/25
+budget: autothankPageReshow repaint ok ms=0.057/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0
+budget: autothankPageTabGeneral transition ok ms=1.282/32 bytes=286180/292100 api=3/3 frames=0/0 widgets=23/23
+budget: autothankPageTabFilter transition ok ms=1.740/32 bytes=412398/418500 api=3/3 frames=0/0 widgets=33/33
+budget: groupsFirstShow open ok ms=4.061/100 bytes=694836/700800 api=12/12 draws=0/0 frames=6/7 warms=0/0 widgets=32/33
+budget: groupsEditPreviewStart frame ok ms=0.853/32 bytes=79392/113000 api=23/23 draws=0/0 frames=0/0 warms=0/0 widgets=0/0
+budget: groupsEditPreviewRedraw frame ok ms=6.404/32 bytes=1330060/1348400 api=161/162 draws=0/0 frames=16/17 warms=1/1 widgets=30/31
+budget: groupsTabGeneral transition ok ms=3.536/32 bytes=463537/467100 api=3/3 frames=0/0 widgets=30/31
+budget: groupsTabWhen transition ok ms=3.717/32 bytes=853114/964200 api=15/15 frames=12/13 widgets=47/48
+budget: groupsCalloutsTab20 transition ok ms=12.303/32 bytes=2766815/2821800 api=62/64 filling=1/2 frames=44/45 widgets=85/86
+budget: groupsCalloutsFillFrame frame ok ms=5.585/32 bytes=883406/901100 api=36/37 filling=-1/0 frames=18/19 widgets=30/31
+budget: groupsSendsTabBG transition ok ms=9.906/32 bytes=1328740/1355300 api=53/55 filling=1/2 frames=8/9 widgets=45/46
+budget: groupsSendsFillFrame frame ok ms=3.843/32 bytes=928721/949500 api=37/38 filling=0/0 frames=6/7 widgets=38/39
+budget: groupsCalloutsReshow transition ok ms=3.457/32 bytes=197902/201800 api=5/6 frames=0/0 widgets=4/5
+budget: reportDiagnostics frame ok ms=4.861/32 bytes=243827/286400 api=166/208 frames=1/1 lines=128/168 widgets=0/0
+budget: reportList frame ok ms=3.707/32 bytes=231699/236000 api=341/348 frames=0/0 lines=341/348 widgets=0/0
+budget: reportWhy frame ok ms=0.453/32 bytes=10277/10800 api=12/16 frames=0/0 lines=11/15 widgets=0/0
+budget: reportCheck frame ok ms=0.327/32 bytes=6923/7110 api=4/5 frames=0/0 lines=3/4 widgets=0/0
+budget: reportProbe frame ok ms=2.167/32 bytes=68120/69200 api=11/12 frames=0/0 lines=5/6 widgets=0/0
+budget: reportProbeIds frame ok ms=0.646/32 bytes=16675/16800 api=9/10 frames=0/0 lines=6/7 widgets=0/0
+budget: reportProfileList frame ok ms=0.282/32 bytes=3215/3300 api=5/6 frames=0/0 lines=4/5 widgets=0/0
+budget: reportPreviewList frame ok ms=0.836/32 bytes=70304/119000 api=33/53 frames=0/0 lines=30/52 widgets=0/0
+budget: battlegroundEnter step ok ms=10.340/32 bytes=9430873/13376100 api=1206/1380 steps=7/8 draws=2/2 frames=200/345 warms=5/6 widgets=0/0
+budget: libraryWriteUnshown step ok ms=3.815/32 bytes=1167749/1193100 api=28/32 steps=2/2 draws=0/0 frames=0/0 warms=0/0 widgets=0/0
+budget: libraryWriteShown step ok ms=8.977/32 bytes=2028579/2070500 api=835/854 steps=2/2 draws=2/2 frames=0/0 warms=0/0 widgets=0/0
+budget: battlegroundLeave step ok ms=6.295/32 bytes=1356154/1381800 api=700/714 steps=2/2 draws=2/2 frames=0/0 warms=0/0 widgets=0/0
+budget: testModeOn step ok ms=6.034/32 bytes=1700325/2109900 api=786/802 steps=3/3 draws=2/2 frames=18/34 warms=1/1 widgets=0/0
+budget: testModeOff step ok ms=5.422/32 bytes=1360597/1387000 api=713/728 steps=2/2 draws=2/2 frames=0/0 warms=0/0 widgets=0/0
+budget: testModeStart transition ok ms=1.157/32 bytes=14260/17700 api=13/13 draws=0/0 frames=0/0 warms=0/0 widgets=0/0
+budget: testModeStop transition ok ms=0.440/32 bytes=6852/15200 api=8/8 draws=0/0 frames=0/0 warms=0/0 widgets=0/0
+budget: surfacesRequest frame ok ms=0.061/32 bytes=1680/1700 api=2/3 draws=0/0 frames=0/0 warms=0/0 widgets=0/0
+budget: 75 checks, 0 over (factor 2)
+Ka0s Quick Comms — offline perf  (v2.2.0, label 'offline')
+
+scenario                    iters     ms/iter notes/iter  bytes/iter
+bracketCaptureOff            1000     0.00002       0.00         0.0
+dialPointerCaptureOff        1000     0.00309       0.00       224.0
+dialPointerNoHarness         1000     0.00494       0.00       224.0
+padRebuild12                  200     0.85243       3.00     81724.3
+dialOpenClose                 200     0.36214       1.00     46390.1
+dialOpenCloseRing             200     1.39552       1.00    186746.6
+situationRefresh              500     0.03955       1.00      2016.0
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20270101-171443/perf.json

@@ -125,7 +125,7 @@ function D.DialTitle()
 end
 
 --- The Dial page's Wheel tab (`dial.slice.*`, 2026-10-21): each slice's fill (the dial's dark disc,
---- as it was), the Slice gap between neighboring slices (pixels, 0 draws them touching; dial polish
+--- as it was), the Slice spacing between neighboring slices (pixels, 0 draws them touching; dial polish
 --- 2026-10-21, which retired the Border lines), the fill a hovered slice takes, and the pointer in the
 --- hub that turns toward the cursor (the Pointer heading since dial polish, 2026-10-21, on the Wheel tab since 2026-12-09; its
 --- `dial.slice.*` paths kept). The Shine heading's leaves (shine overlay, 2026-10-21) are the pad

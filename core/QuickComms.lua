@@ -78,6 +78,7 @@ local function reloadProfile(self)
     -- anything refreshes or rebuilds: Skin:SetChoice repaints every recorded frame and fires
     -- OnLooksChanged, whether or not a page or a surface was ever built.
     NS.ApplySkinChoice()
+    NS.PadRender.ReadCalloutTips()   -- a cached row (modules/Pad_Render.lua): read again even while stood down
     local S = self.Settings
     local H = S and S.Helpers
     if H and H.RefreshAll then H.RefreshAll() end
@@ -96,7 +97,7 @@ end
 
 -- Logged here, once (debug-logging-§10): a profile switch rewrites no row through the write seam.
 function QC:OnProfileChanged(_, _, key)
-    NS.Debug("Profile", "switched to '%s'", tostring(key or self.db:GetCurrentProfile()))
+    NS.Debug("Profile", "switched to '%s'", key or self.db:GetCurrentProfile())
     reloadProfile(self)
 end
 
@@ -120,6 +121,11 @@ function QC:OnProfileReset()
     reloadProfile(self)
 end
 
+function QC:OnProfileDeleted(_, _, key) -- luacheck: ignore 212
+    NS.Debug("Profile", "deleted '%s'", key)
+    if NS.SlashVerbs then NS.SlashVerbs.ForgetClosed(nil, key) end
+end
+
 -- ── AceAddon lifecycle ──────────────────────────────────────────────────────────────────────
 
 function QC:OnInitialize()
@@ -136,6 +142,7 @@ function QC:OnInitialize()
     -- migrations exist: the owner registered at file load, before AceDB, and has worn Ka0s Default
     -- since. Before any page, pad or dial is built, so the first paint is the profile's.
     NS.ApplySkinChoice()
+    NS.PadRender.ReadCalloutTips()
     -- The fade's config (LibKa0s#98): the profile's `window` table, read live at every show and hide,
     -- so a write or a profile switch needs nothing more. The library's own windows follow it too.
     NS.RegisterFade(function() return NS.db and NS.db.profile and NS.db.profile.window end)
@@ -144,9 +151,7 @@ function QC:OnInitialize()
         self.db.RegisterCallback(self, "OnProfileChanged", function(...) self:OnProfileChanged(...) end)
         self.db.RegisterCallback(self, "OnProfileCopied",  function(...) self:OnProfileCopied(...) end)
         self.db.RegisterCallback(self, "OnProfileReset",   function(...) self:OnProfileReset(...) end)
-        self.db.RegisterCallback(self, "OnProfileDeleted", function(_, _, key)
-            if NS.SlashVerbs then NS.SlashVerbs.ForgetClosed(nil, key) end
-        end)
+        self.db.RegisterCallback(self, "OnProfileDeleted", function(...) self:OnProfileDeleted(...) end)
     end
 
     self:RegisterChatCommand(NS.SLASH:sub(2), "OnSlashCommand")

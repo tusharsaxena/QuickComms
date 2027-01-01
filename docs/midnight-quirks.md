@@ -2,7 +2,7 @@
 
 Client behaviors QuickComms works around, in two parts. The first is the collection's client-quirks catalog, vendored whole from the Ka0s WoW Addon Standard and replaced wholesale on every re-vendor: never edit inside the markers. The second, below the end marker, is QuickComms' own.
 
-<!-- BEGIN VENDORED: quirks catalog v2.153.1 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: quirks catalog v2.154.0 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/midnight-quirks.md` of every addon that ships on Retail (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Client quirks
@@ -380,7 +380,7 @@ smoke checks THANK-1 to THANK-12 passed in game (owner, 2026-11-13).
 `QuickComms.toc` declares two build numbers, Retail's first and WoW Forever's second (toc-file-§3):
 
 ```
-## Interface: 120105, 16001
+## Interface: 120107, 16001
 ```
 
-Each value is `(major * 10000) + (minor * 100) + patch` for that client's Live patch: Retail Midnight 12.1.5 and Forever 1.60.1. Each client picks the number that matches it. **When either client ships a patch, replace that client's number** (`/dev-copilot:wow-bump-interface` bumps them per client) so the addon reads as up to date in that client's AddOn list, and move the README `[wow]` badge in the same change.
+Each value is `(major * 10000) + (minor * 100) + patch` for that client's Live patch: Retail Midnight 12.1.7 and Forever 1.60.1. Each client picks the number that matches it. **When either client ships a patch, replace that client's number** (`/dev-copilot:wow-bump-interface` bumps them per client) so the addon reads as up to date in that client's AddOn list, and move the README `[wow]` badge in the same change.

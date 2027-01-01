@@ -36,6 +36,24 @@ re-show a body already drawn, with its pooled list, its later rows and its live 
 write, a profile change, Preview as… or a skin switch builds the tab afresh (KEPT TABS in
 `settings/Editors.lua`, and [`performance.md`](performance.md)).
 
+## Tooltips and units
+
+Every row's tooltip says what the row changes, then its default, then what it waits for and what scales it
+(options-ui-§32; settings review 2026-12-30, D-7 to D-16). The library works the default out from the row when
+the tooltip shows, so it is never typed: a composed row carries the library's stamp, and a hand-written one gets
+the same from `Settings.StampWords` (`settings/Schema.lua`), with `needs` (the label it waits for) and `tail`.
+A control a page draws by hand reads `Settings.RowTip`. A row whose default cannot be read from its value sets
+`defaultText`. Free text, an icon and a color say none.
+
+A length is in pixels and says so in its label: *(px)*, or *(px, 0 = automatic)*. The figures below leave the
+unit out. Faded opacity and Icon opacity read as a percent and are stored from 0 to 1. A row a switch grays
+ends its tooltip *Needs ...*, and *Use the skin's ...* names the rows it stands in for.
+
+Renamed by that review, with every path kept: Growth is *Growth direction*, Slice gap *Slice spacing (px)*,
+Glow *Show glow*, Tint *Icon color*, Shine tint *Shine color*, Hub border size *Hub border thickness (px)*, the
+Hub circle's Line width *Line thickness (px)*, Dot border *Dot border thickness (px, 0 = none)*, Arrow
+background *Arrow background color* and the Indicator background swatch *Indicator background color*.
+
 ## General → Master controls
 
 Composed by `Helpers.MasterControls` from one declaration (`settings/Panel.lua`), canonical rows in
@@ -91,9 +109,13 @@ show:
 |---|---|---|
 | Sending | When you are solo (`behavior.soloFallback`) | Spam guard (seconds) (`behavior.spamGuard`) |
 | | Callout cooldown (seconds) (`behavior.calloutCooldown`, QC-3) | Play a sound on send (`behavior.sounds`) |
+| | Sound (`behavior.sound`, D-3) | Sound channel (`behavior.soundChannel`, D-3), both grayed while the sound is off |
 | | Note dropped callouts in chat (`behavior.dropNotes`) | |
 | Pads and dials | Put instance-specific groups first (`behavior.autoPromote`) | Show the LOCKDOWN tag (`behavior.lockdownChip`) |
-| | Explain why groups show (tooltips) (`behavior.whyTooltips`) | Role (`role`) |
+| | Explain why groups show (tooltips) (`behavior.whyTooltips`) | Show callout tooltips (`behavior.calloutTooltips`, D-4) |
+| | Role (`role`) | |
+
+D-3 and D-4 are the settings review of 2026-12-30's decisions (`docs/settings/2026-12-30/`).
 
 **Role** (QFE-F4, the Forever port design §4.4) is the role the When editor's Role condition matches,
 for this character: it is stored in `db.char.role`, not the profile, so a profile switch leaves it.
@@ -262,7 +284,7 @@ top-level group has no parent to take a When from. The Group picker's dot, the p
 Preview as, the What it sends tab and every "why" line follow it. A write repaints the page (the row
 is structural), and the page's Defaults ticks it again. Tooltip: "Use the parent group's When
 instead of this group's own. This group's own conditions are kept for when you untick it. Only a
-group inside another group inherits. Needs Parent group (Groups > General)." (a location string
+group inside another group inherits. Default: on. Needs Parent group (Groups > General)." (a location string
 since the settings rework of 2026-12-09, options-ui-§21)
 
 **Restore built-in groups** (General's last row, page-wide, and on the empty "No groups yet"
@@ -477,7 +499,7 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
          ------- What it sends -------         each action's line and bytes, or why it is
                                               skipped, the macro's bytes, and any lock
          (a gap)
-         [Cancel        ] [Save          ]
+         [Save          ] [Cancel        ]
          the line that names a field Save refused
 ```
 
@@ -544,7 +566,8 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
   texture path or id, Save writes it to `callout.icon`, and that row still answers `/qc`.
 
 - **The draft.** The popup edits a plain copy of the callout's fields (name, text, channel, emote,
-  ping, marker, icon) and its icon's glyph color (blank for Add: no emote, ping or marker). Choose icon… opens the icon browser over the popup; its Choose writes the
+  ping, marker, world marker, macro, cooldown, icon), its further wordings (`variants`) and its icon's
+  glyph color (blank for Add: a Line on the default channel and no other action). Choose icon… opens the icon browser over the popup; its Choose writes the
   draft's icon and color, the clear mark empties both, and the swatch writes the draft's color.
   An icon that is no glyph drops the draft's color. Every control writes the draft, never the
   profile, and What it sends bakes the draft, so it follows each edit before anything is saved. A text
@@ -589,7 +612,7 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
 Where an icon is picked, opened by Choose icon… (or a click on the icon) in the callout popup and on
 a group's General tab. It is not a page. Since LibKa0s v1.86.0 the browser is the library's
 (LibKa0s-IconBrowser-1.0, promoted out of this addon; its document is LibKa0s
-`docs/api/IconBrowser/version-1.3.3-docs.md`), and `settings/IconBrowser.lua` is the adapter that holds
+`docs/api/IconBrowser/version-2.4.7.1-docs.md`), and `settings/IconBrowser.lua` is the adapter that holds
 it through the major's lease (`IB.Lease`, `B.Lease()`, RV124A-QC) with this addon's spec and keeps `Settings.IconBrowser`'s surface; what follows is unchanged for
 the player. Its window is the popup's (Blizzard's `SettingsFrameTemplate`, titled "Quick Comms",
 its close X, the gold header), 560 × 594, with its own full-screen catcher in the popup's
@@ -670,13 +693,13 @@ General  Name, Enable this pad, Visibility (visibility, fade and faded opacity, 
 Groups   Show groups as, then Add group (the top-level groups the pad does not hold: a group
          inside another shows with it), then the pad's groups as a drag-to-reorder list with a
          remove glyph (its priority order; it takes the group off the pad and asks nothing)
-Layout   Shape and size (orientation, grid columns, growth, button style, pad scale, button
+Layout   Shape and size (orientation, grid columns, growth direction, button style, pad scale, button
          spacing; a button's label runs to its right edge, or to the padlock on a locked button:
          no channel letter there, the button's tooltip names the channel), then Position: X and Y
          and Reset this pad's position
 Window          the pad itself: Background (Background color) and Border; no font
 Header          the pad's top row, the one that names the situation ("Quick Comms: World", M+, Raid): Size
-                (Header height), Font (face, size, color with Use class color, flags, shadow),
+                (Header height (px)), Font (face, size, color with Use class color, flags, shadow),
                 Background (its color with Use class color) and Border (style, thickness, color with
                 Use class color), the blocks composed by the options library (options-ui-§16, §17),
                 each under its own heading
@@ -684,12 +707,12 @@ Section titles  each section title's row (the gold group titles): Size (Section 
                 automatic), Font, and the Background and Border of the band behind each title
 Buttons  the buttons themselves: Size (Button width, Button height with 0 automatic), Font (the
          labels: face, size, color with Use class color, flags, shadow), Background (the button's
-         Background color with Use class color), Border (the composed block), Button glow (Glow,
-         Glow style, Glow color with Use class color) and Shine (Shine look, Shine strength, Shine
-         tint, Bloom color A and B, each color with Use class color)
+         Background color with Use class color), Border (the composed block), Button glow (Show
+         glow, Glow style, Glow color with Use class color) and Shine (Shine look, Shine strength (%), Shine
+         color, Bloom color A and B, each color with Use class color)
 Icons    the buttons' icons (B9): Size and crop (Icon size, Zoom), Color (Desaturate, Icon opacity,
-         Tint with Use class color), Border (the composed block: Show border, style, thickness,
-         color with Use class color), Icon glow (Glow, Glow when, Glow style, Glow color with Use
+         Icon color with Use class color), Border (the composed block: Show border, style, thickness,
+         color with Use class color), Icon glow (Show glow, Glow when, Glow style, Glow color with Use
          class color, then Glow X offset and Glow Y offset, always drawn), then the selected Glow
          style's knobs under its heading (none while the glow is off)
 ```
@@ -718,7 +741,7 @@ both composed by the options library and on by default. While one is on, its pic
 value, and the stored pick comes back when it is turned off. The full skin (LibKa0s v1.85.0, cause
 D7) adds a *Use the skin's color* row after every color swatch, *Use the skin's shadow* after Font
 shadow, *Use the skin's texture* after a button's Background and *Use the skin's shine* after a Shine
-tint, each on by default; a swatch is never grayed and keeps its value (options-ui-§17), and the row's
+color, each on by default; a swatch is never grayed and keeps its value (options-ui-§17), and the row's
 tooltip says it is not read. A Border block's companion now governs the thickness too (the composer's
 `fromSkin = "bar"`), and the Hub border's color row the hub's rim size. Sizes stay
 live either way. On Icons the box is grayed while Show border is off. Schema step 10 turned them on
@@ -737,13 +760,13 @@ the Buttons tab's in `settings/SchemaMembers.lua`; General's Visibility rows sit
 Enabled, so General stays first. Window's and the Visibility rows keep their `pad.look.*` paths; Header's
 are `pad.header.*`, Section titles' `pad.section.*`. The Header defaults are the owner's
 (2026-10-20): 24 pixels tall (it
-was 18), Ka0s Prototype at 16 points, gold, outlined, with its shadow, over no background and no edge
+was 18), Ka0s Prototype at 16 points, gold, with its shadow and the skin's outline (From skin), over no background and no edge
 (its edge color white, for when a thickness is set). The header's text starts at the section titles' left
 edge (`PadLayout.PAD`) in every growth direction; the LOCKDOWN tag and the stale hint take the
 header's face, size, flags and shadow and keep their own red and gray. The minimize mark is the
 library's stock art (MIN-QC), painted in the skin's colors like the lock beside it. The section titles take the Section titles tab's Font block (it
 was the Window tab's Section titles block, `pad.look.font*`); by default (the owner's, 2026-10-20) 12
-points, gold, outlined, with their shadow. Section title height 0 is automatic, the height a title row
+points, gold, with their shadow and the skin's outline. Section title height 0 is automatic, the height a title row
 always had (grown with its font); above 0 every title row is that tall, its text centered in it. The
 tab's Background and Border draw a band behind each title across its row (a packed child's title: its
 block's width, as its right-click frame), with the text kept clear of the edge; by default there is
@@ -756,7 +779,7 @@ beside an icon. An icon-only button stays square around its icon whatever the si
 is drawn on a plain child laid over it, so it never hides the icon or label; its glow (off by default)
 is LibCustomGlow's effect around the whole button in one of the Icons tab's four styles, at that tab's
 knob defaults, on its own key beside the icon's glow, always on while enabled. The Buttons defaults are
-the owner's (2026-10-20): a #3F3F3F body at 25% opacity, a flat 1-pixel #EAEAEA edge at 10% (Border
+the owner's (2026-10-20): a #3F3F3F body at 25% opacity, a flat 1-pixel #3F3F3F edge at 10% (#EAEAEA until 2026-10-22) (Border
 style None is no border art, so the thickness draws a plain line), the small white label, the
 automatic height. Those are the stored values, drawn with their *Use the skin's ...* boxes unticked; ticked,
 the default, Ka0s Default draws the fuller button the owner ruled on 2026-11-01 (`qc.btnBg`, `qc.btnEdge`,
@@ -768,14 +791,14 @@ Shine strength is the skin's while *Use the skin's shine* is ticked (55 in every
 `qc.sliceShineStrength`), and its row grays out and keeps its value; unticked, the stored value draws.
 
 The Shine heading (shine overlay, 2026-10-21) follows Button glow: `pad.button.shineLook|shineStrength` and the
-pairs `shineTint`, `shineBloomA`, `shineBloomB` with their Use class color boxes. Shine look is None (the
-default), Gloss cap, Gloss fade, Glass orb, Frosted glass, Fluid glass, Bevel or Rim light: one overlay over the
-whole of every button (`NS.Shine.Apply`; owner, 2026-10-21: the plate, the icon and the label's chip,
+pairs `shineTint`, `shineBloomA`, `shineBloomB` with their Use class color boxes. Shine look is None,
+Gloss cap, Gloss fade, Glass orb, Frosted glass, Fluid glass, Bevel or Rim light (a pad starts on Gloss fade, a dial on Glass orb;
+owner, 2026-10-22): one overlay over the whole of every button (`NS.Shine.Apply`; owner, 2026-10-21: the plate, the icon and the label's chip,
 whatever the Button style), in three pieces so a wide button keeps the look's thin edges and an
 icon-only button is the art whole, above the icon and below the padlock, the label, the send flash and
 the hover.
-Shine strength (0 to 100, step 5, default 85) is its opacity and Shine tint colors its light (its shade
-stays dark). Strength and Tint are grayed out at None; Bloom color A and B (pink and mint) color Fluid
+Shine strength (0 to 100, step 5; default 80 on a pad, 85 on a dial) is its opacity and Shine color colors its light (its shade
+stays dark). Strength and Shine color are grayed out at None; Bloom color A and B (pink and mint) color Fluid
 glass's two blooms and show only under it, through `shownWhen` (options-ui-§22). Each pad keeps its own; the Dial page's
 Wheel tab has the same heading for a dial.
 
@@ -811,19 +834,19 @@ Groups   Show groups as (Categories or Flat), then Add group (top-level groups o
          dial's groups as a drag-to-reorder list with a remove glyph (its priority order, spec §7;
          it takes the group off the dial and asks nothing)
 Layout and animation
-         Shape and size (slices per ring, Auto by default; ring radius; then slice gap alone),
+         Shape and size (slices per ring, Auto by default; ring radius; then slice spacing alone),
          Position (open at, X and Y and Reset this dial's position), then Open and Close (each
          Style, Duration and, on Slide, Direction)
 Wheel    Slices (Slice color, the slices' fill; Highlight color, the hovered slice's fill), Shine
-         (Shine look, Shine strength, Shine tint, Bloom color A and B), Hub (Hub style, Hub size,
-         Backdrop color), Hub border (Hub border size, Hub border color), Hub circle (Circle
-         size, Line width, Circle color) and Pointer (Show pointer, size, offset, color), each
+         (Shine look, Shine strength (%), Shine color, Bloom color A and B), Hub (Hub style, Hub size,
+         Backdrop color), Hub border (Hub border thickness, Hub border color), Hub circle (Circle
+         size, Line thickness, Circle color) and Pointer (Show pointer, size, offset, color), each
          color with Use class color
 Paging   a paged ring's row under the dial: Page row (Distance below labels), Arrows (size,
-         spacing, arrow color, arrow background), Page indicator (dot size, current page width,
-         dot spacing, current page color, other pages color), Indicator border (dot border, dot
-         border color) and Indicator background (Show indicator background, Background padding,
-         Indicator background), each color with Use class color
+         spacing, arrow color, arrow background color), Page indicator (dot size, current page width,
+         dot spacing, current page color, other pages color), Indicator border (dot border
+         thickness, dot border color) and Indicator background (Show indicator background, Background padding,
+         Indicator background color), each color with Use class color
 Text     Slice labels (Show slice labels, label offset, then the labels' Font block: font, size,
          outline, color, Use class color, shadow; grayed out while slice labels are off), Group
          labels (Show group labels, the ring's title above the dial, then its Font block, grayed
@@ -871,7 +894,7 @@ Ring map stays a tab (QUI-L33).
   wedge per item from N, clockwise, evenly spaced (owner, 2026-10-22; from W since the dial polish
   before): one is the whole disc, its icon at N; two are halves, N and S; three are thirds, N then
   120 and 240 degrees; and so on, up to 12, and fewer
-  when the icons no longer fit their slices at the icon reach (the Slice gap counted; 128-pixel icons
+  when the icons no longer fit their slices at the icon reach (the Slice spacing counted; 128-pixel icons
   at radius 100 hold about four a page); or a fixed 4, 6, 8 or 12, from N: a fixed 4 places one
   item N, two N and S, three N, E and S, four N, E, S and W, and a fixed 6, 8 or 12 fills its places
   from N clockwise, the rest drawn empty (never lit, never clicked). The gap never changes a fixed count.
@@ -881,7 +904,7 @@ Ring map stays a tab (QUI-L33).
   pages; under them a gold pill marks the page shown and a gray dot each other page, and each arrow
   is a round plate in the slices' fill with a chevron, dimmed at an end. Ring radius is `dial.radius` (70 to 180
   pixels, default 120 since 2026-10-22, 100 before): the wedges' distance from the middle; the disc grows with it, keeping 20
-  pixels between a wedge's edge and its own. Slice gap (from the Slices tab, item 020) is
+  pixels between a wedge's edge and its own. Slice spacing (from the Slices tab, item 020) is
   `dial.slice.gap`, below. Open at is `dial.openAt` (its place or the cursor), the first row under
   Position. X and Y write the whole `dial.point` row; a refused offset says why and puts the box back. There is
   no depth control (owner ruling R5).
@@ -916,20 +939,20 @@ Ring map stays a tab (QUI-L33).
   automatic): a game icon is 64-pixel art, so past 64 it is upscaled and softer; at the default ring
   radius icons past about 70 pixels crowd their neighbors, and at 128 a ring wants a radius near 180.
   0 (a new dial's default) is automatic: 48 at the default radius, 0.4 of the radius (owner,
-  2026-10-22; 28 at 70, 40 at 100, 60 at 150, 72 at 180), held under a fixed wedge count to the slice's arc less the Slice gap, and within
+  2026-10-22; 28 at 70, 40 at 100, 60 at 150, 72 at 180), held under a fixed wedge count to the slice's arc less the Slice spacing, and within
   16 to 128; a value typed under 16 that is not 0 is 16. The rest is the Pad page's Icons tab.
 - **Wheel > Slices and Shine** (the Slices tab from 2026-10-21 until the settings rework of
   2026-12-09; its Slices heading was Colors): each heading's colors are composed swatch pairs with Use
   class color. Under Slices, Slice color is `dial.slice.background`, each slice's fill (dark, as the
-  disc was). The Slice gap, on Layout and animation since item 020, is `dial.slice.gap` (0 to 20 pixels, default 0; the dial
+  disc was). Slice spacing (*Slice gap* until the settings review of 2026-12-30), on Layout and animation since item 020, is `dial.slice.gap` (0 to 20 pixels, default 0; the dial
   polish, 2026-10-21, retired the Border heading): each slice moves out along its middle line and shrinks so its outer edge stays on the
   disc and a clear strip that wide parts it from its neighbors (one slice has none). Highlight color is
   `dial.slice.highlight`, the fill the slice the cursor points into takes (gold, faint), anywhere on
   the disc outside the hub's circle, moving with its slice; a click anywhere in a used slice, the
   hub's edge to the rim, sends it, and a click inside the hub's circle goes up a ring or closes (a point in a gap belongs to the slice whose bearing it is in).
   Shine (shine overlay, 2026-10-21) is `dial.slice.shine*`, the Buttons tab's heading for the dial's
-  slices, with the same looks, range, defaults and gray-outs: each slice takes its own copy of the look,
-  placed and turned with its fill (so it follows the gap, the W/E layouts and every slice count), under
+  slices, with the same looks, range and gray-outs and its own defaults (Glass orb at 85): each slice takes its own copy of the look,
+  placed and turned with its fill (so it follows the gap and every slice count), under
   the slices' icons. Each look is the spec's "Dial slices": whole-disc art, Glass orb's bead and Fluid
   glass's blooms are cut to each slice with a mask, the bead kept round at every slice count, with no
   specular dots; Bevel raises every slice the same way, in the slice's own frame (owner, 2026-10-21). A
@@ -939,26 +962,26 @@ Ring map stays a tab (QUI-L33).
   saved settings are untouched). Hub, Hub border and Hub
   circle are `dial.hub.*`, each sub-part's size beside its color: Hub style (Solid circle, the default; Hollow ring; Target, a ring with a dot; Rimmed
   disc, a filled circle on a rimmed backdrop), Hub size (24 to 80, default 32 since 2026-10-22: the backdrop's width,
-  where the slices and the pointer start), Circle size (4 to 60, default 24), Line width (1 to 6,
-  grayed out unless the style draws a ring, under Solid circle and Rimmed disc), Backdrop color, Hub border size (0 to 6, default 1; Rimmed disc
+  where the slices and the pointer start), Circle size (4 to 60, default 24), Line thickness (1 to 6,
+  grayed out unless the style draws a ring, under Solid circle and Rimmed disc), Backdrop color, Hub border thickness (0 to 6, default 1; Rimmed disc
   always draws one), Hub border color and Circle color, each with Use class color; the circle
   brightens while the cursor is on the hub. Pointer is
-  `dial.slice.pointerShow`, `pointerSize` (10 to 48, default 20), `pointerOffset` (0 to 150, 0
+  `dial.slice.pointerShow`, `pointerSize` (10 to 48, default 24), `pointerOffset` (0 to 150, default 24, 0
   automatic: just outside the hub) and `pointerColor`: the chevron that turns toward the cursor
   (`ph:caret-up`), grayed out while Show pointer is off. The hub and the pointer always draw over the
   slices.
 - **Paging** (2026-10-21): a paged ring's row under the dial. Page row's Distance below labels is
   `dial.page.offset` (0 to 80 pixels, default 6) under the labels. Arrows: Arrow size `arrowSize` (12 to 48, default
   24), Arrow spacing `arrowGap` (0 to 60, default 10) from the indicators, Arrow color `arrowColor`
-  (the chevron, gold) and Arrow background `plateColor` (the round plate, the slices' fill). Page
-  indicator: Dot size `dotSize` (2 to 20, default 6; the pill's height too), Current page width
+  (the chevron, gold) and Arrow background color `plateColor` (the round plate, the slices' fill). Page
+  indicator: Dot size `dotSize` (2 to 20, default 8; the pill's height too), Current page width
   `pillWidth` (2 to 60, default 18; the dot size makes it a plain dot), Dot spacing `dotGap` (0 to
   30, default 6), Current page color `currentColor` (gold) and Other pages color `dotColor` (gray);
   then, under Indicator background (dial polish, 2026-10-21, so the row reads on a busy scene), Show indicator background
-  `dotBackShow` (default on), Indicator background `dotBackColor` (the plates' fill) and Background
+  `dotBackShow` (default on), Indicator background color `dotBackColor` (the plates' fill) and Background
   padding `dotBackPadding` (0 to 20, default 4): a rounded strip behind the row, as wide and tall as
   the indicators and their borders plus the padding each side, its color and padding grayed out
-  while off; under Indicator border, Dot border `dotBorder` (0 to 4 pixels, default 1, 0 shows None and draws none) and Dot
+  while off; under Indicator border, Dot border thickness `dotBorder` (0 to 4 pixels, default 2, 0 shows None and draws none) and Dot
   border color `dotBorderColor` (near black, grayed out at 0): an outline around every dot and the
   pill. Each color is a composed swatch pair with Use class color.
 - **No Binding tab** (the dial rework, 2026-10-21): the key is WoW's own binding of the dial's
@@ -968,7 +991,7 @@ Ring map stays a tab (QUI-L33).
   account-wide unless the player ticks Character Specific Keybindings there, and a dial past the
   fourth place has no entry.
 - **Ring map** (the Preview tab until item 020, QUI-L08): each ring, slice by slice, with its compass word (a clock position past eight
-  wedges; the first wedge is W, under Auto and, since the dial polish, a fixed count), marking the ring the dial opens on
+  wedges; the first wedge is N at every slice count), marking the ring the dial opens on
   and the wedges that open a ring. It is a listing (owner ruling R3); the drawn dial is the
   in-game preview (test mode, Preview as…).
 
@@ -987,9 +1010,13 @@ is the stub's and no page is drawn (nor any `thank.*` row added). Two tabs, the 
 input of "why did this buff toast, or not?" is on Filter (the settings rework of 2026-12-09, P5: Where
 and Filter were two tabs until then, Filter a single row, and Mute sat on General):
 
-- **General:** Enable auto-thank (`thank.enabled`); Thank button sends (`thank.send`: Emote, Whisper,
-  Both); Whisper text (`thank.text`, its tooltip naming the tokens: *{name} is the caster, {buff} the
-  buff.*). The toast's position (`thank.position`) is a row drawn by nothing: the toast is dragged.
+- **General:** Enable auto-thank (`thank.enabled`) leads the tab with no heading, as its master switch.
+- **General > Thank button:** Thank button sends (`thank.send`: Emote, Whisper, Both); Whisper text
+  (`thank.text`, its tooltip naming the tokens: *{name} is the caster, {buff} the buff.*).
+- **General > Toast** (settings review 2026-12-30, D-1): Toast duration (`thank.duration`), Toast scale
+  (`thank.scale`), Play a sound (`thank.sound`), then the *Reset toast
+  position* button (the tab's `afterSubgroup` hook). The position itself (`thank.position`) is a row drawn
+  by nothing: the toast is dragged.
 - **Filter > Where:** one check box per content kind this client offers, in `NS.Resolver.TOKENS.content`'s order
   and labeled as the pad's situation chip (World, Dungeon, M+, Raid, ...). The kinds are
   `Settings.GroupsWhen.ContentValues()`, the When editor's own list, lifted out of `settings/Groups_When.lua`
@@ -999,7 +1026,11 @@ and Filter were two tabs until then, Filter a single row, and Mute sat on Genera
   filters by who cast the buff, then Raid buffs only (`thank.raidBuffsOnly`), whose tooltip says
   auto-thank guesses at a buff and that the list holds only raid buffs a stranger can give you. Raid
   buffs only is hidden on a client whose `THANK_RAID_BUFFS` is empty (FRB; both clients list theirs);
-  Mute stays, so the tab always draws (`untabbedSkipRender` is kept and harmless).
+  Mute stays, so the tab always draws (`untabbedSkipRender` is kept and harmless). Then Minimum buff
+  duration (`thank.minDuration`) and Thanks interval (`thank.interval`; settings review 2026-12-30, D-2).
+
+Every row but the switch is grayed while auto-thank is off, and *Whisper text* also while the button sends
+only the emote (D-16).
 
 Every write re-runs `AutoThank.Rewire` (each row's `onChange`; there is no setting-change message), so
 switching auto-thank off, or unticking the kind you are in, takes the frame's `UNIT_AURA` down at once.
@@ -1021,3 +1052,35 @@ offer the same 18 entries, in this order: None, Fade, Fan, Scale, Scale and fade
 Rotate and scale, Inward spiral, Outward spiral, Orbit, Burst, Stagger pop,
 Pop, Slide, Drop, Squash, Flip, Shatter, Flash. They are member rows, so a write rebuilds the dial and
 Restore defaults covers them.
+
+## Fixed by design
+
+What a player can see or the addon decides that has no setting on purpose, with the reason and what would
+reopen it (options-ui-§27). A row is added only with the owner's ruling; the rulings of a settings review
+(`docs/settings/<date>/`) land here. A departure from the standard is a row in
+[`ARCHITECTURE.md`](ARCHITECTURE.md#documented-deviations) instead.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| A Comms Pad's own open and close animations | `modules/Pad.lua` | none; a pad only fades in, with General > Window's fade | A pad is shown and hidden by its secure visibility driver, in combat too, and the animations play on a copy built for the dial alone | A player asks for animated pads | 2026-11-01, the owner's ruling on issue #13 (`docs/superpowers/specs/2026-11-01-open-close-animations-design.md`) |
+| How many rings deep a Comms Dial goes | `modules/Dial_Layout.lua` | one ring in Flat; in Categories the ring of groups, a group's own ring, and a third for a group inside a group | Depth follows from how the groups are nested, and there is nothing else for a setting to change | Someone names what a depth setting would change | 2026-10-13, R5 (`docs/superpowers/plans/2026-10-13-quickcomms-phase-4.md`) |
+| The ring a dial opens on when one group shows | `modules/Dial_Layout.lua` | that group's own ring, not the ring of groups | A first ring of one wedge costs a click for nothing, and the hub still goes up to it | A player asks to land on the ring of groups every time | 2026-10-13, R2 (the same plan) |
+| The padlock on a pad button and on a dial slice | `modules/Pad_Render.lua` (`Dress`'s `qcLock`), `modules/Dial_Render.lua` (`DressWedge`) | 12 px and 14 px | A bigger mark covers the label or the icon it sits on | A player cannot make out the padlock | 2026-12-31, `settings/2026-12-30` |
+| The label's distance from a pad button's edges | `modules/Pad_Render.lua` (`LABEL_INSET`, `RIGHT_INSET`, `LOCK_INSET`) | 4 px, 14 px beside a padlock | Spacing that keeps the label off the padlock | The padlock's size becomes a setting | 2026-12-31, `settings/2026-12-30` |
+| The flash of a sent, dropped or guarded callout | `modules/Pad.lua` and `modules/Dial.lua` (`FLASH_SECONDS`), `modules/Pad_Render.lua` and `modules/Dial_Render.lua` (`FLASH_ALPHA`) | 0.4 seconds at 45% | A longer flash runs into the next press, which the spam guard allows after 0.6 seconds | A player asks for a longer or stronger flash | 2026-12-31, `settings/2026-12-30` |
+| How long a dropped callout stays marked on a dial slice | `modules/Dial.lua` (`Dial.DROP_SECONDS`) | 5 seconds | The dial closes on a send, so the mark has to outlast opening it again | A dial can stay open after a send | 2026-12-31, `settings/2026-12-30` |
+| How long the *After sending* glow runs | `modules/Glow.lua` (`Glow.SEND_SECONDS`) | 1.5 seconds | It marks one send, and a longer one would still run when the next callout goes out | A player asks for a longer glow | 2026-12-31, `settings/2026-12-30` |
+| The wait before a callout counts as dropped | `modules/SendEngine_Guard.lua` (`G.ECHO_WINDOW`) | 1.5 seconds | The measured round trip is 0.5 to 0.75 seconds, and a shorter wait reports false drops | False or late drop notes are reported | 2026-12-31, `settings/2026-12-30` |
+| The size of the tags on the dial's hub | `modules/Dial_Render.lua` (`HUB_LABEL`) | 10 points | The hub can be 24 px wide, and a bigger tag does not fit | The tags move off the hub | 2026-12-31, `settings/2026-12-30` |
+| How strongly the hub is drawn, at rest and pointed at | `modules/Dial_Render.lua` (`HUB_REST`, `HUB_LIT`) | 80% and 100% | The step between them shows that the hub can be clicked, and equal values would remove it | The hub gets another sign that it can be clicked | 2026-12-31, `settings/2026-12-30` |
+| The thank toast's icon, inset and button | `modules/AutoThank_Toast.lua` (`ICON`, `INSET`, `BUTTON_W`, `BUTTON_H`) | 32 px, 12 px, 64 by 22 px | Inner layout that has to add up. Toast scale sizes the whole | The toast gains a second line or button | 2026-12-31, `settings/2026-12-30` |
+| The thank toast's fade at the end | `core/Constants.lua` (`C.THANK.FADE`) | the last 2 seconds | It has to stay shorter than the shortest Toast duration, 3 seconds | The library's toast gains a fade | 2026-12-31, `settings/2026-12-30` |
+| The gap between two thank toasts | `core/Constants.lua` (`C.THANK.GAP`) | 1.5 seconds | It spreads a raid's worth of buffs out | A player reports late toasts | 2026-12-31, `settings/2026-12-30` |
+| Thank toasts on screen, waiting, and taken after combat | `core/Constants.lua` (`C.THANK.STACK`, `MAX_QUEUE`, `COMBAT_QUEUE`) | 3, 5 and 10 | More would cover the pad and thank for buffs long past | A player reports missing toasts | 2026-12-31, `settings/2026-12-30` |
+| How long a burst of situation changes is gathered | `modules/Situation.lua` (`COALESCE`) | 0.1 seconds | It joins events the client sends together, and has no player meaning | Pads are seen to lag a zone change | 2026-12-31, `settings/2026-12-30` |
+| When lockdown is read again after it lifts | `modules/Restrictions.lua` (`LIFT_DELAY`) | 1 second | The client clears its flag late | The client clears the flag on time | 2026-12-31, `settings/2026-12-30` |
+| When the first-run skin picker shows after login | `core/SkinSetup.lua` (`PICKER_DELAY`) | 2 seconds | It waits for the login burst, once per profile | The picker is seen behind a login window | 2026-12-31, `settings/2026-12-30` |
+| The most slices on a ring | `modules/Dial_Layout.lua` (`DL.MAX_SLICES`, `DL.KEYS`) | 12, or 8 on a ring that opens others | The slice art is drawn for 1 to 12, and a ring that opens others has eight places | The art gains more slices | 2026-12-31, `settings/2026-12-30` |
+| The number keys that pick a slice | `modules/Dial_Layout.lua` (`DL.KEYS`) | 1 to 8 | They match the eight places of a ring that opens others | A player asks for keys 9 to 12 | 2026-12-31, `settings/2026-12-30` |
+| The size of the Preview as window | `modules/PreviewWindow.lua` (`WIDTH`) | 362 px wide | One list and one button, laid out as a unit | The window gains a second row | 2026-12-31, `settings/2026-12-30` |
+| The size of the callout editor | `settings/CalloutPopup.lua` (`WIDTH`) | 560 px wide, as tall as its rows | A form laid out as a unit, over the settings window | The editor gains a second column | 2026-12-31, `settings/2026-12-30` |

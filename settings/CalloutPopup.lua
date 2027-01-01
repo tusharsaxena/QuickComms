@@ -148,7 +148,10 @@ end
 -- Put every control and line the popup draws back to the draft (a draft write is no seam write, so
 -- nothing else refreshes them).
 local function refresh()
-    for _, fn in ipairs(ctx and ctx.refreshers or {}) do pcall(fn) end
+    for _, fn in ipairs(ctx and ctx.refreshers or {}) do
+        local ok, err = pcall(fn)
+        if not ok then NS.DebugError("Cfg", "callout editor refresh", err) end
+    end
 end
 
 local function put(field, value, row)
@@ -416,7 +419,10 @@ function onRelease(w, fn)
         releasing[w] = list
         NS.SkinOnRelease(w, function()
             releasing[w] = nil
-            for _, f in ipairs(list) do pcall(f) end
+            for _, f in ipairs(list) do
+                local ok, err = pcall(f)
+                if not ok then NS.DebugError("Cfg", "callout editor release", err) end
+            end
         end)
     end
     list[#list + 1] = fn

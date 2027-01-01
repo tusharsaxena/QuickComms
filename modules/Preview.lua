@@ -58,6 +58,7 @@ function P.SetTestMode(on)
         end
         if fighting() then
             NS.Print(L["Test mode is not available in combat."])
+            NS.Debug("Pad", "test mode refused: in combat")
             return false
         end
     end
@@ -260,6 +261,7 @@ function P.SetPreviewAs(key)
         end
         if fighting() then
             NS.Print(L["Preview is not available in combat."])
+            NS.Debug("Pad", "preview %s refused: in combat", want)
             return false
         end
         State.testMode = nil
@@ -401,7 +403,7 @@ function P.SetEditPreview(gid, quiet)
     if gid ~= nil and (NS.IsStoodDown() or fighting()) then return false end
     local started = gid ~= nil and State.editPreview == nil
     State.editPreview = gid
-    NS.Debug("Pad", "edit preview %s", tostring(gid or "off"))
+    NS.Debug("Pad", "edit preview %s", gid or "off")
     announce()
     if started and not quiet then NS.Print(L["Previewing: %s (editing)"]:format(P.Label(P.EDIT))) end
     return true

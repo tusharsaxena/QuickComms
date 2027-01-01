@@ -58,14 +58,14 @@ when capture is off.
 must pass under both kit profiles, so a scenario whose shape the client's seed data would decide
 pins that shape by hand:
 
-| Scenario | What it shows | Ceiling | Retail, 2026-12-08 | WoW Forever, 2026-12-08 |
+| Scenario | What it shows | Ceiling | Retail, 2026-12-31 | WoW Forever, 2026-12-31 |
 |---|---|---|---|---|
 | `bracketCaptureOff` | the gated bracket shape, capture off, notes nothing and allocates nothing | 0 bytes, 0 notes | 0.0 B | 0.0 B |
 | `dialPointerCaptureOff` | the hottest bracketed path, the open dial's pointer `OnUpdate`, capture off | 1 KiB, 0 notes | 224.0 B | 224.0 B |
 | `dialPointerNoHarness` | the same path on an instance with no Perf library; the run fails if capture off allocates more (zero overhead, performance-§9) | 1 KiB, 0 notes | 224.0 B | 224.0 B |
-| `padRebuild12` | a 12-button pad built from its plan and applied, capture on | 85 KiB, 3 notes (raised from 69 KiB for the combined actions' per-action lists, 2026-11-11) | 86688.1 B (352 B under the ceiling; see below) | 80088.9 B |
-| `dialOpenClose` | dial `d2` pinned to two six-callout groups, so it opens onto a ring of groups; opened, one pointer frame (which lights a slice and shows its wedge's tooltip), closed | 52 KiB, 1 note | 45924.9 B (most of it the capture and the mock's tables, `tests/perf.lua`) | 45924.9 B |
-| `dialOpenCloseRing` | the same with `d2` pinned to one twelve-callout group, so it opens straight onto a callout ring | 183 KiB, 1 note | 186762.1 B (twelve slices captured onto the ghost per open and close, against the groups ring's two) | 186762.1 B |
+| `padRebuild12` | a 12-button pad built from its plan and applied, capture on | 85 KiB, 3 notes (raised from 69 KiB for the combined actions' per-action lists, 2026-11-11) | 81724.3 B | 78477.1 B |
+| `dialOpenClose` | dial `d2` pinned to two six-callout groups, so it opens onto a ring of groups; opened, one pointer frame (which lights a slice and shows its wedge's tooltip), closed | 52 KiB, 1 note | 46390.1 B (most of it the capture and the mock's tables, `tests/perf.lua`) | 46230.1 B |
+| `dialOpenCloseRing` | the same with `d2` pinned to one twelve-callout group, so it opens straight onto a callout ring | 183 KiB, 1 note | 186746.6 B (twelve slices captured onto the ghost per open and close, against the groups ring's two) | 186746.6 B |
 | `situationRefresh` | a situation read whose signature did not move | 2 KiB, 1 note | 2016.0 B | 2016.0 B |
 
 The ceilings are the headless mock's figures, rounded up to the next KiB; its catch-all methods allocate a closure per call, so compare runs with runs, never with the client.
@@ -114,15 +114,21 @@ empty table per captured texture (QCS-12): Retail's default 47333.7 -> 45925.7 B
 the ceiling unchanged) and the new `dialOpenCloseRing` (one group, 186762.1 B, its ceiling the next
 KiB up), and the perf suite runs under both profiles.
 
-**The 2026-12-08 record (QCS-13, review F-003).** The table above is one fresh run of each profile,
+**The 2026-12-08 record (QCS-13, review F-003).** The table above was then one fresh run of each profile,
 `lua tests/perf.lua` and `KA0S_KIT_CLIENT=forever lua tests/perf.lua`, at the QCS-14 commit; the
 figures it replaced were Retail's alone, `padRebuild12`'s from 2026-11-15 (86193.5 B). `padRebuild12`
-has crept 494.6 B since then and now sits 352 B (0.4%) under its 85 KiB ceiling on Retail; WoW Forever's
-run of the same pinned pad is 80088.9 B. The ceiling stays where it is: it was set on 2026-11-11 to the
+had crept 494.6 B since then and sat 352 B (0.4%) under its 85 KiB ceiling on Retail; WoW Forever's
+run of the same pinned pad was 80088.9 B. The ceiling stays where it is: it was set on 2026-11-11 to the
 per-action design's own cost (one set of action lists per slot, spec §3), and nothing since has added a
 per-slot list. The headroom is the point of a ceiling, not a margin to spend: the next change that takes
 the scenario over 87040 B fails the suite, and that rise is a finding to bisect and cut, as on
 2026-10-25, 2026-10-31 and 2026-11-11, never a reason to raise the ceiling unexamined.
+
+**The 2026-12-17 re-measure (the 2.1.0 gate).** `padRebuild12` had risen to 90312.1 B, over its ceiling.
+Bisected from 2.0.0: the wordings (QC-1) built two lists a slot, and each new built-in set was one more
+group judged a rebuild. Counting wordings without a list, and listing a When's matched rows only once it
+has matched, took it to 82312.1 B on Retail and 79064.9 B on WoW Forever. The table above is a fresh run
+of each profile on 2026-12-31. No ceiling moved.
 
 ### Frame budgets (performance-§13)
 

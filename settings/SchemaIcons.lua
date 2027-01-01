@@ -7,9 +7,9 @@ local _, NS = ...
 --
 --     Size and crop   Icon size, Zoom (a dial's: Size, offset and crop, with Icon offset beside Icon
 --                     size, item 020 QUI-L27)
---     Color           Desaturate, Icon opacity, then Tint and its Use class color companion
+--     Color           Desaturate, Icon opacity, then Icon color and its Use class color companion
 --     Border          the composed block (O.BorderGroup with its Show border toggle, options-ui-§16)
---     Icon glow       Glow, Glow when, Glow style, then Glow color and its Use class color companion,
+--     Icon glow       Show glow, Glow when, Glow style, then Glow color and its Use class color companion,
 --                     then Glow X offset, Glow Y offset (always drawn, right after Glow color; owner
 --                     request 2026-10-20, they closed the tab until then). Headed Glow, with the
 --                     offsets under their own Offset heading, until item 020 (QUI-L13, L14)
@@ -52,28 +52,28 @@ NS.addon.Settings.GLOW_STYLES = STYLES
 
 -- Each knob's heading, label and tooltip, keyed by its defaults/Icons.lua entry.
 local KNOB_TEXT = {
-    pixelLines = { L["Pixel border"], L["Lines"], L["How many lines run around the icon. Pixel border only."] },
+    pixelLines = { L["Pixel border"], L["Lines"], L["How many lines run around the icon."] },
     pixelFrequency = { L["Pixel border"], L["Line speed"],
-        L["How fast the lines run around the icon. Higher is faster. Pixel border only."] },
-    pixelLength = { L["Pixel border"], L["Line length (0 = automatic)"],
-        L["How long each line is, in pixels. 0 sizes the lines from the icon. Pixel border only."] },
-    pixelThickness = { L["Pixel border"], L["Line thickness"], L["How thick each line is, in pixels. Pixel border only."] },
-    pixelBorder = { L["Pixel border"], L["Dark border"], L["Draw a dark border inside the lines. Pixel border only."] },
+        L["How fast the lines run around the icon. Higher is faster."] },
+    pixelLength = { L["Pixel border"], L["Line length (px, 0 = automatic)"],
+        L["How long each line is, in pixels. 0 sizes the lines from the icon."] },
+    pixelThickness = { L["Pixel border"], L["Line thickness (px)"], L["How thick each line is, in pixels."] },
+    pixelBorder = { L["Pixel border"], L["Dark border"], L["Draw a dark border inside the lines."] },
     autocastParticles = { L["Auto cast sparkles"], L["Sparkles"],
-        L["How many sparkles circle the icon in each ring. Auto cast sparkles only."] },
+        L["How many sparkles circle the icon in each ring."] },
     autocastFrequency = { L["Auto cast sparkles"], L["Sparkle speed"],
-        L["How fast the sparkles circle the icon. Higher is faster. Auto cast sparkles only."] },
-    autocastScale = { L["Auto cast sparkles"], L["Sparkle size"], L["How big the sparkles are. Auto cast sparkles only."] },
+        L["How fast the sparkles circle the icon. Higher is faster."] },
+    autocastScale = { L["Auto cast sparkles"], L["Sparkle scale"], L["Scales the sparkles."] },
     buttonFrequency = { L["Button (rotating rays)"], L["Ray speed"],
-        L["How fast the rays turn. Higher is faster. Button (rotating rays) only."] },
+        L["How fast the rays turn. Higher is faster."] },
     procDuration = { L["Proc (flipbook)"], L["Loop duration (seconds)"],
-        L["How many seconds one loop of the flipbook takes. Proc (flipbook) only."] },
+        L["How long one loop of the flipbook lasts."] },
     procStartAnim = { L["Proc (flipbook)"], L["Start animation"],
-        L["Play the burst that opens the proc glow when it starts. Proc (flipbook) only."] },
-    xOffset = { GLOW, L["Glow X offset"],
-        L["How far the glow reaches past the icon's sides, in pixels. Pixel border, Proc and Auto cast styles."] },
-    yOffset = { GLOW, L["Glow Y offset"],
-        L["How far the glow reaches past the icon's top and bottom, in pixels. Pixel border, Proc and Auto cast styles."] },
+        L["Play the burst that opens the proc glow when it starts."] },
+    xOffset = { GLOW, L["Glow X offset (px)"],
+        L["How far the glow reaches past the icon's sides, in pixels."] },
+    yOffset = { GLOW, L["Glow Y offset (px)"],
+        L["How far the glow reaches past the icon's top and bottom, in pixels."] },
 }
 
 -- What each kind's rows say about where the icon is.
@@ -117,10 +117,10 @@ function NS.addon.Settings.IconRows(kind, C, afterSize)
     -- A dial's Icon size takes 0, automatic (owner, 2026-10-21; the Icon offset's 0 = automatic form):
     -- the slider starts at 0 and a value under the minimum, not 0, is the minimum.
     local sizeRow = { path = P .. "size", type = "number", default = T.size, min = range.min, max = range.max, step = 1,
-        label = L["Icon size"], desc = where.size, validate = C.NUMBER, normalize = C.clamp(range.min, range.max, true) }
+        label = L["Icon size (px)"], desc = where.size, validate = C.NUMBER, normalize = C.clamp(range.min, range.max, true) }
     if range.auto then
         local within = C.clamp(range.min, range.max, true)
-        sizeRow.min, sizeRow.label, sizeRow.zeroText = D.AUTO_SIZE, L["Icon size (0 = automatic)"], L["Automatic"]
+        sizeRow.min, sizeRow.label, sizeRow.zeroText = D.AUTO_SIZE, L["Icon size (px, 0 = automatic)"], L["Automatic"]
         sizeRow.normalize = function(v)
             if v < 0.5 then return D.AUTO_SIZE end
             return within(v)
@@ -135,7 +135,7 @@ function NS.addon.Settings.IconRows(kind, C, afterSize)
     at(COLOR, { path = P .. "desaturate", type = "bool", default = T.desaturate, label = L["Desaturate"],
         desc = L["Draw the icons in gray."], validate = C.BOOL })
     at(COLOR, { path = P .. "alpha", type = "number", default = T.alpha, min = 0.1, max = 1, step = 0.05,
-        label = L["Icon opacity"], desc = L["How opaque the icons are."], validate = C.NUMBER, normalize = C.clamp(0.1, 1) })
+        label = L["Icon opacity"], desc = L["Opacity of the icons."], isPercent = true, validate = C.NUMBER, normalize = C.clamp(0.1, 1) })
 
     local spec = function(subgroup, extra)
         local s = { prefix = P, page = where.page, group = ICONS, subgroup = subgroup, defaults = T }
@@ -143,14 +143,14 @@ function NS.addon.Settings.IconRows(kind, C, afterSize)
         return s
     end
     -- Cause D7: the color's own "Use the skin's color" row (settings/SchemaMembers.lua's followRow).
-    local function follow(key, governs)
+    local function follow(key, governs, needs)
         return { path = P .. key .. "FromSkin", type = "bool", default = true, label = L["Use the skin's color"],
-            desc = L["Draw %s from the skin. The %s row keeps its value, and is not read while this is on."]:format(
-                governs:lower(), governs) }
+            desc = L["Draw the %s from the skin. The %s row keeps its value, and is not read while this is on."]:format(
+                governs:lower(), governs), needs = needs }
     end
     local composed = {
-        { COLOR, O.ColorPair(spec(COLOR, { key = "tint", label = L["Tint"],
-            extra = { follow("tint", L["Tint"]) } })) },
+        { COLOR, O.ColorPair(spec(COLOR, { key = "tint", label = L["Icon color"],
+            extra = { follow("tint", L["Icon color"]) } })) },
         { BORDER, O.BorderGroup(spec(BORDER, { show = true, fromSkin = "icon",
             extra = { follow("borderColor", L["Border color"]) } })) },
     }
@@ -183,14 +183,15 @@ function NS.addon.Settings.IconRows(kind, C, afterSize)
     end
     for _, pair in ipairs(composed) do stamp(pair[2], pair[1]) end
 
-    at(GLOW, { path = P .. "glowEnabled", type = "bool", default = T.glowEnabled, label = L["Glow"],
+    at(GLOW, { path = P .. "glowEnabled", type = "bool", default = T.glowEnabled, label = L["Show glow"],
         desc = L["Draw a glow around each icon."], validate = C.BOOL, startsLine = true })
     at(GLOW, { path = P .. "glowWhen", type = "string", default = T.glowWhen, values = WHEN_VALUES, label = L["Glow when"],
-        desc = where.when, validate = C.oneOf(WHEN_VALUES), disabledIf = glowOff })
+        desc = where.when, validate = C.oneOf(WHEN_VALUES), disabledIf = glowOff, needs = L["Show glow"] })
     at(GLOW, { path = P .. "glowType", type = "string", default = T.glowType, values = STYLE_VALUES, label = L["Glow style"],
-        desc = L["How the glow looks."], validate = C.oneOf(STYLE_VALUES), disabledIf = glowOff })
+        desc = L["How the glow looks."], validate = C.oneOf(STYLE_VALUES), disabledIf = glowOff,
+        needs = L["Show glow"] })
     stamp(O.ColorPair(spec(GLOW, { key = "glowColor", companionKey = "useClassColorGlow", label = L["Glow color"],
-        extra = { follow("glowColor", L["Glow color"]) } })), GLOW)
+        needs = L["Show glow"], extra = { follow("glowColor", L["Glow color"], L["Show glow"]) } })), GLOW)
 
     local function knobRow(knob)
         local text = KNOB_TEXT[knob.key]
@@ -198,10 +199,12 @@ function NS.addon.Settings.IconRows(kind, C, afterSize)
         local row = { path = P .. knob.key, default = knob.default, label = text[2], desc = text[3] }
         if OFFSETS[knob.key] then
             row.disabledIf = function() return glowOff() or not styles[get(P .. "glowType")] end
+            row.needs = L["Show glow, and Glow style set to Pixel border, Auto cast sparkles or Proc (flipbook)"]
         else
             local picked = {}
             for style in pairs(styles) do picked[#picked + 1] = style end
             row.shownWhen, row.disabledIf = { path = P .. "glowType", equals = picked }, glowOff
+            row.needs = L["Show glow"]
         end
         if knob.kind == "bool" then
             row.type, row.validate = "bool", C.BOOL

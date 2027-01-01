@@ -1,0 +1,37 @@
+{
+ "build": "1.60.1.71619",
+ "buildCreated": null,
+ "candidates": [
+  {
+   "id": 2981,
+   "key": "raids:2981",
+   "list": "raids",
+   "name": "Hyjal Summit",
+   "notes": [
+    "group finder: Hyjal Summit"
+   ],
+   "source": "groupfinder"
+  },
+  {
+   "id": 3052,
+   "key": "raids:3052",
+   "list": "raids",
+   "name": "The Barrow Deeps",
+   "notes": [
+    "group finder: The Barrow Deeps"
+   ],
+   "source": "groupfinder"
+  }
+ ],
+ "checked": 51,
+ "counts": {
+  "classes": 9,
+  "dungeons": 30,
+  "raids": 12
+ },
+ "date": "2026-12-31",
+ "flags": [],
+ "flavor": "forever",
+ "product": "wowf",
+ "tool": "tools/seeds/seeds.py derive"
+}

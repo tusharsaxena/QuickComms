@@ -41,8 +41,9 @@ local _, NS = ...
 -- size feeds the buttons' geometry. A button the rebuild leaves unused, and every button of a released pad,
 -- loses its glow (Glow.ReleaseFree) and is disarmed (disarmFree); one the rebuild takes back keeps its
 -- armed line until arm() gives it another (F-006); a send result starts an After sending glow (Glow.Sent).
--- A press on a placeholder or previewed button plays the same sent flash and glow on that button
--- alone (qcPreviewSent, TS-4): insecure paint, with nothing on the bus and no guard stamp.
+-- A press on a placeholder, or on a previewed button that would send, plays the same sent flash and
+-- glow on that button alone, with the send sound (qcPreviewSent, TS-4, TS-1, TS-2): insecure, with
+-- nothing on the bus and no guard stamp.
 
 NS.Pad = NS.Pad or {}
 local Pad = NS.Pad
@@ -141,8 +142,9 @@ function Pad.Cooldown(window)
 end
 
 -- A press on a placeholder or previewed button (SendEngine's echo branch, TS-4): the sent flash and
--- the After sending glow on this button alone, as a send result would paint them. Insecure paint;
--- the flash timer is the stand-down's to cancel, with the others.
+-- the After sending glow on this button alone, as a send result would paint them, with the send sound
+-- when Play a sound on send is on (TS-1). Insecure; the flash timer is the stand-down's to cancel, with
+-- the others.
 local function previewSent(btn)
     R.Flash(btn, "sent")
     NS.Glow.Sent(btn)
@@ -153,6 +155,7 @@ local function previewSent(btn)
         R.Unflash(btn)
     end, FLASH_SECONDS)
     timers[handle] = true
+    NS.PlaySendSound()
 end
 
 local function newButton(inst)
@@ -263,7 +266,7 @@ local function slotMeta(slot, preview)
     local live = not preview
     return { calloutId = slot.calloutId, surfaceId = slot.surfaceId, name = slot.name,
         chatTypes = slot.chatTypes, actions = slot.actions, locks = slot.locks,
-        skipped = slot.skipped, selfText = live and slot.selfText or nil,
+        skipped = slot.skipped, reason = slot.reason, selfText = live and slot.selfText or nil,
         echo = (preview or slot.reason == "testMode") and echoList(slot) or nil,
         echoFresh = preview and slot.echoFresh or nil,
         lockText = live and lockText or nil }
@@ -373,7 +376,7 @@ local function build(id)
     root:SetScript("OnMouseWheel", function(_, delta) Pad.Wheel(id, delta) end)
     -- Core's edge from its own table: a pad has no title band, and the owner's Shell draws one.
     NS.ApplySkin(root, NS.SKIN)
-    local inst = { id = id, root = root, buttons = NS.Pool.New(), titles = NS.Pool.New(), titleHits = NS.Pool.New(),
+    local inst = { id = id, debugKey = "pad." .. id, root = root, buttons = NS.Pool.New(), titles = NS.Pool.New(), titleHits = NS.Pool.New(),
         byCallout = {}, hover = 0, live = false }
     -- A plain BackdropTemplate child: the Header tab dresses it at every Apply. Under it, on its rect,
     -- the header's band (R5-QC1): a plain frame the library's S.TitleBar paints (R.ApplyHeaderLook).
@@ -530,12 +533,26 @@ end
 -- driver hides the pad under `/qc toggle`'s hide and when this character closed it with its X. A pad
 -- the driver is about to show from hidden fades in (LibKa0s#98, FF-2): the fader shows it at alpha 0
 -- before the driver is registered, which then keeps it shown; a pad that stays hidden is never shown.
+-- Say `text`, whether the pad shows and why not, when it changed (DC-4), and keep it for the report.
+local function traceShown(inst, text)
+    inst.visibility = text
+    NS.DebugChanged(inst.debugKey, TAG, "%s %s", inst.id, text)
+end
+
+--- Pad `id`'s last visibility words and whether it is on screen now; nil for a pad not built.
+function Pad.Visibility(id)
+    local inst = pads[id]
+    if not inst then return nil end
+    return inst.visibility, inst.root:IsShown() and true or false
+end
+
 local function finishApply(inst, id, plan, look, hstate)
     inst.mark = hstate.mark
     if inst.handle then inst.handle:SetLabel(R.StripLabel(padName(id), hstate.mark)) end
     Pad.ApplyLock()
-    local driver = PL.VisibilityDriver(NS.Setting("visibility"), look.visibility, plan.hasActive, plan.test == true,
-        not NS.SlashVerbs.PadsShown() or NS.SlashVerbs.PadClosed(id))
+    local master, hidden, closed = NS.Setting("visibility"), not NS.SlashVerbs.PadsShown(), NS.SlashVerbs.PadClosed(id)
+    local driver = PL.VisibilityDriver(master, look.visibility, plan.hasActive, plan.test == true, hidden or closed)
+    traceShown(inst, PL.VisibilityText(driver, hidden, closed, master, look.visibility))
     if not inst.root:IsShown() and NS.SendEngine.DriverShows(driver) then NS.FadeShow(inst.root) end
     NS.SendEngine.SetVisibility(inst.root, driver)
     Pad.ApplyAlpha(id)
@@ -647,7 +664,7 @@ end
 --- Make the pads match a set of plans: release every pad no plan names, then apply each plan.
 function Pad.Sync(plans)
     for id in pairs(pads) do
-        if not plans[id] then Pad.Release(id) end
+        if not plans[id] and Pad.Release(id) then traceShown(pads[id], "hidden: turned off or deleted") end
     end
     for id, plan in pairs(plans) do Pad.Apply(id, plan) end
 end
@@ -753,6 +770,7 @@ function Pad.ToggleCollapsed(id)
     if not (inst and inst.plan) then return false end
     if inCombat() then
         NS.Print(L["The pad can be minimized or expanded after combat."])
+        NS.Debug(TAG, "%s fold refused: in combat", id)
         return false
     end
     local fold = not Pad.IsCollapsed(id)
@@ -822,9 +840,7 @@ local function onSendResult(_, calloutId, surfaceId, what)
         for _, btn in ipairs(list) do R.Unflash(btn) end
     end, FLASH_SECONDS)
     timers[handle] = true
-    if what == "sent" and NS.Setting("behavior.sounds") then
-        PlaySound(SOUNDKIT and SOUNDKIT.TELL_MESSAGE or 3081, "Master")
-    end
+    if what == "sent" then NS.PlaySendSound() end
 end
 
 -- The combat edge while a pad is being dragged. The strip forgets the drag first, so its

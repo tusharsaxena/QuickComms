@@ -129,8 +129,9 @@ local function surfaces(out)
     table.sort(ids)
     for _, id in ipairs(ids) do
         local plan = plans[id]
-        out:add("Pad", "%s active=%s stale=%s lockdownChip=%s", id, table.concat(plan.order, ","),
-            stale[id] == true, plan.lockdownChip)
+        local why, shown = NS.Pad.Visibility(id)
+        out:add("Pad", "%s active=%s stale=%s lockdownChip=%s visibility=%s shown=%s", id, table.concat(plan.order, ","),
+            stale[id] == true, plan.lockdownChip, why, shown)
     end
     -- each pad's button look: its shine (the Buttons tab's Shine heading) and strength
     for _, id in ipairs(NS.Pad.Ids()) do
@@ -195,7 +196,25 @@ local function bindings(out)
     end
 end
 
--- The send engine (spec §16): the armed buttons, each with its pad, callout and escaped line; the
+-- One line per pad or dial of `plans` that holds a callout which cannot be sent, counted by why (DC-9).
+local function cannotSend(out, plans)
+    local ids = {}
+    for id in pairs(plans) do ids[#ids + 1] = id end
+    table.sort(ids)
+    for _, id in ipairs(ids) do
+        local counts, said = {}, {}
+        NS.Surfaces.EachSlot(plans[id], function(slot)
+            local why = slot.reason or "noAction"
+            if not slot.line then counts[why] = (counts[why] or 0) + 1 end
+        end)
+        for why, n in pairs(counts) do said[#said + 1] = why .. " " .. n end
+        table.sort(said)
+        if said[1] then out:add("Send", "%s cannot send: %s", id, table.concat(said, ", ")) end
+    end
+end
+
+-- The send engine (spec §16): the armed buttons, each with its pad, callout and escaped line; each
+-- surface's callouts that cannot be sent; the
 -- combat-end queue's keys; the guard; the callout cooldown (QC-3: whether the restricted snippet keeps
 -- time, and each callout still cooling down); the echo tracker's counts.
 local function send(out)
@@ -206,6 +225,8 @@ local function send(out)
         local meta = b.qcMeta or {}
         out:add("Send", "%s %s:%s %s", b:GetName(), meta.surfaceId, meta.calloutId, SE.Escaped(b))
     end
+    cannotSend(out, NS.Surfaces.Plans())
+    cannotSend(out, NS.Surfaces.DialPlans())
     out:joined("Queue", "pending", SE.Snapshot())
     local g = SE.GuardState()
     out:add("Guard", "window=%s last=%s remaining=%s", g.window, g.last, g.remaining)
@@ -218,6 +239,14 @@ local function send(out)
     local e = SE.EchoState()
     out:add("Echo", "pending=%s sent=%s dropped=%s unknownSender=%s ignored=%s", e.pending, e.sent, e.dropped,
         e.unknown, e.ignored)
+end
+
+-- Auto-thank (DC-10): whether it listens here, its bounds, what waits, and the buffs it turned down.
+local function thank(out)
+    local s = NS.AutoThank.State()
+    out:add("Thank", "listening=%s minimum=%s interval=%s buffsKnown=%s held=%s waiting=%s", s.listening, s.minimum,
+        s.interval, s.known, s.held, #NS.AutoThankToast.pending)
+    out:add("Thank", "turned down: %s", #s.refused > 0 and table.concat(s.refused, ", ") or "none")
 end
 
 --- The sections, in report order. Read at RUN time by core/DebugLogSetup.lua's descriptor.
@@ -235,6 +264,7 @@ function NS.Diagnostics.Sections()
         { "dials",        dials },
         { "bindings",     bindings },
         { "send",         send },
+        { "thank",        thank },
         -- The library's open-timer counts (DebugLogTiming 1): each timed window open and transition
         -- (NS.TimeOpen), with its first, last and largest ms. Resolved at report time.
         { "timing",       function(out)

@@ -74,15 +74,15 @@ What the addon cannot do, or does only under a condition, and why. The hub,
 
 ## Auto-thank (#19)
 
-- The buff filter is a guess: a helpful aura of a minute or more (`C.THANK.MIN_DURATION`; one with no
-  expiry never counts) cast on you by another player who is not in your group. The game has no "this was
+- The buff filter is a guess: a helpful aura of a minute or more (Minimum buff duration on the
+  Auto-thank page, `thank.minDuration`; one with no expiry never counts) cast on you by another player who is not in your group. The game has no "this was
   a gift" flag, so a long buff from a stranger that you did not want still toasts.
 - Raid buffs only lists three buffs a stranger can give you: Arcane Intellect, Power Word: Fortitude and
   Mark of the Wild (on WoW Forever every rank of the three, from its own spell tables). The ids passed in
   game on both clients (smoke THANK-7, owner, 2026-11-13). A client whose list were empty would hide the toggle (FRB); neither is
   today.
 - In combat nothing is read: a buff gained in a fight is found by a diff of your helpful auras after it,
-  so a buff gained and lost inside one fight is never seen. The 60-second minimum makes that rare.
+  so a buff gained and lost inside one fight is never seen. Minimum buff duration, a minute by default, makes that rare.
 - No toast shows in combat, and one on screen when combat starts goes away and comes back after it,
   with its full time: its Thank button is a secure frame, which the game will not let the toast move or
   hide in combat.
@@ -325,7 +325,7 @@ What the addon cannot do, or does only under a condition, and why. The hub,
   a change to the art is a re-run of the generator, never a hand edit (`DEPENDENCIES.md`).
 - `tests/perf.lua`'s byte ceilings are the headless mock's figures (its catch-all methods allocate per
   call); compare them run to run, never with the client.
-- Quick Comms bundles LibKa0s v1.145.0. LibStub keeps the highest minor of each module, so when another
+- Quick Comms bundles LibKa0s v1.152.0. LibStub keeps the highest minor of each module, so when another
   Ka0s addon loaded beside it carries a newer LibKa0s, those modules run the newer code, whatever the
-  load order. The headless suite measures v1.145.0 only. The remedy is this addon's own re-vendor
+  load order. The headless suite measures v1.152.0 only. The remedy is this addon's own re-vendor
   (`/dev-copilot:wow-revendor-libka0s`), never an edit under `libs/` (F-010).

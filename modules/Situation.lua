@@ -132,7 +132,7 @@ local function refresh(reason)
     State.situation = snap
     if sig == State.situationSignature then return false end
     State.situationSignature = sig
-    NS.Debug(TAG, "%s -> %s/%s (%s)", prev and prev.content or "none", snap.content, snap.group, tostring(reason))
+    NS.Debug(TAG, "%s -> %s/%s (%s)", prev and prev.content or "none", snap.content, snap.group, reason)
     return true, snap, prev
 end
 

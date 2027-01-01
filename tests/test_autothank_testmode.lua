@@ -122,7 +122,7 @@ test("autothank test mode: the sample never fades away while test mode is on", f
     NS.Preview.SetTestMode(true)
     local f = TH.toast:FrameFor(KEY)
     assertNil(f.qcDue, "no fade clock on the sample")
-    m.__now = m.__now + NS.Constants.THANK.DURATION * 2
+    m.__now = m.__now + NS.C.PROFILE.thank.duration * 2
     f:GetScript("OnUpdate")(f, 1)
     assertEqual(f:GetAlpha(), 1, "still at full alpha")
     assertTrue(TH.toast:FrameFor(KEY) == f, "sticky: still on screen")

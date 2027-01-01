@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2361%2F2361_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2406%2F2406_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Quick Comms: Group callouts one click or one key away](https://media.forgecdn.net/attachments/2505/600/quickcomms-showcase-webp.webp)
 
@@ -70,7 +70,9 @@ minimize button (or a left click on the header) folds the pad to its header, and
 `/reload` until you expand it. The drag strip has the
 gear, the X and a `?`, and right-clicking the strip also opens the settings. The X hides that one pad;
 `/qc show`, Show window on the minimap menu, or Show this pad on its settings page brings it back.
-`/qc toggle`, or the Toggle Comms Pads key, hides every pad until you bring them back. `/qc disable` switches the whole addon off until `/qc enable`.
+`/qc toggle`, or the Toggle Comms Pads key, hides every pad until you bring them back. A pad can also
+hide itself. Visibility on the Pad page's General tab shows it only in combat, only out of combat or only
+when a group is active, and Fade dims it out of combat or until the mouse is over it. `/qc disable` switches the whole addon off until `/qc enable`.
 
 ### The Comms Dial
 
@@ -93,7 +95,8 @@ most in), or one you pick on General → Behavior → Role, saved per character.
 ordinary groups, so change or delete what you like; Restore built-in groups puts back what you deleted.
 Right-click a group's title on a pad to edit it. The Pad and Dial pages set how each one looks, and
 New pad or New dial makes another; the first four dials each have their own key. A pad shows its groups
-as sections, one list or tabs that the mouse wheel switches. All of this is saved in a profile:
+as sections, one list or tabs that the mouse wheel switches. Hover a button or a slice to see what it
+sends; *Show callout tooltips* under General → Behavior turns that off. All of this is saved in a profile:
 `/qc profile` lists your profiles, and `/qc profile Name` switches to one.
 
 ### Test mode and Preview as
@@ -102,7 +105,7 @@ as sections, one list or tabs that the mouse wheel switches. All of this is save
 dial 1 under an amber TEST MODE strip and shows a sample thank toast, so you can place everything before
 a run. Combat ends it. To see how things look somewhere else, pick a situation in **Preview as** on the
 same tab, or type `/qc preview`; a small window switches situations or ends the preview. In test mode
-and preview a click sends nothing: the button flashes and chat shows the line it would have sent. A callout with a cooldown sweeps as it would live, and one with several wordings shows a fresh pick at each click.
+and preview a click sends nothing: the button flashes, your send sound plays if you turned it on, and chat shows the line it would have sent. A callout with a cooldown sweeps as it would live, and one with several wordings shows a fresh pick at each click. If a previewed callout would send nothing, chat tells you why, with no flash and no sound.
 Editing a group on the Groups page previews just that group. To see why a group is showing, hover the
 pad's header or the dial's middle, or type `/qc why`. That and the other read-outs (`/qc check` with a
 callout's id, `/qc probe`, `/qc preview list`) write to the debug window, where **Copy** lets you share
@@ -121,7 +124,8 @@ dial stay yours, and unticking *Use the skin's font* or *Use the skin's border* 
 
 The pads, the Preview as window, the callout editor and the debug window fade in when they open,
 and the Preview as window and the debug window fade out when they close. General → Window sets how
-long each fade takes, or turns them off; the dial keeps its own open and close animation.
+long each fade takes, or turns them off; the dial keeps its own open and close animation. *Tool window
+scale* on the same tab resizes the skin picker, the icon browser and the debug window.
 
 Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/qc` on its own (or `/qc config`) opens, and
 `/qc help` (or `/quickcomms help`) lists the commands.
@@ -143,7 +147,9 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/q
 - The text is prepared out of combat and loaded onto secure buttons, so a press sends it to the right
   channel even during a boss: say, yell, party, instance, raid, raid warning, General, emote, Smart
   group (instance, raid or party, whichever you are in) or Smart lead (raid warning when you can).
-  General falls back to say when you haven't joined it. An emote callout sends its text as a custom
+  General falls back to say when you haven't joined it. Alone, a Smart group or Smart lead callout
+  sends nothing unless you change *When you are solo* under General → Behavior: it can print the line to
+  you or send it to say. An emote callout sends its text as a custom
   emote (`/e`), on Retail and WoW Forever alike.
 - One press can do several things at once: send the line, perform one of the game's own emotes
   (`/point`, `/oom`, `/incoming`...) on your target, ping the target and mark it. "Kick on me" in party,
@@ -153,8 +159,7 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/q
 - A callout can also run a macro of your own, after everything else: type its lines into the editor's
   Macro box (`/cast [@focus] Kick`, `/use 13`, `/target`...), exactly as you would in the game's macro
   window. Nothing in braces is filled in. The macro gets whatever room the callout's other actions
-  leave of the 255 bytes; if it does not fit, it is left out and the rest still goes. A callout that
-  reaches you from someone else, through a shared or imported string, never brings its macro.
+  leave of the 255 bytes; if it does not fit, it is left out and the rest still goes.
 - You pick the emote from an A-to-Z dropdown in the callout editor; voice emotes play their sound.
   The built-in Emotes group, shown in the open world whatever your group, carries twenty: the voice
   calls first (`/incoming`, `/oom`, `/healme`...), then the social ones (`/wave`, `/thank`,
@@ -201,11 +206,13 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/q
   have extra wordings too; on an older profile they arrive only where you never edited the callout. Like
   the three above, Social waits in your groups list until you add it to a pad or dial.
 - After a press every button dims for about a second. On a boss the game quietly drops lines sent
-  faster than that, so if one never arrives you get a note in chat.
+  faster than that, so if one never arrives you get a note in chat. A callout can also play a sound as
+  it goes out: turn on *Play a sound on send* under General → Behavior, then pick the sound and the
+  volume slider it follows.
 - Text that starts with a slash command is refused: a callout's text is only ever chat. Slash commands
   go in the Macro box.
 
-## Auto-thank
+### Auto-thank
 
 When a stranger buffs you in the open world, a small toast names them and the buff, with a **Thank**
 button. Click it to `/thank` them, whisper them a thank-you ("Thanks for the {buff}, {name}!" unless you
@@ -214,13 +221,14 @@ change it), or both; leave it and it fades away. Nothing is sent unless you clic
 - It is on by default in the open world only. The **Auto-thank** settings page has two tabs. General
   turns it on or off, sets what Thank sends and holds the whisper text. Filter picks where it runs
   (dungeons, raids, battlegrounds and so on), whose buffs to mute (strangers, or your friends and
-  guild) and **Raid buffs only**.
-- A buff counts when another player outside your group casts it on you and it lasts a minute or more.
+  guild) and **Raid buffs only**. General also has the toast's duration, scale and sound.
+- A buff counts when another player outside your group casts it on you and it lasts a minute or more
+  (**Minimum buff duration** changes that).
   **Raid buffs only** narrows that to Arcane Intellect, Power Word: Fortitude and Mark of the Wild.
 - No toast shows in combat. Buffs you get during a fight are toasted after it, and a toast that is up
   when a fight starts comes back afterwards.
 - At most three toasts show at once, and the same player's same buff is not toasted again for ten
-  minutes. Drag a toast to move them; right-click one to dismiss it. Test mode shows a sample toast
+  minutes (**Thanks interval**). Drag a toast to move them; right-click one to dismiss it. Test mode shows a sample toast
   that sends nothing.
 
 ## FAQ
@@ -264,6 +272,7 @@ than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---|---|---|
+| 2.3.0 | 2027-01-02 | - Added settings for the auto-thank toast: how long it stays, its scale and a sound, plus a button that moves it back to where it started<br>- Added a minimum buff duration for auto-thank, and a setting for how long it waits before the same player and buff can show a toast again<br>- You can now pick the sound a sent callout plays and the volume slider it follows, and hear it when you click in test mode or Preview as<br>- Added a switch that hides the callout tooltips, and Tool window scale, which resizes the debug, copy, performance, icon and skin picker windows<br>- On WoW Forever, added Hyjal Summit and The Barrow Deeps to the raids in Preview as and in a group's When settings |
 | 2.2.0 | 2026-12-26 | - After a profile switch or a callout edit, pads and dials redraw one per frame instead of all at once, so the game no longer hitches<br>- Long lists on the Groups, Pad and Dial settings pages show their first screen right away and fill in the rest over the next few frames, and going back to a tab you already opened no longer rebuilds it<br>- Icons are trimmed the same way as in the other Ka0s addons, and window titles read "Quick Comms" |
 | 2.1.0 | 2026-12-17 | - A callout can carry several wordings and sends one of them at random each time, and the shipped In Group and Solo callouts now come with a few each<br>- Added a cooldown per callout, so a mashed button cannot spam chat, with a sweep on the button while it runs<br>- Two new callout actions: place a world marker, and run your own macro lines<br>- New built-in groups: Raid marks, World markers and Pings on a new profile's pad and dial, and Leader tools, Loot and status, Focus and assist and Social in your groups; the Raid group's Pull in 10 also starts the game's pull timer<br>- The pads, the Preview as window and the callout editor fade in as they open, set under General > Window |
 | 2.0.0 | 2026-12-13 | - Added WoW Forever support: the same download runs on Retail and Forever, with callouts for Forever's dungeons, raids, battlegrounds and open world<br>- A callout can send its line, perform an emote, ping your target and mark it in one press, and new profiles start with fuller Solo, In Group, Dungeon and Raid sets and a built-in Emotes group<br>- Added auto-thank: when a stranger buffs you in the open world, a toast offers to thank them, whisper them or both<br>- Added nine skins for the windows, pads and dials, picked on first login or with `/qc skin`, and open and close animations for the dial<br>- Each pad's header gained lock, settings and close buttons, and `/qc why`, `/qc check` and `/qc probe` moved to the debug window, where Copy shares what they found |

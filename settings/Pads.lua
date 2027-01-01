@@ -29,7 +29,7 @@ local _, NS = ...
 --              from Layout until 2026-10-20, and Button height, 0 automatic), Font (the buttons'
 --              labels), Background, Border, Button glow (off by default: its style and color) and
 --              Shine, each under its own heading, in the styled tabs' order (item 020, QUI-L12)
---     Icons    the buttons' icons (B9, settings/SchemaIcons.lua): Size and crop, Color (with Tint), the
+--     Icons    the buttons' icons (B9, settings/SchemaIcons.lua): Size and crop, Color (with Icon color), the
 --              composed Border block, Icon glow (its trigger, style, color and offsets), then only the
 --              selected style's knobs (none while the glow is off), each under its own heading drawn
 --              by the library

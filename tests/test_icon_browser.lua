@@ -408,8 +408,6 @@ test("icon browser: Library's glyph helpers answer as the library's, with the ad
     -- red under: keep Library's own glyph map (it reads only this addon's folder)
     local other = "Interface\\AddOns\\OutfitterReborn\\libs\\LibKa0s\\media\\icons\\star"
     assertEqual(Lib.IsGlyph(other), "star", "a glyph path at another Ka0s addon's folder")
-    assertEqual(Lib.IconColorFrom(1, 0.5, 0), "ff8000")
-    assertEqual(Lib.IconColorFrom(1, 1, 1), false, "white is none")
     assertEqual(table.concat({ Lib.IconTint(star, "ff0000") }, ","), "1,0,0")
     assertEqual(table.concat({ Lib.IconTint(SKULL, "ff0000") }, ","), "1,1,1", "a marker is never tinted")
     local ok, why = Lib.ValidIconColor("FF0000")

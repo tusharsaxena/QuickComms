@@ -1,4 +1,12 @@
 {
+  "raids:2981": {
+    "reason": "owner ruling 2026-12-31 (SEED:forever:raids:2981): a raid map (instance type 2) the group finder lists since 1.60.1.71619 (activity 1987, 20 players, level 60), which the list's rule admits (D5)",
+    "ruling": "accept"
+  },
+  "raids:3052": {
+    "reason": "owner ruling 2026-12-31 (SEED:forever:raids:3052): a raid map (instance type 2) the group finder lists since 1.60.1.71619 (activity 1988, 10 players, level 60), which the list's rule admits (D5)",
+    "ruling": "accept"
+  },
   "shipped:gone:classes:DEATHKNIGHT": {
     "reason": "owner ruling 2026-11-25 (split per client, SF-QC-01): Forever's own ChrClasses has no DEATHKNIGHT, so Forever's class list is now FOREVER_CLASSES in defaults/GameIds_Clients.lua (BY_CLIENT.forever.CLASSES), picked by Compat.ClientKey, without it; the token was taken out of that list by hand when the list split (apply could not write the old shared CLASSES), and this ruling was recorded through seeds.py rule; Retail's G.CLASSES keeps it, and G.ALL_CLASSES keeps a stored When that names it valid on Forever; kept while the frozen 2026-11-15 forever bundle still flags it",
     "ruling": "remove"
