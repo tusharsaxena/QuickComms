@@ -268,8 +268,8 @@ The release since `2.2.0-release` is in the modes as far as a mode can show it. 
 - Not in a mode, on purpose: Toast duration, because the sample stays up until test mode ends so that it can be
   placed; Minimum buff duration and Thanks interval, because they turn away a real buff and draw nothing. SREV-1,
   SREV-4 and SREV-5 check them in game.
-- A click on a placeholder or previewed button plays the flash, the glow and, with Play a sound on send on,
-  the picked sound on its channel; nothing is sent (TS-1, `test_preview`).
+- A click on a placeholder, or on a previewed button that would send, plays the flash, the glow and, with
+  Play a sound on send on, the picked sound on its channel; nothing is sent (TS-1, `test_preview`).
 
 The 2027-01-01 re-look ([`test-sim/2027-01-01/`](test-sim/2027-01-01/03_FIX_LIST.md)) covers what the same release
 added after that:

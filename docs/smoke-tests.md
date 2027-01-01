@@ -1166,16 +1166,19 @@ placeholders look the same as before.
 Result: pass (owner-marked 2026-12-10); it passed on 2026-10-23 before G-17 changed the expected result (the owner's run; client build not recorded).
 
 **PREVIEW-10. A click prints what it would send (2026-10-23, run item QC-07, SM-QC-10).** In the
-open world, with no target: `/qc preview`, pick In Group in the window. Click the Hello pad button →
-your chat frame shows a `[QC] /p Hello world!`-style line, the slash the previewed situation picks
+open world, with no target: `/qc preview`, pick any M+ entry in the window (a Dungeon entry on Forever).
+Click the In Group set's Hello button on the pad → your chat frame shows a `[QC] /p Hello!`-style line
+(one of its wordings), the slash the previewed situation picks
 and the text with its tokens filled (a callout with `{target}` shows `<target>` while you have no
-target, and your target's name once you have one; a raid marker shows as its icon). Click a dial
+target, and your target's name once you have one; a raid marker shows as its icon), then a second line
+for its emote. Click a dial
 slice → the same kind of line. Each click flashes the button or slice you clicked and no other, and
 nothing appears in party chat. A
-callout that would send nothing there (a smart-channel callout under Preview as World) prints
+callout that would send nothing there (a Smart group callout, in a group with an empty When, under
+Preview as Solo) prints
 `[QC] (nothing sent: <reason>)` with the tooltip's reason, and does not flash. `/qc test`, click a placeholder button and
 a placeholder slice → one line each: its name and `(test-mode placeholder: nothing sent)`. `/qc
-preview off`, click Hello → it really sends, as before, and prints nothing extra.
+test` again, then click a callout your pad shows live → it really sends, as before, and prints nothing extra.
 Result:
 
 **PREVIEW-11. The window and start line over the edit preview (2026-10-23, run items QF-02 and QF-07).** Out
