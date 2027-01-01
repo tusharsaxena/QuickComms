@@ -418,7 +418,7 @@ cases to `tests/test_callout_popup_tokens.lua` (168). Today
 `modules/Surfaces.lua` 1126, `modules/Pad_Render.lua` 1067, `core/Compat.lua` 1050,
 `locales/enUS_Settings.lua` 1008,
 `settings/CalloutPopup.lua` 1019, `tests/test_page_groups.lua` 1281, `tests/test_callout_popup.lua` 1239,
-`tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_autothank.lua` 1176,
+`tests/test_library.lua` 1274, `tests/wow_mock.lua` 1239, `tests/test_autothank.lua` 1179,
 `tests/test_pad.lua` 1076, `tests/test_skin_flip.lua` 1071, `tests/test_database.lua` 1029,
 `tests/test_builtins.lua` 1024; recounted 2026-12-31); `tests/test_page_groups.lua` and
 `tests/test_library.lua` are the nearest the cap, and the
