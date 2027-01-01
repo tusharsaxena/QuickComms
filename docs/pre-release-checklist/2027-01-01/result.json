@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "24e811e5894b21b4812515e116b5bf9d39ab8e49",
+  "evaluated_head": "32ac65161f11dcb39ace57d9593640828abc1408",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -17,11 +17,11 @@
     "B1": "pass",
     "B2": "pass",
     "B3": "pass",
-    "B4": "pass",
+    "B4": "not evaluated",
     "B5": "pass",
     "B6": "pass",
-    "B7": "block",
-    "B8": "block",
+    "B7": "pass",
+    "B8": "pass",
     "B9": "pass",
     "B10": "n/a",
     "B11": "block",
@@ -31,7 +31,7 @@
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
-    "B18": "pass",
+    "B18": "not evaluated",
     "W1": "warn",
     "W2": "warn",
     "W3": "warn",
@@ -55,8 +55,8 @@
     "perf_note": null
   },
   "battery": {
-    "bundle": "docs/automated-tests/20270101-124443",
-    "sha": "d23a70b21b1a15e75fd8895ae245807b785d2ee3",
+    "bundle": "docs/automated-tests/20270101-171443",
+    "sha": "fc6e1b3f08b0f7ec0e43e2928284f82ffd990e95",
     "release": "2.3.0"
   },
   "closed_deviations": [
@@ -66,7 +66,14 @@
       "read_at": "core/SkinSetup.lua:671"
     }
   ],
-  "waivers": [],
+  "waivers": [
+    {
+      "id": "B11",
+      "by": "owner",
+      "date": "2027-01-01",
+      "reason": "Owner, 2027-01-01: \"skip perf\". No further reason given."
+    }
+  ],
   "questions": [
     {
       "id": "QC-39",
@@ -992,31 +999,10 @@
       "recommendation": "Leave it for this release: no player would notice, and the change touches Lua, so the release tests would have to run again. A leave clears the docs check (B13).",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes",
+      "date": "2027-01-01",
+      "applied": true
     }
   ],
-  "steps": [
-    {
-      "id": "debug",
-      "status": "unchanged",
-      "head": "d23a70b21b1a15e75fd8895ae245807b785d2ee3",
-      "commits": []
-    },
-    {
-      "id": "version",
-      "status": "done",
-      "head": "d23a70b21b1a15e75fd8895ae245807b785d2ee3",
-      "commits": []
-    },
-    {
-      "id": "tests",
-      "status": "done",
-      "head": "24e811e5894b21b4812515e116b5bf9d39ab8e49",
-      "commits": [
-        "24e811e5894b21b4812515e116b5bf9d39ab8e49"
-      ]
-    }
-  ]
+  "steps": []
 }

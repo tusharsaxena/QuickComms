@@ -10,6 +10,11 @@ raised or lowered. No stored setting was removed, no slash verb changed, no migr
 
 | Commit | Level | Reason |
 |---|---|---|
+| 32ac6516 Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| a6cbb868 Record automated tests 20270101-171443 for 2.3.0 | none | touches only paths .pkgmeta ignores |
+| fc6e1b3f Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| e72e4936 Auto-thank: remove AT.Accept, which only the tests called | patch | player files changed, nothing new named |
+| 87b4e225 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 24e811e5 Record automated tests 20270101-124443 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | d23a70b2 PERF:tests/perf.lua:forever-raids: fit five ceilings to the two new Forever raids | none | touches only paths .pkgmeta ignores |
 | 4feae9de Pre-release: raise the five Forever work ceilings under the standing ruling | none | touches only paths .pkgmeta ignores |
@@ -102,4 +107,4 @@ Where each line comes from:
 - Callout tooltips and Tool window scale: 5c054fe6, 099fd641, 113e4bde
 - The two Forever raids: b56ef528
 
-Perf sentence: none. The perf suite ran and passed in docs/automated-tests/20270101-124443.
+Perf sentence: none. The perf suite ran and passed in docs/automated-tests/20270101-171443.
