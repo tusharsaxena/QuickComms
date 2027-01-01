@@ -212,7 +212,7 @@ Everything else is under **Settings → AddOns → Ka0s Quick Comms**, which `/q
 - Text that starts with a slash command is refused: a callout's text is only ever chat. Slash commands
   go in the Macro box.
 
-## Auto-thank
+### Auto-thank
 
 When a stranger buffs you in the open world, a small toast names them and the buff, with a **Thank**
 button. Click it to `/thank` them, whisper them a thank-you ("Thanks for the {buff}, {name}!" unless you
