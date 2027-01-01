@@ -191,7 +191,7 @@ test("settings review: [D-2] by default a 59 second buff shows no toast, a 60 se
     local AT, th = NS.AutoThank, NS.db.profile.thank
     local who = { guid = "Player-2-00000300", known = false }
     local function lasts(s, now)
-        return AT.Accept(m.addAura{ casterGUID = who.guid, duration = s }, who, th, now or 1000)
+        return AT.Verdict(m.addAura{ casterGUID = who.guid, duration = s }, who, th, now or 1000) == nil
     end
     assertFalse(lasts(59))
     assertTrue(lasts(60))
@@ -209,7 +209,7 @@ test("settings review: [D-2] both bounds move with their rows, on a write, a nam
     local AT, S = NS.AutoThank, NS.SchemaRuntime
     local who = { guid = "Player-2-00000300", known = false }
     local function lasts(s, now)
-        return AT.Accept(m.addAura{ casterGUID = who.guid, duration = s }, who, NS.db.profile.thank, now or 1000)
+        return AT.Verdict(m.addAura{ casterGUID = who.guid, duration = s }, who, NS.db.profile.thank, now or 1000) == nil
     end
     AT.Stamp(who, 1459, 1000)
     S.Set("thank.minDuration", 30)

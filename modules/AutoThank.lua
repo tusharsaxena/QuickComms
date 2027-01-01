@@ -1,6 +1,6 @@
 local _, NS = ...
 -- modules/AutoThank.lua — auto-thank (#19, spec §9): a stranger who buffs the player gets a toast
--- with a Thank button. This file holds the PURE decisions (AT.Accept, AT.Fill, AT.Macro) and the
+-- with a Thank button. This file holds the PURE decisions (AT.Verdict, AT.Fill, AT.Macro) and the
 -- per-caster cooldown map; the client is read only through NS.Compat. The Thank button's macro is
 -- the client's /thank on the caster, a whisper, or both on two lines, held to B.MAX_MACRO in total.
 -- Anti-pattern #20: the thank-you text is chat text, never a command, so a text that starts with
@@ -35,7 +35,7 @@ function AT.Stamp(caster, spellId, now)
 end
 
 -- The two bounds of a thank (Auto-thank > Filter > Casters and buffs), out of the profile and into
--- upvalues: AT.Accept runs on every UNIT_AURA (options-ui-§29). AT.Rewire reads them again on a
+-- upvalues: AT.Verdict runs on every UNIT_AURA (options-ui-§29). AT.Rewire reads them again on a
 -- thank.* write, a profile switch and the stand-up.
 local minDuration, interval = NS.C.PROFILE.thank.minDuration, NS.C.PROFILE.thank.interval
 
@@ -78,12 +78,6 @@ function AT.Verdict(aura, caster, settings, now)
     local last = State.thankCooldown[cooldownKey(caster, spellId)]
     if last and now - last < interval then return "recent", math.floor(now - last) end
     return nil
-end
-
---- True when `aura` is one to thank (AT.Verdict finds nothing against it).
---- @return boolean
-function AT.Accept(aura, caster, settings, now)
-    return AT.Verdict(aura, caster, settings, now) == nil
 end
 
 -- The bytes `ch` takes once escaped: a pipe is doubled.
@@ -317,8 +311,8 @@ local function caughtUp(fmt, ...)
 end
 
 --- Catch a dirty known set up: every helpful aura the player holds that the set lacks, the newest
---- C.THANK.COMBAT_QUEUE first, is offered when it passes AT.Accept; an expired aura or an unreadable
---- caster drops quietly. Does nothing when the set is clean, while fighting, when auto-thank is off
+--- C.THANK.COMBAT_QUEUE first, is offered when AT.Verdict finds nothing against it; an expired
+--- aura or an unreadable caster drops quietly. Does nothing when the set is clean, while fighting, when auto-thank is off
 --- here, or while the read is still restricted (the set stays dirty). With no baseline (a restricted
 --- snapshot, State.thankNeedsBaseline) it only re-snapshots, so a login or /reload never bursts.
 --- @return boolean diffed

@@ -1,5 +1,5 @@
 -- tests/test_autothank.lua — modules/AutoThank.lua (#19, spec §9): which of the player's new buffs are
--- thanked (AT.Accept), the thank-you line (AT.Fill) and the Thank button's macro (AT.Macro).
+-- thanked (AT.Verdict), the thank-you line (AT.Fill) and the Thank button's macro (AT.Macro).
 
 local T = _G.QUICKCOMMS_TEST
 local test, assertEqual, assertNil, assertTrue, assertFalse =
@@ -27,6 +27,9 @@ local function caster(over)
     return c
 end
 
+--- Whether AT.Verdict finds nothing against thanking `aura`.
+local function accepts(AT, ...) return AT.Verdict(...) == nil end
+
 local function boot()
     local NS, m = T.newAddon()
     m.issecretvalue = T.isSecret
@@ -35,62 +38,62 @@ local function boot()
     return NS, m
 end
 
--- ── AT.Accept (D3) ──────────────────────────────────────────────────────────────────────────────
+-- ── AT.Verdict (D3) ──────────────────────────────────────────────────────────────────────────────
 
-test("autothank: [CA-M4-4] Accept takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)", function()
+test("autothank: [CA-M4-4] Verdict takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)", function()
     local NS = boot()
     -- red under revision 1's rule (isFromPlayerOrPlayerPet must be false)
-    assertTrue(NS.AutoThank.Accept(aura(), caster(), settings(), 1000))
+    assertTrue(accepts(NS.AutoThank, aura(), caster(), settings(), 1000))
 end)
 
-test("autothank: [CA-M4-4] Accept rejects a harmful aura, an NPC's, no caster, and anything not plainly true", function()
+test("autothank: [CA-M4-4] Verdict rejects a harmful aura, an NPC's, no caster, and anything not plainly true", function()
     local NS = boot()
     local AT = NS.AutoThank
-    assertFalse(AT.Accept(aura{ isHelpful = false }, caster(), settings(), 1000), "harmful")
-    assertFalse(AT.Accept(aura{ isHelpful = T.secret(true) }, caster(), settings(), 1000), "a secret isHelpful")
-    assertFalse(AT.Accept(aura{ isFromPlayerOrPlayerPet = false }, caster(), settings(), 1000), "an NPC's")
-    assertFalse(AT.Accept(aura{ isFromPlayerOrPlayerPet = T.secret(true) }, caster(), settings(), 1000), "secret")
-    assertFalse(AT.Accept(aura(), nil, settings(), 1000), "no readable caster")
-    assertFalse(AT.Accept(T.secret(aura()), caster(), settings(), 1000), "a secret aura is never indexed")
-    assertFalse(AT.Accept(nil, caster(), settings(), 1000), "no aura")
+    assertFalse(accepts(AT, aura{ isHelpful = false }, caster(), settings(), 1000), "harmful")
+    assertFalse(accepts(AT, aura{ isHelpful = T.secret(true) }, caster(), settings(), 1000), "a secret isHelpful")
+    assertFalse(accepts(AT, aura{ isFromPlayerOrPlayerPet = false }, caster(), settings(), 1000), "an NPC's")
+    assertFalse(accepts(AT, aura{ isFromPlayerOrPlayerPet = T.secret(true) }, caster(), settings(), 1000), "secret")
+    assertFalse(accepts(AT, aura(), nil, settings(), 1000), "no readable caster")
+    assertFalse(accepts(AT, T.secret(aura()), caster(), settings(), 1000), "a secret aura is never indexed")
+    assertFalse(accepts(AT, nil, caster(), settings(), 1000), "no aura")
 end)
 
-test("autothank: [CA-M4-4] Accept needs a duration of at least 60 s: 59 and 0 (no expiry) are refused", function()
+test("autothank: [CA-M4-4] Verdict needs a duration of at least 60 s: 59 and 0 (no expiry) are refused", function()
     local NS = boot()
     local AT = NS.AutoThank
-    assertTrue(AT.Accept(aura{ duration = 60 }, caster(), settings(), 1000), "60 passes")
-    assertFalse(AT.Accept(aura{ duration = 59 }, caster(), settings(), 1000), "59")
-    assertFalse(AT.Accept(aura{ duration = 0 }, caster(), settings(), 1000), "no expiry")
-    assertFalse(AT.Accept(aura{ duration = T.secret(3600) }, caster(), settings(), 1000), "a secret duration")
+    assertTrue(accepts(AT, aura{ duration = 60 }, caster(), settings(), 1000), "60 passes")
+    assertFalse(accepts(AT, aura{ duration = 59 }, caster(), settings(), 1000), "59")
+    assertFalse(accepts(AT, aura{ duration = 0 }, caster(), settings(), 1000), "no expiry")
+    assertFalse(accepts(AT, aura{ duration = T.secret(3600) }, caster(), settings(), 1000), "a secret duration")
 end)
 
-test("autothank: [CA-M4-4] Accept keeps a cooldown per caster and spell", function()
+test("autothank: [CA-M4-4] Verdict keeps a cooldown per caster and spell", function()
     local NS = boot()
     local AT = NS.AutoThank
     AT.Stamp(caster(), 1459, 1000)
-    assertFalse(AT.Accept(aura(), caster(), settings(), 1000 + 599), "inside the cooldown")
-    assertTrue(AT.Accept(aura(), caster(), settings(), 1000 + 600), "the cooldown has passed")
-    assertTrue(AT.Accept(aura{ spellId = 21562 }, caster(), settings(), 1001), "another spell")
-    assertTrue(AT.Accept(aura(), caster{ guid = "Player-2-0000000C" }, settings(), 1001), "another caster")
+    assertFalse(accepts(AT, aura(), caster(), settings(), 1000 + 599), "inside the cooldown")
+    assertTrue(accepts(AT, aura(), caster(), settings(), 1000 + 600), "the cooldown has passed")
+    assertTrue(accepts(AT, aura{ spellId = 21562 }, caster(), settings(), 1001), "another spell")
+    assertTrue(accepts(AT, aura(), caster{ guid = "Player-2-0000000C" }, settings(), 1001), "another caster")
 end)
 
-test("autothank: [CA-M4-4] Accept with raid-buffs-only takes only THANK_RAID_BUFFS", function()
+test("autothank: [CA-M4-4] Verdict with raid-buffs-only takes only THANK_RAID_BUFFS", function()
     local NS = boot()
     local AT = NS.AutoThank
     local only = settings{ raidBuffsOnly = true }
-    assertTrue(AT.Accept(aura{ spellId = 1459 }, caster(), only, 1000), "Arcane Intellect")
-    assertFalse(AT.Accept(aura{ spellId = 10060 }, caster(), only, 1000), "Power Infusion is no raid buff")
-    assertTrue(AT.Accept(aura{ spellId = 10060 }, caster(), settings(), 1000), "the allowlist is off")
+    assertTrue(accepts(AT, aura{ spellId = 1459 }, caster(), only, 1000), "Arcane Intellect")
+    assertFalse(accepts(AT, aura{ spellId = 10060 }, caster(), only, 1000), "Power Infusion is no raid buff")
+    assertTrue(accepts(AT, aura{ spellId = 10060 }, caster(), settings(), 1000), "the allowlist is off")
 end)
 
-test("autothank: [CA-M4-4] Accept's two mutes: strangers and known (friends and guild)", function()
+test("autothank: [CA-M4-4] Verdict's two mutes: strangers and known (friends and guild)", function()
     local NS = boot()
     local AT = NS.AutoThank
     local friend = caster{ known = true }
-    assertFalse(AT.Accept(aura(), caster(), settings{ mute = "strangers" }, 1000), "a stranger muted")
-    assertTrue(AT.Accept(aura(), friend, settings{ mute = "strangers" }, 1000), "a friend under strangers")
-    assertFalse(AT.Accept(aura(), friend, settings{ mute = "known" }, 1000), "a friend muted")
-    assertTrue(AT.Accept(aura(), caster(), settings{ mute = "known" }, 1000), "a stranger under known")
+    assertFalse(accepts(AT, aura(), caster(), settings{ mute = "strangers" }, 1000), "a stranger muted")
+    assertTrue(accepts(AT, aura(), friend, settings{ mute = "strangers" }, 1000), "a friend under strangers")
+    assertFalse(accepts(AT, aura(), friend, settings{ mute = "known" }, 1000), "a friend muted")
+    assertTrue(accepts(AT, aura(), caster(), settings{ mute = "known" }, 1000), "a stranger under known")
 end)
 
 -- ── AT.Fill ─────────────────────────────────────────────────────────────────────────────────────
@@ -331,7 +334,7 @@ local function buff(m, fields)
     return m.addAura(f)
 end
 
-test("autothank: [CA-M4-6] an added plain aura that passes Accept becomes a candidate, and is known", function()
+test("autothank: [CA-M4-6] an added plain aura that passes Verdict becomes a candidate, and is known", function()
     local NS, m, got = detecting()
     local a = buff(m)
     NS.AutoThank.OnAura("player", m.auraUpdate{ addedAuras = { a } })

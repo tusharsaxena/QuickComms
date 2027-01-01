@@ -1246,12 +1246,12 @@ Total.
 
 ### test_autothank.lua (70)
 
-- autothank: [CA-M4-4] Accept takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)
-- autothank: [CA-M4-4] Accept rejects a harmful aura, an NPC's, no caster, and anything not plainly true
-- autothank: [CA-M4-4] Accept needs a duration of at least 60 s: 59 and 0 (no expiry) are refused
-- autothank: [CA-M4-4] Accept keeps a cooldown per caster and spell
-- autothank: [CA-M4-4] Accept with raid-buffs-only takes only THANK_RAID_BUFFS
-- autothank: [CA-M4-4] Accept's two mutes: strangers and known (friends and guild)
+- autothank: [CA-M4-4] Verdict takes a stranger's helpful buff (isFromPlayerOrPlayerPet is any player's)
+- autothank: [CA-M4-4] Verdict rejects a harmful aura, an NPC's, no caster, and anything not plainly true
+- autothank: [CA-M4-4] Verdict needs a duration of at least 60 s: 59 and 0 (no expiry) are refused
+- autothank: [CA-M4-4] Verdict keeps a cooldown per caster and spell
+- autothank: [CA-M4-4] Verdict with raid-buffs-only takes only THANK_RAID_BUFFS
+- autothank: [CA-M4-4] Verdict's two mutes: strangers and known (friends and guild)
 - autothank: [CA-M4-4] Fill fills {name} and {buff}, flattens control bytes and doubles pipes
 - autothank: [CA-M4-4] Fill cuts at the budget on a UTF-8 boundary and never inside a doubled pipe
 - autothank: [CA-M4-4] Fill refuses a text that starts with / and an empty text
@@ -1266,7 +1266,7 @@ Total.
 - autothank: [CA-M4-5] a profile switch re-reads the thank settings
 - autothank: [CA-M4-5] the stand-down unregisters the frame, and the stand-up re-uses it
 - autothank: [CA-M4-5] the frame's UNIT_AURA reaches AT.OnAura with its payload
-- autothank: [CA-M4-6] an added plain aura that passes Accept becomes a candidate, and is known
+- autothank: [CA-M4-6] an added plain aura that passes Verdict becomes a candidate, and is known
 - autothank: [CA-M4-6] a full update re-snapshots the known set silently
 - autothank: [CA-M4-6] removed ids leave the known set
 - autothank: [CA-M4-6] a secret or non-table payload sets dirty and indexes nothing
