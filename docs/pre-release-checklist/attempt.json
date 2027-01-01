@@ -925,12 +925,19 @@
       "recommendation": "Leave it for this release: no player would notice, and the change touches Lua, so the release tests would have to run again. A leave clears the docs check (B13).",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes",
+      "date": "2027-01-01",
+      "applied": true
     }
   ],
   "version": null,
-  "waivers": [],
+  "waivers": [
+    {
+      "id": "B11",
+      "by": "owner",
+      "date": "2027-01-01",
+      "reason": "Owner, 2027-01-01: \"skip perf\". No further reason given."
+    }
+  ],
   "interface": null
 }
