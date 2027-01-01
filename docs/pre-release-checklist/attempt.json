@@ -912,6 +912,22 @@
       "answer": "yes, under the owner's standing ruling of 2026-12-28 on explained work counts (decided by the main session, not asked again)",
       "date": "2027-01-01",
       "applied": true
+    },
+    {
+      "id": "DEAD:modules/AutoThank.lua:Accept",
+      "asked_by": "checklist",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the auto-thank helper Accept be removed now that only tests call it, and the three comments that still name it be corrected?",
+      "evidence": "modules/AutoThank.lua:85",
+      "before": "Since DC-2 (5c31c6b8) every new buff is judged by AT.Verdict, and nothing in the addon calls AT.Accept. Two comments are now wrong: line 38 says AT.Accept runs on every UNIT_AURA, and line 320 says a caught-up buff is offered when it passes AT.Accept. Line 3 still lists it.",
+      "after": "The one-line wrapper is gone, its tests ask AT.Verdict, and the comments and docs/module-map.md name AT.Verdict. Nothing changes in game.",
+      "recommendation": "Leave it for this release: no player would notice, and the change touches Lua, so the release tests would have to run again. A leave clears the docs check (B13).",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
