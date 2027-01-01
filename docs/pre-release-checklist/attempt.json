@@ -896,6 +896,22 @@
       "answer": "yes, as recommended",
       "date": "2027-01-01",
       "applied": true
+    },
+    {
+      "id": "PERF:tests/perf.lua:forever-raids",
+      "asked_by": "settings",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the five offline performance budgets that the two new Forever raids push over be raised to fit?",
+      "evidence": "tests/perf.lua:380",
+      "before": "Since b56ef528 added Hyjal Summit and The Barrow Deeps, `KA0S_KIT_CLIENT=forever lua tests/perf.lua` reports 5 of 75 checks over, by 0.3 to 3 percent in bytes, plus 1 line and 1 API call in reportPreviewList. Retail is at 0 over, and no time budget is over.",
+      "after": "Ceilings at measured plus about 2 percent, the reason beside them: previewWindowFirstOpen 417700 to 428500 bytes, previewStart 334600 to 349800, generalPageFirstOpen 637600 to 652500, groupsEditPreviewStart 107600 to 113000, and reportPreviewList 114100 to 119000 bytes, 51 to 53 API calls, 50 to 52 lines.",
+      "recommendation": "Yes: the growth is exactly the two raids in the Preview as list, as the standing ruling on explained ceilings allows. The line count is the one ceiling that ruling does not name.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
