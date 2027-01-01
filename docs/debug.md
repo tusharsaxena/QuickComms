@@ -104,7 +104,7 @@ and the bake run inside a rebuild, which `Pad` logs.
 The owner's yes of 2026-12-31 (DC-13, `docs/debug-coverage/2026-12-31/`). These write no debug line, and a
 check does not ask for one again:
 
-- **Chat lines while no press waits for its echo** (`SE.OnChat`). A line per chat message would bury the
+- **Chat lines while no press waits for its echo** (`NS.addon.OnSendEcho`). A line per chat message would bury the
   rest; the report's `Echo` line counts them.
 - **An aura change with no new buff** (`AT.OnAura`). It comes many times a second, and nothing is decided.
 - **The callout editor closing, or refusing Save.** The editor shows the reason beside the box, and

@@ -612,7 +612,7 @@ body     [Name          ] [Channel       ]   the callout.* member rows' labels a
 Where an icon is picked, opened by Choose icon… (or a click on the icon) in the callout popup and on
 a group's General tab. It is not a page. Since LibKa0s v1.86.0 the browser is the library's
 (LibKa0s-IconBrowser-1.0, promoted out of this addon; its document is LibKa0s
-`docs/api/IconBrowser/version-1.3.3-docs.md`), and `settings/IconBrowser.lua` is the adapter that holds
+`docs/api/IconBrowser/version-2.4.7.1-docs.md`), and `settings/IconBrowser.lua` is the adapter that holds
 it through the major's lease (`IB.Lease`, `B.Lease()`, RV124A-QC) with this addon's spec and keeps `Settings.IconBrowser`'s surface; what follows is unchanged for
 the player. Its window is the popup's (Blizzard's `SettingsFrameTemplate`, titled "Quick Comms",
 its close X, the gold header), 560 × 594, with its own full-screen catcher in the popup's
