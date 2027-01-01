@@ -2,9 +2,9 @@
   "schema": 1,
   "addon": "QuickComms",
   "date": "2027-01-02",
-  "moment": "check",
+  "moment": "after-bump",
   "verdict": "ready",
-  "evaluated_head": "6c0948c80d1ea85ee37521710ee4c07d355d38a1",
+  "evaluated_head": "b036cf88fe91277d08dccd9cc4d1a302d7a211a2",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -25,9 +25,9 @@
     "B9": "pass",
     "B10": "n/a",
     "B11": "block",
-    "B12": "owed",
+    "B12": "pass",
     "B13": "pass",
-    "B14": "owed",
+    "B14": "pass",
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
@@ -1022,12 +1022,24 @@
   ],
   "steps": [
     {
-      "id": "docs",
+      "id": "bump",
       "status": "done",
-      "head": "6c0948c80d1ea85ee37521710ee4c07d355d38a1",
+      "head": "32da0daa8a5992e7e65d4625d273554ee5023307",
       "commits": [
-        "6c0948c80d1ea85ee37521710ee4c07d355d38a1"
+        "32da0daa8a5992e7e65d4625d273554ee5023307"
       ]
+    },
+    {
+      "id": "publish",
+      "status": "done",
+      "head": "b036cf88fe91277d08dccd9cc4d1a302d7a211a2",
+      "commits": []
+    },
+    {
+      "id": "curseforge",
+      "status": "done",
+      "head": "b036cf88fe91277d08dccd9cc4d1a302d7a211a2",
+      "commits": []
     }
   ]
 }

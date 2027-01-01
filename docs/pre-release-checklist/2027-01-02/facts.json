@@ -1,22 +1,20 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/QuickComms",
   "addon": "QuickComms",
-  "head": "6c0948c80d1ea85ee37521710ee4c07d355d38a1",
+  "head": "b036cf88fe91277d08dccd9cc4d1a302d7a211a2",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
     "slug": "tusharsaxena/QuickComms"
   },
   "branch": {
-    "current": "feat/2026-12-30-pre-release",
+    "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      " M docs/pre-release-checklist/attempt.json"
-    ],
-    "upstream": null,
-    "ahead": null,
-    "behind": null,
+    "record": [],
+    "upstream": "origin/master",
+    "ahead": 0,
+    "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
   "tag": {
@@ -26,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 89,
+  "commits_since_tag": 91,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 516,
@@ -849,10 +847,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.2.0",
+    "toc": "2.3.0",
     "at_tag": "2.2.0",
-    "readme_top": "2.2.0",
-    "readme_top_date": "2026-12-26"
+    "readme_top": "2.3.0",
+    "readme_top_date": "2027-01-02"
   },
   "proposal": {
     "base": "2.2.0",
@@ -891,6 +889,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "32da0daa8a",
+        "subject": "Release 2.3.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "bada03d4f4",
+        "subject": "Record release checklist 2027-01-02",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "6c0948c80d",
         "subject": "Docs: last sync before 2.3.0 (the chat echo handler's name, the icon browser document's version)",
@@ -1478,6 +1488,13 @@
         "markers_in_file": []
       },
       {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
         "path": "core/QuickComms.lua",
         "vendored": false,
         "debug_named": false,
@@ -2011,6 +2028,11 @@
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
       {
+        "sha": "32da0daa8a",
+        "date": "2027-01-02",
+        "subject": "Release 2.3.0"
+      },
+      {
         "sha": "e72e4936b1",
         "date": "2027-01-01",
         "subject": "Auto-thank: remove AT.Accept, which only the tests called"
@@ -2214,6 +2236,7 @@
       "core/DebugLogSetup.lua",
       "core/IconBrowserSetup.lua",
       "core/MediaSetup.lua",
+      "core/Namespace.lua",
       "core/QuickComms.lua",
       "core/SkinSetup.lua",
       "core/WidgetsSetup.lua",
