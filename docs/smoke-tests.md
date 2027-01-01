@@ -407,7 +407,7 @@ somewhere, then add a group to the pad → the pad grows upward and the strip st
 and down → the header is on top again, the strip above, and adding a group grows the pad downward
 from a top edge that stays put. A profile saved with Upward growth loads as Right and up. A pad placed
 before 2026-10-19 moves once on its first load, by up to its height (see
-`docs/known-limitations.md`); drag it back and it stays. Result: 2026-10-21, pass (the owner's run; client build not recorded).
+`docs/known-limitations.md`); drag it back and it stays. Result: pass (the owner's word, 2027-01-01)
 
 **PAD-10. Button width and the section title.** Pad → Buttons → Button width reads 100 on a new
 pad, and Layout no longer has it; drag it to 300 → wide buttons, each label on one line, running to the button's right edge with no
@@ -670,7 +670,7 @@ Out in the world, alone, the pad does not show. `/qc test` → it shows the four
 → the pad stays on screen with its header row and no buttons, and its handle reads `<name>  PREVIEW`. End the
 preview → it hides. Set its Visibility to Always → the same empty pad shows live, with no PREVIEW. Fail: a
 placeholder button left on the empty pad, a pad that vanishes under the preview, or a missing PREVIEW mark.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 ## Editors
 
@@ -1458,7 +1458,7 @@ even strip 10 pixels wide between every pair of slices, straight-edged (parallel
 slices' outer edges still on the disc; the lit slice's fill moves with it. On a one-callout Auto ring
 → the whole disc, no gap. 20 → wider strips, no Lua error. On Auto with 12 or more callouts and Slice
 gap 20 → fewer wedges a page than at 0 (the icons still fit), the rest paged; on a fixed 8 the count
-stays 8. Defaults → 0. Result: 2026-10-21, pass (the owner's run; client build not recorded).
+stays 8. Defaults → 0. Result: pass (the owner's word, 2027-01-01)
 
 **DIAL-27. Slice placement from W (dial polish, 2026-10-21).** Wheel → Wedges per ring 4, with a group
 of your own holding 1, then 2, 3 and 4 callouts (Preview as wherever it is active): 1 → its wedge W,
@@ -1699,7 +1699,7 @@ Tick Show glow → every button glows around its whole edge in Pixel border, gol
 sparkles, Button (rotating rays), Proc (flipbook) → each looks different; Glow color green → green;
 Use class color → your class color. With the Icons tab's glow on too, both glows show (one around the
 icon, one around the button) and turning either off leaves the other. A full pad glowing keeps the frame
-rate where it was; untick Show glow → every button glow stops. Result: 2026-10-21, pass (the owner's run; client build not recorded).
+rate where it was; untick Show glow → every button glow stops. Result: pass (the owner's word, 2027-01-01)
 
 ## Key bindings
 
@@ -2626,7 +2626,7 @@ the profile's (`/qc set skin.pickerSeen true`), then `/qc disable` and `/reload`
 and `/dump QuickCommsDB.global.skinNotice` prints nil. `/qc enable` → still no picker. `/reload` → the picker
 opens once, about two seconds in. Fail: a picker while disabled, a number from the dump, or no picker after
 the last reload.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 ## Animations
 
@@ -3083,7 +3083,7 @@ The two raids Forever's build 1.60.1.71619 added (owner ruling 2026-12-31, `docs
   now holds 14 raids, `Raid · Hyjal Summit` and `Raid · The Barrow Deeps` among them; pick each → the pads
   show the groups whose Content ticks Raid. Groups → pick any group → When → **Instance**: type `Hyjal`, then
   `Barrow` → each raid is suggested. On Retail, Preview as... does not list The Barrow Deeps (unchanged).
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Emotes
 
@@ -3888,7 +3888,7 @@ Forever. Hover General → Window → *Tool window scale* → "Scales this addon
 icon and skin picker windows. Separate from Master scale.", then "Default: 1." Open each: `/qc debug`, the
 console's Copy, `/qc perf`, Choose icon… in a callout's editor, and `/qc skin`. Fail: an export or simulator
 window named, one of the five missing, or a Lua error.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 ## Pending sign-off
 
@@ -4137,22 +4137,22 @@ Every new setting starts at what the addon did before it. Run each check on Reta
 
 | ID | Check | Result |
 |---|---|---|
-| SREV-1 | Auto-thank → General: Enable auto-thank, then a *Thank button* heading over Thank button sends and Whisper text, then a *Toast* heading. Set **Toast duration (seconds)** to 5 and have a stranger buff you: the toast fades over its last two seconds and is gone after five. | |
-| SREV-2 | `/qc test`, then drag the sample toast somewhere else and set **Toast scale** to 2: the toast on screen doubles at once and stays where you put it. Set it to 0.5: half size, same place. Press **Reset toast position**: the toast goes back to where it started, under the top of the screen. With the sample still up, switch to a profile that never set the scale: it goes to its normal size at once. | |
-| SREV-3 | Tick **Play a sound** in the *Toast* heading and run `/qc test`: one alert plays as the sample shows. Untick it and run it again: silent. | |
-| SREV-4 | Auto-thank → Filter → *Casters and buffs*. Set **Minimum buff duration (seconds)** to 30 and have a stranger give you a 30 second buff: a toast shows. Set it back to 60: the same buff shows none. | |
-| SREV-5 | Set **Thanks interval (seconds)** to 0 and have a stranger give you the same buff twice, with a minute between: two toasts. Set it to 600: the second shows none. | |
-| SREV-6 | General → Behavior → *Sending*. Tick **Play a sound on send** and send a callout from the pad, then from the dial: the whisper sound each time, as before. Pick another **Sound** (each entry can be heard from the list) and send again: that one plays, from both. | |
-| SREV-7 | Set **Sound channel** to Music, turn the game's music volume down to nothing and send: silent. Set it back to Master: heard. Untick **Play a sound on send**: Sound and Sound channel are gray. | |
-| SREV-8 | General → Behavior → *Pads and dials*. Untick **Show callout tooltips** and point at a pad button, then at a dial slice: no tooltip on either, and the hub still names the slice. The pad's header and the dial's hub still say why the groups show. Tick it: both tooltips are back. | |
-| SREV-9 | Auto-thank, both tabs. Untick **Enable auto-thank**: every other row goes gray, and each tooltip ends "Needs Enable auto-thank." Tick it and set **Thank button sends** to Emote: Whisper text stays gray. Set it to Both: Whisper text can be typed in. | |
-| SREV-10 | Pad → General. With **Fade** on Never, Faded opacity is gray. Set Fade to Out of combat: it comes back at once and reads as a percent. Drag it to 20%: the pad fades to that. Pad → Icons → **Icon opacity** reads as a percent too. | |
-| SREV-11 | Hover rows on Pad → Layout and Buttons and on Dial → Wheel, Paging and Text: each says what it changes, then "Default: ...", then any "Needs ...", and nothing is cut off or said twice. Compare one default with a new pad's own value. | |
-| SREV-12 | Look through the same tabs for the labels: every pixel value ends in (px) or (px, 0 = automatic), and *Section title height (px, 0 = automatic)*, the longest, is not cut off beside its slider at the settings window's own size. | |
-| SREV-13 | Untick **Show callout tooltips**, then `/qc test`: a test button on the pad and a test slice on the dial show no tooltip. `/qc preview world`: the previewed buttons and slices show none either. Tick it with the preview still on: both show theirs again. | |
-| SREV-14 | Tick **Play a sound on send**, pick a **Sound** and run `/qc test`: a click on a test button on the pad, then on a test slice on the dial, plays that sound once, on its **Sound channel**, and nothing is sent. `/qc preview world`: a click on a previewed button plays it too, and so does one while the Groups page previews the group you edit. Set **Callout cooldown** to 5 seconds and click a previewed button twice: the second click says it is still cooling down and stays silent. Put it back. Untick **Play a sound on send**: the same clicks flash and stay silent. | |
-| SREV-15 | Pad → Icons, **Show glow** on and **Glow style** on Auto cast sparkles: the row that was Sparkle size reads **Sparkle scale** on one line, still at the value it had (1 on a new pad), and the sparkles look as before. Hover it: "Scales the sparkles. Default: 1. Needs Show glow." Set it to 2: the sparkles grow. Dial → Icons reads the same. | |
-| SREV-16 | Out of a group, tick **Play a sound on send** and set Pad → Icons and Dial → Icons to **Show glow** on, **Glow when** on After sending. On the pad and on the dial, have a callout on **Smart group** and one on **Say**, in a group with an empty When, and General → **When you are solo** on Do nothing. **Preview as... → Solo**, then click the Smart group callout on the pad, then on the dial: each click prints `[QC] (nothing sent: ...)` with the reason, with no flash, no glow and no sound. Click the Say callout on both: its line is printed, the button flashes and glows, and the sound plays. `/qc test`: a click on a test button and a test slice still flashes, glows and sounds. | |
+| SREV-1 | Auto-thank → General: Enable auto-thank, then a *Thank button* heading over Thank button sends and Whisper text, then a *Toast* heading. Set **Toast duration (seconds)** to 5 and have a stranger buff you: the toast fades over its last two seconds and is gone after five. | pass (the owner's word, 2027-01-01) |
+| SREV-2 | `/qc test`, then drag the sample toast somewhere else and set **Toast scale** to 2: the toast on screen doubles at once and stays where you put it. Set it to 0.5: half size, same place. Press **Reset toast position**: the toast goes back to where it started, under the top of the screen. With the sample still up, switch to a profile that never set the scale: it goes to its normal size at once. | pass (the owner's word, 2027-01-01) |
+| SREV-3 | Tick **Play a sound** in the *Toast* heading and run `/qc test`: one alert plays as the sample shows. Untick it and run it again: silent. | pass (the owner's word, 2027-01-01) |
+| SREV-4 | Auto-thank → Filter → *Casters and buffs*. Set **Minimum buff duration (seconds)** to 30 and have a stranger give you a 30 second buff: a toast shows. Set it back to 60: the same buff shows none. | pass (the owner's word, 2027-01-01) |
+| SREV-5 | Set **Thanks interval (seconds)** to 0 and have a stranger give you the same buff twice, with a minute between: two toasts. Set it to 600: the second shows none. | pass (the owner's word, 2027-01-01) |
+| SREV-6 | General → Behavior → *Sending*. Tick **Play a sound on send** and send a callout from the pad, then from the dial: the whisper sound each time, as before. Pick another **Sound** (each entry can be heard from the list) and send again: that one plays, from both. | pass (the owner's word, 2027-01-01) |
+| SREV-7 | Set **Sound channel** to Music, turn the game's music volume down to nothing and send: silent. Set it back to Master: heard. Untick **Play a sound on send**: Sound and Sound channel are gray. | pass (the owner's word, 2027-01-01) |
+| SREV-8 | General → Behavior → *Pads and dials*. Untick **Show callout tooltips** and point at a pad button, then at a dial slice: no tooltip on either, and the hub still names the slice. The pad's header and the dial's hub still say why the groups show. Tick it: both tooltips are back. | pass (the owner's word, 2027-01-01) |
+| SREV-9 | Auto-thank, both tabs. Untick **Enable auto-thank**: every other row goes gray, and each tooltip ends "Needs Enable auto-thank." Tick it and set **Thank button sends** to Emote: Whisper text stays gray. Set it to Both: Whisper text can be typed in. | pass (the owner's word, 2027-01-01) |
+| SREV-10 | Pad → General. With **Fade** on Never, Faded opacity is gray. Set Fade to Out of combat: it comes back at once and reads as a percent. Drag it to 20%: the pad fades to that. Pad → Icons → **Icon opacity** reads as a percent too. | pass (the owner's word, 2027-01-01) |
+| SREV-11 | Hover rows on Pad → Layout and Buttons and on Dial → Wheel, Paging and Text: each says what it changes, then "Default: ...", then any "Needs ...", and nothing is cut off or said twice. Compare one default with a new pad's own value. | pass (the owner's word, 2027-01-01) |
+| SREV-12 | Look through the same tabs for the labels: every pixel value ends in (px) or (px, 0 = automatic), and *Section title height (px, 0 = automatic)*, the longest, is not cut off beside its slider at the settings window's own size. | pass (the owner's word, 2027-01-01) |
+| SREV-13 | Untick **Show callout tooltips**, then `/qc test`: a test button on the pad and a test slice on the dial show no tooltip. `/qc preview world`: the previewed buttons and slices show none either. Tick it with the preview still on: both show theirs again. | pass (the owner's word, 2027-01-01) |
+| SREV-14 | Tick **Play a sound on send**, pick a **Sound** and run `/qc test`: a click on a test button on the pad, then on a test slice on the dial, plays that sound once, on its **Sound channel**, and nothing is sent. `/qc preview world`: a click on a previewed button plays it too, and so does one while the Groups page previews the group you edit. Set **Callout cooldown** to 5 seconds and click a previewed button twice: the second click says it is still cooling down and stays silent. Put it back. Untick **Play a sound on send**: the same clicks flash and stay silent. | pass (the owner's word, 2027-01-01) |
+| SREV-15 | Pad → Icons, **Show glow** on and **Glow style** on Auto cast sparkles: the row that was Sparkle size reads **Sparkle scale** on one line, still at the value it had (1 on a new pad), and the sparkles look as before. Hover it: "Scales the sparkles. Default: 1. Needs Show glow." Set it to 2: the sparkles grow. Dial → Icons reads the same. | pass (the owner's word, 2027-01-01) |
+| SREV-16 | Out of a group, tick **Play a sound on send** and set Pad → Icons and Dial → Icons to **Show glow** on, **Glow when** on After sending. On the pad and on the dial, have a callout on **Smart group** and one on **Say**, in a group with an empty When, and General → **When you are solo** on Do nothing. **Preview as... → Solo**, then click the Smart group callout on the pad, then on the dial: each click prints `[QC] (nothing sent: ...)` with the reason, with no flash, no glow and no sound. Click the Say callout on both: its line is printed, the button flashes and glows, and the sound plays. `/qc test`: a click on a test button and a test slice still flashes, glows and sounds. | pass (the owner's word, 2027-01-01) |
 
 Owed from the settings review (2026-12-31): SREV-1 to SREV-12, new, each owed on Retail, then Forever.
 Owed from the 2026-12-31 test/sim re-look (`docs/test-sim/2026-12-31/`): SREV-13 (TS-3) and PAD-37 (TS-4), new, each
@@ -4170,14 +4170,14 @@ then on WoW Forever.
 
 | ID | Check | Result |
 |---|---|---|
-| DBG-1 | In the open world, alone, have a stranger give you Arcane Intellect, then the same again at once, then a short buff. The console reads `[Thank] <name>, spell <id>: toast offered`, then `no toast (thanked N s ago)`, then `no toast (N s, under the minimum)`. A buff of your own writes no `[Thank]` line. | |
-| DBG-2 | Join a group and let a healer renew a buff on you for a minute: one `no toast (in your group)` line per spell, not one per renewal. Walk into a dungeon: `[Thank] listening: no (dungeon is not switched on)`. Walk out: `listening: yes`. | |
-| DBG-3 | `/qc diagnostics` after DBG-1 and DBG-2: the `thank` section says whether it listens, the bounds, and the buffs turned down by reason. Run it again in combat and after `/qc disable`: it still writes both lines, with no Lua error. | |
-| DBG-4 | Alone, press a party callout on the pad, then a ping with no target, then one that needs a group. Each writes one `[Send] press` line that says where it goes and why nothing landed (`locked (...)`, `no target`, `nothing to send (solo)`). In a group, the same party callout ends `-> PARTY` and nothing more. Alone, `/qc diagnostics` counts the third one in its `cannot send` line. | |
-| DBG-5 | Close the pad with its X, then `/qc show`; set its visibility to In combat, then back to Always: the console reads `[Pad] p1 hidden: closed with its X`, `p1 shown`, `p1 shown only in combat`, `p1 shown`, one line each. `/qc diagnostics` while it is closed: the pad's line ends `visibility=hidden: closed with its X shown=false`. | |
-| DBG-6 | In combat with a training dummy, run `/qc test` and click the pad's minimize mark: besides the chat line, the console reads `test mode refused: in combat` and `p1 fold refused: in combat`. | |
-| DBG-7 | Create a callout, copy it, move it, delete it, then create and delete a group: one `[Library]` line each that says what was done. Change a callout's text: a `[Set]` line and no `[Library]` line. Delete a spare profile: `[Profile] deleted '<name>'`. | |
-| DBG-8 | Run a whole dungeon or battleground with logging on, then `/qc debug`: `shows` lines appear only when a pad's or dial's groups changed, no line repeats for the same thing, and no line reads `<secret>` where a reason should be. | |
+| DBG-1 | In the open world, alone, have a stranger give you Arcane Intellect, then the same again at once, then a short buff. The console reads `[Thank] <name>, spell <id>: toast offered`, then `no toast (thanked N s ago)`, then `no toast (N s, under the minimum)`. A buff of your own writes no `[Thank]` line. | pass (the owner's word, 2027-01-01) |
+| DBG-2 | Join a group and let a healer renew a buff on you for a minute: one `no toast (in your group)` line per spell, not one per renewal. Walk into a dungeon: `[Thank] listening: no (dungeon is not switched on)`. Walk out: `listening: yes`. | pass (the owner's word, 2027-01-01) |
+| DBG-3 | `/qc diagnostics` after DBG-1 and DBG-2: the `thank` section says whether it listens, the bounds, and the buffs turned down by reason. Run it again in combat and after `/qc disable`: it still writes both lines, with no Lua error. | pass (the owner's word, 2027-01-01) |
+| DBG-4 | Alone, press a party callout on the pad, then a ping with no target, then one that needs a group. Each writes one `[Send] press` line that says where it goes and why nothing landed (`locked (...)`, `no target`, `nothing to send (solo)`). In a group, the same party callout ends `-> PARTY` and nothing more. Alone, `/qc diagnostics` counts the third one in its `cannot send` line. | pass (the owner's word, 2027-01-01) |
+| DBG-5 | Close the pad with its X, then `/qc show`; set its visibility to In combat, then back to Always: the console reads `[Pad] p1 hidden: closed with its X`, `p1 shown`, `p1 shown only in combat`, `p1 shown`, one line each. `/qc diagnostics` while it is closed: the pad's line ends `visibility=hidden: closed with its X shown=false`. | pass (the owner's word, 2027-01-01) |
+| DBG-6 | In combat with a training dummy, run `/qc test` and click the pad's minimize mark: besides the chat line, the console reads `test mode refused: in combat` and `p1 fold refused: in combat`. | pass (the owner's word, 2027-01-01) |
+| DBG-7 | Create a callout, copy it, move it, delete it, then create and delete a group: one `[Library]` line each that says what was done. Change a callout's text: a `[Set]` line and no `[Library]` line. Delete a spare profile: `[Profile] deleted '<name>'`. | pass (the owner's word, 2027-01-01) |
+| DBG-8 | Run a whole dungeon or battleground with logging on, then `/qc debug`: `shows` lines appear only when a pad's or dial's groups changed, no line repeats for the same thing, and no line reads `<secret>` where a reason should be. | pass (the owner's word, 2027-01-01) |
 
 Owed from the debug coverage check (2026-12-31): DBG-1 to DBG-8, new, each owed on Retail, then Forever.
 
@@ -4187,4 +4187,4 @@ Owed from the debug coverage check (2026-12-31): DBG-1 to DBG-8, new, each owed 
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)
