@@ -674,7 +674,7 @@ local function onSendResult(_, calloutId, surfaceId, what)
     if what == "sent" then NS.PlaySendSound() end
 end
 
---- A press on a placeholder or previewed wedge (SendEngine's echo branch, TS-4): the sent flash and the
+--- A press on a placeholder, or on a previewed wedge that would send (SendEngine's echo branch, TS-4, TS-2): the sent flash and the
 --- After sending glow on this wedge alone, as onSendResult paints them, and the send sound when Play a
 --- sound on send is on (TS-1), with nothing on the bus.
 function Dial.PreviewSent(w)

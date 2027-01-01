@@ -41,8 +41,9 @@ local _, NS = ...
 -- size feeds the buttons' geometry. A button the rebuild leaves unused, and every button of a released pad,
 -- loses its glow (Glow.ReleaseFree) and is disarmed (disarmFree); one the rebuild takes back keeps its
 -- armed line until arm() gives it another (F-006); a send result starts an After sending glow (Glow.Sent).
--- A press on a placeholder or previewed button plays the same sent flash and glow on that button
--- alone, with the send sound (qcPreviewSent, TS-4, TS-1): insecure, with nothing on the bus and no guard stamp.
+-- A press on a placeholder, or on a previewed button that would send, plays the same sent flash and
+-- glow on that button alone, with the send sound (qcPreviewSent, TS-4, TS-1, TS-2): insecure, with
+-- nothing on the bus and no guard stamp.
 
 NS.Pad = NS.Pad or {}
 local Pad = NS.Pad

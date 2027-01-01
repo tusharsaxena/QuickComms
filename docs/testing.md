@@ -207,7 +207,8 @@ Test mode has three flavors, and each one draws through the live render path. `/
 buttons and wedges in four groups, plus the sample toast. Preview as draws the real engine's plans from
 a made-up situation. The edit preview draws the group being edited. Each builder is deterministic and
 session-only. The dial's test-mode marker is the library's TestStrip (TS-1). A click on a placeholder or
-previewed button plays the sent flash, the After sending glow (TS-4) and the send sound. `test_preview`,
+previewed button plays the sent flash, the After sending glow (TS-4) and the send sound; a previewed
+callout that would send nothing only prints why (TS-2 of 2027-01-01). `test_preview`,
 `test_edit_preview`, `test_surfaces`, `test_dial` and `test_autothank_testmode` cover them.
 
 The 2026-12-13 batch's features in test mode and the previews come from the 2026-12-14 re-look
@@ -275,6 +276,8 @@ added after that:
 
 - The send sound is heard in test mode, under Preview as and in the edit preview, and a click the preview
   cooldown holds is silent (TS-1, `test_preview`).
+- A click on a previewed callout that would send nothing prints why, with no flash, no glow and no sound, on the
+  pad and the dial (TS-2, `test_preview`).
 - Preview as lists WoW Forever's two new raids, Hyjal Summit and The Barrow Deeps, from the place list
   (`test_client_data`, FOREVER-29).
 - Not in a mode, on purpose: the debug log's and the report's new lines draw nothing (`test_debug_trace`,

@@ -847,6 +847,37 @@ test("preview: [TS-1] the send sound is heard on every preview flavor, and a cli
     assertEqual(#m.sentMacros, 0, "nothing sent")
 end)
 
+test("preview: [TS-2] a click on a previewed callout that would send nothing only says why, with no flash, no glow and no sound", function()
+    local NS, m = live()
+    local S = NS.SchemaRuntime
+    for kind, id in pairs({ pad = "p1", dial = "d2" }) do
+        assertTrue(S.Set(kind .. ".icon.glowEnabled", true, id))
+        assertTrue(S.Set(kind .. ".icon.glowWhen", "send", id))
+    end
+    assertTrue(S.Set("behavior.sounds", true))
+    local rung = 0
+    m.PlaySound = function() rung = rung + 1 end
+    m.PlaySoundFile = m.PlaySound
+    local silent = echoGroup(NS, "Incoming", "smartGroup")
+    local sends = echoGroup(NS, "Incoming", "say")
+    local function check(what, btn, felt)
+        rung, m.prints = 0, {}
+        m.__click(btn)
+        assertEqual(#m.prints, 1, what .. ": one line")
+        assertEqual(m.prints[1]:find("(nothing sent: ", 1, true) ~= nil, not felt, what .. ": and the right one")
+        -- red under: pressEcho (modules/SendEngine.lua) playing the feedback whatever the slot baked
+        assertEqual(btn.qcFlash:IsShown() == true, felt, what .. ": the sent flash")
+        assertEqual(btn.qcSending == true, felt, what .. ": the After sending glow")
+        assertEqual(rung, felt and 1 or 0, what .. ": the send sound")
+    end
+    assertTrue(NS.Preview.SetPreviewAs("world"))
+    check("pad, nothing to send", NS.Pad.ButtonsFor("p1", silent)[1], false)
+    check("dial, nothing to send", NS.Dial.WedgesFor("d2", silent)[1], false)
+    check("pad, a line to send", NS.Pad.ButtonsFor("p1", sends)[1], true)
+    check("dial, a line to send", NS.Dial.WedgesFor("d2", sends)[1], true)
+    assertEqual(#m.sentMacros, 0, "nothing sent")
+end)
+
 -- ── an empty pad (docs/test-sim/2026-12-31, TS-4; row 11 of 2026-12-09) ─────────────────────────────
 
 test("preview: [TS-4] a situation no group on the pad is for previews an empty pad, marked, with no button left behind", function()

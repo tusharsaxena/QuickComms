@@ -736,15 +736,18 @@ end
 
 -- A previewed button or wedge (disarmed, spec §13.3) or a test placeholder: the line it would have
 -- sent, its tokens filled at the click (NS.Preview.FillEcho, QC-07), or why it would send
--- nothing, printed locally, with the sent flash, glow and sound (TS-4, TS-1). No attribute is read or written, no guard stamped
--- and no echo awaited, so a press in combat stays safe.
+-- nothing, printed locally. One that would send, and a placeholder, plays the sent flash, glow and
+-- sound too (TS-4, TS-1); one that would send nothing only says why, as a live press of it does
+-- (TS-2, 2027-01-01). No attribute is read or written, no guard stamped and no echo awaited, so a
+-- press in combat stays safe.
 local function pressEcho(b, meta)
     if previewCooling(meta) then return end
     -- TS-3: a previewed callout with several wordings echoes a fresh pick at each click.
     printEcho(meta.echoFresh and meta.echoFresh() or meta.echo)
     -- The send feedback a player tunes (TS-4, TS-1): the surface's sent flash and After sending glow
     -- on this button alone, and the send sound. Insecure; no SEND_RESULT, no guard stamp.
-    if b.qcPreviewSent then b.qcPreviewSent(b) end
+    local feels = hasActions(meta) or meta.reason == "testMode"
+    if feels and b.qcPreviewSent then b.qcPreviewSent(b) end
 end
 
 -- The press (combined actions §4). One G.Decide, one lastSendAt stamp and one qcOnPress per press,
