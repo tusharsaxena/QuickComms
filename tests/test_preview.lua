@@ -858,7 +858,7 @@ test("preview: [TS-2] a click on a previewed callout that would send nothing onl
     local rung = 0
     m.PlaySound = function() rung = rung + 1 end
     m.PlaySoundFile = m.PlaySound
-    local silent = echoGroup(NS, "Incoming", "smartGroup")
+    local silent, silentGroup = echoGroup(NS, "Incoming", "smartGroup")
     local sends = echoGroup(NS, "Incoming", "say")
     local function check(what, btn, felt)
         rung, m.prints = 0, {}
@@ -875,6 +875,21 @@ test("preview: [TS-2] a click on a previewed callout that would send nothing onl
     check("dial, nothing to send", NS.Dial.WedgesFor("d2", silent)[1], false)
     check("pad, a line to send", NS.Pad.ButtonsFor("p1", sends)[1], true)
     check("dial, a line to send", NS.Dial.WedgesFor("d2", sends)[1], true)
+    -- A combined callout whose text has nowhere to go still pings, so its click is felt.
+    local mixed = echoGroup(NS, "Incoming", "smartGroup")
+    assertTrue(S.Set("callout.ping", "attack", mixed))
+    rung, m.prints = 0, {}
+    local btn = NS.Pad.ButtonsFor("p1", mixed)[1]
+    m.__click(btn)
+    assertEqual(#m.prints, 2, "one line for each action")
+    -- red under: pressEcho staying silent because one of the actions was skipped
+    assertEqual(btn.qcFlash:IsShown() == true, true, "one action of two would act: the sent flash")
+    assertEqual(rung, 1, "and the send sound")
+    -- The edit preview rules on its own plan, the same way.
+    assertTrue(NS.Preview.SetPreviewAs("off"))
+    assertTrue(NS.Preview.SetEditPreview(silentGroup))
+    -- red under: pressEcho playing the feedback for every press in the edit preview
+    check("edit preview, nothing to send", NS.Pad.ButtonsFor("p1", silent)[1], false)
     assertEqual(#m.sentMacros, 0, "nothing sent")
 end)
 

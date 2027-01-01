@@ -1170,12 +1170,13 @@ open world, with no target: `/qc preview`, pick In Group in the window. Click th
 your chat frame shows a `[QC] /p Hello world!`-style line, the slash the previewed situation picks
 and the text with its tokens filled (a callout with `{target}` shows `<target>` while you have no
 target, and your target's name once you have one; a raid marker shows as its icon). Click a dial
-slice → the same kind of line. Nothing appears in party chat, and no button flashes as sent. A
+slice → the same kind of line. Each click flashes the button or slice you clicked and no other, and
+nothing appears in party chat. A
 callout that would send nothing there (a smart-channel callout under Preview as World) prints
-`[QC] (nothing sent: <reason>)` with the tooltip's reason. `/qc test`, click a placeholder button and
+`[QC] (nothing sent: <reason>)` with the tooltip's reason, and does not flash. `/qc test`, click a placeholder button and
 a placeholder slice → one line each: its name and `(test-mode placeholder: nothing sent)`. `/qc
 preview off`, click Hello → it really sends, as before, and prints nothing extra.
-Result: 2026-10-24, pass (the owner's run; client build not recorded).
+Result:
 
 **PREVIEW-11. The window and start line over the edit preview (2026-10-23, run items QF-02 and QF-07).** Out
 of combat, `/qc debug` on, Preview while editing ticked: Settings → Groups → a group of yours → chat
@@ -4038,6 +4039,8 @@ Owed from the 2026-12-16 test/sim re-look (`docs/test-sim/2026-12-16/`): PAD-34 
 Owed from the window-titles run (2026-12-18, WT-QC, Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`): PREVIEW-17, new, owed on Retail, then Forever. The quoted titles in the callout popup, icon browser and preview checks are amended to the bare name; their passes stand for everything else they check.
 
 Owed from the 2026-12-26 test/sim re-look (`docs/test-sim/2026-12-26/`): PAD-36 (TS-1), new, owed on Retail, then Forever.
+
+Owed from the second 2027-01-01 test/sim re-look (`docs/test-sim/2027-01-01-2/`): PREVIEW-10 (TS-2) rewritten for the flash a preview click has shown since 2026-12-09, its Result cleared, owed on Retail, then Forever.
 
 Owed from the LibKa0s v1.148.0 re-vendor (2026-12-28, RV-QC, Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, `docs/revendor/2026-12-28-v1.148.0/`): FADE-10 (Tool window scale) and FADE-11 (a composed row's default sentence), new, each owed on Retail, then Forever.
 

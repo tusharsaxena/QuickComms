@@ -277,7 +277,9 @@ added after that:
 - The send sound is heard in test mode, under Preview as and in the edit preview, and a click the preview
   cooldown holds is silent (TS-1, `test_preview`).
 - A click on a previewed callout that would send nothing prints why, with no flash, no glow and no sound, on the
-  pad and the dial (TS-2, `test_preview`).
+  pad and the dial (TS-2, `test_preview`). The same case covers the edit preview, and a callout with several
+  actions, whose click is felt while one of them would act
+  ([`test-sim/2027-01-01-2/`](test-sim/2027-01-01-2/03_FIX_LIST.md)).
 - Preview as lists WoW Forever's two new raids, Hyjal Summit and The Barrow Deeps, from the place list
   (`test_client_data`, FOREVER-29).
 - Not in a mode, on purpose: the debug log's and the report's new lines draw nothing (`test_debug_trace`,
