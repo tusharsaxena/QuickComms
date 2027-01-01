@@ -10,6 +10,9 @@ raised or lowered. No stored setting was removed, no slash verb changed, no migr
 
 | Commit | Level | Reason |
 |---|---|---|
+| a63c89a4 Debug coverage check 2027-01-01, third: nothing to fix | none | touches only paths .pkgmeta ignores |
+| 574695d6 Docs: test_autothank.lua's line count | none | touches only paths .pkgmeta ignores |
+| 3ad7ad37 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 32ac6516 Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | a6cbb868 Record automated tests 20270101-171443 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | fc6e1b3f Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |

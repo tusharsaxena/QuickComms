@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/QuickComms",
   "addon": "QuickComms",
-  "head": "32ac65161f11dcb39ace57d9593640828abc1408",
+  "head": "a63c89a4399df849cd1171836dc242398868efeb",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 84,
+  "commits_since_tag": 87,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 516,
@@ -889,6 +889,24 @@
       }
     ],
     "commits": [
+      {
+        "sha": "a63c89a439",
+        "subject": "Debug coverage check 2027-01-01, third: nothing to fix",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "574695d682",
+        "subject": "Docs: test_autothank.lua's line count",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "3ad7ad37e3",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "32ac65161f",
         "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",

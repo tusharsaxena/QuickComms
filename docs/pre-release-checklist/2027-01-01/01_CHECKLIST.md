@@ -1,13 +1,13 @@
 # Quick Comms: release checklist, 2027-01-01 (check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 84 commits since. HEAD 32ac6516 on feat/2026-12-30-pre-release.
+Last release: 2.2.0-release (2026-12-26), 87 commits since. HEAD a63c89a4 on feat/2026-12-30-pre-release.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty apart from the record; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0; on `feat/2026-12-30-pre-release` |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:48 v1.152.0 = newest remote tag v1.152.0; the byte-identity test passes in the battery (B4), and libs/ has not changed since |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:48 v1.152.0 = newest remote tag v1.152.0; the byte-identity test passes in the battery (B4), and in the gate at HEAD |
 | releasing-§2.B3 | Standard reference is current | pass | TOC `X-Standard`, README badge and CLAUDE.md section present; both quirks stamps 2.154.0 = current |
-| releasing-§2.B4 | Commit gate and four-suite battery | not evaluated | The battery passes: docs/automated-tests/20270101-171443 for 2.3.0 at fc6e1b3f, lint, tests (2406 passed, 0 failed, 1 skipped), perf (75 budgets, 0 over) and complexity all `pass`; complexity warnings, blindFiles and crashedFiles 0; Forever 0 failed in its ANALYSIS.md. `holds --step tests --version 2.3.0`: holds. The commit gate was not run at HEAD, because this run was told to run no suite. Only docs changed since the battery (RESULTS.md, the bundle and docs/smoke-tests.md) |
+| releasing-§2.B4 | Commit gate and four-suite battery | pass | Commit gate run at a63c89a4: `lua tests/run.lua` and `KA0S_KIT_CLIENT=forever lua tests/run.lua` (16 shards: run.lua asks for `--jobs auto` itself), then both with `--jobs 4`: 2406 passed, 0 failed, 1 skipped each time; `ka0s-bounded luacheck .` 0 warnings, 0 errors in 212 files; `pytest tools/seeds` 20 passed. Battery: docs/automated-tests/20270101-171443 for 2.3.0 at fc6e1b3f, all four suites `pass` (perf 75 budgets, 0 over), complexity warnings, blindFiles and crashedFiles 0; Forever 0 failed in its ANALYSIS.md. `holds --step tests --version 2.3.0`: holds |
 | releasing-§2.B5 | Interface numbers current | pass | QuickComms.toc 120107, 16001; both match the numbers this run was given as Live (`retail=120107 forever=16001`, read by the chain, not confirmed by the owner in the attempt file); 16001 is also clients-§1's; README badges 12.1.7 and 1.60.1 match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, stamp 2.154.0 |
 | releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:4186 (REL-LOAD-1): `Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)`, after the tag's date, 2026-12-26 |
@@ -16,12 +16,12 @@ Last release: 2.2.0-release (2026-12-26), 84 commits since. HEAD 32ac6516 on fea
 | releasing-§2.B10 | Changed schema has an upgrade test | n/a | schema unchanged since the tag (core/Database.lua:133, 26 steps at both). modules/Library_Migrate.lua differs in two comments only. The new settings are new keys with defaults |
 | releasing-§2.B11 | Changed hot paths have a capture | block (waived by the owner 2027-01-01: "skip perf", no further reason given) | the `UNIT_AURA` handler and two tooltip fills changed since the tag; the newest capture, docs/perf-analysis/20261210-121720, is older. See below |
 | releasing-§2.B12 | Version named everywhere | owed | after the bump; TOC and README both read 2.2.0 today |
-| releasing-§2.B13 | No doc drift outside the README | block | one finding: docs/ARCHITECTURE.md:421 gives `tests/test_autothank.lua` 1176 lines; it has 1179 since e72e4936. The `AT.Accept` finding is closed: the helper, its comments and its mention in docs/module-map.md are gone (e72e4936). See below |
+| releasing-§2.B13 | No doc drift outside the README | pass | no finding. The one from the last run is fixed: docs/ARCHITECTURE.md:421 gives `tests/test_autothank.lua` 1179 lines, as counted (574695d6). See below |
 | releasing-§2.B14 | CurseForge page matches | owed | docs/curseforge.json exists; after the bump (`/dev-copilot:wow-update-curseforge-project apply`) |
 | releasing-§2.B15 | Test and sim data re-looked at | pass | docs/automated-tests/20270101-171443/ANALYSIS.md, `## Preview and simulation data`: Refreshed. docs/test-sim/2027-01-01-2/03_FIX_LIST.md has no P1 and no P2 |
 | releasing-§2.B16 | README passes wow-readme check | pass | no finding in 293 lines; Usage 1008 words in 5 sub-sections, largest 227, configuration line README.md:130; Tests badge 2406 = docs/test-cases.md Total. Read earlier today at 24e811e5; README.md has not changed since. Outline below |
 | releasing-§2.B17 | No open MUST deviation at Medium or above | pass | docs/audits/2026-12-31-2/02_DEVIATIONS.md (against v2.154.0): 0 High, 0 Medium, 2 Low |
-| releasing-§2.B18 | Log can explain a bug, no unsafe line | not evaluated | docs/debug-coverage/2027-01-01-2 found nothing to fix, but `holds --step debug` prints `e72e4936b1 changed code since docs/debug-coverage/2027-01-01-2: modules/AutoThank.lua`. That commit removed a helper with no caller in the addon and changed no debug line; the check still has to be repeated |
+| releasing-§2.B18 | Log can explain a bug, no unsafe line | pass | docs/debug-coverage/2027-01-01-3: 03_FIX_LIST.md says nothing to fix, 04_PLAN.md is closed; `holds --step debug`: holds |
 | releasing-§2.W1 | Older smoke debt | warn | 235 checks not cleared; by theme below |
 | releasing-§2.W2 | Lesser bugs and enhancements | warn | no medium or low bug; 4 enhancements: #12 Rebuild Share, #9 Separate keybindings for every pad and dial instance, #7 Re-evaluate whisper channels, #5 Callout keybind |
 | releasing-§2.W3 | Screenshots older than the look | warn | newest screenshot commit 2026-12-27. Since then the settings pages changed: new rows (099fd641, 5c879c0a, 44c81e25, 86ae38e8, 5c054fe6) and new labels (f485a02e, ffde05bf, b4185f4b). Pads and dials look the same. Showcase: captured at 350bc60 (2026-12-13), 70 UI commits since. Re-run /dev-copilot:wow-screenshot-showcase to refresh the screenshots. |
@@ -30,8 +30,8 @@ Last release: 2.2.0-release (2026-12-26), 84 commits since. HEAD 32ac6516 on fea
 | releasing-§2.W6 | Open MUST deviations graded Low | warn | 1: QC-51 (debug text built with logging off, flows with no line). Its work is built as DC-1 to DC-13, but no commit starts with QC-51, so by B17's test it stays listed. QC-50 is closed by e1dc7697 (core/SkinSetup.lua:671) |
 | releasing-§2.W7 | Noisy debug output, small gaps | pass | no open row in the same bundle as B18. One leftover the check chose not to ask: the `[Send]` line for a preview click does not tell a cooldown apart (modules/SendEngine.lua:712). 189 lines in a normal session, 502 in the steady state, 152 in the report |
 
-Verdict: blocked by B4 (commit gate not run at HEAD), B13 and B18
-Next: releasing-§4 step 1: run `/dev-copilot:wow-pre-release` again. Its steps repeat the debug check (B18), correct one line count (B13) and run the commit gate (B4).
+Verdict: ready
+Next: releasing-§4: `/dev-copilot:wow-release`, on the owner's word; it asks for the version first.
 
 ## B8, smoke checks new or changed since the tag
 
@@ -95,11 +95,9 @@ so no capture has measured this handler yet.
 
 ## B13, doc drift (report only)
 
-- docs/ARCHITECTURE.md:421: `tests/test_autothank.lua` 1176; the file has 1179 lines at HEAD. Fix: `/dev-copilot:sync-docs`.
-
-Read this time: every file changed since the run at 24e811e5, which read the whole tree and found only the `AT.Accept` item.
-The other files in the same 1000-1500 list still match, the case count is still 2406, and nothing outside the frozen records names
-`AT.Accept` any more. README.md, QuickComms.toc, core/ and libs/ did not change.
+No finding. An earlier run today read the whole tree at 24e811e5, and the one after it read what changed up to 32ac6516.
+This time: the files changed since 32ac6516, which are docs/ARCHITECTURE.md (one line count) and the third debug coverage
+bundle. All seventeen counts in that 1000-1500 list match `wc -l`. The case count is still 2406.
 
 ## B16, the README's Usage outline
 
